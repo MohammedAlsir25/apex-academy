@@ -81,7 +81,91 @@ export interface AcademyState {
 
 const STORAGE_PREFIX = 'apex_academy_state_v2_';
 const LEGACY_STORAGE_KEY = 'apex_academy_state_v1';
+const LOCAL_PREVIEW_SESSION_KEY = 'apex_preview_session_v1';
+const LOCAL_PREVIEW_USERS_KEY = 'apex_preview_users_v1';
 export const CURRENT_CURRICULUM_VERSION = 2;
+
+export interface LocalPreviewSession {
+  userId: string;
+  email: string;
+  name: string;
+  createdAt: string;
+}
+
+export function getLocalPreviewSession(): LocalPreviewSession | null {
+  if (typeof window === 'undefined' || isSupabaseConfigured) return null;
+  try {
+    const raw = window.localStorage.getItem(LOCAL_PREVIEW_SESSION_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<LocalPreviewSession>;
+    if (!parsed.userId || !parsed.email) return null;
+    return {
+      userId: parsed.userId,
+      email: parsed.email,
+      name: parsed.name || parsed.email.split('@')[0] || 'Learner',
+      createdAt: parsed.createdAt || new Date().toISOString(),
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function createLocalPreviewSession(params: {
+  name: string;
+  email: string;
+}): LocalPreviewSession {
+  const cleanEmail = params.email.trim().toLowerCase();
+  const cleanName = params.name.trim().slice(0, 120) || 'Learner';
+  const slug = cleanEmail.replace(/[^a-z0-9]/g, '_').slice(0, 32);
+  const session: LocalPreviewSession = {
+    userId: `preview_${slug}_${Date.now().toString(36)}`,
+    email: cleanEmail,
+    name: cleanName,
+    createdAt: new Date().toISOString(),
+  };
+
+  if (typeof window !== 'undefined' && !isSupabaseConfigured) {
+    try {
+      const usersRaw = window.localStorage.getItem(LOCAL_PREVIEW_USERS_KEY);
+      const users = usersRaw ? (JSON.parse(usersRaw) as Record<string, LocalPreviewSession>) : {};
+      const existing = users[cleanEmail];
+      const activeSession = existing
+        ? { ...existing, name: cleanName }
+        : session;
+      users[cleanEmail] = activeSession;
+      window.localStorage.setItem(LOCAL_PREVIEW_USERS_KEY, JSON.stringify(users));
+      window.localStorage.setItem(LOCAL_PREVIEW_SESSION_KEY, JSON.stringify(activeSession));
+      return activeSession;
+    } catch {
+      // Ignore quota errors
+    }
+  }
+  return session;
+}
+
+export function signInLocalPreviewSession(email: string): LocalPreviewSession | null {
+  if (typeof window === 'undefined' || isSupabaseConfigured) return null;
+  const cleanEmail = email.trim().toLowerCase();
+  try {
+    const usersRaw = window.localStorage.getItem(LOCAL_PREVIEW_USERS_KEY);
+    const users = usersRaw ? (JSON.parse(usersRaw) as Record<string, LocalPreviewSession>) : {};
+    const existing = users[cleanEmail];
+    if (!existing) return null;
+    window.localStorage.setItem(LOCAL_PREVIEW_SESSION_KEY, JSON.stringify(existing));
+    return existing;
+  } catch {
+    return null;
+  }
+}
+
+export function clearLocalPreviewSession(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.removeItem(LOCAL_PREVIEW_SESSION_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+}
 
 export const DEFAULT_STATE: AcademyState = {
   curriculumVersion: CURRENT_CURRICULUM_VERSION,
@@ -198,6 +282,7 @@ export function clearUserLocalCache(userId?: string | null): void {
   if (typeof window === 'undefined') return;
   try {
     window.localStorage.removeItem(LEGACY_STORAGE_KEY);
+    clearLocalPreviewSession();
     if (userId) {
       window.localStorage.removeItem(getUserStorageKey(userId));
     }
@@ -224,7 +309,23 @@ function resolveUserDisplayName(user: {
 
 export async function syncStateFromSupabase(): Promise<AcademyState> {
   const supabase = getSupabaseClient();
-  if (!supabase || !isSupabaseConfigured) return DEFAULT_STATE;
+  if (!supabase || !isSupabaseConfigured) {
+    const previewSession = getLocalPreviewSession();
+    if (!previewSession) return DEFAULT_STATE;
+    const cached = loadLocalState(previewSession.userId);
+    const hydrated: AcademyState = {
+      ...cached,
+      profile: {
+        ...cached.profile,
+        userId: previewSession.userId,
+        email: previewSession.email,
+        name: cached.profile.userId ? cached.profile.name : previewSession.name,
+        provider: 'preview',
+      },
+    };
+    saveLocalState(hydrated);
+    return hydrated;
+  }
 
   try {
     const { data: userData, error: userErr } = await supabase.auth.getUser();
@@ -376,22 +477,21 @@ export async function persistProfileToSupabase(profile: LearnerProfile): Promise
 export async function persistEnrollmentToSupabase(
   courseId: string,
   currentModuleIndex: number
-): Promise<void> {
-  const supabase = getSupabaseClient();
-  if (!supabase) return;
+): Promise<{ conflict?: boolean }> {
+  if (!isSupabaseConfigured) return {};
   try {
-    const { data } = await supabase.auth.getUser();
-    if (!data.user) return;
-    await supabase.from('enrollments').upsert(
-      {
-        user_id: data.user.id,
-        course_id: courseId,
-        current_module_index: currentModuleIndex,
-      },
-      { onConflict: 'user_id,course_id' }
-    );
+    const res = await fetch('/api/learner/enrollments', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ courseId, currentModuleIndex }),
+    });
+    if (res.status === 409) {
+      return { conflict: true };
+    }
+    return {};
   } catch {
-    // Local continuity remains preserved
+    // Local continuity remains preserved when offline
+    return {};
   }
 }
 
@@ -399,64 +499,46 @@ export async function persistMilestoneToSupabase(
   courseId: string,
   moduleId: string,
   record: ModuleProgressRecord
-): Promise<void> {
-  const supabase = getSupabaseClient();
-  if (!supabase) return;
+): Promise<{ conflict?: boolean }> {
+  if (!isSupabaseConfigured) return {};
   try {
-    const { data } = await supabase.auth.getUser();
-    if (!data.user) return;
-    await supabase.from('milestone_progress').upsert(
-      {
-        user_id: data.user.id,
-        course_id: courseId,
-        module_id: moduleId,
-        completed: record.completed,
-        completed_at: record.completedAt,
-        artifact_payload: {
-          curriculumVersion: CURRENT_CURRICULUM_VERSION,
-          codeDraft: record.codeDraft,
-          deliverableValues: record.deliverableValues,
-          quizPassed: record.quizPassed,
-          revealedHintCount: record.revealedHintCount,
-          notes: record.notes,
-          rubricSubmission: record.rubricSubmission,
-        },
-      },
-      { onConflict: 'user_id,course_id,module_id' }
-    );
+    const res = await fetch('/api/learner/milestones', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ courseId, moduleId, record }),
+    });
+    if (res.status === 409) {
+      return { conflict: true };
+    }
+    return {};
   } catch {
-    // Local continuity remains preserved
+    // Local continuity remains preserved when offline
+    return {};
   }
 }
 
-export async function persistCertificateToSupabase(cert: CertificateRecord): Promise<void> {
-  const supabase = getSupabaseClient();
-  if (!supabase) return;
+export async function persistCertificateToSupabase(
+  cert: CertificateRecord
+): Promise<CertificateRecord | null> {
+  if (!isSupabaseConfigured) return null;
   try {
-    const { data } = await supabase.auth.getUser();
-    if (!data.user) return;
-    await supabase.from('capstone_certificates').upsert(
-      {
-        user_id: data.user.id,
-        course_id: cert.courseId,
-        course_title: cert.courseTitle,
-        track: cert.track,
-        verification_code: cert.verificationCode,
-        learner_name: cert.learnerName,
-        capstone_title: cert.capstoneTitle,
-        capstone_summary: cert.capstoneSummary,
-        artifact_url: cert.artifactUrl,
-        rubric_score: cert.rubricScore,
-        rubric_breakdown: cert.rubricBreakdown,
-        skills_verified: cert.skillsVerified ?? [],
-        instructor_name: cert.instructorName ?? null,
-        instructor_role: cert.instructorRole ?? null,
-        instructor_org: cert.instructorOrg ?? null,
-        issued_at: cert.issuedAt,
-      },
-      { onConflict: 'user_id,course_id' }
-    );
+    const res = await fetch('/api/learner/certificates', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        courseId: cert.courseId,
+        learnerName: cert.learnerName,
+        capstoneTitle: cert.capstoneTitle,
+        capstoneSummary: cert.capstoneSummary,
+        artifactUrl: cert.artifactUrl,
+        rubricBreakdown: cert.rubricBreakdown,
+      }),
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { certificate?: CertificateRecord };
+    return data.certificate ?? null;
   } catch {
     // Local continuity remains preserved
+    return null;
   }
 }

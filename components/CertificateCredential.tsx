@@ -8,6 +8,7 @@ import {
   Download,
   ExternalLink,
   Printer,
+  Share2,
   ShieldCheck,
 } from 'lucide-react';
 import { ApexLogo } from './ApexLogo';
@@ -261,6 +262,25 @@ export function CertificateCard({
 
   const skills = cert.skillsVerified ?? [];
 
+  const issuedDate = new Date(cert.issuedAt);
+  const issueYear = Number.isNaN(issuedDate.getTime())
+    ? new Date().getFullYear()
+    : issuedDate.getFullYear();
+  const issueMonth = Number.isNaN(issuedDate.getTime())
+    ? new Date().getMonth() + 1
+    : issuedDate.getMonth() + 1;
+
+  const verifyUrl =
+    typeof window !== 'undefined'
+      ? `${window.location.origin}/?verify=${encodeURIComponent(cert.verificationCode)}`
+      : `https://apex-academy.vercel.app/?verify=${encodeURIComponent(cert.verificationCode)}`;
+
+  const linkedInAddUrl = `https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name=${encodeURIComponent(
+    isDiploma ? `${cert.track} Specialization Diploma` : `${cert.courseTitle} — ${cert.capstoneTitle}`
+  )}&organizationName=${encodeURIComponent('Apex Academy')}&issueYear=${issueYear}&issueMonth=${issueMonth}&certUrl=${encodeURIComponent(
+    verifyUrl
+  )}&certId=${encodeURIComponent(cert.verificationCode)}`;
+
   return (
     <div className="space-y-4">
       {/* Action Toolbar */}
@@ -273,10 +293,20 @@ export function CertificateCard({
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          <a
+            href={linkedInAddUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="tactile-press inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#0A66C2] hover:bg-[#004182] text-xs font-bold text-white cursor-pointer"
+          >
+            <Share2 className="w-3.5 h-3.5" />
+            <span>Add to LinkedIn</span>
+          </a>
+
           <button
             type="button"
             onClick={handleCopyVerifyLink}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#00153D] border border-white/20 hover:border-[#F2A900] text-xs font-bold text-white transition-colors cursor-pointer"
+            className="tactile-press inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#00153D] border border-white/20 hover:border-[#F2A900] text-xs font-bold text-white cursor-pointer"
           >
             {copied ? (
               <>
@@ -294,7 +324,7 @@ export function CertificateCard({
           <button
             type="button"
             onClick={() => downloadCertificatePng(cert, isDiploma)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#003087] hover:bg-[#307FE2] text-xs font-bold text-white transition-colors cursor-pointer"
+            className="tactile-press inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#003087] hover:bg-[#307FE2] text-xs font-bold text-white cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Download PNG</span>
@@ -303,7 +333,7 @@ export function CertificateCard({
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F2A900] hover:bg-[#FFE264] text-[#00205B] text-xs font-bold transition-colors cursor-pointer"
+            className="tactile-press inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F2A900] hover:bg-[#FFE264] text-[#00205B] text-xs font-bold cursor-pointer"
           >
             <Printer className="w-3.5 h-3.5" />
             <span>Print / Save PDF</span>

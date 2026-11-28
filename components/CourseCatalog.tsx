@@ -2,8 +2,9 @@
 
 import React, { useMemo, useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { motion } from 'motion/react';
-import { ArrowUpRight, CheckCircle2, Search, Star } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2, Play, Search, Star } from 'lucide-react';
 import {
   COURSES,
   TRACK_FILTERS,
@@ -11,6 +12,7 @@ import {
   type DisciplineTrack,
   type SkillLevel,
 } from '@/lib/curriculum';
+import { COURSE_CAREER_OUTCOMES } from '@/lib/career-outcomes';
 import { getCourseThumbnail } from '@/lib/course-assets';
 import type { CertificateRecord, EnrollmentRecord } from '@/lib/storage';
 import { SPRING_CRITICALLY_DAMPED } from './FluidPrimitives';
@@ -18,8 +20,10 @@ import { SPRING_CRITICALLY_DAMPED } from './FluidPrimitives';
 interface CourseCatalogProps {
   enrollments: Record<string, EnrollmentRecord>;
   certificates: Record<string, CertificateRecord>;
+  isAuthenticated: boolean;
   onSelectCourse: (course: Course) => void;
   onResumeCourse: (course: Course) => void;
+  onPreviewCourse: (course: Course) => void;
 }
 
 const MODE_LABELS: Record<Course['primaryMode'], string> = {
@@ -40,8 +44,10 @@ const RUNTIME_LABELS: NonNullable<Course['primaryRuntime']> extends infer R
 export function CourseCatalog({
   enrollments,
   certificates,
+  isAuthenticated,
   onSelectCourse,
   onResumeCourse,
+  onPreviewCourse,
 }: CourseCatalogProps) {
   const [selectedTrack, setSelectedTrack] = useState<'All Tracks' | DisciplineTrack>('All Tracks');
   const [selectedLevel, setSelectedLevel] = useState<'All' | SkillLevel>('All');
@@ -161,6 +167,7 @@ export function CourseCatalog({
                 : 0;
               const percentComplete = Math.round((completedCount / course.modules.length) * 100);
               const thumb = getCourseThumbnail(course);
+              const outcome = COURSE_CAREER_OUTCOMES[course.id];
 
               return (
                 <motion.article
@@ -230,27 +237,47 @@ export function CourseCatalog({
                       </div>
 
                       <h3 className="mt-2 text-xl font-extrabold tracking-[-0.015em] text-[#00205B] leading-snug">
-                        {course.title}
+                        <Link
+                          href={`/courses/${course.slug}`}
+                          className="hover:text-[#003087] transition-colors"
+                        >
+                          {course.title}
+                        </Link>
                       </h3>
 
                       <p className="mt-2 text-sm text-[#00205B]/75 leading-relaxed line-clamp-2">
                         {course.subtitle}
                       </p>
 
+                      {outcome && (
+                        <p className="mt-2.5 text-xs font-semibold text-[#003087] tabular-nums">
+                          {outcome.roleTitle} · {outcome.salaryBand}
+                        </p>
+                      )}
+
                       {/* Capstone Preview Callout */}
-                      <div className="mt-4 pt-4 border-t border-slate-200">
-                        <p className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#003087]">
-                          Final Capstone Deliverable
-                        </p>
-                        <p className="mt-1 text-sm font-bold text-[#00205B]">
-                          {course.capstoneTitle}
-                        </p>
+                      <div className="mt-4 pt-4 border-t border-slate-200 flex items-end justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#003087]">
+                            Final Capstone Deliverable
+                          </p>
+                          <p className="mt-1 text-sm font-bold text-[#00205B] truncate">
+                            {course.capstoneTitle}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => onSelectCourse(course)}
+                          className="tactile-press text-xs font-bold text-[#003087] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+                        >
+                          Syllabus
+                        </button>
                       </div>
                     </div>
                   </div>
 
                   {/* Card Footer */}
-                  <div className="px-6 pb-6 pt-3 border-t border-slate-100 flex items-center justify-between gap-4">
+                  <div className="px-6 pb-6 pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
                     <div className="min-w-0">
                       <p className="text-xs font-semibold text-[#00205B] truncate">
                         {course.instructor.name}
@@ -285,11 +312,11 @@ export function CourseCatalog({
                     ) : (
                       <button
                         type="button"
-                        onClick={() => onSelectCourse(course)}
+                        onClick={() => onPreviewCourse(course)}
                         className="tactile-press inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F2A900] hover:bg-[#FFE264] text-[#00205B] text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer"
                       >
-                        <span>View Syllabus</span>
-                        <ArrowUpRight className="w-3.5 h-3.5" />
+                        <Play className="w-3.5 h-3.5 fill-current" />
+                        <span>{isAuthenticated ? 'Start Lesson 1' : 'Try Lesson 1'}</span>
                       </button>
                     )}
                   </div>

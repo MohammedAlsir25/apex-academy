@@ -30,6 +30,10 @@ import {
   sanitizeRedirectPath,
   validatePasswordStrength,
 } from '@/lib/security';
+import {
+  createLocalPreviewSession,
+  signInLocalPreviewSession,
+} from '@/lib/storage';
 import { ApexLogo } from './ApexLogo';
 import { SPRING_CRITICALLY_DAMPED } from './FluidPrimitives';
 
@@ -190,15 +194,51 @@ export function AuthExperience({ mode }: AuthExperienceProps) {
     setInfoMsg(null);
     setNeedsConfirmationEmail(null);
 
+    const cleanEmail = email.trim().toLowerCase();
     const supabase = getSupabaseClient();
     if (!supabase || !isSupabaseConfigured) {
+      if (mode === 'signup') {
+        const cleanName = fullName.trim();
+        if (cleanName.length < 2) {
+          setErrorMsg('Enter your full name as you want it printed on verified certificates.');
+          return;
+        }
+        if (!cleanEmail || !cleanEmail.includes('@')) {
+          setErrorMsg('Enter a valid email address.');
+          return;
+        }
+        if (!passwordStrength.isAcceptable) {
+          setErrorMsg('Choose a stronger password (8+ characters with mixed letters and numbers).');
+          return;
+        }
+        if (password !== confirmPassword) {
+          setErrorMsg('Passwords do not match.');
+          return;
+        }
+        createLocalPreviewSession({ name: cleanName, email: cleanEmail });
+        router.replace(postAuthDestination);
+        return;
+      }
+
+      if (mode === 'signin') {
+        if (!cleanEmail || !password) {
+          setErrorMsg('Enter both your email address and password.');
+          return;
+        }
+        const existing = signInLocalPreviewSession(cleanEmail);
+        if (!existing) {
+          setErrorMsg('No local preview account found for that email. Create a free account first.');
+          return;
+        }
+        router.replace(postAuthDestination);
+        return;
+      }
+
       setErrorMsg(
-        'Supabase authentication is not configured in this environment yet. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to activate account creation.'
+        'Supabase authentication is not configured in this environment yet. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to activate password recovery.'
       );
       return;
     }
-
-    const cleanEmail = email.trim().toLowerCase();
 
     if (mode === 'forgot-password') {
       if (!cleanEmail) {
@@ -370,7 +410,7 @@ export function AuthExperience({ mode }: AuthExperienceProps) {
           : 'Welcome back. Access your enrolled courses, sandbox code, and verified portfolio.';
 
   return (
-    <div className="min-h-screen bg-[#00205B] bg-architectural-grid text-white flex flex-col">
+    <div className="min-h-screen overflow-x-clip bg-[#00205B] bg-architectural-grid text-white flex flex-col">
       {/* Top minimal navigation */}
       <div className="w-full max-w-[1200px] mx-auto px-6 py-5 flex items-center justify-between gap-4">
         <Link
@@ -398,7 +438,7 @@ export function AuthExperience({ mode }: AuthExperienceProps) {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={SPRING_CRITICALLY_DAMPED}
-            className="lg:col-span-5 flex flex-col justify-between gap-8"
+            className="lg:col-span-5 min-w-0 flex flex-col justify-between gap-8"
           >
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#F2A900]">
@@ -429,7 +469,7 @@ export function AuthExperience({ mode }: AuthExperienceProps) {
                       className="object-cover"
                     />
                   </div>
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <p className="text-[11px] font-bold uppercase tracking-wider text-[#FFE264]">
                       Enrolling in Course
                     </p>
@@ -484,7 +524,7 @@ export function AuthExperience({ mode }: AuthExperienceProps) {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ ...SPRING_CRITICALLY_DAMPED, delay: 0.04 }}
-            className="lg:col-span-7 bg-white text-[#00205B] rounded-3xl p-7 sm:p-10 shadow-2xl border border-white/15 flex flex-col justify-center"
+            className="lg:col-span-7 min-w-0 bg-white text-[#00205B] rounded-3xl p-6 sm:p-10 shadow-2xl border border-white/15 flex flex-col justify-center"
           >
             {/* Mode Switcher for Sign In / Create Account */}
             {(mode === 'signin' || mode === 'signup') && (
@@ -520,13 +560,13 @@ export function AuthExperience({ mode }: AuthExperienceProps) {
             {!isSupabaseConfigured && (
               <div className="mt-5 rounded-2xl bg-[#00205B]/[0.05] border border-[#003087]/20 p-4 text-xs text-[#00205B]/85 space-y-1.5">
                 <p className="font-bold text-[#003087]">
-                  Supabase Keys Needed for Live Authentication
+                  Local Preview Mode Active (Browser-Saved Progress)
                 </p>
                 <p className="leading-relaxed">
+                  Email account creation and 12-lesson enrollment run locally in this browser.
                   Add <code className="font-mono bg-slate-200/70 px-1 rounded">NEXT_PUBLIC_SUPABASE_URL</code>{' '}
                   and <code className="font-mono bg-slate-200/70 px-1 rounded">NEXT_PUBLIC_SUPABASE_ANON_KEY</code>{' '}
-                  in Vercel Environment Variables, enable Google &amp; GitHub in Supabase Auth,
-                  and allowlist <code className="font-mono bg-slate-200/70 px-1 rounded">/auth/callback</code>.
+                  to sync across devices and activate Google &amp; GitHub OAuth.
                 </p>
               </div>
             )}

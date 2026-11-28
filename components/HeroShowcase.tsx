@@ -3,7 +3,7 @@
 import React from 'react';
 import Image from 'next/image';
 import { motion } from 'motion/react';
-import { ArrowRight, CheckCircle2, Code2, ShieldCheck, Star } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Code2, Play, ShieldCheck, Star } from 'lucide-react';
 import { HERO_ASSETS } from '@/lib/course-assets';
 import { SPRING_CRITICALLY_DAMPED, SPRING_SNAPPY } from './FluidPrimitives';
 
@@ -36,7 +36,7 @@ export function HeroShowcase({
             Capstone Track
           </span>
           <span className="whitespace-nowrap">
-            Learn by building verified milestones, not passive playlists
+            Try Lesson 01 live with zero sign-up · Prove every skill in a real sandbox
           </span>
         </motion.div>
 
@@ -67,21 +67,32 @@ export function HeroShowcase({
           rubric-graded capstones you can prove to any hiring panel.
         </motion.p>
 
-        {/* Primary 10% Sun CTA + Adjacent Proof Rating */}
+        {/* Primary 10% Sun CTA + Secondary Free Lesson 1 Preview + Adjacent Proof Rating */}
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ ...SPRING_CRITICALLY_DAMPED, delay: 0.08 }}
-          className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-5"
+          className="mt-8 flex flex-col items-center justify-center gap-4"
         >
-          <button
-            type="button"
-            onClick={onExploreCatalog}
-            className="tactile-press inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-[#F2A900] hover:bg-[#FFE264] text-[#00205B] font-bold text-base shadow-[0_12px_32px_rgba(242,169,0,0.28)] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-          >
-            <span>Explore Courses</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5">
+            <button
+              type="button"
+              onClick={onExploreCatalog}
+              className="tactile-press inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-[#F2A900] hover:bg-[#FFE264] text-[#00205B] font-bold text-base shadow-[0_12px_32px_rgba(242,169,0,0.28)] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
+              <span>Explore Courses</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+
+            <button
+              type="button"
+              onClick={onLaunchDemoCourse}
+              className="tactile-press inline-flex items-center gap-2 px-6 py-3.5 rounded-full glass-chip border border-white/25 hover:bg-white/15 text-white font-semibold text-base whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F2A900]"
+            >
+              <Play className="w-4 h-4 fill-[#F2A900] text-[#F2A900]" />
+              <span>Try Lesson 1 Free</span>
+            </button>
+          </div>
 
           <div className="flex items-center gap-2.5 text-sm text-white/85">
             <div className="flex items-center gap-0.5 text-[#F2A900]" aria-label="4.9 out of 5 stars">
@@ -92,7 +103,7 @@ export function HeroShowcase({
               <Star className="w-4 h-4 fill-[#F2A900]" />
             </div>
             <span className="font-bold tabular-nums text-white">4.9</span>
-            <span className="text-white/75">from 17,300+ capstone reviews</span>
+            <span className="text-white/75">from 17,300+ capstone reviews · No card required</span>
           </div>
         </motion.div>
 

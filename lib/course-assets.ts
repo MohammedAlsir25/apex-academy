@@ -15,6 +15,11 @@ import thumbItSupport from '@/src/assets/images/thumb_it_support_1795443041054.j
 import thumbUiUx from '@/src/assets/images/thumb_ui_ux_1795443042200.jpg';
 import thumbDigitalMktg from '@/src/assets/images/thumb_digital_mktg_1795443041877.jpg';
 import thumbSocialMedia from '@/src/assets/images/thumb_social_media_1795443041757.jpg';
+import thumbCybersecurity from '@/src/assets/images/cover_cybersecurity_analyst_1795868818751.jpg';
+import thumbAgilePm from '@/src/assets/images/cover_agile_project_mgmt_1795868819283.jpg';
+import thumbFullstackWeb from '@/src/assets/images/cover_fullstack_web_1795868820524.jpg';
+import thumbAiBusiness from '@/src/assets/images/cover_ai_business_1795868819238.jpg';
+import thumbExcelFinancial from '@/src/assets/images/cover_excel_financial_1795868820219.jpg';
 
 export const HERO_ASSETS = {
   studentLeft: heroStudentOne,
@@ -31,10 +36,15 @@ export const COURSE_THUMBNAILS_BY_ID: Record<string, StaticImageData> = {
   'python-programming-mastery': thumbPython,
   'prompt-engineering-systems': thumbPromptEng,
   'machine-learning-engineering': thumbMlEngineer,
+  'fullstack-web-typescript': thumbFullstackWeb,
+  'ai-for-business-leaders': thumbAiBusiness,
   'sql-relational-mastery': thumbSqlDb,
   'data-analyst-bi-track': thumbDataAnalyst,
+  'cybersecurity-analyst-defense': thumbCybersecurity,
+  'excel-financial-modeling': thumbExcelFinancial,
   'computer-support-specialist': thumbItSupport,
   'ui-ux-product-designer': thumbUiUx,
+  'agile-project-management': thumbAgilePm,
   'digital-marketing-specialist': thumbDigitalMktg,
   'social-media-specialist': thumbSocialMedia,
 };

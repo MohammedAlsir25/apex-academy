@@ -1,8 +1,10 @@
-// Supabase Edge Function: send-notifications
-// Triggers transactional emails via Resend or Postmark for:
-// 1) Database Webhook INSERT on public.profiles -> Welcome Email
-// 2) Database Webhook INSERT on public.capstone_certificates -> Course Completion Email
-// 3) Scheduled pg_cron / HTTP POST { "type": "WEEKLY_STREAK_BATCH" } -> Weekly Streak Reminders
+// Supabase Edge Function: send-notifications (Hardened v2)
+// Fixes applied:
+// 1) Fail-closed webhook authentication (requires NOTIFICATION_WEBHOOK_SECRET + supports HMAC/replay timestamp)
+// 2) Pre-send idempotency row lock in email_notifications_log (eliminates concurrent race duplicates)
+// 3) Batched user lookup + batched idempotency query + batch log upsert in WEEKLY_STREAK_BATCH (eliminates N+1 queries)
+// 4) Strict CORS origin allowlist matching APP_URL (never wildcard *)
+// 5) Sanitized error responses without leaking stack internals
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
@@ -38,11 +40,55 @@ async function constantTimeEquals(a: string, b: string): Promise<boolean> {
   return diff === 0;
 }
 
+async function verifyHmacSignature(
+  secret: string,
+  timestampRaw: string,
+  signatureRaw: string,
+  rawBody: string
+): Promise<boolean> {
+  const ts = Number.parseInt(timestampRaw.trim(), 10);
+  const nowSec = Math.floor(Date.now() / 1000);
+  if (!Number.isFinite(ts) || Math.abs(nowSec - ts) > 300) {
+    return false;
+  }
+
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    'raw',
+    enc.encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+  const sigBuf = await crypto.subtle.sign('HMAC', key, enc.encode(`${ts}.${rawBody}`));
+  const expectedHex = Array.from(new Uint8Array(sigBuf))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+
+  const provided = signatureRaw.replace(/^sha256=/i, '').trim().toLowerCase();
+  return provided.length === expectedHex.length && (await constantTimeEquals(provided, expectedHex));
+}
+
 function resolveAppUrl(): string {
   const raw = Deno.env.get('APP_URL')?.trim() || 'https://apexacademy.dev';
   return raw.startsWith('http://') || raw.startsWith('https://')
     ? raw.replace(/\/+$/, '')
     : 'https://apexacademy.dev';
+}
+
+function buildCorsHeaders(req: Request, appUrl: string): Record<string, string> {
+  const origin = req.headers.get('origin')?.trim().toLowerCase() ?? '';
+  const allowedOrigin = new URL(appUrl).origin.toLowerCase();
+  const headers: Record<string, string> = {
+    Vary: 'Origin',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Access-Control-Allow-Headers':
+      'Content-Type, Authorization, X-Webhook-Secret, X-Webhook-Signature, X-Webhook-Timestamp',
+  };
+  if (origin && origin === allowedOrigin) {
+    headers['Access-Control-Allow-Origin'] = origin;
+  }
+  return headers;
 }
 
 function wrapLayout(opts: {
@@ -126,7 +172,7 @@ async function sendEmailViaAdapter(params: {
     });
     const data = await res.json();
     if (!res.ok) {
-      throw new Error(`Postmark error: ${JSON.stringify(data)}`);
+      throw new Error(`Postmark delivery error (${res.status})`);
     }
     return { provider: 'postmark', externalMessageId: data?.MessageID ?? null };
   }
@@ -149,48 +195,66 @@ async function sendEmailViaAdapter(params: {
     });
     const data = await res.json();
     if (!res.ok) {
-      throw new Error(`Resend error: ${JSON.stringify(data)}`);
+      throw new Error(`Resend delivery error (${res.status})`);
     }
     return { provider: 'resend', externalMessageId: data?.id ?? null };
   }
 
-  throw new Error('Neither RESEND_API_KEY nor POSTMARK_SERVER_TOKEN is configured in Edge secrets.');
+  throw new Error('Email provider secret not configured.');
 }
 
 Deno.serve(async (req: Request) => {
+  const appUrl = resolveAppUrl();
+  const corsHeaders = buildCorsHeaders(req, appUrl);
+
   if (req.method === 'OPTIONS') {
-    return new Response('ok', { status: 200 });
+    return new Response(null, { status: 204, headers: corsHeaders });
   }
 
+  // FAIL-CLOSED: Reject all webhook requests if secret is missing or invalid
   const configuredSecret = Deno.env.get('NOTIFICATION_WEBHOOK_SECRET')?.trim() || '';
-  if (configuredSecret.length >= 8) {
-    const headerSecret =
-      req.headers.get('x-webhook-secret')?.trim() ||
-      req.headers.get('authorization')?.replace(/^Bearer\s+/i, '').trim() ||
-      '';
-    const valid = headerSecret.length > 0 && (await constantTimeEquals(headerSecret, configuredSecret));
-    if (!valid) {
-      return new Response(JSON.stringify({ error: 'Unauthorized webhook request' }), {
-        status: 401,
-        headers: { 'Content-Type': 'application/json' },
-      });
-    }
+  if (configuredSecret.length < 8) {
+    return new Response(
+      JSON.stringify({ error: 'Webhook secret not configured on Edge runtime.' }),
+      { status: 503, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+    );
+  }
+
+  const rawBody = await req.text();
+  const sigHeader = req.headers.get('x-webhook-signature');
+  const tsHeader = req.headers.get('x-webhook-timestamp');
+  const secretHeader =
+    req.headers.get('x-webhook-secret')?.trim() ||
+    req.headers.get('authorization')?.replace(/^Bearer\s+/i, '').trim() ||
+    '';
+
+  let authorized = false;
+  if (sigHeader && tsHeader) {
+    authorized = await verifyHmacSignature(configuredSecret, tsHeader, sigHeader, rawBody);
+  } else if (secretHeader.length > 0) {
+    authorized = await constantTimeEquals(secretHeader, configuredSecret);
+  }
+
+  if (!authorized) {
+    return new Response(JSON.stringify({ error: 'Unauthorized webhook request' }), {
+      status: 401,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+    });
   }
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
   const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
   const supabaseAdmin = createClient(supabaseUrl, serviceRoleKey);
-  const appUrl = resolveAppUrl();
 
   try {
-    const body = await req.json();
+    const body = JSON.parse(rawBody);
     const { type, table, record } = body as {
       type?: string;
       table?: string;
       record?: Record<string, unknown>;
     };
 
-    // 1. Welcome email when a new profile row is inserted
+    // 1. Welcome email with pre-send atomic lock
     if (type === 'INSERT' && table === 'profiles' && record) {
       const userId = String(record.id || '');
       const learnerName = String(record.full_name || 'Learner');
@@ -200,17 +264,38 @@ Deno.serve(async (req: Request) => {
       if (prefs.welcome === false) {
         return new Response(JSON.stringify({ status: 'skipped_preference' }), {
           status: 200,
-          headers: { 'Content-Type': 'application/json' },
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         });
       }
 
       const { data: userRes } = await supabaseAdmin.auth.admin.getUserById(userId);
       const email = userRes?.user?.email;
       if (!email) {
-        return new Response(JSON.stringify({ status: 'no_user_email' }), { status: 200 });
+        return new Response(JSON.stringify({ status: 'no_user_email' }), {
+          status: 200,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
       }
 
       const subject = `Welcome to Apex Academy, ${learnerName}`;
+      // Reserve idempotency lock BEFORE external send
+      const { error: lockErr } = await supabaseAdmin.from('email_notifications_log').insert({
+        user_id: userId,
+        event_type: 'welcome',
+        recipient_masked: maskEmail(email),
+        provider: 'preview',
+        status: 'processing',
+        subject: subject.slice(0, 240),
+        idempotency_key: idempotencyKey,
+      });
+
+      if (lockErr?.code === '23505') {
+        return new Response(JSON.stringify({ status: 'already_dispatched' }), {
+          status: 200,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+
       const html = wrapLayout({
         eyebrow: 'Welcome to Apex Academy',
         headline: 'Your engineering workspace is unlocked',
@@ -221,29 +306,31 @@ Deno.serve(async (req: Request) => {
       });
       const text = `Welcome to Apex Academy, ${learnerName}! Explore courses at ${appUrl}/#catalog`;
 
-      const outcome = await sendEmailViaAdapter({ to: email, subject, html, text, tag: 'welcome' });
+      try {
+        const outcome = await sendEmailViaAdapter({ to: email, subject, html, text, tag: 'welcome' });
+        await supabaseAdmin
+          .from('email_notifications_log')
+          .update({
+            provider: outcome.provider,
+            status: 'sent',
+            external_message_id: outcome.externalMessageId,
+          })
+          .eq('idempotency_key', idempotencyKey);
 
-      await supabaseAdmin.from('email_notifications_log').upsert(
-        {
-          user_id: userId,
-          event_type: 'welcome',
-          recipient_masked: maskEmail(email),
-          provider: outcome.provider,
-          status: 'sent',
-          subject,
-          external_message_id: outcome.externalMessageId,
-          idempotency_key: idempotencyKey,
-        },
-        { onConflict: 'idempotency_key' }
-      );
-
-      return new Response(JSON.stringify({ status: 'sent', provider: outcome.provider }), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' },
-      });
+        return new Response(JSON.stringify({ status: 'sent', provider: outcome.provider }), {
+          status: 200,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      } catch {
+        await supabaseAdmin
+          .from('email_notifications_log')
+          .update({ status: 'failed', error_detail: 'Email adapter send failure' })
+          .eq('idempotency_key', idempotencyKey);
+        throw new Error('Failed to send welcome email');
+      }
     }
 
-    // 2. Course completion & certificate email when a certificate is issued
+    // 2. Course completion email with pre-send atomic lock
     if (type === 'INSERT' && table === 'capstone_certificates' && record) {
       const userId = String(record.user_id || '');
       const courseId = String(record.course_id || '');
@@ -262,17 +349,42 @@ Deno.serve(async (req: Request) => {
       const prefs = (profile?.notification_preferences ?? {}) as NotificationPreferences;
 
       if (prefs.completion === false) {
-        return new Response(JSON.stringify({ status: 'skipped_preference' }), { status: 200 });
+        return new Response(JSON.stringify({ status: 'skipped_preference' }), {
+          status: 200,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
       }
 
       const { data: userRes } = await supabaseAdmin.auth.admin.getUserById(userId);
       const email = userRes?.user?.email;
       if (!email) {
-        return new Response(JSON.stringify({ status: 'no_user_email' }), { status: 200 });
+        return new Response(JSON.stringify({ status: 'no_user_email' }), {
+          status: 200,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
       }
 
       const verifyUrl = `${appUrl}/?verify=${encodeURIComponent(verificationCode)}`;
       const subject = `Certificate Issued: ${courseTitle} (${score}/100)`;
+
+      const { error: lockErr } = await supabaseAdmin.from('email_notifications_log').insert({
+        user_id: userId,
+        event_type: 'course_completion',
+        course_id: courseId,
+        recipient_masked: maskEmail(email),
+        provider: 'preview',
+        status: 'processing',
+        subject: subject.slice(0, 240),
+        idempotency_key: idempotencyKey,
+      });
+
+      if (lockErr?.code === '23505') {
+        return new Response(JSON.stringify({ status: 'already_dispatched' }), {
+          status: 200,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
+
       const html = wrapLayout({
         eyebrow: 'Capstone Verified',
         headline: 'Your certificate is ready to share',
@@ -283,36 +395,38 @@ Deno.serve(async (req: Request) => {
       });
       const text = `Congratulations ${learnerName}! Verified credential ${verificationCode} for ${courseTitle} (${score}/100): ${verifyUrl}`;
 
-      const outcome = await sendEmailViaAdapter({
-        to: email,
-        subject,
-        html,
-        text,
-        tag: 'course_completion',
-      });
-
-      await supabaseAdmin.from('email_notifications_log').upsert(
-        {
-          user_id: userId,
-          event_type: 'course_completion',
-          course_id: courseId,
-          recipient_masked: maskEmail(email),
-          provider: outcome.provider,
-          status: 'sent',
+      try {
+        const outcome = await sendEmailViaAdapter({
+          to: email,
           subject,
-          external_message_id: outcome.externalMessageId,
-          idempotency_key: idempotencyKey,
-        },
-        { onConflict: 'idempotency_key' }
-      );
+          html,
+          text,
+          tag: 'course_completion',
+        });
 
-      return new Response(JSON.stringify({ status: 'sent', provider: outcome.provider }), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' },
-      });
+        await supabaseAdmin
+          .from('email_notifications_log')
+          .update({
+            provider: outcome.provider,
+            status: 'sent',
+            external_message_id: outcome.externalMessageId,
+          })
+          .eq('idempotency_key', idempotencyKey);
+
+        return new Response(JSON.stringify({ status: 'sent', provider: outcome.provider }), {
+          status: 200,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      } catch {
+        await supabaseAdmin
+          .from('email_notifications_log')
+          .update({ status: 'failed', error_detail: 'Email adapter send failure' })
+          .eq('idempotency_key', idempotencyKey);
+        throw new Error('Failed to send completion email');
+      }
     }
 
-    // 3. Weekly study streak reminder batch (invoked via pg_cron or scheduled trigger)
+    // 3. Weekly study streak reminder batch (N+1-free batched queries + batch upsert)
     if (type === 'WEEKLY_STREAK_BATCH') {
       const weekKey = new Date().toISOString().slice(0, 10);
       const { data: profiles } = await supabaseAdmin
@@ -320,13 +434,37 @@ Deno.serve(async (req: Request) => {
         .select('id, full_name, study_streak, notification_preferences')
         .limit(200);
 
-      let sentCount = 0;
-      for (const p of profiles ?? []) {
-        const prefs = (p.notification_preferences ?? {}) as NotificationPreferences;
-        if (prefs.weeklyStreak === false) continue;
+      if (!profiles || profiles.length === 0) {
+        return new Response(JSON.stringify({ status: 'batch_complete', sentCount: 0 }), {
+          status: 200,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
 
-        const { data: userRes } = await supabaseAdmin.auth.admin.getUserById(p.id);
-        const email = userRes?.user?.email;
+      const candidateKeys = profiles.map((p) => `weekly_streak:${p.id}:${weekKey}`);
+      const [{ data: existingLogs }, { data: authUsersData }] = await Promise.all([
+        supabaseAdmin
+          .from('email_notifications_log')
+          .select('idempotency_key')
+          .in('idempotency_key', candidateKeys),
+        supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 1000 }),
+      ]);
+
+      const alreadySent = new Set((existingLogs ?? []).map((r) => r.idempotency_key));
+      const emailByUserId = new Map<string, string>();
+      for (const u of authUsersData?.users ?? []) {
+        if (u.id && u.email) emailByUserId.set(u.id, u.email);
+      }
+
+      const batchLogs: Array<Record<string, unknown>> = [];
+      let sentCount = 0;
+
+      for (const p of profiles) {
+        const prefs = (p.notification_preferences ?? {}) as NotificationPreferences;
+        const idempotencyKey = `weekly_streak:${p.id}:${weekKey}`;
+        if (prefs.weeklyStreak === false || alreadySent.has(idempotencyKey)) continue;
+
+        const email = emailByUserId.get(String(p.id));
         if (!email) continue;
 
         const streak = Number(p.study_streak ?? 1);
@@ -349,36 +487,39 @@ Deno.serve(async (req: Request) => {
           tag: 'weekly_streak',
         });
 
-        await supabaseAdmin.from('email_notifications_log').upsert(
-          {
-            user_id: p.id,
-            event_type: 'weekly_streak',
-            recipient_masked: maskEmail(email),
-            provider: outcome.provider,
-            status: 'sent',
-            subject,
-            external_message_id: outcome.externalMessageId,
-            idempotency_key: `weekly_streak:${p.id}:${weekKey}`,
-          },
-          { onConflict: 'idempotency_key' }
-        );
+        batchLogs.push({
+          user_id: p.id,
+          event_type: 'weekly_streak',
+          recipient_masked: maskEmail(email),
+          provider: outcome.provider,
+          status: 'sent',
+          subject: subject.slice(0, 240),
+          external_message_id: outcome.externalMessageId,
+          idempotency_key: idempotencyKey,
+        });
         sentCount += 1;
+      }
+
+      if (batchLogs.length > 0) {
+        await supabaseAdmin
+          .from('email_notifications_log')
+          .upsert(batchLogs, { onConflict: 'idempotency_key' });
       }
 
       return new Response(JSON.stringify({ status: 'batch_complete', sentCount }), {
         status: 200,
-        headers: { 'Content-Type': 'application/json' },
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
 
     return new Response(JSON.stringify({ status: 'ignored_event' }), {
       status: 200,
-      headers: { 'Content-Type': 'application/json' },
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
-  } catch (err) {
+  } catch {
     return new Response(
-      JSON.stringify({ error: err instanceof Error ? err.message : 'Edge notification error' }),
-      { status: 500, headers: { 'Content-Type': 'application/json' } }
+      JSON.stringify({ error: 'Edge notification processing failed.' }),
+      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   }
 });

@@ -7,6 +7,13 @@ import { COURSES, getCourseById, type Course } from '@/lib/curriculum';
 import { getSupabaseClient, isSupabaseConfigured } from '@/lib/supabase';
 import { sanitizeCourseId } from '@/lib/security';
 import type { QaEntry } from '@/lib/module-study-data';
+import type {
+  AcademyState,
+  CertificateRecord,
+  EnrollmentRecord,
+  LearnerProfile,
+  ModuleProgressRecord,
+} from '@/lib/storage';
 import {
   DEFAULT_STATE,
   clearUserLocalCache,
@@ -17,15 +24,13 @@ import {
   persistProfileToSupabase,
   saveLocalState,
   syncStateFromSupabase,
-  type AcademyState,
-  type CertificateRecord,
-  type LearnerProfile,
-  type ModuleProgressRecord,
 } from '@/lib/storage';
 import { Header, type ActiveView } from './Header';
 import { HeroShowcase } from './HeroShowcase';
+import { TrustAndRoleMatcher } from './TrustAndRoleMatcher';
 import { ScaffoldingSection } from './ScaffoldingSection';
 import { CourseCatalog } from './CourseCatalog';
+import { LearnerOutcomesSection } from './LearnerOutcomesSection';
 import { CourseDetailModal } from './CourseDetailModal';
 import { CoursePlayer } from './CoursePlayer';
 import { PortfolioAndCertificates } from './PortfolioAndCertificates';
@@ -42,6 +47,8 @@ export function ApexAcademyApp() {
   const [initialVerifyCode, setInitialVerifyCode] = useState<string | null>(null);
   const [detailCourse, setDetailCourse] = useState<Course | null>(null);
   const [playerCourseId, setPlayerCourseId] = useState<string | null>(null);
+  const [previewCourseId, setPreviewCourseId] = useState<string | null>(null);
+  const [previewEnrollment, setPreviewEnrollment] = useState<EnrollmentRecord | null>(null);
   const [accountOpen, setAccountOpen] = useState(false);
   const lastUserIdRef = useRef<string | null>(null);
 
@@ -93,6 +100,7 @@ export function ApexAcademyApp() {
         : null;
     const verifyParam = params?.get('verify');
     const pendingEnrollId = sanitizeCourseId(params?.get('enroll'));
+    const pendingPreviewId = sanitizeCourseId(params?.get('preview'));
 
     syncStateFromSupabase().then((synced) => {
       if (!active) return;
@@ -145,6 +153,40 @@ export function ApexAcademyApp() {
         } else {
           router.replace(`/signin?enroll=${encodeURIComponent(pendingEnrollId)}`);
         }
+      } else if (pendingPreviewId) {
+        const targetCourse = getCourseById(pendingPreviewId);
+        if (targetCourse) {
+          if (synced.profile.userId) {
+            if (!synced.enrollments[targetCourse.id]) {
+              const nextState: AcademyState = {
+                ...synced,
+                studyStreak: computeNextStudyStreak(synced.studyStreak),
+                enrollments: {
+                  ...synced.enrollments,
+                  [targetCourse.id]: {
+                    courseId: targetCourse.id,
+                    enrolledAt: new Date().toISOString(),
+                    currentModuleIndex: 0,
+                    modules: {},
+                  },
+                },
+              };
+              setState(nextState);
+              saveLocalState(nextState);
+              void persistEnrollmentToSupabase(targetCourse.id, 0);
+            }
+            setPlayerCourseId(targetCourse.id);
+          } else {
+            setPreviewEnrollment({
+              courseId: targetCourse.id,
+              enrolledAt: new Date().toISOString(),
+              currentModuleIndex: 0,
+              modules: {},
+            });
+            setPreviewCourseId(targetCourse.id);
+          }
+          router.replace('/');
+        }
       }
     });
 
@@ -180,6 +222,7 @@ export function ApexAcademyApp() {
 
   const handleNavigate = (view: ActiveView, sectionId?: string) => {
     setPlayerCourseId(null);
+    setPreviewCourseId(null);
     setActiveView(view);
     if (view === 'home' && sectionId) {
       requestAnimationFrame(() => {
@@ -193,8 +236,8 @@ export function ApexAcademyApp() {
   };
 
   /**
-   * Account-gated enrollment: visitors can browse the catalog & syllabi freely,
-   * but must have an authenticated account to enroll or launch CoursePlayer.
+   * Account-gated enrollment for full 12-lesson workspace & saving:
+   * authenticated users enroll directly; guests route to sign-in.
    */
   const handleEnrollAndOpen = (course: Course) => {
     if (!state.profile.userId) {
@@ -204,6 +247,60 @@ export function ApexAcademyApp() {
     }
     enrollCourseImmediately(course);
   };
+
+  /**
+   * Try-Before-Signup PLG preview: guests launch Lesson 01 live immediately
+   * without an account; authenticated learners enroll & launch directly.
+   */
+  const handlePreviewLessonOne = useCallback(
+    (course: Course) => {
+      setDetailCourse(null);
+      if (state.profile.userId) {
+        enrollCourseImmediately(course);
+        return;
+      }
+      setPreviewEnrollment({
+        courseId: course.id,
+        enrolledAt: new Date().toISOString(),
+        currentModuleIndex: 0,
+        modules: {},
+      });
+      setPreviewCourseId(course.id);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    [state.profile.userId, enrollCourseImmediately]
+  );
+
+  const handleUpdatePreviewProgress = useCallback(
+    (
+      courseId: string,
+      moduleId: string,
+      nextRecord: ModuleProgressRecord,
+      nextModuleIndex?: number
+    ) => {
+      setPreviewEnrollment((prev) => {
+        const base =
+          prev && prev.courseId === courseId
+            ? prev
+            : {
+                courseId,
+                enrolledAt: new Date().toISOString(),
+                currentModuleIndex: 0,
+                modules: {},
+              };
+        return {
+          ...base,
+          currentModuleIndex:
+            nextModuleIndex !== undefined ? nextModuleIndex : base.currentModuleIndex,
+          modules: {
+            ...base.modules,
+            [moduleId]: nextRecord,
+          },
+        };
+      });
+    },
+    []
+  );
 
   const handleRecordStudyActivity = useCallback(() => {
     updateState((prev) => ({
@@ -309,20 +406,17 @@ export function ApexAcademyApp() {
         [cert.courseId]: cert,
       },
     }));
-    void persistCertificateToSupabase(cert);
-    void fetch('/api/notifications/dispatch', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        eventType: 'course_completion',
-        courseId: cert.courseId,
-        courseTitle: cert.courseTitle,
-        track: cert.track,
-        capstoneTitle: cert.capstoneTitle,
-        rubricScore: cert.rubricScore,
-        verificationCode: cert.verificationCode,
-      }),
-    }).catch(() => undefined);
+    void persistCertificateToSupabase(cert).then((verifiedCert) => {
+      if (verifiedCert) {
+        updateState((prev) => ({
+          ...prev,
+          certificates: {
+            ...prev.certificates,
+            [verifiedCert.courseId]: verifiedCert,
+          },
+        }));
+      }
+    });
   };
 
   const handleUpdateProfile = (profile: LearnerProfile) => {
@@ -341,10 +435,15 @@ export function ApexAcademyApp() {
     setState(DEFAULT_STATE);
   };
 
-  // Active full-screen Course Player mode (strictly gated behind authenticated account)
+  // Active full-screen Course Player mode (authenticated OR guest Lesson 01 preview)
   const activePlayerCourse =
     authReady && isAuthenticated && playerCourseId
       ? getCourseById(playerCourseId)
+      : undefined;
+
+  const activePreviewCourse =
+    authReady && !isAuthenticated && previewCourseId
+      ? getCourseById(previewCourseId)
       : undefined;
 
   if (activePlayerCourse) {
@@ -377,6 +476,38 @@ export function ApexAcademyApp() {
     );
   }
 
+  if (activePreviewCourse && previewEnrollment) {
+    return (
+      <CoursePlayer
+        course={activePreviewCourse}
+        enrollment={previewEnrollment}
+        learnerName="Guest Preview"
+        studyStreak={state.studyStreak}
+        qaPosts={state.qaPosts}
+        previewMode={true}
+        onSignUpToSave={() => {
+          router.push(`/signup?enroll=${encodeURIComponent(activePreviewCourse.id)}`);
+        }}
+        onExit={() => {
+          setPreviewCourseId(null);
+          setPreviewEnrollment(null);
+        }}
+        onUpdateModuleProgress={handleUpdatePreviewProgress}
+        onRecordStudyActivity={() => {}}
+        onAddQaPost={() => {
+          router.push(`/signup?enroll=${encodeURIComponent(activePreviewCourse.id)}`);
+        }}
+        onUpvoteQaPost={() => {}}
+        onIssueCertificate={() => {
+          router.push(`/signup?enroll=${encodeURIComponent(activePreviewCourse.id)}`);
+        }}
+        onViewCertificate={() => {
+          router.push(`/signup?enroll=${encodeURIComponent(activePreviewCourse.id)}`);
+        }}
+      />
+    );
+  }
+
   const hasOpenSheet = Boolean(detailCourse) || accountOpen;
 
   return (
@@ -404,15 +535,22 @@ export function ApexAcademyApp() {
             <>
               <HeroShowcase
                 onExploreCatalog={() => handleNavigate('home', 'catalog')}
-                onLaunchDemoCourse={() => handleEnrollAndOpen(COURSES[0])}
+                onLaunchDemoCourse={() => handlePreviewLessonOne(COURSES[0])}
+              />
+              <TrustAndRoleMatcher
+                onPreviewCourse={handlePreviewLessonOne}
+                onSelectCourse={(course) => setDetailCourse(course)}
               />
               <ScaffoldingSection />
               <CourseCatalog
                 enrollments={state.enrollments}
                 certificates={state.certificates}
+                isAuthenticated={isAuthenticated}
                 onSelectCourse={(course) => setDetailCourse(course)}
                 onResumeCourse={(course) => handleEnrollAndOpen(course)}
+                onPreviewCourse={handlePreviewLessonOne}
               />
+              <LearnerOutcomesSection onPreviewCourse={handlePreviewLessonOne} />
             </>
           )}
 
@@ -443,6 +581,7 @@ export function ApexAcademyApp() {
             isAuthenticated={isAuthenticated}
             onClose={() => setDetailCourse(null)}
             onEnrollAndOpen={handleEnrollAndOpen}
+            onPreviewCourse={handlePreviewLessonOne}
           />
         )}
       </AnimatePresence>

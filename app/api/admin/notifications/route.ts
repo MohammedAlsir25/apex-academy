@@ -1,6 +1,9 @@
-import { NextResponse, type NextRequest } from 'next/server';
+import { type NextRequest } from 'next/server';
 import { verifyAdminRequest } from '@/lib/admin-auth';
-import { createServerSupabaseClient } from '@/lib/supabase/server';
+import {
+  createServerSupabaseClient,
+  createServiceRoleSupabaseClient,
+} from '@/lib/supabase/server';
 import {
   dispatchTransactionalEmail,
   getEmailProviderConfigStatus,
@@ -18,6 +21,9 @@ import {
   recordAuditEntryInMemory,
   type EmailAuditEntry,
 } from '@/lib/notification-log';
+import { guardApiRoute, jsonWithCors } from '@/lib/server/api-guard';
+import { createSafeErrorResponse } from '@/lib/server/error-tracker';
+import { recordSpendAndCheckBudget } from '@/lib/server/spend-guard';
 
 function buildSamplePreviews(appUrl: string) {
   return {
@@ -47,9 +53,9 @@ function buildSamplePreviews(appUrl: string) {
 async function fetchCombinedLogs(): Promise<EmailAuditEntry[]> {
   const memoryLogs = listAuditEntriesFromMemory();
   try {
-    const supabase = await createServerSupabaseClient();
-    if (!supabase) return memoryLogs;
-    const { data } = await supabase
+    const client = createServiceRoleSupabaseClient() ?? (await createServerSupabaseClient());
+    if (!client) return memoryLogs;
+    const { data } = await client
       .from('email_notifications_log')
       .select('*')
       .order('created_at', { ascending: false })
@@ -85,45 +91,52 @@ async function fetchCombinedLogs(): Promise<EmailAuditEntry[]> {
 export async function GET(request: NextRequest) {
   const auth = await verifyAdminRequest(request);
   if (!auth.authorized) {
-    return NextResponse.json(
-      { error: 'Admin authentication required.' },
-      { status: 401, headers: { 'Cache-Control': 'no-store' } }
-    );
+    return jsonWithCors(request, { error: 'Admin authentication required.' }, { status: 401 });
   }
+
+  const { blockedResponse } = await guardApiRoute(request, {
+    scope: 'admin_notifications_read',
+    limit: 60,
+    windowMs: 60_000,
+    userId: auth.email,
+  });
+  if (blockedResponse) return blockedResponse;
 
   const appUrl = process.env.APP_URL?.trim() || request.nextUrl.origin;
   const providerStatus = getEmailProviderConfigStatus();
   const previews = buildSamplePreviews(appUrl);
   const logs = await fetchCombinedLogs();
 
-  return NextResponse.json(
-    {
-      providerStatus,
-      previews,
-      logs,
-    },
-    { status: 200, headers: { 'Cache-Control': 'no-store' } }
-  );
+  return jsonWithCors(request, {
+    providerStatus,
+    previews,
+    logs,
+  });
 }
 
 export async function POST(request: NextRequest) {
   const auth = await verifyAdminRequest(request);
   if (!auth.authorized) {
-    return NextResponse.json(
-      { error: 'Admin authentication required.' },
-      { status: 401, headers: { 'Cache-Control': 'no-store' } }
-    );
+    return jsonWithCors(request, { error: 'Admin authentication required.' }, { status: 401 });
   }
+
+  const { blockedResponse } = await guardApiRoute(request, {
+    scope: 'admin_notifications_send',
+    limit: 20,
+    windowMs: 60_000,
+    userId: auth.email,
+  });
+  if (blockedResponse) return blockedResponse;
 
   let body: unknown;
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ error: 'Invalid JSON request body.' }, { status: 400 });
+    return jsonWithCors(request, { error: 'Invalid JSON request body.' }, { status: 400 });
   }
 
   if (!body || typeof body !== 'object') {
-    return NextResponse.json({ error: 'Invalid request payload.' }, { status: 400 });
+    return jsonWithCors(request, { error: 'Invalid request payload.' }, { status: 400 });
   }
 
   const payload = body as Record<string, unknown>;
@@ -147,43 +160,80 @@ export async function POST(request: NextRequest) {
         : auth.email;
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipientRaw) || recipientRaw.length > 160) {
-      return NextResponse.json({ error: 'Enter a valid recipient email address.' }, { status: 400 });
+      return jsonWithCors(
+        request,
+        { error: 'Enter a valid recipient email address.' },
+        { status: 400 }
+      );
     }
 
-    const template = previews[templateKey];
-    const outcome = await dispatchTransactionalEmail(
-      {
-        to: recipientRaw,
+    try {
+      const spendCheck = await recordSpendAndCheckBudget('email_sends', 1);
+      if (!spendCheck.allowed) {
+        return jsonWithCors(
+          request,
+          {
+            error: `Daily email spend cap reached (${spendCheck.observed}/${spendCheck.cap}). Adjust cap in Health & Spend before sending.`,
+          },
+          { status: 429 }
+        );
+      }
+
+      const template = previews[templateKey];
+      const outcome = await dispatchTransactionalEmail(
+        {
+          to: recipientRaw,
+          subject: `[Test] ${template.subject}`,
+          html: template.html,
+          text: template.text,
+          tag: `admin_test_${templateKey}`,
+        },
+        providerChoice
+      );
+
+      const entry = recordAuditEntryInMemory({
+        userId: null,
+        eventType: templateKey,
+        courseId: templateKey === 'course_completion' ? 'python-programming-mastery' : null,
+        recipientMasked: maskEmailAddress(recipientRaw),
+        provider: outcome.provider,
+        status: outcome.status,
         subject: `[Test] ${template.subject}`,
-        html: template.html,
-        text: template.text,
-        tag: `admin_test_${templateKey}`,
-      },
-      providerChoice
-    );
+        externalMessageId: outcome.externalMessageId,
+        errorDetail: outcome.errorDetail,
+        idempotencyKey: null,
+      });
 
-    const entry = recordAuditEntryInMemory({
-      userId: null,
-      eventType: templateKey,
-      courseId: templateKey === 'course_completion' ? 'python-programming-mastery' : null,
-      recipientMasked: maskEmailAddress(recipientRaw),
-      provider: outcome.provider,
-      status: outcome.status,
-      subject: `[Test] ${template.subject}`,
-      externalMessageId: outcome.externalMessageId,
-      errorDetail: outcome.errorDetail,
-      idempotencyKey: null,
-    });
+      const serviceClient = createServiceRoleSupabaseClient();
+      if (serviceClient) {
+        await serviceClient.from('email_notifications_log').insert({
+          user_id: null,
+          event_type: templateKey,
+          course_id: entry.courseId,
+          recipient_masked: entry.recipientMasked,
+          provider: entry.provider,
+          status: entry.status,
+          subject: entry.subject,
+          external_message_id: entry.externalMessageId,
+          error_detail: entry.errorDetail,
+          idempotency_key: null,
+        });
+      }
 
-    return NextResponse.json(
-      {
+      return jsonWithCors(request, {
         entry,
         outcome,
         logs: await fetchCombinedLogs(),
-      },
-      { status: 200, headers: { 'Cache-Control': 'no-store' } }
-    );
+      });
+    } catch (err) {
+      return createSafeErrorResponse({
+        route: '/api/admin/notifications',
+        error: err,
+        publicMessage: 'Failed to dispatch test notification.',
+        actorHint: auth.email,
+      });
+    }
   }
 
-  return NextResponse.json({ error: 'Unsupported admin email action.' }, { status: 400 });
+  return jsonWithCors(request, { error: 'Unsupported admin email action.' }, { status: 400 });
 }

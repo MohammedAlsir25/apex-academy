@@ -22,6 +22,9 @@ import type { EmailEventType, RenderedEmailTemplate } from '@/lib/email-template
 import type { EmailAuditEntry } from '@/lib/notification-log';
 import type { CertificateRecord } from '@/lib/storage';
 import { ApexLogo } from './ApexLogo';
+import { AdminOperationsPanel } from './AdminOperationsPanel';
+
+type AdminConsoleTab = 'overview' | 'email' | 'operations';
 
 interface AdminStatusPayload {
   authenticated: boolean;
@@ -77,6 +80,7 @@ export function AdminDashboard() {
   const [overview, setOverview] = useState<AdminOverviewPayload | null>(null);
   const [emailStudio, setEmailStudio] = useState<AdminNotificationsPayload | null>(null);
   const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState<AdminConsoleTab>('overview');
 
   // Login / Claim form state
   const [email, setEmail] = useState('admin@apex.com');
@@ -481,6 +485,39 @@ export function AdminDashboard() {
               </span>
             </div>
 
+            {/* 3-Tab Console Navigation */}
+            <div
+              className="inline-flex flex-wrap items-center gap-1.5 p-1.5 rounded-xl bg-[#00153D] border border-white/15"
+              role="tablist"
+              aria-label="Admin Console Sections"
+            >
+              {(
+                [
+                  { id: 'overview', label: 'Overview & Catalog' },
+                  { id: 'email', label: 'Email Studio & Logs' },
+                  { id: 'operations', label: 'Health, Spend, Jobs & Backups' },
+                ] as const
+              ).map((tab) => {
+                const selected = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={selected}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`tactile-press px-4 py-2 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer ${
+                      selected
+                        ? 'bg-[#F2A900] text-[#00205B]'
+                        : 'text-white/80 hover:text-white'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+
             {infoMsg && (
               <div className="rounded-2xl bg-[#003087] border border-[#F2A900]/40 p-4 text-xs text-white flex items-center gap-2.5">
                 <CheckCircle2 className="w-4 h-4 text-[#F2A900] shrink-0" />
@@ -488,8 +525,12 @@ export function AdminDashboard() {
               </div>
             )}
 
+            {activeTab === 'operations' && (
+              <AdminOperationsPanel bearerToken={bearerToken} />
+            )}
+
             {/* KPI Strip */}
-            {overview && (
+            {activeTab === 'overview' && overview && (
               <div className="grid sm:grid-cols-3 gap-5">
                 <div className="rounded-2xl bg-[#00153D] border border-white/15 p-6">
                   <div className="flex items-center gap-2 text-xs text-white/70">
@@ -526,7 +567,7 @@ export function AdminDashboard() {
             )}
 
             {/* Email Notifications Studio & Audit Logs */}
-            {emailStudio && (
+            {activeTab === 'email' && emailStudio && (
               <section className="rounded-3xl bg-white text-[#00205B] overflow-hidden shadow-2xl">
                 <div className="bg-[#00153D] text-white px-6 py-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                   <div>
@@ -755,7 +796,7 @@ export function AdminDashboard() {
             )}
 
             {/* Curriculum Catalog Table */}
-            {overview && (
+            {activeTab === 'overview' && overview && (
               <div className="rounded-3xl bg-white text-[#00205B] overflow-hidden shadow-xl">
                 <div className="px-6 py-5 border-b border-slate-200 flex items-center justify-between">
                   <h2 className="text-lg font-extrabold">Curriculum Registry</h2>
@@ -793,6 +834,7 @@ export function AdminDashboard() {
             )}
 
             {/* Credential Verification Audit + Supabase Edge Function Guide */}
+            {activeTab === 'overview' && (
             <div className="grid lg:grid-cols-2 gap-6">
               <div className="rounded-3xl bg-[#00153D] border border-white/15 p-6 space-y-4">
                 <h2 className="text-base font-extrabold text-white">
@@ -856,6 +898,7 @@ export function AdminDashboard() {
                 </pre>
               </div>
             </div>
+            )}
           </div>
         )}
       </main>

@@ -1,8 +1,10 @@
 import { createServerClient } from '@supabase/ssr';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
+const supabaseServiceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
 
 export const isServerSupabaseConfigured = Boolean(
   supabaseUrl &&
@@ -10,6 +12,14 @@ export const isServerSupabaseConfigured = Boolean(
     supabaseUrl.startsWith('http') &&
     supabaseAnonKey.length > 10
 );
+
+export const isServiceRoleConfigured = Boolean(
+  isServerSupabaseConfigured &&
+    supabaseServiceRoleKey &&
+    supabaseServiceRoleKey.length > 20
+);
+
+let cachedServiceClient: SupabaseClient | null = null;
 
 export async function createServerSupabaseClient() {
   if (!isServerSupabaseConfigured || !supabaseUrl || !supabaseAnonKey) {
@@ -34,4 +44,24 @@ export async function createServerSupabaseClient() {
       },
     },
   });
+}
+
+/**
+ * Server-only privileged Supabase client using SUPABASE_SERVICE_ROLE_KEY.
+ * Must NEVER be exposed to browser code or imported into client components.
+ */
+export function createServiceRoleSupabaseClient(): SupabaseClient | null {
+  if (!isServiceRoleConfigured || !supabaseUrl || !supabaseServiceRoleKey) {
+    return null;
+  }
+  if (!cachedServiceClient) {
+    cachedServiceClient = createClient(supabaseUrl, supabaseServiceRoleKey, {
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false,
+        detectSessionInUrl: false,
+      },
+    });
+  }
+  return cachedServiceClient;
 }

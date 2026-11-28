@@ -1,6 +1,9 @@
 import { createHash, createHmac, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 import type { NextRequest } from 'next/server';
-import { createServerSupabaseClient } from '@/lib/supabase/server';
+import {
+  createServerSupabaseClient,
+  createServiceRoleSupabaseClient,
+} from '@/lib/supabase/server';
 import { validatePasswordStrength } from '@/lib/security';
 
 interface ClaimedAdminRecord {
@@ -37,11 +40,42 @@ function getEnvAdminConfig(): { configured: boolean; email: string; password: st
   };
 }
 
-export function getAdminSetupStatus(): {
+async function getClaimedAdminRecord(): Promise<ClaimedAdminRecord | null> {
+  if (globalThis.__apexAdminClaimed) {
+    return globalThis.__apexAdminClaimed;
+  }
+
+  const serviceClient = createServiceRoleSupabaseClient();
+  if (!serviceClient) return null;
+
+  try {
+    const { data } = await serviceClient
+      .from('admin_credentials')
+      .select('email, salt, password_hash, claimed_at')
+      .eq('id', 'primary')
+      .maybeSingle();
+
+    if (data) {
+      const record: ClaimedAdminRecord = {
+        email: String(data.email),
+        salt: String(data.salt),
+        hash: String(data.password_hash),
+        claimedAt: String(data.claimed_at),
+      };
+      globalThis.__apexAdminClaimed = record;
+      return record;
+    }
+  } catch {
+    // Table may not exist before migration 0002 is applied
+  }
+  return null;
+}
+
+export async function getAdminSetupStatus(): Promise<{
   needsSetup: boolean;
   configuredViaEnv: boolean;
   claimedEmailHint: string | null;
-} {
+}> {
   const envCfg = getEnvAdminConfig();
   if (envCfg.configured) {
     return {
@@ -50,7 +84,7 @@ export function getAdminSetupStatus(): {
       claimedEmailHint: envCfg.email,
     };
   }
-  const claimed = globalThis.__apexAdminClaimed ?? null;
+  const claimed = await getClaimedAdminRecord();
   if (claimed) {
     return {
       needsSetup: false,
@@ -120,11 +154,11 @@ export function verifySignedAdminToken(token: string): { valid: boolean; email?:
   }
 }
 
-export function claimFirstRunAdmin(
+export async function claimFirstRunAdmin(
   emailInput: string,
   passwordInput: string
-): { ok: true; token: string; email: string } | { ok: false; error: string; status: number } {
-  const status = getAdminSetupStatus();
+): Promise<{ ok: true; token: string; email: string } | { ok: false; error: string; status: number }> {
+  const status = await getAdminSetupStatus();
   if (!status.needsSetup) {
     return {
       ok: false,
@@ -150,12 +184,37 @@ export function claimFirstRunAdmin(
 
   const salt = randomBytes(16).toString('hex');
   const hash = scryptSync(passwordInput, salt, 64).toString('hex');
+  const claimedAt = new Date().toISOString();
+
+  // Atomically persist to PostgreSQL if service role is configured (prevents concurrent claim race)
+  const serviceClient = createServiceRoleSupabaseClient();
+  if (serviceClient) {
+    try {
+      const { error } = await serviceClient.from('admin_credentials').insert({
+        id: 'primary',
+        email: normalizedEmail,
+        salt,
+        password_hash: hash,
+        claimed_at: claimedAt,
+      });
+
+      if (error?.code === '23505') {
+        return {
+          ok: false,
+          error: 'An admin credential was already claimed. Sign in instead.',
+          status: 409,
+        };
+      }
+    } catch {
+      // Fallback to process memory if migration 0002 has not run yet
+    }
+  }
 
   globalThis.__apexAdminClaimed = {
     email: normalizedEmail,
     salt,
     hash,
-    claimedAt: new Date().toISOString(),
+    claimedAt,
   };
 
   return {
@@ -165,10 +224,10 @@ export function claimFirstRunAdmin(
   };
 }
 
-export function authenticateAdminPassword(
+export async function authenticateAdminPassword(
   emailInput: string,
   passwordInput: string
-): { ok: true; token: string; email: string } | { ok: false; error: string; status: number } {
+): Promise<{ ok: true; token: string; email: string } | { ok: false; error: string; status: number }> {
   const normalizedEmail = emailInput.trim().toLowerCase();
   const envCfg = getEnvAdminConfig();
 
@@ -186,7 +245,7 @@ export function authenticateAdminPassword(
     };
   }
 
-  const claimed = globalThis.__apexAdminClaimed ?? null;
+  const claimed = await getClaimedAdminRecord();
   if (!claimed) {
     return {
       ok: false,

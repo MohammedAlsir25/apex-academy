@@ -74,6 +74,8 @@ interface CoursePlayerProps {
   learnerName: string;
   studyStreak: StudyStreak;
   qaPosts: Record<string, QaEntry[]>;
+  previewMode?: boolean;
+  onSignUpToSave?: () => void;
   onExit: () => void;
   onUpdateModuleProgress: (
     courseId: string,
@@ -155,6 +157,8 @@ interface ModuleWorkspaceProps {
   learnerName: string;
   moduleQaPosts: QaEntry[];
   nextUnlocked: boolean;
+  previewMode?: boolean;
+  onSignUpToSave?: () => void;
   onPrevious: () => void;
   onNext: () => void;
   onUpdateModuleProgress: CoursePlayerProps['onUpdateModuleProgress'];
@@ -175,6 +179,8 @@ function ModuleWorkspace({
   learnerName,
   moduleQaPosts,
   nextUnlocked,
+  previewMode = false,
+  onSignUpToSave,
   onPrevious,
   onNext,
   onUpdateModuleProgress,
@@ -1295,11 +1301,20 @@ function ModuleWorkspace({
             </button>
 
             {activeIndex < course.modules.length - 1 &&
-              (savedModule?.completed && !savedModule?.quizPassed ? (
+              (previewMode ? (
+                <button
+                  type="button"
+                  onClick={onSignUpToSave}
+                  className="tactile-press inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#F2A900] hover:bg-[#FFE264] text-[#00205B] text-xs font-bold cursor-pointer whitespace-nowrap"
+                >
+                  <span>Save &amp; Unlock Lesson 02</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              ) : savedModule?.completed && !savedModule?.quizPassed ? (
                 <button
                   type="button"
                   onClick={() => setStudyTab('quiz')}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#F2A900] text-[#00205B] text-xs font-bold cursor-pointer whitespace-nowrap"
+                  className="tactile-press inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#F2A900] text-[#00205B] text-xs font-bold cursor-pointer whitespace-nowrap"
                 >
                   <HelpCircle className="w-3.5 h-3.5" />
                   <span>Pass Concept Quiz to Unlock</span>
@@ -1310,7 +1325,7 @@ function ModuleWorkspace({
                   disabled={!nextUnlocked}
                   onClick={onNext}
                   title="Next Lesson (Right Arrow)"
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#00205B] text-white text-xs font-bold disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed whitespace-nowrap"
+                  className="tactile-press inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#00205B] text-white text-xs font-bold disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed whitespace-nowrap"
                 >
                   <span>Next Lesson</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -2101,6 +2116,8 @@ export function CoursePlayer({
   learnerName,
   studyStreak,
   qaPosts,
+  previewMode = false,
+  onSignUpToSave,
   onExit,
   onUpdateModuleProgress,
   onRecordStudyActivity,
@@ -2227,6 +2244,7 @@ export function CoursePlayer({
   const progressPct = Math.round((completedCount / course.modules.length) * 100);
 
   const isModuleUnlocked = (idx: number): boolean => {
+    if (previewMode) return idx === 0;
     if (idx === 0) return true;
     const prevMod = course.modules[idx - 1];
     const prevRecord = enrollment.modules[prevMod.id];
@@ -2306,9 +2324,21 @@ export function CoursePlayer({
                 </button>
               </div>
 
-              {(achievement.isCapstone || achievement.nextIndex !== undefined) && (
+              {(achievement.isCapstone || achievement.nextIndex !== undefined || previewMode) && (
                 <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-end gap-2.5">
-                  {achievement.isCapstone ? (
+                  {previewMode ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAchievement(null);
+                        onSignUpToSave?.();
+                      }}
+                      className="tactile-press inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F2A900] hover:bg-[#FFE264] text-[#00205B] text-xs font-bold cursor-pointer"
+                    >
+                      <span>Save Progress &amp; Unlock Lesson 02</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  ) : achievement.isCapstone ? (
                     <button
                       type="button"
                       onClick={() => {
@@ -2389,18 +2419,50 @@ export function CoursePlayer({
             </span>
           </div>
 
-          {certificate && (
+          {previewMode && onSignUpToSave ? (
             <button
               type="button"
-              onClick={onViewCertificate}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F2A900] hover:bg-[#FFE264] text-[#00205B] text-xs font-bold transition-colors cursor-pointer"
+              onClick={onSignUpToSave}
+              className="tactile-press inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F2A900] hover:bg-[#FFE264] text-[#00205B] text-xs font-bold cursor-pointer"
             >
-              <Award className="w-3.5 h-3.5" />
-              <span>View Certificate</span>
+              <span>Create Free Account to Save</span>
+              <ArrowRight className="w-3.5 h-3.5" />
             </button>
+          ) : (
+            certificate && (
+              <button
+                type="button"
+                onClick={onViewCertificate}
+                className="tactile-press inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F2A900] hover:bg-[#FFE264] text-[#00205B] text-xs font-bold transition-colors cursor-pointer"
+              >
+                <Award className="w-3.5 h-3.5" />
+                <span>View Certificate</span>
+              </button>
+            )
           )}
         </div>
       </div>
+
+      {/* Free Preview Banner */}
+      {previewMode && (
+        <div className="bg-[#003087] border-b border-[#F2A900]/45 px-4 sm:px-6 py-2.5">
+          <div className="max-w-[1520px] mx-auto flex flex-wrap items-center justify-between gap-3 text-xs">
+            <p className="text-white/95 font-medium">
+              <strong className="text-[#FFE264]">Free Lesson 01 Preview:</strong>{' '}
+              Run the live sandbox, test your code, and pass the quiz freely. Sign up free to unlock Lessons 02–12 and save progress.
+            </p>
+            {onSignUpToSave && (
+              <button
+                type="button"
+                onClick={onSignUpToSave}
+                className="tactile-press font-bold text-[#FFE264] hover:underline whitespace-nowrap cursor-pointer"
+              >
+                Unlock All 12 Lessons →
+              </button>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Main Split Workspace */}
       <div className="flex-1 max-w-[1520px] w-full mx-auto grid lg:grid-cols-12 gap-0">
@@ -2426,16 +2488,22 @@ export function CoursePlayer({
                 )}
                 <button
                   type="button"
-                  disabled={!unlocked}
                   onClick={() => {
-                    if (unlocked) setActiveIndex(idx);
+                    if (unlocked) {
+                      setActiveIndex(idx);
+                    } else if (previewMode && onSignUpToSave) {
+                      onSignUpToSave();
+                    }
                   }}
+                  aria-disabled={!unlocked && !previewMode}
                   className={`tactile-press w-full text-left p-2.5 rounded-xl border flex items-start gap-2.5 ${
                     active
                       ? 'bg-[#003087] border-[#F2A900] text-white'
                       : unlocked
                         ? 'bg-[#00153D]/70 border-white/10 text-white/85 hover:border-white/25 cursor-pointer'
-                        : 'bg-[#00153D]/40 border-white/5 text-white/40 cursor-not-allowed'
+                        : previewMode
+                          ? 'bg-[#00153D]/55 border-white/10 text-white/60 hover:border-[#F2A900]/40 cursor-pointer'
+                          : 'bg-[#00153D]/40 border-white/5 text-white/40 cursor-not-allowed'
                   }`}
                 >
                   <span className="mt-0.5 shrink-0">
@@ -2465,10 +2533,12 @@ export function CoursePlayer({
                       {mod.title}
                     </p>
                     {!unlocked && (
-                      <p className="mt-0.5 text-[10px] text-white/45">
-                        {idx > 0 && enrollment.modules[course.modules[idx - 1].id]?.completed
-                          ? `Pass Lesson ${course.modules[idx - 1]?.number} Quiz to unlock`
-                          : `Complete Lesson ${course.modules[idx - 1]?.number} to unlock`}
+                      <p className="mt-0.5 text-[10px] text-white/55">
+                        {previewMode
+                          ? 'Create free account to unlock'
+                          : idx > 0 && enrollment.modules[course.modules[idx - 1].id]?.completed
+                            ? `Pass Lesson ${course.modules[idx - 1]?.number} Quiz to unlock`
+                            : `Complete Lesson ${course.modules[idx - 1]?.number} to unlock`}
                       </p>
                     )}
                   </div>
@@ -2491,6 +2561,8 @@ export function CoursePlayer({
             activeIndex < course.modules.length - 1 &&
             isModuleUnlocked(activeIndex + 1)
           }
+          previewMode={previewMode}
+          onSignUpToSave={onSignUpToSave}
           onPrevious={() => setActiveIndex((i) => Math.max(0, i - 1))}
           onNext={() => setActiveIndex((i) => Math.min(course.modules.length - 1, i + 1))}
           onUpdateModuleProgress={onUpdateModuleProgress}

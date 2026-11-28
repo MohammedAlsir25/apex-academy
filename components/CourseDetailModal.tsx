@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowRight,
@@ -11,11 +12,13 @@ import {
   Clock,
   Code2,
   ClipboardCheck,
+  Play,
   ShieldAlert,
   Star,
   X,
 } from 'lucide-react';
 import type { Course, ScaffoldingMode } from '@/lib/curriculum';
+import { COURSE_CAREER_OUTCOMES } from '@/lib/career-outcomes';
 import { getCourseThumbnail } from '@/lib/course-assets';
 import type { EnrollmentRecord } from '@/lib/storage';
 import { FluidSheet, SPRING_SNAPPY } from './FluidPrimitives';
@@ -26,6 +29,7 @@ interface CourseDetailModalProps {
   isAuthenticated: boolean;
   onClose: () => void;
   onEnrollAndOpen: (course: Course) => void;
+  onPreviewCourse: (course: Course) => void;
 }
 
 const MODE_META: Record<ScaffoldingMode, { label: string; icon: React.ReactNode }> = {
@@ -40,9 +44,11 @@ export function CourseDetailModal({
   isAuthenticated,
   onClose,
   onEnrollAndOpen,
+  onPreviewCourse,
 }: CourseDetailModalProps) {
   const [expandedModuleId, setExpandedModuleId] = useState<string>(course.modules[0]?.id ?? '');
   const thumb = getCourseThumbnail(course);
+  const outcome = COURSE_CAREER_OUTCOMES[course.id];
 
   const completedCount = enrollment
     ? Object.values(enrollment.modules).filter((m) => m.completed).length
@@ -79,7 +85,7 @@ export function CourseDetailModal({
               {course.subtitle}
             </p>
 
-            <div className="mt-4 flex flex-wrap items-center gap-5 text-xs text-white/80">
+            <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-white/80">
               <div className="flex items-center gap-1.5 tabular-nums">
                 <Star className="w-4 h-4 fill-[#F2A900] text-[#F2A900]" />
                 <span className="font-bold text-white">{course.rating.toFixed(1)}</span>
@@ -88,6 +94,18 @@ export function CourseDetailModal({
               <span>
                 Instructor: <strong className="text-white">{course.instructor.name}</strong> ({course.instructor.role}, {course.instructor.organization})
               </span>
+              {outcome && (
+                <span className="text-[#FFE264] font-semibold tabular-nums">
+                  {outcome.roleTitle} · {outcome.salaryBand}
+                </span>
+              )}
+              <Link
+                href={`/courses/${course.slug}`}
+                onClick={onClose}
+                className="font-semibold text-white underline underline-offset-2 hover:text-[#FFE264]"
+              >
+                Full Course Page
+              </Link>
             </div>
           </div>
 
@@ -280,7 +298,7 @@ export function CourseDetailModal({
             </span>
           ) : !isAuthenticated ? (
             <span>
-              Free Apex Academy account required to enroll &amp; sync your capstone progress
+              Try Lesson 01 live with zero sign-up. Free account saves Lessons 02–12 &amp; certificates.
             </span>
           ) : (
             <span>
@@ -289,20 +307,38 @@ export function CourseDetailModal({
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={() => onEnrollAndOpen(course)}
-          className="tactile-press w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#F2A900] hover:bg-[#FFE264] text-[#00205B] font-bold text-sm whitespace-nowrap shrink-0 cursor-pointer shadow-[0_8px_22px_rgba(242,169,0,0.25)]"
-        >
-          <span>
-            {enrollment
-              ? 'Open Course Workspace'
-              : isAuthenticated
-                ? 'Enroll & Launch Workspace'
-                : 'Sign In to Enroll'}
-          </span>
-          <ArrowRight className="w-4 h-4" />
-        </button>
+        <div className="w-full sm:w-auto flex flex-col sm:flex-row items-center gap-2.5 shrink-0">
+          {!enrollment && !isAuthenticated ? (
+            <>
+              <Link
+                href={`/signin?enroll=${encodeURIComponent(course.id)}`}
+                onClick={onClose}
+                className="tactile-press w-full sm:w-auto inline-flex items-center justify-center px-4 py-3 rounded-full border border-[#00205B]/20 text-[#00205B] hover:bg-[#00205B]/5 font-bold text-xs whitespace-nowrap"
+              >
+                Sign In to Sync All 12
+              </Link>
+              <button
+                type="button"
+                onClick={() => onPreviewCourse(course)}
+                className="tactile-press w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#F2A900] hover:bg-[#FFE264] text-[#00205B] font-bold text-sm whitespace-nowrap shrink-0 cursor-pointer shadow-[0_8px_22px_rgba(242,169,0,0.25)]"
+              >
+                <Play className="w-4 h-4 fill-current" />
+                <span>Try Lesson 1 Free</span>
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              onClick={() => onEnrollAndOpen(course)}
+              className="tactile-press w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#F2A900] hover:bg-[#FFE264] text-[#00205B] font-bold text-sm whitespace-nowrap shrink-0 cursor-pointer shadow-[0_8px_22px_rgba(242,169,0,0.25)]"
+            >
+              <span>
+                {enrollment ? 'Open Course Workspace' : 'Enroll & Launch Workspace'}
+              </span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          )}
+        </div>
       </div>
     </FluidSheet>
   );

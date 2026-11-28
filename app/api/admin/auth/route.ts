@@ -1,43 +1,58 @@
-import { NextResponse, type NextRequest } from 'next/server';
+import { type NextRequest } from 'next/server';
 import {
   authenticateAdminPassword,
   claimFirstRunAdmin,
   getAdminSetupStatus,
   verifyAdminRequest,
 } from '@/lib/admin-auth';
+import { guardApiRoute, jsonWithCors } from '@/lib/server/api-guard';
+import { createSafeErrorResponse } from '@/lib/server/error-tracker';
 
 export async function GET(request: NextRequest) {
-  const setup = getAdminSetupStatus();
-  const verified = await verifyAdminRequest(request);
+  const { blockedResponse } = await guardApiRoute(request, {
+    scope: 'admin_auth_status',
+    limit: 60,
+    windowMs: 60_000,
+  });
+  if (blockedResponse) return blockedResponse;
 
-  return NextResponse.json(
-    {
+  try {
+    const setup = await getAdminSetupStatus();
+    const verified = await verifyAdminRequest(request);
+
+    return jsonWithCors(request, {
       authenticated: verified.authorized,
       email: verified.authorized ? verified.email : null,
       method: verified.authorized ? verified.method : null,
       needsSetup: setup.needsSetup,
       configuredViaEnv: setup.configuredViaEnv,
-    },
-    { status: 200, headers: { 'Cache-Control': 'no-store' } }
-  );
+    });
+  } catch (err) {
+    return createSafeErrorResponse({
+      route: '/api/admin/auth',
+      error: err,
+      publicMessage: 'Could not verify admin session status.',
+    });
+  }
 }
 
 export async function POST(request: NextRequest) {
+  const { blockedResponse } = await guardApiRoute(request, {
+    scope: 'admin_auth_attempt',
+    limit: 10,
+    windowMs: 5 * 60_000,
+  });
+  if (blockedResponse) return blockedResponse;
+
   let body: unknown;
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json(
-      { error: 'Invalid JSON request body.' },
-      { status: 400, headers: { 'Cache-Control': 'no-store' } }
-    );
+    return jsonWithCors(request, { error: 'Invalid JSON request body.' }, { status: 400 });
   }
 
   if (!body || typeof body !== 'object') {
-    return NextResponse.json(
-      { error: 'Invalid request payload.' },
-      { status: 400, headers: { 'Cache-Control': 'no-store' } }
-    );
+    return jsonWithCors(request, { error: 'Invalid request payload.' }, { status: 400 });
   }
 
   const { action, email, password } = body as {
@@ -47,42 +62,36 @@ export async function POST(request: NextRequest) {
   };
 
   if (typeof email !== 'string' || typeof password !== 'string') {
-    return NextResponse.json(
-      { error: 'Email and password are required.' },
-      { status: 400, headers: { 'Cache-Control': 'no-store' } }
-    );
+    return jsonWithCors(request, { error: 'Email and password are required.' }, { status: 400 });
   }
 
-  if (action === 'claim') {
-    const result = claimFirstRunAdmin(email, password);
-    if (!result.ok) {
-      return NextResponse.json(
-        { error: result.error },
-        { status: result.status, headers: { 'Cache-Control': 'no-store' } }
+  try {
+    if (action === 'claim') {
+      const result = await claimFirstRunAdmin(email, password);
+      if (!result.ok) {
+        return jsonWithCors(request, { error: result.error }, { status: result.status });
+      }
+      return jsonWithCors(
+        request,
+        { token: result.token, email: result.email },
+        { status: 201 }
       );
     }
-    return NextResponse.json(
-      { token: result.token, email: result.email },
-      { status: 201, headers: { 'Cache-Control': 'no-store' } }
-    );
-  }
 
-  if (action === 'login') {
-    const result = authenticateAdminPassword(email, password);
-    if (!result.ok) {
-      return NextResponse.json(
-        { error: result.error },
-        { status: result.status, headers: { 'Cache-Control': 'no-store' } }
-      );
+    if (action === 'login') {
+      const result = await authenticateAdminPassword(email, password);
+      if (!result.ok) {
+        return jsonWithCors(request, { error: result.error }, { status: result.status });
+      }
+      return jsonWithCors(request, { token: result.token, email: result.email });
     }
-    return NextResponse.json(
-      { token: result.token, email: result.email },
-      { status: 200, headers: { 'Cache-Control': 'no-store' } }
-    );
-  }
 
-  return NextResponse.json(
-    { error: 'Unsupported admin auth action.' },
-    { status: 400, headers: { 'Cache-Control': 'no-store' } }
-  );
+    return jsonWithCors(request, { error: 'Unsupported admin auth action.' }, { status: 400 });
+  } catch (err) {
+    return createSafeErrorResponse({
+      route: '/api/admin/auth',
+      error: err,
+      publicMessage: 'Admin authentication service failed.',
+    });
+  }
 }

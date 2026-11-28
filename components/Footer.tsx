@@ -16,8 +16,9 @@ export function Footer({ onNavigate }: FooterProps) {
         <div>
           <ApexLogo variant="dark" size="sm" />
           <p className="mt-3 text-xs text-white/75 max-w-sm leading-relaxed">
-            Interactive code sandboxes and 12-lesson capstones across Python,
-            SQL, AI &amp; ML, Data Analytics, IT Support, UI/UX, and Digital Growth.
+            Interactive code sandboxes and 12-lesson capstones across Full-Stack
+            Web, Python, Cybersecurity, SQL, Financial Modeling, AI, Agile PM,
+            UI/UX, and Digital Growth.
           </p>
         </div>
 

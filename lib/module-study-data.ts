@@ -84,6 +84,36 @@ export const COURSE_SKILLS_VERIFIED: Record<string, string[]> = {
     '3-Second Retention Hooks',
     'Crisis SLA & Creator Attribution',
   ],
+  'cybersecurity-analyst-defense': [
+    'CIA Triad & Zero-Trust IAM',
+    'SQL SIEM Brute-Force Detections',
+    'IOC Regex, Firewall & Phishing Checks',
+    'CVSS SLA Triage & Incident Containment',
+  ],
+  'agile-project-management': [
+    'Project Charters & WBS Scoping',
+    'PERT Estimation & Critical Path Slack',
+    'Sprint Velocity & RICE Prioritization',
+    'Risk Reserves, RACI & Retrospectives',
+  ],
+  'fullstack-web-typescript': [
+    'Immutable State & Pagination Envelopes',
+    'REST Payload & SQL Relational Joins',
+    'RBAC Ownership & Rate Limiting',
+    'Idempotent Webhooks & Web Vitals',
+  ],
+  'ai-for-business-leaders': [
+    'Deterministic vs GenAI Opportunity Audits',
+    'Executive Prompting & Guardrails',
+    'AI ROI Payback & RAG Architecture',
+    'PII Governance & Pilot Rollouts',
+  ],
+  'excel-financial-modeling': [
+    'Gross Margin & Tiered Volume Pricing',
+    'SUMIFS Variance & SQL Ledger Pivots',
+    'ARR Compounding, CAC & Cash Runway',
+    'DCF NPV & 3-Scenario Modeling',
+  ],
 };
 
 export function getModuleStudyPack(courseTitle: string, mod: CourseModule): ModuleStudyPack {
