@@ -25,14 +25,29 @@ const ibmMono = IBM_Plex_Mono({
   display: 'swap',
 });
 
+const resolvedBaseUrl =
+  process.env.APP_URL?.trim() ||
+  process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
+  'https://apex-academy.vercel.app';
+
 export const metadata: Metadata = {
+  metadataBase: new URL(resolvedBaseUrl),
   title: 'Apex Academy — Project-Based Capstone Learning',
   description:
     'Master software engineering, AI, data science, cloud security, and product design through Project-Based Incremental Scaffolding and verified capstone portfolios.',
+  icons: {
+    icon: [
+      { url: '/icon.svg', type: 'image/svg+xml' },
+      { url: '/favicon.ico', sizes: '32x32' },
+    ],
+    shortcut: ['/icon.svg'],
+    apple: [{ url: '/apple-icon', sizes: '180x180', type: 'image/png' }],
+  },
   openGraph: {
     title: 'Apex Academy — Project-Based Capstone Learning',
     description:
       'Master software engineering, AI, data science, cloud security, and product design through Project-Based Incremental Scaffolding and verified capstone portfolios.',
+    siteName: 'Apex Academy',
     type: 'website',
   },
   twitter: {
@@ -44,12 +59,26 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const orgJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: 'Apex Academy',
+    url: resolvedBaseUrl,
+    logo: `${resolvedBaseUrl.replace(/\/$/, '')}/brand/apex-academy-badge-midnight.svg`,
+  };
+
   return (
     <html
       lang="en"
       className={`${plusJakarta.variable} ${playfair.variable} ${ibmMono.variable}`}
     >
       <body suppressHydrationWarning className="min-h-screen bg-[#00205B] text-white font-sans antialiased selection:bg-[#F2A900] selection:text-[#00205B]">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(orgJsonLd).replace(/</g, '\\u003c'),
+          }}
+        />
         <FluidMotionProvider>{children}</FluidMotionProvider>
       </body>
     </html>
