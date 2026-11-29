@@ -107,6 +107,12 @@ export function Header({
               />
             )}
           </button>
+          <Link
+            href="/pricing"
+            className="tactile-press relative whitespace-nowrap shrink-0 py-1.5 hover:text-[#FFE264]"
+          >
+            Pricing
+          </Link>
         </nav>
 
         {/* Zone 3: Single Primary Action */}
@@ -183,6 +189,13 @@ export function Header({
               >
                 Certificates
               </button>
+              <Link
+                href="/pricing"
+                onClick={() => setMobileMenuOpen(false)}
+                className="tactile-press text-left py-2.5 px-2 rounded-lg hover:bg-white/10 hover:text-[#FFE264]"
+              >
+                Pricing
+              </Link>
             </div>
             {isAuthenticated ? (
               <button

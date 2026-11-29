@@ -226,6 +226,12 @@ export function PortfolioAndCertificates({
                   className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#00153D] border border-white/20 text-sm text-white placeholder:text-white/45 focus:outline-none focus:border-[#F2A900] transition-colors"
                 />
               </div>
+              <p className="mt-2 text-[11px] text-white/65">
+                Hiring team?{' '}
+                <Link href="/pricing#business" className="font-semibold text-[#FFE264] hover:underline">
+                  Unlock Employer Talent Verification Pass →
+                </Link>
+              </p>
             </div>
           </div>
 

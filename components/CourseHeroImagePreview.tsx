@@ -1,0 +1,204 @@
+'use client';
+
+import React, { useEffect, useId, useRef, useState } from 'react';
+import Image, { type StaticImageData } from 'next/image';
+import Link from 'next/link';
+import { Briefcase, Maximize2, Play, X } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+
+interface CourseHeroImagePreviewProps {
+  src: StaticImageData | string;
+  alt: string;
+  courseTitle: string;
+  courseTrack: string;
+  courseLevel: string;
+  previewHref: string;
+  outcome?: {
+    roleTitle: string;
+    salaryBand: string;
+  };
+}
+
+export function CourseHeroImagePreview({
+  src,
+  alt,
+  courseTitle,
+  courseTrack,
+  courseLevel,
+  previewHref,
+  outcome,
+}: CourseHeroImagePreviewProps) {
+  const [isOpen, setIsOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+  const titleId = useId();
+  const prefersReducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const focusTimer = window.setTimeout(() => {
+      closeBtnRef.current?.focus();
+    }, 20);
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setIsOpen(false);
+        window.setTimeout(() => {
+          triggerRef.current?.focus();
+        }, 0);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.clearTimeout(focusTimer);
+      window.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [isOpen]);
+
+  const handleClose = () => {
+    setIsOpen(false);
+    window.setTimeout(() => {
+      triggerRef.current?.focus();
+    }, 0);
+  };
+
+  return (
+    <>
+      <div className="rounded-2xl overflow-hidden border border-white/15 bg-[#00205B] shadow-2xl">
+        <button
+          ref={triggerRef}
+          type="button"
+          onClick={() => setIsOpen(true)}
+          aria-haspopup="dialog"
+          aria-expanded={isOpen}
+          aria-label={`Open full-size cover image preview for ${courseTitle}`}
+          data-testid="course-hero-image-trigger"
+          className="group relative block aspect-[4/3] w-full bg-[#00153D] overflow-hidden cursor-zoom-in text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2A900] focus-visible:ring-inset"
+        >
+          <Image
+            src={src}
+            alt={alt}
+            fill
+            sizes="(max-width: 1024px) 100vw, 480px"
+            referrerPolicy="no-referrer"
+            className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+            priority
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#00153D]/70 via-transparent to-transparent opacity-80 group-hover:opacity-100 transition-opacity duration-200" />
+          <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#00153D]/85 border border-white/25 text-xs font-semibold text-white shadow-sm transition-transform duration-200 group-hover:scale-[1.03]">
+            <Maximize2 className="w-3.5 h-3.5 text-[#F2A900] shrink-0" />
+            <span>Expand Image</span>
+          </span>
+        </button>
+
+        {outcome && (
+          <div className="p-5 border-t border-white/10 grid grid-cols-2 gap-4 bg-[#00205B]">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.04em] text-white/60">
+                Target Career Role
+              </p>
+              <p className="mt-1 text-sm font-bold text-white flex items-center gap-1.5">
+                <Briefcase className="w-3.5 h-3.5 text-[#F2A900] shrink-0" />
+                <span>{outcome.roleTitle}</span>
+              </p>
+            </div>
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.04em] text-white/60">
+                Typical Compensation
+              </p>
+              <p className="mt-1 text-base font-extrabold text-[#FFE264] tabular-nums">
+                {outcome.salaryBand}
+              </p>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            key="course-hero-lightbox"
+            initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0 }}
+            transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={titleId}
+            data-testid="course-image-lightbox"
+            onClick={handleClose}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-8 bg-[#000B24]/90 backdrop-blur-md"
+          >
+            <motion.div
+              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.97 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
+              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-4xl rounded-2xl overflow-hidden border border-white/20 bg-[#00153D] shadow-2xl"
+            >
+              <div className="px-5 py-3.5 border-b border-white/10 flex items-center justify-between gap-4 bg-[#00205B]">
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-[#FFE264] truncate">
+                    {courseTrack} · {courseLevel}
+                  </p>
+                  <h2
+                    id={titleId}
+                    className="text-base sm:text-lg font-extrabold text-white truncate"
+                  >
+                    {courseTitle}
+                  </h2>
+                </div>
+
+                <button
+                  ref={closeBtnRef}
+                  type="button"
+                  onClick={handleClose}
+                  aria-label="Close image preview"
+                  data-testid="course-image-lightbox-close"
+                  className="tactile-press inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2A900]"
+                >
+                  <X className="w-4 h-4" />
+                  <span>Close</span>
+                </button>
+              </div>
+
+              <div className="relative w-full aspect-[4/3] max-h-[72vh] bg-[#000B24]">
+                <Image
+                  src={src}
+                  alt={alt}
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 900px"
+                  referrerPolicy="no-referrer"
+                  className="object-contain"
+                  priority
+                />
+              </div>
+
+              <div className="px-5 py-3.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-3 bg-[#00205B]">
+                <p className="text-xs text-white/75">
+                  Press <span className="font-mono text-white">Esc</span> or click outside to close preview
+                </p>
+                <Link
+                  href={previewHref}
+                  onClick={() => setIsOpen(false)}
+                  className="tactile-press inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F2A900] hover:bg-[#FFE264] text-[#00205B] text-xs font-bold whitespace-nowrap"
+                >
+                  <Play className="w-3.5 h-3.5 fill-current" />
+                  <span>Try Lesson 1 Free</span>
+                </Link>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
+  );
+}

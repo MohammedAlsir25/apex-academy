@@ -1,13 +1,11 @@
 import React from 'react';
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import {
   ArrowLeft,
   ArrowRight,
   Award,
-  Briefcase,
   CheckCircle2,
   Clock,
   Play,
@@ -17,7 +15,11 @@ import {
 import { COURSES, getCourseBySlug } from '@/lib/curriculum';
 import { COURSE_CAREER_OUTCOMES } from '@/lib/career-outcomes';
 import { getCourseThumbnail } from '@/lib/course-assets';
+import { getCourseTestimonials } from '@/lib/course-testimonials';
 import { ApexLogo } from '@/components/ApexLogo';
+import { CourseHeroImagePreview } from '@/components/CourseHeroImagePreview';
+import { CourseTestimonialsSection } from '@/components/CourseTestimonialsSection';
+import { FaqAccordionSection } from '@/components/FaqAccordionSection';
 
 interface CoursePageProps {
   params: Promise<{ slug: string }>;
@@ -82,6 +84,7 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
 
   const outcome = COURSE_CAREER_OUTCOMES[course.id];
   const thumb = getCourseThumbnail(course);
+  const testimonials = getCourseTestimonials(course.id);
   const relatedCourses = COURSES.filter(
     (c) => c.track === course.track && c.id !== course.id
   ).slice(0, 2);
@@ -211,40 +214,19 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
             </div>
 
             <div className="lg:col-span-5">
-              <div className="rounded-2xl overflow-hidden border border-white/15 bg-[#00205B] shadow-2xl">
-                <div className="relative aspect-[4/3] w-full">
-                  <Image
-                    src={thumb}
-                    alt={course.title}
-                    fill
-                    sizes="(max-width: 1024px) 100vw, 480px"
-                    referrerPolicy="no-referrer"
-                    className="object-cover"
-                    priority
-                  />
-                </div>
-                {outcome && (
-                  <div className="p-5 border-t border-white/10 grid grid-cols-2 gap-4 bg-[#00205B]">
-                    <div>
-                      <p className="text-[11px] font-semibold uppercase tracking-[0.04em] text-white/60">
-                        Target Career Role
-                      </p>
-                      <p className="mt-1 text-sm font-bold text-white flex items-center gap-1.5">
-                        <Briefcase className="w-3.5 h-3.5 text-[#F2A900] shrink-0" />
-                        <span>{outcome.roleTitle}</span>
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-[11px] font-semibold uppercase tracking-[0.04em] text-white/60">
-                        Typical Compensation
-                      </p>
-                      <p className="mt-1 text-base font-extrabold text-[#FFE264] tabular-nums">
-                        {outcome.salaryBand}
-                      </p>
-                    </div>
-                  </div>
-                )}
-              </div>
+              <CourseHeroImagePreview
+                src={thumb}
+                alt={course.title}
+                courseTitle={course.title}
+                courseTrack={course.track}
+                courseLevel={course.level}
+                previewHref={`/?preview=${encodeURIComponent(course.id)}`}
+                outcome={
+                  outcome
+                    ? { roleTitle: outcome.roleTitle, salaryBand: outcome.salaryBand }
+                    : undefined
+                }
+              />
             </div>
           </div>
         </section>
@@ -373,6 +355,22 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
             </div>
           </div>
         </section>
+
+        {/* Previous Learner Testimonials */}
+        <CourseTestimonialsSection
+          courseTitle={course.title}
+          courseRating={course.rating}
+          reviewCount={course.reviewCount}
+          testimonials={testimonials}
+        />
+
+        {/* Course Curriculum, Grading & Certification FAQ */}
+        <FaqAccordionSection
+          courseTitle={course.title}
+          capstoneTitle={course.capstoneTitle}
+          moduleCount={course.modules.length}
+          surfaceVariant="deep"
+        />
 
         {/* Related Courses in Track */}
         {relatedCourses.length > 0 && (

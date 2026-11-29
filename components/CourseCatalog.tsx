@@ -178,18 +178,23 @@ export function CourseCatalog({
                   className="group bg-white text-[#00205B] rounded-2xl overflow-hidden border border-white/15 flex flex-col justify-between shadow-xl relative"
                 >
                   <div>
-                    {/* 4:3 Course Photography Thumbnail */}
-                    <div className="relative aspect-[4/3] w-full bg-[#00153D] overflow-hidden">
+                    {/* 4:3 Clickable Course Cover Link */}
+                    <Link
+                      href={`/courses/${course.slug}`}
+                      aria-label={`Open ${course.title} course page`}
+                      data-testid={`course-card-image-link-${course.id}`}
+                      className="group/thumb relative block aspect-[4/3] w-full bg-[#00153D] overflow-hidden cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2A900] focus-visible:ring-inset"
+                    >
                       <Image
                         src={thumb}
                         alt={course.title}
                         fill
                         sizes="(max-width: 768px) 100vw, 400px"
                         referrerPolicy="no-referrer"
-                        className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                        className="object-cover transition-transform duration-300 group-hover/thumb:scale-[1.04]"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-[#00153D]/75 via-transparent to-transparent" />
-                      <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between text-xs text-white font-medium">
+                      <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between text-xs text-white font-medium pointer-events-none">
                         <span>
                           {course.primaryMode === 'sandbox' && course.primaryRuntime
                             ? RUNTIME_LABELS[course.primaryRuntime]
@@ -202,7 +207,7 @@ export function CourseCatalog({
 
                       {/* Frosted Glass Circular Progress Indicator */}
                       {enrollment && !certificate && (
-                        <div className="absolute top-3 right-3 glass-chip text-white px-2.5 py-1 rounded-full flex items-center gap-2 border border-white/25">
+                        <div className="pointer-events-none absolute top-3 right-3 glass-chip text-white px-2.5 py-1 rounded-full flex items-center gap-2 border border-white/25">
                           <svg className="w-4 h-4 -rotate-90" viewBox="0 0 36 36" aria-hidden="true">
                             <path
                               className="text-white/20"
@@ -226,7 +231,7 @@ export function CourseCatalog({
                           </span>
                         </div>
                       )}
-                    </div>
+                    </Link>
 
                     {/* Course Info Body (Zero-Pill Metadata) */}
                     <div className="p-6">

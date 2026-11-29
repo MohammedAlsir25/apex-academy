@@ -7,6 +7,7 @@ import { COURSES, getCourseById, type Course } from '@/lib/curriculum';
 import { getSupabaseClient, isSupabaseConfigured } from '@/lib/supabase';
 import { sanitizeCourseId } from '@/lib/security';
 import type { QaEntry } from '@/lib/module-study-data';
+import type { EntitlementGrant } from '@/lib/pricing';
 import type {
   AcademyState,
   CertificateRecord,
@@ -18,6 +19,7 @@ import {
   DEFAULT_STATE,
   clearUserLocalCache,
   computeNextStudyStreak,
+  fetchUserEntitlements,
   persistCertificateToSupabase,
   persistEnrollmentToSupabase,
   persistMilestoneToSupabase,
@@ -31,6 +33,7 @@ import { TrustAndRoleMatcher } from './TrustAndRoleMatcher';
 import { ScaffoldingSection } from './ScaffoldingSection';
 import { CourseCatalog } from './CourseCatalog';
 import { LearnerOutcomesSection } from './LearnerOutcomesSection';
+import { FaqAccordionSection } from './FaqAccordionSection';
 import { CourseDetailModal } from './CourseDetailModal';
 import { CoursePlayer } from './CoursePlayer';
 import { PortfolioAndCertificates } from './PortfolioAndCertificates';
@@ -102,14 +105,33 @@ export function ApexAcademyApp() {
     const pendingEnrollId = sanitizeCourseId(params?.get('enroll'));
     const pendingPreviewId = sanitizeCourseId(params?.get('preview'));
 
-    syncStateFromSupabase().then((synced) => {
+    syncStateFromSupabase().then(async (synced) => {
       if (!active) return;
       lastUserIdRef.current = synced.profile.userId;
-      setState(synced);
+
+      let hydratedState = synced;
+      if (synced.profile.userId) {
+        const serverEntitlements = await fetchUserEntitlements(synced.profile.userId);
+        if (!active) return;
+        const mergedMap = new Map<string, EntitlementGrant>();
+        for (const g of synced.entitlements ?? []) {
+          mergedMap.set(g.id, g);
+        }
+        for (const g of serverEntitlements) {
+          mergedMap.set(g.id, g);
+        }
+        hydratedState = {
+          ...synced,
+          entitlements: Array.from(mergedMap.values()),
+        };
+        saveLocalState(hydratedState);
+      }
+
+      setState(hydratedState);
       setAuthReady(true);
 
-      if (synced.profile.userId && typeof window !== 'undefined') {
-        const welcomeFlagKey = `apex_welcome_dispatched_${synced.profile.userId}`;
+      if (hydratedState.profile.userId && typeof window !== 'undefined') {
+        const welcomeFlagKey = `apex_welcome_dispatched_${hydratedState.profile.userId}`;
         if (!window.localStorage.getItem(welcomeFlagKey)) {
           window.localStorage.setItem(welcomeFlagKey, '1');
           void fetch('/api/notifications/dispatch', {
@@ -206,9 +228,27 @@ export function ApexAcademyApp() {
         setDetailCourse(null);
         setState(DEFAULT_STATE);
       } else if (event === 'SIGNED_IN' || event === 'USER_UPDATED' || event === 'TOKEN_REFRESHED') {
-        syncStateFromSupabase().then((synced) => {
+        syncStateFromSupabase().then(async (synced) => {
           if (!active) return;
           lastUserIdRef.current = synced.profile.userId;
+          if (synced.profile.userId) {
+            const serverEntitlements = await fetchUserEntitlements(synced.profile.userId);
+            if (!active) return;
+            const mergedMap = new Map<string, EntitlementGrant>();
+            for (const g of synced.entitlements ?? []) {
+              mergedMap.set(g.id, g);
+            }
+            for (const g of serverEntitlements) {
+              mergedMap.set(g.id, g);
+            }
+            const nextSynced: AcademyState = {
+              ...synced,
+              entitlements: Array.from(mergedMap.values()),
+            };
+            saveLocalState(nextSynced);
+            setState(nextSynced);
+            return;
+          }
           setState(synced);
         });
       }
@@ -462,6 +502,8 @@ export function ApexAcademyApp() {
         learnerName={state.profile.name}
         studyStreak={state.studyStreak}
         qaPosts={state.qaPosts}
+        entitlementGrants={state.entitlements ?? []}
+        userId={state.profile.userId}
         onExit={() => setPlayerCourseId(null)}
         onUpdateModuleProgress={handleUpdateModuleProgress}
         onRecordStudyActivity={handleRecordStudyActivity}
@@ -551,6 +593,7 @@ export function ApexAcademyApp() {
                 onPreviewCourse={handlePreviewLessonOne}
               />
               <LearnerOutcomesSection onPreviewCourse={handlePreviewLessonOne} />
+              <FaqAccordionSection />
             </>
           )}
 

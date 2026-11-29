@@ -124,16 +124,21 @@ export function CourseDetailModal({
       <div className="bg-white text-[#00205B] p-6 sm:p-8 overflow-y-auto space-y-8 flex-1">
         {/* Capstone Preview Banner */}
         <div className="grid md:grid-cols-12 gap-6 items-stretch bg-[#00205B]/[0.04] rounded-2xl p-5 border border-[#00205B]/10">
-          <div className="md:col-span-5 relative aspect-[4/3] rounded-xl overflow-hidden bg-[#00153D]">
+          <Link
+            href={`/courses/${course.slug}`}
+            onClick={onClose}
+            aria-label={`Open ${course.title} course page`}
+            className="group md:col-span-5 relative aspect-[4/3] rounded-xl overflow-hidden bg-[#00153D] block cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2A900]"
+          >
             <Image
               src={thumb}
               alt={course.capstoneTitle}
               fill
               sizes="(max-width: 768px) 100vw, 320px"
               referrerPolicy="no-referrer"
-              className="object-cover"
+              className="object-cover transition-transform duration-300 group-hover:scale-[1.04]"
             />
-          </div>
+          </Link>
 
           <div className="md:col-span-7 flex flex-col justify-between">
             <div>

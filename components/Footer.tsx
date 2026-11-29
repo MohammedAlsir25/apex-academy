@@ -51,6 +51,19 @@ export function Footer({ onNavigate }: FooterProps) {
           >
             Verified Certificates
           </button>
+          <Link href="/pricing" className="tactile-press hover:text-white">
+            Pricing &amp; Plans
+          </Link>
+          <Link href="/pricing#business" className="tactile-press hover:text-white">
+            Teams &amp; Hiring
+          </Link>
+          <button
+            type="button"
+            onClick={() => onNavigate('home', 'faq')}
+            className="tactile-press hover:text-white cursor-pointer"
+          >
+            FAQ
+          </button>
           <Link href="/admin" className="tactile-press hover:text-white">
             Admin Console
           </Link>

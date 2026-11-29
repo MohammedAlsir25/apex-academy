@@ -6,6 +6,7 @@ import {
   DEFAULT_NOTIFICATION_PREFERENCES,
   type NotificationPreferences,
 } from './email-templates';
+import type { BillingCurrency, EntitlementGrant, PlanSkuId } from './pricing';
 
 export interface LearnerProfile {
   name: string;
@@ -77,6 +78,7 @@ export interface AcademyState {
   enrollments: Record<string, EnrollmentRecord>;
   certificates: Record<string, CertificateRecord>;
   qaPosts: Record<string, QaEntry[]>;
+  entitlements?: EntitlementGrant[];
 }
 
 const STORAGE_PREFIX = 'apex_academy_state_v2_';
@@ -184,6 +186,7 @@ export const DEFAULT_STATE: AcademyState = {
   enrollments: {},
   certificates: {},
   qaPosts: {},
+  entitlements: [],
 };
 
 function getUserStorageKey(userId: string): string {
@@ -251,6 +254,7 @@ export function loadLocalState(userId: string | null = null): AcademyState {
       enrollments: migratedEnrollments,
       certificates: parsed.certificates ?? {},
       qaPosts: parsed.qaPosts ?? {},
+      entitlements: Array.isArray(parsed.entitlements) ? parsed.entitlements : [],
     };
     if (parsed.curriculumVersion !== CURRENT_CURRICULUM_VERSION) {
       saveLocalState(nextState);
@@ -542,3 +546,94 @@ export async function persistCertificateToSupabase(
     return null;
   }
 }
+
+export async function fetchUserEntitlements(
+  userId?: string | null
+): Promise<EntitlementGrant[]> {
+  try {
+    const query =
+      !isSupabaseConfigured && userId?.startsWith('preview_')
+        ? `?previewUserId=${encodeURIComponent(userId)}`
+        : '';
+    const res = await fetch(`/api/billing/entitlements${query}`, {
+      method: 'GET',
+      cache: 'no-store',
+    });
+    if (!res.ok) return [];
+    const data = (await res.json()) as { entitlements?: EntitlementGrant[] };
+    return Array.isArray(data.entitlements) ? data.entitlements : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function initiateZiinaCheckout(params: {
+  skuId: PlanSkuId;
+  currency: BillingCurrency;
+  courseId?: string;
+  trackId?: string;
+  previewUserId?: string | null;
+}): Promise<{
+  ok: boolean;
+  checkoutUrl?: string;
+  mode?: string;
+  error?: string;
+}> {
+  try {
+    const res = await fetch('/api/billing/ziina/checkout', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(params),
+    });
+    const data = (await res.json()) as {
+      ok?: boolean;
+      checkoutUrl?: string;
+      mode?: string;
+      error?: string;
+    };
+    if (!res.ok || !data.checkoutUrl) {
+      return { ok: false, error: data.error || 'Unable to start Ziina Checkout.' };
+    }
+    return { ok: true, checkoutUrl: data.checkoutUrl, mode: data.mode };
+  } catch {
+    return { ok: false, error: 'Network error while connecting to Ziina Checkout.' };
+  }
+}
+
+export async function verifyZiinaOrder(params: {
+  paymentIntentId: string;
+  previewUserId?: string | null;
+}): Promise<{
+  ok: boolean;
+  status?: string;
+  entitlement?: EntitlementGrant;
+  sandboxPreview?: boolean;
+  error?: string;
+}> {
+  try {
+    const res = await fetch('/api/billing/ziina/verify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(params),
+    });
+    const data = (await res.json()) as {
+      ok?: boolean;
+      status?: string;
+      entitlement?: EntitlementGrant;
+      sandboxPreview?: boolean;
+      error?: string;
+    };
+    if (!res.ok) {
+      return { ok: false, error: data.error || 'Verification failed.' };
+    }
+    return {
+      ok: Boolean(data.ok),
+      status: data.status,
+      entitlement: data.entitlement,
+      sandboxPreview: data.sandboxPreview,
+    };
+  } catch {
+    return { ok: false, error: 'Unable to reach verification server.' };
+  }
+}
+

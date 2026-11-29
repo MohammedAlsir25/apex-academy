@@ -11,7 +11,9 @@ import { isSafeHttpUrl, sanitizeCourseId } from '@/lib/security';
 import { guardApiRoute, jsonWithCors } from '@/lib/server/api-guard';
 import { createSafeErrorResponse } from '@/lib/server/error-tracker';
 import { enqueueBackgroundJob } from '@/lib/server/background-jobs';
+import { listUserEntitlementsAndOrders } from '@/lib/server/entitlements';
 import { recordSpendAndCheckBudget } from '@/lib/server/spend-guard';
+import { canMintCourseCertificate } from '@/lib/pricing';
 
 function mintVerificationCode(courseId: string): string {
   const year = new Date().getUTCFullYear();
@@ -179,6 +181,20 @@ export async function POST(request: NextRequest) {
           error: `Complete at least ${minimumRequiredCompleted} prerequisite lessons (${completedSet.size} recorded) before claiming your verified certificate.`,
         },
         { status: 422 }
+      );
+    }
+
+    // Verify certificate minting entitlement (Pro, Course/Bundle unlock, Team seat, or Paid Certificate Pass)
+    const { entitlements } = await listUserEntitlementsAndOrders(user.id);
+    if (!canMintCourseCertificate(entitlements, courseId, course.track)) {
+      return jsonWithCors(
+        request,
+        {
+          error:
+            'Claiming a verified certificate requires Apex Pro, a Single Course/Track unlock, or the Paid Verified Certificate Pass.',
+          requiresUpgrade: true,
+        },
+        { status: 402 }
       );
     }
 

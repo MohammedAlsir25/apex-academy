@@ -59,6 +59,13 @@ import {
   type SandboxTestResult,
   type SqlExecutionOutput,
 } from '@/lib/sandbox-engines';
+import {
+  FREE_SIGNED_IN_LESSON_COUNT,
+  canMintCourseCertificate,
+  hasCourseFullAccess,
+  type EntitlementGrant,
+} from '@/lib/pricing';
+import { PaywallUpgradeModal } from './PaywallUpgradeModal';
 import type {
   CertificateRecord,
   EnrollmentRecord,
@@ -75,6 +82,8 @@ interface CoursePlayerProps {
   studyStreak: StudyStreak;
   qaPosts: Record<string, QaEntry[]>;
   previewMode?: boolean;
+  entitlementGrants?: EntitlementGrant[];
+  userId?: string | null;
   onSignUpToSave?: () => void;
   onExit: () => void;
   onUpdateModuleProgress: (
@@ -157,8 +166,11 @@ interface ModuleWorkspaceProps {
   learnerName: string;
   moduleQaPosts: QaEntry[];
   nextUnlocked: boolean;
+  nextPaywallLocked: boolean;
+  canMintCert: boolean;
   previewMode?: boolean;
   onSignUpToSave?: () => void;
+  onOpenPaywall: (reason: 'lessons' | 'certificate', lockedLessonNumber?: string) => void;
   onPrevious: () => void;
   onNext: () => void;
   onUpdateModuleProgress: CoursePlayerProps['onUpdateModuleProgress'];
@@ -179,8 +191,11 @@ function ModuleWorkspace({
   learnerName,
   moduleQaPosts,
   nextUnlocked,
+  nextPaywallLocked,
+  canMintCert,
   previewMode = false,
   onSignUpToSave,
+  onOpenPaywall,
   onPrevious,
   onNext,
   onUpdateModuleProgress,
@@ -720,6 +735,21 @@ function ModuleWorkspace({
     );
 
     if (passed) {
+      if (!previewMode && !canMintCert) {
+        onOpenPaywall('certificate');
+        onMilestoneAchieved({
+          kind: 'capstone',
+          milestoneNumber: activeModule.number,
+          milestoneTitle: capstoneTitle.trim() || activeModule.title,
+          stage: activeModule.scaffoldingStage,
+          isCapstone: false,
+          rubricScore: totalScore,
+          subtitle:
+            'Capstone passed! Claim the Verified Certificate Pass or Pro plan to mint your official QR credential.',
+        });
+        return;
+      }
+
       const code =
         certificate?.verificationCode ??
         `APEX-2026-${course.id.slice(0, 4).toUpperCase()}-${Math.floor(
@@ -811,7 +841,9 @@ function ModuleWorkspace({
       } else if (e.key === 'ArrowRight') {
         if (activeIndex < course.modules.length - 1) {
           e.preventDefault();
-          if (nextUnlocked) {
+          if (nextPaywallLocked) {
+            onOpenPaywall('lessons', course.modules[activeIndex + 1]?.number);
+          } else if (nextUnlocked) {
             nextNavRef.current();
           } else {
             setLockedNavHint(
@@ -827,9 +859,11 @@ function ModuleWorkspace({
   }, [
     activeIndex,
     activeModule.mode,
-    course.modules.length,
+    course.modules,
     isRunningSandbox,
+    nextPaywallLocked,
     nextUnlocked,
+    onOpenPaywall,
     workspaceView,
   ]);
 
@@ -1309,6 +1343,18 @@ function ModuleWorkspace({
                 >
                   <span>Save &amp; Unlock Lesson 02</span>
                   <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              ) : nextPaywallLocked ? (
+                <button
+                  type="button"
+                  onClick={() =>
+                    onOpenPaywall('lessons', course.modules[activeIndex + 1]?.number)
+                  }
+                  data-testid="unlock-paid-lessons-btn"
+                  className="tactile-press inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#F2A900] hover:bg-[#FFE264] text-[#00205B] text-xs font-bold cursor-pointer whitespace-nowrap"
+                >
+                  <Lock className="w-3.5 h-3.5" />
+                  <span>Unlock Lessons 04–12</span>
                 </button>
               ) : savedModule?.completed && !savedModule?.quizPassed ? (
                 <button
@@ -2075,16 +2121,28 @@ function ModuleWorkspace({
                       <div className="flex items-center gap-2.5 text-xs font-bold text-white">
                         <Award className="w-5 h-5 text-[#F2A900] shrink-0" />
                         <span>
-                          Capstone Verified ({rubricFeedback.score}/100) — Certificate Issued
+                          {!previewMode && !canMintCert
+                            ? `Capstone Verified (${rubricFeedback.score}/100) — Claim Verified Certificate Pass to Mint`
+                            : `Capstone Verified (${rubricFeedback.score}/100) — Certificate Issued`}
                         </span>
                       </div>
-                      <button
-                        type="button"
-                        onClick={onViewCertificate}
-                        className="px-4 py-1.5 rounded-full bg-[#F2A900] text-[#00205B] text-xs font-bold cursor-pointer"
-                      >
-                        Open Certificate
-                      </button>
+                      {!previewMode && !canMintCert ? (
+                        <button
+                          type="button"
+                          onClick={() => onOpenPaywall('certificate')}
+                          className="px-4 py-1.5 rounded-full bg-[#F2A900] text-[#00205B] text-xs font-bold cursor-pointer"
+                        >
+                          Claim Certificate Pass
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={onViewCertificate}
+                          className="px-4 py-1.5 rounded-full bg-[#F2A900] text-[#00205B] text-xs font-bold cursor-pointer"
+                        >
+                          Open Certificate
+                        </button>
+                      )}
                     </div>
                   )}
                 </div>
@@ -2117,6 +2175,8 @@ export function CoursePlayer({
   studyStreak,
   qaPosts,
   previewMode = false,
+  entitlementGrants,
+  userId,
   onSignUpToSave,
   onExit,
   onUpdateModuleProgress,
@@ -2126,10 +2186,30 @@ export function CoursePlayer({
   onIssueCertificate,
   onViewCertificate,
 }: CoursePlayerProps) {
-  const [activeIndex, setActiveIndex] = useState<number>(
-    Math.min(enrollment.currentModuleIndex ?? 0, course.modules.length - 1)
-  );
+  const hasFullCourseAccess = useMemo(() => {
+    if (previewMode) return false;
+    if (entitlementGrants === undefined) return true;
+    return hasCourseFullAccess(entitlementGrants, course.id, course.track);
+  }, [previewMode, entitlementGrants, course.id, course.track]);
+
+  const canMintCert = useMemo(() => {
+    if (previewMode) return false;
+    if (entitlementGrants === undefined) return true;
+    return canMintCourseCertificate(entitlementGrants, course.id, course.track);
+  }, [previewMode, entitlementGrants, course.id, course.track]);
+
+  const [activeIndex, setActiveIndex] = useState<number>(() => {
+    const raw = Math.min(enrollment.currentModuleIndex ?? 0, course.modules.length - 1);
+    if (!previewMode && !hasFullCourseAccess && raw >= FREE_SIGNED_IN_LESSON_COUNT) {
+      return FREE_SIGNED_IN_LESSON_COUNT - 1;
+    }
+    return raw;
+  });
   const [achievement, setAchievement] = useState<AchievementEvent | null>(null);
+  const [paywallState, setPaywallState] = useState<{
+    reason: 'lessons' | 'certificate';
+    lockedLessonNumber?: string;
+  } | null>(null);
 
   useEffect(() => {
     if (!achievement) return;
@@ -2243,8 +2323,12 @@ export function CoursePlayer({
 
   const progressPct = Math.round((completedCount / course.modules.length) * 100);
 
+  const isPaidLocked = (idx: number): boolean =>
+    !previewMode && idx >= FREE_SIGNED_IN_LESSON_COUNT && !hasFullCourseAccess;
+
   const isModuleUnlocked = (idx: number): boolean => {
     if (previewMode) return idx === 0;
+    if (isPaidLocked(idx)) return false;
     if (idx === 0) return true;
     const prevMod = course.modules[idx - 1];
     const prevRecord = enrollment.modules[prevMod.id];
@@ -2351,20 +2435,35 @@ export function CoursePlayer({
                       <span>View Verified Certificate</span>
                     </button>
                   ) : achievement.nextIndex !== undefined ? (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const nextIdx = achievement.nextIndex;
-                        setAchievement(null);
-                        if (nextIdx !== undefined) setActiveIndex(nextIdx);
-                      }}
-                      className="tactile-press inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F2A900] hover:bg-[#FFE264] text-[#00205B] text-xs font-bold cursor-pointer"
-                    >
-                      <span>
-                        Continue to Lesson {course.modules[achievement.nextIndex]?.number}
-                      </span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
+                    isPaidLocked(achievement.nextIndex) ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const nextNum = course.modules[achievement.nextIndex!]?.number;
+                          setAchievement(null);
+                          setPaywallState({ reason: 'lessons', lockedLessonNumber: nextNum });
+                        }}
+                        className="tactile-press inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F2A900] hover:bg-[#FFE264] text-[#00205B] text-xs font-bold cursor-pointer"
+                      >
+                        <Lock className="w-3.5 h-3.5" />
+                        <span>Unlock Lessons 04–12</span>
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const nextIdx = achievement.nextIndex;
+                          setAchievement(null);
+                          if (nextIdx !== undefined) setActiveIndex(nextIdx);
+                        }}
+                        className="tactile-press inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F2A900] hover:bg-[#FFE264] text-[#00205B] text-xs font-bold cursor-pointer"
+                      >
+                        <span>
+                          Continue to Lesson {course.modules[achievement.nextIndex]?.number}
+                        </span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </button>
+                    )
                   ) : null}
                 </div>
               )}
@@ -2443,13 +2542,13 @@ export function CoursePlayer({
         </div>
       </div>
 
-      {/* Free Preview Banner */}
-      {previewMode && (
+      {/* Free Preview or Free-Tier Account Banner */}
+      {previewMode ? (
         <div className="bg-[#003087] border-b border-[#F2A900]/45 px-4 sm:px-6 py-2.5">
           <div className="max-w-[1520px] mx-auto flex flex-wrap items-center justify-between gap-3 text-xs">
             <p className="text-white/95 font-medium">
               <strong className="text-[#FFE264]">Free Lesson 01 Preview:</strong>{' '}
-              Run the live sandbox, test your code, and pass the quiz freely. Sign up free to unlock Lessons 02–12 and save progress.
+              Run the live sandbox, test your code, and pass the quiz freely. Sign up free to unlock Lessons 02–03 and save progress.
             </p>
             {onSignUpToSave && (
               <button
@@ -2457,12 +2556,29 @@ export function CoursePlayer({
                 onClick={onSignUpToSave}
                 className="tactile-press font-bold text-[#FFE264] hover:underline whitespace-nowrap cursor-pointer"
               >
-                Unlock All 12 Lessons →
+                Create Free Account →
               </button>
             )}
           </div>
         </div>
-      )}
+      ) : !hasFullCourseAccess ? (
+        <div className="bg-[#003087] border-b border-[#F2A900]/45 px-4 sm:px-6 py-2.5">
+          <div className="max-w-[1520px] mx-auto flex flex-wrap items-center justify-between gap-3 text-xs">
+            <p className="text-white/95 font-medium">
+              <strong className="text-[#FFE264]">Freemium Tier (Lessons 01–03 Free):</strong>{' '}
+              Unlock Modules 04–12 and Verified Capstone Certificates with Apex Pro or Lifetime Course access.
+            </p>
+            <button
+              type="button"
+              onClick={() => setPaywallState({ reason: 'lessons', lockedLessonNumber: '04' })}
+              data-testid="banner-upgrade-btn"
+              className="tactile-press font-bold text-[#FFE264] hover:underline whitespace-nowrap cursor-pointer"
+            >
+              Upgrade via Ziina →
+            </button>
+          </div>
+        </div>
+      ) : null}
 
       {/* Main Split Workspace */}
       <div className="flex-1 max-w-[1520px] w-full mx-auto grid lg:grid-cols-12 gap-0">
@@ -2473,6 +2589,7 @@ export function CoursePlayer({
           </p>
 
           {course.modules.map((mod, idx) => {
+            const paidLocked = isPaidLocked(idx);
             const unlocked = isModuleUnlocked(idx);
             const completed = Boolean(enrollment.modules[mod.id]?.completed);
             const active = idx === activeIndex;
@@ -2493,16 +2610,18 @@ export function CoursePlayer({
                       setActiveIndex(idx);
                     } else if (previewMode && onSignUpToSave) {
                       onSignUpToSave();
+                    } else if (paidLocked) {
+                      setPaywallState({ reason: 'lessons', lockedLessonNumber: mod.number });
                     }
                   }}
-                  aria-disabled={!unlocked && !previewMode}
+                  aria-disabled={!unlocked && !previewMode && !paidLocked}
                   className={`tactile-press w-full text-left p-2.5 rounded-xl border flex items-start gap-2.5 ${
                     active
                       ? 'bg-[#003087] border-[#F2A900] text-white'
                       : unlocked
                         ? 'bg-[#00153D]/70 border-white/10 text-white/85 hover:border-white/25 cursor-pointer'
-                        : previewMode
-                          ? 'bg-[#00153D]/55 border-white/10 text-white/60 hover:border-[#F2A900]/40 cursor-pointer'
+                        : previewMode || paidLocked
+                          ? 'bg-[#00153D]/55 border-white/10 text-white/65 hover:border-[#F2A900]/45 cursor-pointer'
                           : 'bg-[#00153D]/40 border-white/5 text-white/40 cursor-not-allowed'
                   }`}
                 >
@@ -2519,7 +2638,7 @@ export function CoursePlayer({
                     ) : unlocked ? (
                       <span className="w-4 h-4 rounded-full border-2 border-[#307FE2] inline-block" />
                     ) : (
-                      <Lock className="w-4 h-4 text-white/40" />
+                      <Lock className={`w-4 h-4 ${paidLocked ? 'text-[#F2A900]' : 'text-white/40'}`} />
                     )}
                   </span>
 
@@ -2533,12 +2652,14 @@ export function CoursePlayer({
                       {mod.title}
                     </p>
                     {!unlocked && (
-                      <p className="mt-0.5 text-[10px] text-white/55">
+                      <p className={`mt-0.5 text-[10px] ${paidLocked ? 'text-[#FFE264]' : 'text-white/55'}`}>
                         {previewMode
                           ? 'Create free account to unlock'
-                          : idx > 0 && enrollment.modules[course.modules[idx - 1].id]?.completed
-                            ? `Pass Lesson ${course.modules[idx - 1]?.number} Quiz to unlock`
-                            : `Complete Lesson ${course.modules[idx - 1]?.number} to unlock`}
+                          : paidLocked
+                            ? 'Pro / Course Unlock'
+                            : idx > 0 && enrollment.modules[course.modules[idx - 1].id]?.completed
+                              ? `Pass Lesson ${course.modules[idx - 1]?.number} Quiz to unlock`
+                              : `Complete Lesson ${course.modules[idx - 1]?.number} to unlock`}
                       </p>
                     )}
                   </div>
@@ -2561,8 +2682,16 @@ export function CoursePlayer({
             activeIndex < course.modules.length - 1 &&
             isModuleUnlocked(activeIndex + 1)
           }
+          nextPaywallLocked={
+            activeIndex < course.modules.length - 1 &&
+            isPaidLocked(activeIndex + 1)
+          }
+          canMintCert={canMintCert}
           previewMode={previewMode}
           onSignUpToSave={onSignUpToSave}
+          onOpenPaywall={(reason, lockedLessonNumber) =>
+            setPaywallState({ reason, lockedLessonNumber })
+          }
           onPrevious={() => setActiveIndex((i) => Math.max(0, i - 1))}
           onNext={() => setActiveIndex((i) => Math.min(course.modules.length - 1, i + 1))}
           onUpdateModuleProgress={onUpdateModuleProgress}
@@ -2574,6 +2703,18 @@ export function CoursePlayer({
           onMilestoneAchieved={handleMilestoneAchieved}
         />
       </div>
+
+      <AnimatePresence>
+        {paywallState && (
+          <PaywallUpgradeModal
+            course={course}
+            reason={paywallState.reason}
+            lockedLessonNumber={paywallState.lockedLessonNumber}
+            userId={userId}
+            onClose={() => setPaywallState(null)}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }
