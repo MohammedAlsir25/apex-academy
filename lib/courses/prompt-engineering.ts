@@ -12,9 +12,9 @@ export const PROMPT_ENGINEERING_COURSE: Course = {
   rating: 4.9,
   reviewCount: 4890,
   instructor: {
-    name: 'Elena Rostova',
-    role: 'Principal AI Systems Designer',
-    organization: 'VectorForge AI',
+    name: 'Apex Academic Board',
+    role: 'Curriculum Review Council',
+    organization: 'Apex Academy',
   },
   thumbnailKey: 'software-ai',
   primaryMode: 'sandbox',

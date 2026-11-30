@@ -12,9 +12,9 @@ export const COMPUTER_SUPPORT_COURSE: Course = {
   rating: 4.8,
   reviewCount: 3650,
   instructor: {
-    name: 'Marcus Vance',
-    role: 'Director of IT Infrastructure',
-    organization: 'NorthGrid Systems',
+    name: 'Apex Academic Board',
+    role: 'Curriculum Review Council',
+    organization: 'Apex Academy',
   },
   thumbnailKey: 'data-cloud',
   primaryMode: 'sandbox',

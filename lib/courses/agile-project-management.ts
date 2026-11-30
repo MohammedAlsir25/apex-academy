@@ -12,9 +12,9 @@ export const AGILE_PROJECT_MANAGEMENT_COURSE: Course = {
   rating: 4.9,
   reviewCount: 5180,
   instructor: {
-    name: 'Hannah Brooks',
-    role: 'Director of Delivery Operations',
-    organization: 'FlowCraft Systems',
+    name: 'Apex Academic Board',
+    role: 'Curriculum Review Council',
+    organization: 'Apex Academy',
   },
   thumbnailKey: 'ux-product',
   primaryMode: 'deliverable',

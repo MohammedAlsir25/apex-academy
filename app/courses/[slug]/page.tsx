@@ -100,10 +100,9 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
       '@type': 'Organization',
       name: 'Apex Academy',
     },
-    instructor: {
-      '@type': 'Person',
-      name: course.instructor.name,
-      jobTitle: course.instructor.role,
+    publisher: {
+      '@type': 'Organization',
+      name: 'Apex Academy',
     },
     aggregateRating: {
       '@type': 'AggregateRating',
@@ -135,7 +134,7 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
               <ApexLogo variant="dark" size="sm" />
             </Link>
             <Link
-              href="/#catalog"
+              href="/courses"
               className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-white/80 hover:text-white"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
@@ -191,7 +190,7 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
                   <span>({course.reviewCount.toLocaleString()} reviews)</span>
                 </div>
                 <span>
-                  Instructor: <strong className="text-white">{course.instructor.name}</strong> ({course.instructor.role}, {course.instructor.organization})
+                  Offered by <strong className="text-white">Apex Academy</strong>
                 </span>
               </div>
 

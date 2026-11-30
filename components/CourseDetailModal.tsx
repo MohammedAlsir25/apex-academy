@@ -92,7 +92,7 @@ export function CourseDetailModal({
                 <span>({course.reviewCount.toLocaleString()} reviews)</span>
               </div>
               <span>
-                Instructor: <strong className="text-white">{course.instructor.name}</strong> ({course.instructor.role}, {course.instructor.organization})
+                Offered by <strong className="text-white">Apex Academy</strong>
               </span>
               {outcome && (
                 <span className="text-[#FFE264] font-semibold tabular-nums">

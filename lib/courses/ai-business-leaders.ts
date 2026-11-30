@@ -12,9 +12,9 @@ export const AI_BUSINESS_LEADERS_COURSE: Course = {
   rating: 4.9,
   reviewCount: 5340,
   instructor: {
-    name: 'Dr. Priya Nair',
-    role: 'VP of Applied AI Strategy',
-    organization: 'Meridian Ventures',
+    name: 'Apex Academic Board',
+    role: 'Curriculum Review Council',
+    organization: 'Apex Academy',
   },
   thumbnailKey: 'software-ai',
   primaryMode: 'deliverable',

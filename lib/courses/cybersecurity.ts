@@ -12,9 +12,9 @@ export const CYBERSECURITY_COURSE: Course = {
   rating: 4.9,
   reviewCount: 4120,
   instructor: {
-    name: 'Elena Rostova',
-    role: 'Principal Threat Engineer',
-    organization: 'SentinelGrid Defense',
+    name: 'Apex Academic Board',
+    role: 'Curriculum Review Council',
+    organization: 'Apex Academy',
   },
   thumbnailKey: 'data-cloud',
   primaryMode: 'sandbox',

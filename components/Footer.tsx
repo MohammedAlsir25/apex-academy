@@ -23,13 +23,9 @@ export function Footer({ onNavigate }: FooterProps) {
         </div>
 
         <div className="flex flex-wrap items-center gap-6 text-xs font-medium text-white/80">
-          <button
-            type="button"
-            onClick={() => onNavigate('home', 'catalog')}
-            className="tactile-press hover:text-white cursor-pointer"
-          >
-            Course Catalog
-          </button>
+          <Link href="/courses" className="tactile-press hover:text-white">
+            All Courses
+          </Link>
           <button
             type="button"
             onClick={() => onNavigate('home', 'scaffolding')}

@@ -122,6 +122,106 @@
   );
 }
 
+/* iOS Liquid-Glass Transparent Scrollbar */
+*:not(.no-scrollbar)::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*:not(.no-scrollbar)::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*:not(.no-scrollbar)::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+*:not(.no-scrollbar)::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+*:not(.no-scrollbar)::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  background-color: rgba(255, 255, 255, 0.22);
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.34) 0%,
+    rgba(255, 255, 255, 0.14) 100%
+  );
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.36);
+}
+
+*:not(.no-scrollbar)::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(242, 169, 0, 0.38);
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 226, 100, 0.54) 0%,
+    rgba(242, 169, 0, 0.34) 100%
+  );
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 226, 100, 0.65),
+    0 0 10px rgba(242, 169, 0, 0.32);
+}
+
+*:not(.no-scrollbar)::-webkit-scrollbar-thumb:active {
+  background-color: rgba(242, 169, 0, 0.56);
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 226, 100, 0.72) 0%,
+    rgba(242, 169, 0, 0.52) 100%
+  );
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.55),
+    0 0 12px rgba(242, 169, 0, 0.45);
+}
+
+.bg-white:not(.no-scrollbar)::-webkit-scrollbar-thumb,
+.bg-white .overflow-y-auto:not(.no-scrollbar)::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 32, 91, 0.22);
+  background-image: linear-gradient(
+    180deg,
+    rgba(0, 48, 135, 0.26) 0%,
+    rgba(0, 32, 91, 0.16) 100%
+  );
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+}
+
+.bg-white:not(.no-scrollbar)::-webkit-scrollbar-thumb:hover,
+.bg-white .overflow-y-auto:not(.no-scrollbar)::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(242, 169, 0, 0.5);
+  background-image: linear-gradient(
+    180deg,
+    rgba(242, 169, 0, 0.62) 0%,
+    rgba(217, 119, 6, 0.45) 100%
+  );
+  box-shadow: inset 0 0 0 1px rgba(0, 32, 91, 0.22);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  *:not(.no-scrollbar) {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.28) transparent;
+  }
+
+  .bg-white:not(.no-scrollbar),
+  .bg-white .overflow-y-auto:not(.no-scrollbar) {
+    scrollbar-color: rgba(0, 32, 91, 0.28) transparent;
+  }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* Reduced motion & accessibility fallbacks (§14) */
 @media (prefers-reduced-motion: reduce) {
   .tactile-press {
@@ -148,6 +248,18 @@
   .glass-midnight-deep {
     background: #00153d;
   }
+
+  *:not(.no-scrollbar)::-webkit-scrollbar-thumb {
+    background-color: #307fe2;
+    background-image: none;
+    box-shadow: none;
+  }
+
+  .bg-white:not(.no-scrollbar)::-webkit-scrollbar-thumb,
+  .bg-white .overflow-y-auto:not(.no-scrollbar)::-webkit-scrollbar-thumb {
+    background-color: #003087;
+    background-image: none;
+  }
 }
 
 @media (prefers-contrast: more) {
@@ -159,21 +271,53 @@
     -webkit-backdrop-filter: none;
     border: 1.5px solid rgba(255, 255, 255, 0.65);
   }
+
+  *:not(.no-scrollbar)::-webkit-scrollbar-thumb {
+    background-color: #ffe264;
+    background-image: none;
+    box-shadow: inset 0 0 0 1px #00153d;
+  }
+
+  .bg-white:not(.no-scrollbar)::-webkit-scrollbar-thumb,
+  .bg-white .overflow-y-auto:not(.no-scrollbar)::-webkit-scrollbar-thumb {
+    background-color: #00205b;
+    background-image: none;
+  }
 }
 
 @media print {
+  @page {
+    size: landscape;
+    margin: 10mm;
+  }
+
+  html,
   body {
     background: #ffffff !important;
     color: #00205b !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
+
   .no-print {
     display: none !important;
   }
-  .print-certificate {
+
+  .print-certificate-sheet {
     box-shadow: none !important;
-    border: 2px solid #00205b !important;
     margin: 0 !important;
     width: 100% !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .print-transcript-sheet {
+    box-shadow: none !important;
+    margin: 0 !important;
+    width: 100% !important;
+    break-inside: avoid;
     page-break-inside: avoid;
   }
 }

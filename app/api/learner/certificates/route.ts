@@ -155,9 +155,9 @@ export async function POST(request: NextRequest) {
           skillsVerified: Array.isArray(existingCert.skills_verified)
             ? existingCert.skills_verified
             : COURSE_SKILLS_VERIFIED[courseId] ?? [],
-          instructorName: existingCert.instructor_name ?? course.instructor.name,
-          instructorRole: existingCert.instructor_role ?? course.instructor.role,
-          instructorOrg: existingCert.instructor_org ?? course.instructor.organization,
+          instructorName: existingCert.instructor_name ?? 'Apex Academic Board',
+          instructorRole: existingCert.instructor_role ?? 'Curriculum Review Council',
+          instructorOrg: existingCert.instructor_org ?? 'Apex Academy',
           issuedAt: existingCert.issued_at,
         },
       });
@@ -232,9 +232,9 @@ export async function POST(request: NextRequest) {
           rubric_score: computedScore,
           rubric_breakdown: verifiedBreakdown,
           skills_verified: skillsVerified,
-          instructor_name: course.instructor.name,
-          instructor_role: course.instructor.role,
-          instructor_org: course.instructor.organization,
+          instructor_name: 'Apex Academic Board',
+          instructor_role: 'Curriculum Review Council',
+          instructor_org: 'Apex Academy',
           issued_at: issuedAt,
         },
         { onConflict: 'user_id,course_id' }
@@ -256,9 +256,9 @@ export async function POST(request: NextRequest) {
       rubricScore: computedScore,
       rubricBreakdown: verifiedBreakdown,
       skillsVerified,
-      instructorName: course.instructor.name,
-      instructorRole: course.instructor.role,
-      instructorOrg: course.instructor.organization,
+      instructorName: 'Apex Academic Board',
+      instructorRole: 'Curriculum Review Council',
+      instructorOrg: 'Apex Academy',
       issuedAt: inserted?.issued_at ?? issuedAt,
     };
 

@@ -12,9 +12,9 @@ export const SOCIAL_MEDIA_COURSE: Course = {
   rating: 4.8,
   reviewCount: 3890,
   instructor: {
-    name: 'Maya Lin-Cortez',
-    role: 'Director of Social Growth',
-    organization: 'PulseCraft Media',
+    name: 'Apex Academic Board',
+    role: 'Curriculum Review Council',
+    organization: 'Apex Academy',
   },
   thumbnailKey: 'ux-product',
   primaryMode: 'sandbox',

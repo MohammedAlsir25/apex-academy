@@ -12,9 +12,9 @@ export const PYTHON_COURSE: Course = {
   rating: 4.9,
   reviewCount: 6420,
   instructor: {
-    name: 'David Morgan',
-    role: 'Staff Curriculum Engineer',
-    organization: 'Apex Coding Labs',
+    name: 'Apex Academic Board',
+    role: 'Curriculum Review Council',
+    organization: 'Apex Academy',
   },
   thumbnailKey: 'software-ai',
   primaryMode: 'sandbox',

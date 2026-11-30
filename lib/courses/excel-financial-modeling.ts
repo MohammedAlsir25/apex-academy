@@ -12,9 +12,9 @@ export const EXCEL_FINANCIAL_MODELING_COURSE: Course = {
   rating: 4.8,
   reviewCount: 3940,
   instructor: {
-    name: 'Arthur Sterling, CFA',
-    role: 'Director of FP&A',
-    organization: 'Crestline Capital',
+    name: 'Apex Academic Board',
+    role: 'Curriculum Review Council',
+    organization: 'Apex Academy',
   },
   thumbnailKey: 'data-cloud',
   primaryMode: 'sandbox',

@@ -1,38 +1,53 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   ArrowRight,
   Briefcase,
-  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Play,
   ShieldCheck,
+  Star,
   TrendingUp,
 } from 'lucide-react';
 import { getCourseById, type Course } from '@/lib/curriculum';
+import { getCourseThumbnail } from '@/lib/course-assets';
 import {
   CAREER_ROLES,
-  COURSE_CAREER_OUTCOMES,
   ECOSYSTEM_BENCHMARKS,
 } from '@/lib/career-outcomes';
 import { SPRING_CRITICALLY_DAMPED, SPRING_SNAPPY } from './FluidPrimitives';
 
 interface TrustAndRoleMatcherProps {
   onPreviewCourse: (course: Course) => void;
-  onSelectCourse: (course: Course) => void;
+  onSelectCourse?: (course: Course) => void;
 }
 
 export function TrustAndRoleMatcher({
   onPreviewCourse,
-  onSelectCourse,
 }: TrustAndRoleMatcherProps) {
+  const prefersReducedMotion = useReducedMotion();
+  const coursesCarouselRef = useRef<HTMLDivElement | null>(null);
   const [selectedRoleId, setSelectedRoleId] = useState<string>(CAREER_ROLES[0].id);
   const activeRole = CAREER_ROLES.find((r) => r.id === selectedRoleId) ?? CAREER_ROLES[0];
   const matchedCourses = activeRole.courseIds
     .map((id) => getCourseById(id))
     .filter((c): c is Course => Boolean(c));
+
+  useEffect(() => {
+    coursesCarouselRef.current?.scrollTo({ left: 0, behavior: 'auto' });
+  }, [selectedRoleId]);
+
+  const scrollMatchedBy = (direction: -1 | 1) => {
+    coursesCarouselRef.current?.scrollBy({
+      left: direction * 296,
+      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+    });
+  };
 
   return (
     <section
@@ -134,31 +149,31 @@ export function TrustAndRoleMatcher({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={SPRING_SNAPPY}
-            className="grid lg:grid-cols-12 gap-8 items-stretch"
+            className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-stretch"
           >
             {/* Left Role Outcome Brief */}
-            <div className="lg:col-span-5 glass-midnight border border-white/15 rounded-2xl p-7 flex flex-col justify-between">
+            <div className="w-full min-w-0 lg:col-span-5 glass-midnight border border-white/15 rounded-2xl p-6 sm:p-7 flex flex-col justify-between">
               <div>
                 <div className="flex items-center gap-2 text-xs font-semibold text-[#FFE264]">
                   <Briefcase className="w-4 h-4 shrink-0" />
                   <span>{activeRole.roleTitle}</span>
                 </div>
 
-                <h3 className="mt-3 text-2xl font-bold tracking-[-0.015em] leading-snug text-white">
+                <h3 className="mt-3 text-[26px] sm:text-2xl font-bold tracking-[-0.015em] leading-snug text-white">
                   {activeRole.headline}
                 </h3>
 
-                <p className="mt-3 text-sm text-white/80 leading-relaxed">
+                <p className="mt-3.5 text-[15px] sm:text-sm text-white/85 sm:text-white/80 leading-relaxed">
                   {activeRole.summary}
                 </p>
 
                 {/* Outcome Metrics */}
-                <div className="mt-6 pt-5 border-t border-white/15 grid grid-cols-2 gap-4">
+                <div className="mt-7 sm:mt-6 pt-5 border-t border-white/15 grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <p className="text-[11px] font-semibold uppercase tracking-[0.04em] text-white/60">
                       US / Remote Salary Band
                     </p>
-                    <p className="mt-1 text-xl font-extrabold text-[#FFE264] tabular-nums">
+                    <p className="mt-1 text-2xl sm:text-xl font-extrabold text-[#FFE264] tabular-nums">
                       {activeRole.salaryBand}
                     </p>
                   </div>
@@ -166,19 +181,19 @@ export function TrustAndRoleMatcher({
                     <p className="text-[11px] font-semibold uppercase tracking-[0.04em] text-white/60">
                       Typical Pace
                     </p>
-                    <p className="mt-1 text-sm font-bold text-white tabular-nums">
+                    <p className="mt-1 text-base sm:text-sm font-bold text-white tabular-nums">
                       {activeRole.completionTimeline}
                     </p>
                   </div>
                 </div>
               </div>
 
-              <div className="mt-6 pt-5 border-t border-white/15 space-y-2">
-                <div className="flex items-center gap-2 text-xs font-semibold text-white">
+              <div className="mt-7 sm:mt-6 pt-5 border-t border-white/15 space-y-2.5 sm:space-y-2">
+                <div className="flex items-center gap-2 text-sm sm:text-xs font-semibold text-white">
                   <TrendingUp className="w-4 h-4 text-[#F2A900] shrink-0" />
                   <span>{activeRole.jobGrowth}</span>
                 </div>
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-white/75">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-white/80 sm:text-white/75">
                   {activeRole.keySkills.map((skill, idx) => (
                     <React.Fragment key={skill}>
                       {idx > 0 && <span aria-hidden="true">·</span>}
@@ -189,99 +204,137 @@ export function TrustAndRoleMatcher({
               </div>
             </div>
 
-            {/* Right Matched Courses for This Career Role */}
-            <div className="lg:col-span-7 grid sm:grid-cols-2 gap-5">
-              {matchedCourses.map((course) => {
-                const outcome = COURSE_CAREER_OUTCOMES[course.id];
-                return (
-                  <div
-                    key={course.id}
-                    className="bg-white text-[#00205B] rounded-2xl p-6 flex flex-col justify-between shadow-xl border border-white/15"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-2 text-xs font-semibold text-[#003087]">
-                        <span>{course.level}</span>
-                        <span className="tabular-nums">{course.modules.length} Lessons · {course.durationHours}h</span>
-                      </div>
-
-                      <h4 className="mt-2 text-xl font-extrabold tracking-[-0.015em] text-[#00205B]">
-                        {course.title}
-                      </h4>
-
-                      <p className="mt-2 text-xs text-[#00205B]/75 leading-relaxed line-clamp-2">
-                        {course.subtitle}
-                      </p>
-
-                      <div className="mt-4 pt-4 border-t border-slate-200 space-y-1.5 text-xs">
-                        <div className="flex items-center justify-between">
-                          <span className="text-[#00205B]/65">Target Role</span>
-                          <span className="font-bold text-[#00205B]">{outcome?.roleTitle}</span>
-                        </div>
-                        <div className="flex items-center justify-between">
-                          <span className="text-[#00205B]/65">Capstone</span>
-                          <span className="font-semibold text-[#003087] truncate max-w-[180px]">
-                            {course.capstoneTitle}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-1.5 pt-1 text-[#003087] font-semibold">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-[#F2A900] shrink-0" />
-                          <span>Lesson 01 interactive lab open free</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2.5">
-                      <button
-                        type="button"
-                        onClick={() => onPreviewCourse(course)}
-                        className="tactile-press inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F2A900] hover:bg-[#FFE264] text-[#00205B] text-xs font-bold whitespace-nowrap cursor-pointer"
-                      >
-                        <Play className="w-3.5 h-3.5 fill-current" />
-                        <span>Try Lesson 1 Free</span>
-                      </button>
-
-                      <div className="flex items-center gap-3 text-xs font-bold text-[#003087]">
-                        <button
-                          type="button"
-                          onClick={() => onSelectCourse(course)}
-                          className="tactile-press hover:underline cursor-pointer"
-                        >
-                          Syllabus
-                        </button>
-                        <Link
-                          href={`/courses/${course.slug}`}
-                          className="tactile-press inline-flex items-center gap-1 hover:underline"
-                        >
-                          <span>Overview</span>
-                          <ArrowRight className="w-3 h-3" />
-                        </Link>
-                      </div>
-                    </div>
+            {/* Right Matched Courses: Horizontal Swipe Carousel on Mobile, 2-Column Grid on Tablet/Desktop */}
+            <div className="min-w-0 lg:col-span-7 flex flex-col">
+              {matchedCourses.length > 1 && (
+                <div className="flex sm:hidden items-center justify-between gap-3 mb-3">
+                  <p className="text-xs font-semibold text-white/80 tabular-nums">
+                    {matchedCourses.length} matched courses · Swipe sideways
+                  </p>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => scrollMatchedBy(-1)}
+                      aria-label="Previous matched course"
+                      className="tactile-press inline-flex items-center justify-center w-10 h-10 rounded-full bg-[#00205B] border border-white/20 text-white hover:border-[#F2A900] cursor-pointer"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => scrollMatchedBy(1)}
+                      aria-label="Next matched course"
+                      className="tactile-press inline-flex items-center justify-center w-10 h-10 rounded-full bg-[#00205B] border border-white/20 text-white hover:border-[#F2A900] cursor-pointer"
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
                   </div>
-                );
-              })}
-
-              {matchedCourses.length % 2 === 1 && (
-                <div className="rounded-2xl glass-midnight border border-white/15 p-6 flex flex-col justify-between">
-                  <div>
-                    <ShieldCheck className="w-6 h-6 text-[#F2A900]" />
-                    <h4 className="mt-3 text-lg font-extrabold text-white">
-                      Verified Credential &amp; LinkedIn Proof
-                    </h4>
-                    <p className="mt-2 text-xs text-white/80 leading-relaxed">
-                      Finish all 12 lessons and score 80+ on the Mentor Rubric to mint a
-                      QR-verified certificate you can add to your LinkedIn profile in one click.
-                    </p>
-                  </div>
-                  <Link
-                    href="/signup"
-                    className="tactile-press mt-5 inline-flex items-center gap-1.5 text-xs font-bold text-[#FFE264] hover:underline"
-                  >
-                    <span>Create free learner account</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
                 </div>
               )}
+
+              <div
+                ref={coursesCarouselRef}
+                data-testid="role-matched-courses-list"
+                className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar -mx-6 px-6 gap-4 pb-2 sm:mx-0 sm:px-0 sm:pb-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible"
+              >
+                {matchedCourses.map((course) => {
+                  const thumb = getCourseThumbnail(course);
+                  const mobileWidthClass =
+                    matchedCourses.length === 1
+                      ? 'w-full sm:w-auto'
+                      : 'w-[68vw] max-w-[248px] sm:w-auto';
+
+                  return (
+                    <div
+                      key={course.id}
+                      className={`shrink-0 snap-start sm:shrink ${mobileWidthClass} bg-white text-[#00205B] rounded-2xl overflow-hidden flex flex-col justify-between shadow-xl border border-white/15`}
+                    >
+                      <div>
+                        <Link
+                          href={`/courses/${course.slug}`}
+                          aria-label={`Open ${course.title} course page`}
+                          className="group/thumb relative block h-32 sm:h-36 w-full bg-[#00153D] overflow-hidden"
+                        >
+                          <Image
+                            src={thumb}
+                            alt={course.title}
+                            fill
+                            sizes="(max-width: 640px) 248px, 320px"
+                            referrerPolicy="no-referrer"
+                            className="object-cover transition-transform duration-300 group-hover/thumb:scale-[1.04]"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-[#00153D]/60 via-transparent to-transparent" />
+                        </Link>
+
+                        <div className="p-3.5 sm:p-4">
+                          <p className="text-[11px] font-semibold text-[#003087]">
+                            {course.level}
+                          </p>
+
+                          <h4 className="mt-1 text-sm sm:text-base font-extrabold tracking-[-0.015em] text-[#00205B] leading-snug line-clamp-2">
+                            <Link
+                              href={`/courses/${course.slug}`}
+                              className="hover:text-[#003087] transition-colors"
+                            >
+                              {course.title}
+                            </Link>
+                          </h4>
+
+                          <p className="mt-1.5 text-xs text-[#00205B]/75 truncate">
+                            Capstone:{' '}
+                            <span className="font-semibold text-[#00205B]">
+                              {course.capstoneTitle}
+                            </span>
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="px-3.5 pb-3.5 pt-2.5 sm:px-4 sm:pb-4 sm:pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-1 text-xs text-[#00205B]/75 tabular-nums min-w-0">
+                          <Star className="w-3.5 h-3.5 fill-[#F2A900] text-[#F2A900] shrink-0" />
+                          <span className="font-bold text-[#00205B]">
+                            {course.rating.toFixed(1)}
+                          </span>
+                          <span className="truncate">
+                            ({course.reviewCount.toLocaleString()})
+                          </span>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => onPreviewCourse(course)}
+                          className="tactile-press inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#F2A900] hover:bg-[#FFE264] text-[#00205B] text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer"
+                        >
+                          <Play className="w-3 h-3 fill-current" />
+                          <span>Try Lesson 1</span>
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+
+                {matchedCourses.length % 2 === 1 && (
+                  <div className="hidden sm:flex rounded-2xl glass-midnight border border-white/15 p-6 flex-col justify-between">
+                    <div>
+                      <ShieldCheck className="w-6 h-6 text-[#F2A900]" />
+                      <h4 className="mt-3 text-lg font-extrabold text-white">
+                        Verified Credential &amp; LinkedIn Proof
+                      </h4>
+                      <p className="mt-2 text-xs text-white/80 leading-relaxed">
+                        Finish all 12 lessons and score 80+ on the Mentor Rubric to mint a
+                        QR-verified certificate you can add to your LinkedIn profile in one click.
+                      </p>
+                    </div>
+                    <Link
+                      href="/signup"
+                      className="tactile-press mt-5 inline-flex items-center gap-1.5 text-xs font-bold text-[#FFE264] hover:underline"
+                    >
+                      <span>Create free learner account</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                  </div>
+                )}
+              </div>
             </div>
           </motion.div>
         </AnimatePresence>

@@ -32,6 +32,7 @@ import { HeroShowcase } from './HeroShowcase';
 import { TrustAndRoleMatcher } from './TrustAndRoleMatcher';
 import { ScaffoldingSection } from './ScaffoldingSection';
 import { CourseCatalog } from './CourseCatalog';
+import { CertificationShowcaseSection } from './CertificationShowcaseSection';
 import { LearnerOutcomesSection } from './LearnerOutcomesSection';
 import { FaqAccordionSection } from './FaqAccordionSection';
 import { CourseDetailModal } from './CourseDetailModal';
@@ -102,6 +103,7 @@ export function ApexAcademyApp() {
         ? new URLSearchParams(window.location.search)
         : null;
     const verifyParam = params?.get('verify');
+    const viewParam = params?.get('view');
     const pendingEnrollId = sanitizeCourseId(params?.get('enroll'));
     const pendingPreviewId = sanitizeCourseId(params?.get('preview'));
 
@@ -145,6 +147,8 @@ export function ApexAcademyApp() {
       if (verifyParam) {
         setInitialVerifyCode(verifyParam);
         setActiveView('certificates');
+      } else if (viewParam === 'portfolio' || viewParam === 'certificates') {
+        setActiveView(viewParam);
       }
 
       if (pendingEnrollId) {
@@ -585,12 +589,17 @@ export function ApexAcademyApp() {
               />
               <ScaffoldingSection />
               <CourseCatalog
+                variant="featured"
                 enrollments={state.enrollments}
                 certificates={state.certificates}
                 isAuthenticated={isAuthenticated}
                 onSelectCourse={(course) => setDetailCourse(course)}
                 onResumeCourse={(course) => handleEnrollAndOpen(course)}
                 onPreviewCourse={handlePreviewLessonOne}
+              />
+              <CertificationShowcaseSection
+                onPreviewSampleCourse={() => handlePreviewLessonOne(COURSES[0])}
+                onOpenCertificatesView={() => handleNavigate('certificates')}
               />
               <LearnerOutcomesSection onPreviewCourse={handlePreviewLessonOne} />
               <FaqAccordionSection />
@@ -634,9 +643,13 @@ export function ApexAcademyApp() {
           <AccountModal
             key="account-sheet"
             profile={state.profile}
+            certificateCount={Object.keys(state.certificates).length}
+            enrolledCount={Object.keys(state.enrollments).length}
             onUpdateProfile={handleUpdateProfile}
             onClose={() => setAccountOpen(false)}
             onSignedOut={handleSignedOut}
+            onViewCertificates={() => handleNavigate('certificates')}
+            onExploreCatalog={() => handleNavigate('home', 'catalog')}
           />
         )}
       </AnimatePresence>

@@ -12,9 +12,9 @@ export const DIGITAL_MARKETING_COURSE: Course = {
   rating: 4.8,
   reviewCount: 3420,
   instructor: {
-    name: 'Jordan Brooks',
-    role: 'Head of Growth Marketing',
-    organization: 'ScaleLoop Digital',
+    name: 'Apex Academic Board',
+    role: 'Curriculum Review Council',
+    organization: 'Apex Academy',
   },
   thumbnailKey: 'ux-product',
   primaryMode: 'sandbox',

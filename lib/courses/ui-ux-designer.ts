@@ -12,9 +12,9 @@ export const UI_UX_DESIGNER_COURSE: Course = {
   rating: 4.9,
   reviewCount: 4480,
   instructor: {
-    name: 'Camille Laurent',
-    role: 'VP of Product Design',
-    organization: 'NordicGrid Studio',
+    name: 'Apex Academic Board',
+    role: 'Curriculum Review Council',
+    organization: 'Apex Academy',
   },
   thumbnailKey: 'ux-product',
   primaryMode: 'sandbox',

@@ -2,15 +2,25 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { motion, useReducedMotion } from 'motion/react';
 import {
+  ArrowRight,
+  Award,
   Bell,
   CheckCircle2,
   KeyRound,
+  Lock,
   LogOut,
   ShieldCheck,
   User,
   X,
 } from 'lucide-react';
+import { COURSES } from '@/lib/curriculum';
+import {
+  LEARNER_RANK_TIERS,
+  getLearnerRankSummary,
+  type LearnerRankId,
+} from '@/lib/learner-rank';
 import { getSupabaseClient, isSupabaseConfigured } from '@/lib/supabase';
 import {
   DEFAULT_NOTIFICATION_PREFERENCES,
@@ -21,9 +31,13 @@ import { FluidSheet } from './FluidPrimitives';
 
 interface AccountModalProps {
   profile: LearnerProfile;
+  certificateCount?: number;
+  enrolledCount?: number;
   onUpdateProfile: (profile: LearnerProfile) => void;
   onClose: () => void;
   onSignedOut: () => void;
+  onViewCertificates?: () => void;
+  onExploreCatalog?: () => void;
 }
 
 const PROVIDER_LABELS: Record<string, string> = {
@@ -34,15 +48,21 @@ const PROVIDER_LABELS: Record<string, string> = {
 
 export function AccountModal({
   profile,
+  certificateCount = 0,
+  enrolledCount = 0,
   onUpdateProfile,
   onClose,
   onSignedOut,
+  onViewCertificates,
+  onExploreCatalog,
 }: AccountModalProps) {
+  const prefersReducedMotion = useReducedMotion();
   const [name, setName] = useState(profile.name);
   const [headline, setHeadline] = useState(profile.headline);
   const [prefs, setPrefs] = useState<NotificationPreferences>(
     profile.notificationPreferences ?? DEFAULT_NOTIFICATION_PREFERENCES
   );
+  const [inspectedTierId, setInspectedTierId] = useState<LearnerRankId | null>(null);
   const [savingPref, setSavingPref] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -50,6 +70,13 @@ export function AccountModal({
 
   const isAuthenticated = Boolean(profile.userId);
   const providerLabel = PROVIDER_LABELS[profile.provider ?? 'email'] ?? 'Verified Account';
+  const rankSummary = getLearnerRankSummary(certificateCount, COURSES.length);
+  const inspectedTier =
+    (inspectedTierId
+      ? LEARNER_RANK_TIERS.find((tier) => tier.id === inspectedTierId)
+      : null) ?? rankSummary.currentTier;
+  const isInspectedUnlocked = rankSummary.certificateCount >= inspectedTier.minCertificates;
+  const isInspectedCurrent = inspectedTier.id === rankSummary.currentTier.id;
 
   const handleSaveProfile = (e: React.FormEvent) => {
     e.preventDefault();
@@ -122,7 +149,7 @@ export function AccountModal({
     <FluidSheet
       onClose={onClose}
       ariaLabelledBy="account-modal-title"
-      maxWidthClass="max-w-lg"
+      maxWidthClass="max-w-xl"
     >
       <div className="px-6 pb-5 pt-2 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
@@ -188,6 +215,176 @@ export function AccountModal({
                 <span>{signingOut ? 'Signing Out...' : 'Sign Out'}</span>
               </button>
             </div>
+
+            {/* Learner Rank Progress Tiers */}
+            <section
+              aria-labelledby="learner-rank-heading"
+              data-testid="learner-rank-section"
+              className="rounded-2xl bg-[#00205B]/[0.03] border border-[#00205B]/15 p-5 space-y-4"
+            >
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <p className="text-xs font-semibold text-[#003087]">Learner Rank</p>
+                  <div className="mt-1 flex items-center gap-2">
+                    <Award className="w-5 h-5 text-[#F2A900] shrink-0" />
+                    <h3
+                      id="learner-rank-heading"
+                      data-testid="learner-rank-current"
+                      className="text-xl font-extrabold tracking-tight text-[#00205B]"
+                    >
+                      {rankSummary.currentTier.name}
+                    </h3>
+                  </div>
+                </div>
+
+                <p className="text-xs font-semibold text-[#00205B]/75 tabular-nums whitespace-nowrap shrink-0">
+                  Tier {rankSummary.currentTier.tierNumber} of {LEARNER_RANK_TIERS.length} ·{' '}
+                  {rankSummary.certificateCount} / {rankSummary.totalCourses} Certified
+                </p>
+              </div>
+
+              {/* Next Tier Progress Bar */}
+              <div>
+                <div className="flex items-center justify-between gap-3 text-xs">
+                  <span className="font-semibold text-[#00205B]">
+                    {rankSummary.nextTier
+                      ? `Next Tier: ${rankSummary.nextTier.name}`
+                      : 'Top Tier Reached'}
+                  </span>
+                  <span className="font-bold text-[#003087] tabular-nums">
+                    {rankSummary.nextTier
+                      ? `${rankSummary.certificateCount} / ${rankSummary.nextTier.minCertificates} certificates`
+                      : `${rankSummary.certificateCount} / ${rankSummary.totalCourses} courses`}
+                  </span>
+                </div>
+
+                <div
+                  role="progressbar"
+                  aria-label="Learner rank progress"
+                  aria-valuenow={Math.round(rankSummary.progressRatio * 100)}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  className="mt-2 h-2.5 w-full rounded-full bg-[#00205B]/10 overflow-hidden"
+                >
+                  <motion.div
+                    initial={prefersReducedMotion ? false : { scaleX: 0 }}
+                    animate={{ scaleX: rankSummary.progressRatio }}
+                    transition={
+                      prefersReducedMotion
+                        ? { duration: 0 }
+                        : { duration: 0.35, ease: [0.16, 1, 0.3, 1] }
+                    }
+                    className="h-full w-full origin-left rounded-full bg-[#F2A900]"
+                  />
+                </div>
+
+                <p className="mt-2 text-xs text-[#00205B]/75 leading-relaxed">
+                  {rankSummary.nextTier
+                    ? `Complete ${rankSummary.certificatesToNext} more ${
+                        rankSummary.certificatesToNext === 1 ? 'certificate' : 'certificates'
+                      } to unlock ${rankSummary.nextTier.name}.${
+                        enrolledCount > 0 && rankSummary.certificateCount === 0
+                          ? ` You currently have ${enrolledCount} active ${
+                              enrolledCount === 1 ? 'course' : 'courses'
+                            } in progress.`
+                          : ''
+                      }`
+                    : rankSummary.currentTier.milestoneNote}
+                </p>
+              </div>
+
+              {/* Interactive Tier Ladder */}
+              <div className="pt-3 border-t border-[#00205B]/10 space-y-3">
+                <div
+                  role="tablist"
+                  aria-label="Learner rank tiers"
+                  className="flex items-center gap-1 p-1 rounded-xl bg-[#00205B]/[0.06] overflow-x-auto no-scrollbar"
+                >
+                  {LEARNER_RANK_TIERS.map((tier) => {
+                    const unlocked = rankSummary.certificateCount >= tier.minCertificates;
+                    const selected = inspectedTier.id === tier.id;
+                    return (
+                      <button
+                        key={tier.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={selected}
+                        onClick={() => setInspectedTierId(tier.id)}
+                        className={`tactile-press min-h-[40px] px-2.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 sm:flex-1 flex items-center justify-center gap-1.5 cursor-pointer ${
+                          selected
+                            ? 'bg-[#00205B] text-white shadow-sm'
+                            : unlocked
+                            ? 'text-[#00205B] hover:bg-white/75'
+                            : 'text-[#00205B]/55 hover:bg-white/50'
+                        }`}
+                      >
+                        <span>{tier.name}</span>
+                        {unlocked ? (
+                          <CheckCircle2
+                            className={`w-3.5 h-3.5 shrink-0 ${
+                              selected ? 'text-[#F2A900]' : 'text-[#003087]'
+                            }`}
+                          />
+                        ) : (
+                          <Lock className="w-3 h-3 shrink-0 opacity-65" />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="space-y-1">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="font-bold text-[#00205B]">
+                      {inspectedTier.name} ·{' '}
+                      {inspectedTier.minCertificates === 0
+                        ? 'Starter Tier (0 certificates)'
+                        : `${inspectedTier.minCertificates}+ certificates`}
+                    </span>
+                    <span
+                      className={`font-semibold ${
+                        isInspectedUnlocked ? 'text-[#003087]' : 'text-[#00205B]/60'
+                      }`}
+                    >
+                      {isInspectedCurrent
+                        ? 'Current Rank'
+                        : isInspectedUnlocked
+                        ? 'Unlocked'
+                        : 'Locked'}
+                    </span>
+                  </div>
+                  <p className="text-xs text-[#00205B]/75 leading-relaxed">
+                    {inspectedTier.summary}
+                  </p>
+                </div>
+
+                {rankSummary.certificateCount > 0 && onViewCertificates ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      onViewCertificates();
+                    }}
+                    className="tactile-press inline-flex items-center gap-1.5 text-xs font-bold text-[#003087] hover:underline cursor-pointer"
+                  >
+                    <span>View verified certificates ({rankSummary.certificateCount})</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                ) : onExploreCatalog ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      onExploreCatalog();
+                    }}
+                    className="tactile-press inline-flex items-center gap-1.5 text-xs font-bold text-[#003087] hover:underline cursor-pointer"
+                  >
+                    <span>Browse courses to earn certificates</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                ) : null}
+              </div>
+            </section>
 
             {/* Learner Profile Form */}
             <form onSubmit={handleSaveProfile} className="space-y-4">

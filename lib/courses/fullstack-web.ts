@@ -12,9 +12,9 @@ export const FULLSTACK_WEB_COURSE: Course = {
   rating: 4.9,
   reviewCount: 4890,
   instructor: {
-    name: 'Liam Chen',
-    role: 'Principal Web Architect',
-    organization: 'VercelEdge Labs',
+    name: 'Apex Academic Board',
+    role: 'Curriculum Review Council',
+    organization: 'Apex Academy',
   },
   thumbnailKey: 'software-ai',
   primaryMode: 'sandbox',

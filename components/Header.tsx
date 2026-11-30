@@ -11,6 +11,7 @@ export type ActiveView = 'home' | 'portfolio' | 'certificates';
 
 interface HeaderProps {
   activeView: ActiveView;
+  currentRoute?: 'home' | 'courses';
   onNavigate: (view: ActiveView, sectionId?: string) => void;
   onOpenAccount: () => void;
   enrolledCount: number;
@@ -20,6 +21,7 @@ interface HeaderProps {
 
 export function Header({
   activeView,
+  currentRoute = 'home',
   onNavigate,
   onOpenAccount,
   enrolledCount,
@@ -59,15 +61,22 @@ export function Header({
           className="hidden md:flex items-center gap-7 text-sm font-medium text-white/85"
           aria-label="Primary Navigation"
         >
-          <button
-            type="button"
-            onClick={() => handleLink('home', 'catalog')}
-            className={`tactile-press relative whitespace-nowrap shrink-0 py-1.5 cursor-pointer hover:text-white ${
-              activeView === 'home' ? 'text-white font-semibold' : ''
+          <Link
+            href="/courses"
+            onClick={() => setMobileMenuOpen(false)}
+            className={`tactile-press relative whitespace-nowrap shrink-0 py-1.5 hover:text-white ${
+              currentRoute === 'courses' ? 'text-[#FFE264] font-semibold' : ''
             }`}
           >
-            Catalog
-          </button>
+            <span>Courses</span>
+            {currentRoute === 'courses' && (
+              <motion.span
+                layoutId="header-nav-indicator"
+                transition={SPRING_CRITICALLY_DAMPED}
+                className="absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full bg-[#F2A900]"
+              />
+            )}
+          </Link>
           <button
             type="button"
             onClick={() => handleLink('home', 'scaffolding')}
@@ -157,13 +166,15 @@ export function Header({
             className="md:hidden border-t border-white/15 glass-midnight-deep px-6 py-4 space-y-3"
           >
             <div className="flex flex-col gap-1.5 text-sm font-medium text-white/90">
-              <button
-                type="button"
-                onClick={() => handleLink('home', 'catalog')}
-                className="tactile-press text-left py-2.5 px-2 rounded-lg hover:bg-white/10 hover:text-[#FFE264] cursor-pointer"
+              <Link
+                href="/courses"
+                onClick={() => setMobileMenuOpen(false)}
+                className={`tactile-press text-left py-2.5 px-2 rounded-lg hover:bg-white/10 hover:text-[#FFE264] ${
+                  currentRoute === 'courses' ? 'text-[#F2A900] font-bold' : ''
+                }`}
               >
-                Catalog
-              </button>
+                Courses
+              </Link>
               <button
                 type="button"
                 onClick={() => handleLink('home', 'scaffolding')}

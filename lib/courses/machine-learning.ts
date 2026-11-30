@@ -12,9 +12,9 @@ export const MACHINE_LEARNING_COURSE: Course = {
   rating: 4.9,
   reviewCount: 5180,
   instructor: {
-    name: 'Dr. Kenji Takahashi',
-    role: 'Staff ML Architect',
-    organization: 'CortexBench Labs',
+    name: 'Apex Academic Board',
+    role: 'Curriculum Review Council',
+    organization: 'Apex Academy',
   },
   thumbnailKey: 'software-ai',
   primaryMode: 'sandbox',

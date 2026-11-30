@@ -37,7 +37,7 @@ export async function GET(request: NextRequest) {
         lessons: course.modules.length,
         durationHours: course.durationHours,
         capstoneTitle: course.capstoneTitle,
-        instructor: course.instructor.name,
+        instructor: 'Apex Academy',
       })),
     },
   });

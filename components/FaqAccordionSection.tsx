@@ -88,7 +88,7 @@ export function FaqAccordionSection({
         categoryLabel: 'Certification',
         question: 'What is included on an Apex Academy verified certificate?',
         answer:
-          'Completing the capstone rubric mints a permanent credential bearing your registered name, course track, capstone title, earned rubric score, verified skill matrix, instructor sign-off, and a unique verification code (for example, APEX-2026-PYTH-...). Certificates are printable and stored in your Portfolio & Certificates tab.',
+          'Completing the capstone rubric mints a permanent credential bearing your registered name, course track, capstone title, earned rubric score, verified skill matrix, Apex Academic Board endorsement, and a unique verification code (for example, APEX-2026-PYTH-...). Certificates are printable and stored in your Portfolio & Certificates tab.',
       },
       {
         id: 'faq-cert-verification',

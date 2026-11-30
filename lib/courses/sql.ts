@@ -12,9 +12,9 @@ export const SQL_COURSE: Course = {
   rating: 4.9,
   reviewCount: 5340,
   instructor: {
-    name: 'Nadia Benali',
-    role: 'Staff Data Engineer',
-    organization: 'MetricFlow Cloud',
+    name: 'Apex Academic Board',
+    role: 'Curriculum Review Council',
+    organization: 'Apex Academy',
   },
   thumbnailKey: 'data-cloud',
   primaryMode: 'sandbox',

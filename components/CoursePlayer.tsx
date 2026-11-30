@@ -768,9 +768,9 @@ function ModuleWorkspace({
         rubricScore: totalScore,
         rubricBreakdown: breakdown,
         skillsVerified: COURSE_SKILLS_VERIFIED[course.id] ?? course.outcomes,
-        instructorName: course.instructor.name,
-        instructorRole: course.instructor.role,
-        instructorOrg: course.instructor.organization,
+        instructorName: 'Apex Academic Board',
+        instructorRole: 'Curriculum Review Council',
+        instructorOrg: 'Apex Academy',
         issuedAt: new Date().toISOString(),
       });
 

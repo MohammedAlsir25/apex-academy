@@ -30,12 +30,12 @@ export function HeroShowcase({
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={SPRING_SNAPPY}
-          className="inline-flex items-center gap-3 px-3.5 py-1.5 rounded-full glass-chip border border-white/15 text-xs text-white/95 mb-7"
+          className="inline-flex flex-wrap sm:flex-nowrap items-center justify-center gap-x-2.5 gap-y-1 max-w-full px-3 py-1.5 sm:px-3.5 rounded-2xl sm:rounded-full glass-chip border border-white/15 text-[11px] sm:text-xs leading-snug text-white/95 mb-7 text-center"
         >
-          <span className="px-2 py-0.5 rounded-full bg-white text-[#00205B] font-bold tracking-[0.01em]">
+          <span className="px-2 py-0.5 rounded-full bg-white text-[#00205B] font-bold tracking-[0.01em] whitespace-nowrap shrink-0">
             Capstone Track
           </span>
-          <span className="whitespace-nowrap">
+          <span className="sm:whitespace-nowrap">
             Try Lesson 01 live with zero sign-up · Prove every skill in a real sandbox
           </span>
         </motion.div>

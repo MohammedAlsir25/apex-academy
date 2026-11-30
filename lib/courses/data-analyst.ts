@@ -12,9 +12,9 @@ export const DATA_ANALYST_COURSE: Course = {
   rating: 4.8,
   reviewCount: 4110,
   instructor: {
-    name: 'Priya Nair',
-    role: 'Lead Product Analyst',
-    organization: 'SignalBoard BI',
+    name: 'Apex Academic Board',
+    role: 'Curriculum Review Council',
+    organization: 'Apex Academy',
   },
   thumbnailKey: 'data-cloud',
   primaryMode: 'sandbox',

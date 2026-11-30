@@ -189,7 +189,7 @@ export const PRICING_PLANS: Record<PlanSkuId, PricingPlanSpec> = {
     features: [
       'Covers official cryptographic verification ID & public employer lookup',
       'Generates printable executive certificate & rubric scorecard PDF',
-      'Attaches instructor endorsement and capstone artifact link',
+      'Attaches Apex Academy Academic Board endorsement and capstone artifact link',
       'One-time fee for a single course credential',
     ],
   },
