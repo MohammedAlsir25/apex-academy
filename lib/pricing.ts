@@ -127,7 +127,7 @@ export const PRICING_PLANS: Record<PlanSkuId, PricingPlanSpec> = {
     features: [
       'Full 12-month access to all 14 courses & future releases',
       'All Multi-Course Track Specialization Diplomas included',
-      'Unlimited verified capstone certificates & QR verification links',
+      'Unlimited verified capstone certificates & cryptographic verification links',
       'Direct downloadable executive portfolio & rubric breakdowns',
     ],
   },

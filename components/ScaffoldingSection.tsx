@@ -89,7 +89,7 @@ const MODES: ScaffoldingPreview[] = [
       {
         step: '12',
         title: 'Verified Credential',
-        output: 'QR code, public verification link, PNG/PDF export, and Track Diploma',
+        output: 'Cryptographic stamp, Academic Board seal, rubric transcript, and PNG/PDF export',
       },
     ],
     sampleCheck: 'Rubric score >= 80% · Verified Capstone Certificate issued',

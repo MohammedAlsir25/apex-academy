@@ -203,8 +203,8 @@ export function PortfolioAndCertificates({
                 Verified Capstone Certificates
               </h1>
               <p className="mt-2 text-sm text-white/75 max-w-xl">
-                Every certificate carries a unique verification ID, QR authenticity
-                badge, skill matrix, and high-resolution PNG/PDF export.
+                Every certificate carries a unique cryptographic verification ID, official
+                Academic Board seal, rubric transcript, and high-resolution PNG/PDF export.
               </p>
             </div>
 
@@ -299,8 +299,8 @@ export function PortfolioAndCertificates({
               </h2>
               <p className="mt-2 text-sm text-white/75 max-w-md mx-auto">
                 Complete all 12 progressive lessons and pass the final Mentor Rubric
-                (&ge; 80/100) in any course to mint your verified credential with QR badge
-                and PNG/PDF export.
+                (&ge; 80/100) in any course to mint your verified credential with official
+                Board seal, rubric transcript, and PNG/PDF export.
               </p>
               <button
                 type="button"

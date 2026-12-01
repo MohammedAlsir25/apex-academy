@@ -12,9 +12,9 @@ import {
 } from 'lucide-react';
 import type { CertificateRecord } from '@/lib/storage';
 import {
-  CertificateSheetView,
+  CertificateDisplay,
   type CertificateSheetPage,
-} from './CertificateCredential';
+} from './CertificateDisplay';
 import { SPRING_CRITICALLY_DAMPED } from './FluidPrimitives';
 
 interface CertificationShowcaseSectionProps {
@@ -29,7 +29,7 @@ const SAMPLE_COURSE_CERT: CertificateRecord = {
   courseTitle: 'Python Programming Mastery',
   track: 'Engineering, AI & Automation',
   verificationCode: 'APEX-2026-PYTH-4892',
-  learnerName: 'Sarah Al-Mansoor',
+  learnerName: '',
   capstoneTitle: 'Production Expense Tracker CLI & Automated Test Suite',
   capstoneSummary:
     'Built a modular financial ledger CLI with schema validation, CSV reporting, and full pytest edge-case coverage.',
@@ -67,7 +67,7 @@ const SAMPLE_DIPLOMA_CERT: CertificateRecord = {
   courseTitle: 'Engineering, AI & Automation Specialization',
   track: 'Engineering, AI & Automation',
   verificationCode: 'APEX-DIPLOMA-ENGIN',
-  learnerName: 'Sarah Al-Mansoor',
+  learnerName: '',
   capstoneTitle: 'Full-Stack AI Systems, ML Pipelines & AppSec Portfolio',
   capstoneSummary:
     'Completed all 6 capstone courses across the Engineering, AI & Automation track with an average rubric score of 95/100.',
@@ -116,7 +116,7 @@ const PROOF_PILLARS = [
     icon: ShieldCheck,
     title: 'Cryptographic Employer Verification',
     description:
-      'Every issued certificate carries a unique verification ID and QR code hiring teams can audit publicly in seconds.',
+      'Every issued certificate carries an official Apex Academic Board seal and cryptographic registry ID hiring teams verify publicly in seconds.',
   },
   {
     icon: Award,
@@ -250,23 +250,37 @@ export function CertificationShowcaseSection({
             </span>
           </div>
 
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeSpec.id}
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={prefersReducedMotion ? undefined : { opacity: 0, y: -6 }}
-              transition={SPRING_CRITICALLY_DAMPED}
-            >
-              <CertificateSheetView
-                cert={activeSpec.cert}
-                fallbackLearnerName={activeSpec.cert.learnerName}
-                isDiploma={activeSpec.isDiploma}
-                page={activeSpec.page}
-                compact={true}
-              />
-            </motion.div>
-          </AnimatePresence>
+          <div className="relative pb-3.5 pr-3.5">
+            {/* Coursera-inspired stacked credential depth layers */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute top-3.5 left-3.5 right-0 bottom-0 rounded-2xl bg-[#EEF2F7]/85 border border-[#00205B]/15 shadow-lg"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute top-1.5 left-1.5 right-1.5 bottom-1.5 rounded-2xl bg-white/95 border border-[#00205B]/15 shadow-md"
+            />
+
+            <div className="relative z-10">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeSpec.id}
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={prefersReducedMotion ? undefined : { opacity: 0, y: -6 }}
+                  transition={SPRING_CRITICALLY_DAMPED}
+                >
+                  <CertificateDisplay
+                    cert={activeSpec.cert}
+                    isDiploma={activeSpec.isDiploma}
+                    page={activeSpec.page}
+                    compact={true}
+                    promotional={true}
+                  />
+                </motion.div>
+              </AnimatePresence>
+            </div>
+          </div>
 
           <div className="mt-4 flex flex-wrap items-center justify-between gap-4 px-1">
             <p className="text-xs text-white/70">
