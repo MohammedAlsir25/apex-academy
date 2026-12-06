@@ -20,7 +20,9 @@ const nextConfig: NextConfig = {
     ],
   },
   output: 'standalone',
-  transpilePackages: ['motion'],
+  experimental: {
+    optimizePackageImports: ['lucide-react', 'motion'],
+  },
   async headers() {
     return [
       {

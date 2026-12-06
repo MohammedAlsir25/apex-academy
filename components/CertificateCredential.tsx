@@ -122,6 +122,7 @@ export function downloadCertificatePng(
     year: 'numeric',
     month: 'long',
     day: 'numeric',
+    timeZone: 'UTC',
   });
 
   // 1. All-White Archival Gallery Paper Canvas

@@ -72,7 +72,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       lang="en"
       className={`${plusJakarta.variable} ${playfair.variable} ${ibmMono.variable}`}
     >
-      <body suppressHydrationWarning className="min-h-screen bg-[#00205B] text-white font-sans antialiased selection:bg-[#F2A900] selection:text-[#00205B]">
+      <body suppressHydrationWarning className="min-h-screen bg-[#F8FAFC] text-[#0F172A] font-sans antialiased selection:bg-[#0056D2] selection:text-white">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

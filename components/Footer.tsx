@@ -66,7 +66,7 @@ export function Footer({ onNavigate }: FooterProps) {
         </div>
 
         <p className="text-xs text-white/55">
-          &copy; {new Date().getFullYear()} Apex Academy. All rights reserved.
+          &copy; {new Date().getUTCFullYear()} Apex Academy. All rights reserved.
         </p>
       </div>
     </footer>

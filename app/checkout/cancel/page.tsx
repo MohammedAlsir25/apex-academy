@@ -11,7 +11,7 @@ export default function CheckoutCancelPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#00205B] text-white flex items-center justify-center text-sm">
+        <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] flex items-center justify-center text-sm">
           Loading...
         </div>
       }

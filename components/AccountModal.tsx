@@ -151,27 +151,27 @@ export function AccountModal({
       ariaLabelledBy="account-modal-title"
       maxWidthClass="max-w-xl"
     >
-      <div className="px-6 pb-5 pt-2 flex items-center justify-between">
+      <div className="px-6 pb-5 pt-2 flex items-center justify-between border-b border-slate-200 bg-[#F8FAFC]">
         <div className="flex items-center gap-2.5">
-          <User className="w-5 h-5 text-[#F2A900]" />
-          <h2 id="account-modal-title" className="text-lg font-extrabold tracking-tight text-white">
+          <User className="w-5 h-5 text-[#0056D2]" />
+          <h2 id="account-modal-title" className="text-lg font-extrabold tracking-tight text-[#0F172A]">
             Learner Account &amp; Notifications
           </h2>
         </div>
         <button
           type="button"
           onClick={onClose}
-          className="tactile-press p-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white cursor-pointer"
+          className="tactile-press p-1.5 rounded-full bg-slate-200/70 hover:bg-slate-200 text-[#0F172A] cursor-pointer"
           aria-label="Close account modal"
         >
           <X className="w-4 h-4" />
         </button>
       </div>
 
-      <div className="bg-white text-[#00205B] p-6 space-y-6 max-h-[78vh] overflow-y-auto">
+      <div data-sheet-body className="bg-white text-[#0F172A] p-6 space-y-6 max-h-[78vh] overflow-y-auto">
         {!isAuthenticated ? (
           <div className="space-y-4">
-            <p className="text-sm text-[#00205B]/80 leading-relaxed">
+            <p className="text-sm text-[#475569] leading-relaxed">
               Sign in or create a free account with Google, GitHub, or Email to enroll in
               courses, save code drafts, and earn verified credentials.
             </p>
@@ -179,14 +179,14 @@ export function AccountModal({
               <Link
                 href="/signin"
                 onClick={onClose}
-                className="tactile-press px-5 py-2.5 rounded-full bg-[#F2A900] hover:bg-[#FFE264] text-[#00205B] text-xs font-bold"
+                className="tactile-press px-5 py-2.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold"
               >
                 Sign In
               </Link>
               <Link
                 href="/signup"
                 onClick={onClose}
-                className="tactile-press px-5 py-2.5 rounded-full bg-[#00205B] hover:bg-[#003087] text-white text-xs font-bold"
+                className="tactile-press px-5 py-2.5 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-[#0F172A] text-xs font-bold"
               >
                 Create Free Account
               </Link>

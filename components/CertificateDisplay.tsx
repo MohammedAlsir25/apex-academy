@@ -326,6 +326,7 @@ export function CertificateDisplay({
         year: 'numeric',
         month: 'long',
         day: 'numeric',
+        timeZone: 'UTC',
       });
 
   const displayName = cert.learnerName || fallbackLearnerName;

@@ -1,8 +1,10 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
+import { BookOpen, Play } from 'lucide-react';
 import { COURSES, getCourseById, type Course } from '@/lib/curriculum';
 import { getSupabaseClient, isSupabaseConfigured } from '@/lib/supabase';
 import { sanitizeCourseId } from '@/lib/security';
@@ -35,15 +37,42 @@ import { CourseCatalog } from './CourseCatalog';
 import { CertificationShowcaseSection } from './CertificationShowcaseSection';
 import { LearnerOutcomesSection } from './LearnerOutcomesSection';
 import { FaqAccordionSection } from './FaqAccordionSection';
-import { CourseDetailModal } from './CourseDetailModal';
-import { CoursePlayer } from './CoursePlayer';
-import { PortfolioAndCertificates } from './PortfolioAndCertificates';
-import { AccountModal } from './AccountModal';
 import { Footer } from './Footer';
-import { SPRING_CRITICALLY_DAMPED } from './FluidPrimitives';
+import { SPRING_CRITICALLY_DAMPED, useSafeReducedMotion } from './FluidPrimitives';
+
+const CourseDetailModal = dynamic(
+  () => import('./CourseDetailModal').then((m) => m.CourseDetailModal),
+  { ssr: false }
+);
+const CoursePlayer = dynamic(
+  () => import('./CoursePlayer').then((m) => m.CoursePlayer),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-6">
+        <p className="text-sm font-semibold text-[#475569]">Loading interactive workspace...</p>
+      </div>
+    ),
+  }
+);
+const PortfolioAndCertificates = dynamic(
+  () => import('./PortfolioAndCertificates').then((m) => m.PortfolioAndCertificates),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="max-w-[1200px] mx-auto px-6 py-20 text-sm font-semibold text-[#475569]">
+        Loading verified credentials...
+      </div>
+    ),
+  }
+);
+const AccountModal = dynamic(
+  () => import('./AccountModal').then((m) => m.AccountModal),
+  { ssr: false }
+);
 
 export function ApexAcademyApp() {
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = useSafeReducedMotion();
   const router = useRouter();
   const [state, setState] = useState<AcademyState>(DEFAULT_STATE);
   const [authReady, setAuthReady] = useState(false);
@@ -557,7 +586,7 @@ export function ApexAcademyApp() {
   const hasOpenSheet = Boolean(detailCourse) || accountOpen;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#00153D] text-white overflow-x-clip">
+    <div className="min-h-screen flex flex-col bg-[#F1F5F9] text-[#0F172A] overflow-x-clip">
       <motion.div
         animate={
           hasOpenSheet && !prefersReducedMotion
@@ -565,7 +594,7 @@ export function ApexAcademyApp() {
             : { scale: 1, borderRadius: '0px' }
         }
         transition={SPRING_CRITICALLY_DAMPED}
-        className="min-h-screen flex flex-col bg-[#00205B] origin-top overflow-x-clip"
+        className="min-h-screen flex flex-col bg-[#F8FAFC] origin-top overflow-x-clip"
       >
         <Header
           activeView={activeView}
@@ -623,6 +652,32 @@ export function ApexAcademyApp() {
 
         <Footer onNavigate={handleNavigate} />
       </motion.div>
+
+      {/* Fitts's Law Mobile Thumb-Zone Bar (Compact 56px, combined <=15% mobile viewport cap) */}
+      {activeView === 'home' && !hasOpenSheet && (
+        <div
+          aria-label="Quick actions"
+          className="md:hidden fixed inset-x-0 bottom-0 z-30 h-14 bg-white/95 backdrop-blur-md border-t border-slate-200 px-4 flex items-center justify-between gap-3 shadow-[0_-8px_24px_rgba(15,23,42,0.08)] no-print"
+        >
+          <button
+            type="button"
+            onClick={() => handleNavigate('home', 'catalog')}
+            className="tactile-press min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-full border border-slate-200 bg-[#F8FAFC] text-[#0F172A] text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <BookOpen className="w-3.5 h-3.5 text-[#0056D2]" />
+            <span>Courses</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handlePreviewLessonOne(COURSES[0])}
+            className="tactile-press flex-1 min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold whitespace-nowrap cursor-pointer shadow-sm"
+          >
+            <Play className="w-3.5 h-3.5 fill-[#F2A900] text-[#F2A900]" />
+            <span>Try Lesson 1 Free</span>
+          </button>
+        </div>
+      )}
 
       <AnimatePresence>
         {detailCourse && (

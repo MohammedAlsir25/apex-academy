@@ -47,6 +47,8 @@ export function CourseDetailModal({
   onPreviewCourse,
 }: CourseDetailModalProps) {
   const [expandedModuleId, setExpandedModuleId] = useState<string>(course.modules[0]?.id ?? '');
+  const [expandedPhaseIdx, setExpandedPhaseIdx] = useState<number>(0);
+  const [showAllOutcomes, setShowAllOutcomes] = useState(false);
   const thumb = getCourseThumbnail(course);
   const outcome = COURSE_CAREER_OUTCOMES[course.id];
 
@@ -54,17 +56,34 @@ export function CourseDetailModal({
     ? Object.values(enrollment.modules).filter((m) => m.completed).length
     : 0;
 
+  const visibleOutcomes = showAllOutcomes ? course.outcomes : course.outcomes.slice(0, 4);
+
+  const phases = [
+    {
+      title: 'Phase 1: Foundations · Lessons 01–04',
+      modules: course.modules.slice(0, 4),
+    },
+    {
+      title: 'Phase 2: Core Systems · Lessons 05–08',
+      modules: course.modules.slice(4, 8),
+    },
+    {
+      title: 'Phase 3: Integration & Capstone · Lessons 09–12',
+      modules: course.modules.slice(8),
+    },
+  ].filter((phase) => phase.modules.length > 0);
+
   return (
     <FluidSheet
       onClose={onClose}
       ariaLabelledBy="course-detail-title"
       maxWidthClass="max-w-4xl"
     >
-      {/* Top Swipeable Midnight Header Band */}
-      <div className="px-6 pb-6 pt-3 sm:px-8 sm:pb-7">
+      {/* Top Swipeable Daylight Header Band */}
+      <div className="px-6 pb-6 pt-3 sm:px-8 sm:pb-7 border-b border-slate-200 bg-[#F8FAFC]">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[#FFE264]">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#0056D2]">
               <span>{course.track}</span>
               <span aria-hidden="true">·</span>
               <span>{course.level}</span>
@@ -76,33 +95,33 @@ export function CourseDetailModal({
 
             <h2
               id="course-detail-title"
-              className="mt-2.5 text-2xl sm:text-3xl font-extrabold tracking-[-0.02em] leading-tight text-white"
+              className="mt-2.5 text-2xl sm:text-3xl font-extrabold tracking-[-0.02em] leading-tight text-[#0F172A]"
             >
               {course.title}
             </h2>
 
-            <p className="mt-2 text-sm sm:text-base text-white/80 max-w-2xl leading-relaxed">
+            <p className="mt-2 text-sm sm:text-base text-[#475569] max-w-2xl leading-relaxed">
               {course.subtitle}
             </p>
 
-            <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-white/80">
+            <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#475569]">
               <div className="flex items-center gap-1.5 tabular-nums">
                 <Star className="w-4 h-4 fill-[#F2A900] text-[#F2A900]" />
-                <span className="font-bold text-white">{course.rating.toFixed(1)}</span>
-                <span>({course.reviewCount.toLocaleString()} reviews)</span>
+                <span className="font-bold text-[#0F172A]">{course.rating.toFixed(1)}</span>
+                <span>({course.reviewCount.toLocaleString('en-US')} reviews)</span>
               </div>
               <span>
-                Offered by <strong className="text-white">Apex Academy</strong>
+                Offered by <strong className="text-[#0F172A]">Apex Academy</strong>
               </span>
               {outcome && (
-                <span className="text-[#FFE264] font-semibold tabular-nums">
+                <span className="text-[#0056D2] font-semibold tabular-nums">
                   {outcome.roleTitle} · {outcome.salaryBand}
                 </span>
               )}
               <Link
                 href={`/courses/${course.slug}`}
                 onClick={onClose}
-                className="font-semibold text-white underline underline-offset-2 hover:text-[#FFE264]"
+                className="font-semibold text-[#0056D2] underline underline-offset-2 hover:text-[#0041A3]"
               >
                 Full Course Page
               </Link>
@@ -112,7 +131,7 @@ export function CourseDetailModal({
           <button
             type="button"
             onClick={onClose}
-            className="tactile-press p-2 rounded-full bg-white/10 hover:bg-white/20 text-white shrink-0 cursor-pointer"
+            className="tactile-press w-11 h-11 rounded-full bg-slate-200/70 hover:bg-slate-200 text-[#0F172A] flex items-center justify-center shrink-0 cursor-pointer"
             aria-label="Close course syllabus"
           >
             <X className="w-5 h-5" />
@@ -121,9 +140,9 @@ export function CourseDetailModal({
       </div>
 
       {/* Scrollable Content Body */}
-      <div className="bg-white text-[#00205B] p-6 sm:p-8 overflow-y-auto space-y-8 flex-1">
+      <div data-sheet-body className="bg-white text-[#0F172A] p-6 sm:p-8 overflow-y-auto space-y-8 flex-1">
         {/* Capstone Preview Banner */}
-        <div className="grid md:grid-cols-12 gap-6 items-stretch bg-[#00205B]/[0.04] rounded-2xl p-5 border border-[#00205B]/10">
+        <div className="grid md:grid-cols-12 gap-6 items-stretch bg-[#F8FAFC] rounded-2xl p-5 border border-slate-200">
           <Link
             href={`/courses/${course.slug}`}
             onClick={onClose}
@@ -142,22 +161,22 @@ export function CourseDetailModal({
 
           <div className="md:col-span-7 flex flex-col justify-between">
             <div>
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.04em] text-[#003087]">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.04em] text-[#0056D2]">
                 <Award className="w-4 h-4 text-[#F2A900]" />
-                <span>What You Will Build (Capstone Preview)</span>
+                <span>What You Will Build · Capstone Preview</span>
               </div>
-              <h3 className="mt-1.5 text-xl font-extrabold tracking-[-0.015em] text-[#00205B]">
+              <h3 className="mt-1.5 text-xl font-extrabold tracking-[-0.015em] text-[#0F172A]">
                 {course.capstoneTitle}
               </h3>
-              <p className="mt-2 text-sm text-[#00205B]/80 leading-relaxed">
+              <p className="mt-2 text-sm text-[#475569] leading-relaxed">
                 {course.capstoneSummary}
               </p>
             </div>
 
-            <ul className="mt-4 grid sm:grid-cols-2 gap-2 text-xs text-[#00205B]/85">
-              {course.capstoneDeliverables.map((item) => (
+            <ul className="mt-4 grid sm:grid-cols-2 gap-2 text-xs text-[#334155]">
+              {course.capstoneDeliverables.slice(0, 4).map((item) => (
                 <li key={item} className="flex items-start gap-2">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-[#003087] mt-0.5 shrink-0" />
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[#0056D2] mt-0.5 shrink-0" />
                   <span>{item}</span>
                 </li>
               ))}
@@ -165,129 +184,181 @@ export function CourseDetailModal({
           </div>
         </div>
 
-        {/* Learning Outcomes */}
+        {/* Learning Outcomes (Miller's Law chunked to 4 upfront) */}
         <div>
-          <h3 className="text-base font-extrabold text-[#00205B]">
-            Core Skills Verified
-          </h3>
+          <div className="flex items-center justify-between gap-4">
+            <h3 className="text-base font-extrabold text-[#0F172A]">
+              Core Skills Verified
+            </h3>
+            {course.outcomes.length > 4 && (
+              <button
+                type="button"
+                onClick={() => setShowAllOutcomes((prev) => !prev)}
+                className="text-xs font-bold text-[#0056D2] hover:text-[#0041A3] cursor-pointer min-h-[36px] px-2"
+              >
+                {showAllOutcomes ? 'Show fewer' : `+ ${course.outcomes.length - 4} more outcomes`}
+              </button>
+            )}
+          </div>
           <div className="mt-3 grid sm:grid-cols-2 gap-3">
-            {course.outcomes.map((outcome) => (
+            {visibleOutcomes.map((item) => (
               <div
-                key={outcome}
-                className="flex items-start gap-2.5 text-sm text-[#00205B]/85"
+                key={item}
+                className="flex items-start gap-2.5 text-sm text-[#334155]"
               >
                 <CheckCircle2 className="w-4 h-4 text-[#F2A900] mt-0.5 shrink-0" />
-                <span>{outcome}</span>
+                <span>{item}</span>
               </div>
             ))}
           </div>
         </div>
 
-        {/* 12-Lesson Piece-by-Piece Syllabus Accordion */}
+        {/* 12-Lesson 3-Phase Syllabus Accordion (Miller's & Hick's Law) */}
         <div>
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="text-base font-extrabold text-[#00205B]">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 className="text-base font-extrabold text-[#0F172A]">
               12-Lesson Piece-by-Piece Syllabus
             </h3>
-            <span className="text-xs font-medium text-[#00205B]/65">
-              Unlocks step-by-step from beginner to final capstone
+            <span className="text-xs font-medium text-[#64748B]">
+              3 progressive phases · Expand any phase to inspect lessons
             </span>
           </div>
 
-          <div className="divide-y divide-slate-200 border border-slate-200 rounded-2xl overflow-hidden">
-            {course.modules.map((mod, idx) => {
-              const isOpen = expandedModuleId === mod.id;
-              const isDone = Boolean(enrollment?.modules[mod.id]?.completed);
-              const modeMeta = MODE_META[mod.mode];
-              const prevStage = idx > 0 ? course.modules[idx - 1].scaffoldingStage : null;
-              const showStageHeader = mod.scaffoldingStage !== prevStage;
+          <div className="space-y-3">
+            {phases.map((phase, phaseIdx) => {
+              const isPhaseOpen = expandedPhaseIdx === phaseIdx;
+              const phaseDone = phase.modules.filter((m) =>
+                Boolean(enrollment?.modules[m.id]?.completed)
+              ).length;
 
               return (
-                <React.Fragment key={mod.id}>
-                  {showStageHeader && (
-                    <div className="bg-[#00205B]/[0.05] px-5 py-2.5 text-[11px] font-bold uppercase tracking-[0.04em] text-[#003087]">
-                      {mod.scaffoldingStage}
+                <div
+                  key={phase.title}
+                  className="border border-slate-200 rounded-2xl overflow-hidden bg-white"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setExpandedPhaseIdx(isPhaseOpen ? -1 : phaseIdx)}
+                    aria-expanded={isPhaseOpen}
+                    className="tactile-press w-full min-h-[48px] px-5 py-3 bg-[#F8FAFC] hover:bg-slate-100/80 flex items-center justify-between gap-4 text-left cursor-pointer transition-colors"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold uppercase tracking-[0.04em] text-[#0056D2]">
+                        {phase.title}
+                      </p>
+                      <p className="text-xs text-[#64748B] mt-0.5 truncate">
+                        {phase.modules[0]?.scaffoldingStage} · {phase.modules.length} lessons
+                        {enrollment ? ` · ${phaseDone}/${phase.modules.length} verified` : ''}
+                      </p>
                     </div>
-                  )}
-                  <div className="bg-white">
-                    <button
-                      type="button"
-                      onClick={() => setExpandedModuleId(isOpen ? '' : mod.id)}
-                      className="tactile-press w-full px-5 py-4 flex items-center justify-between gap-4 text-left hover:bg-slate-50 cursor-pointer"
+                    <motion.span
+                      animate={{ rotate: isPhaseOpen ? 180 : 0 }}
+                      transition={SPRING_SNAPPY}
+                      className="text-[#475569] shrink-0"
                     >
-                      <div className="flex items-center gap-3.5 min-w-0">
-                        <span
-                          className={`w-8 h-8 rounded-lg font-mono text-xs font-bold flex items-center justify-center shrink-0 tabular-nums ${
-                            isDone
-                              ? 'bg-[#00205B] text-[#F2A900]'
-                              : 'bg-[#00205B]/10 text-[#00205B]'
-                          }`}
-                        >
-                          {mod.number}
-                        </span>
-                        <div className="min-w-0">
-                          <p className="text-sm font-bold text-[#00205B] truncate">
-                            {mod.title}
-                          </p>
-                          <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-[#00205B]/65">
-                            <span>{mod.handbook?.puzzlePiece ?? mod.scaffoldingStage}</span>
-                            <span aria-hidden="true">·</span>
-                            <span>{modeMeta.label}</span>
-                            <span aria-hidden="true">·</span>
-                            <span className="inline-flex items-center gap-1 tabular-nums">
-                              <Clock className="w-3 h-3" />
-                              {mod.durationMinutes}m
-                            </span>
-                          </div>
-                        </div>
-                      </div>
+                      <ChevronDown className="w-4 h-4" />
+                    </motion.span>
+                  </button>
 
-                      <div className="flex items-center gap-3 shrink-0">
-                        {isDone && (
-                          <span className="text-xs font-bold text-[#003087]">
-                            Verified
-                          </span>
-                        )}
-                        <motion.span
-                          animate={{ rotate: isOpen ? 180 : 0 }}
-                          transition={SPRING_SNAPPY}
-                          className="text-[#00205B]/60"
-                        >
-                          <ChevronDown className="w-4 h-4" />
-                        </motion.span>
-                      </div>
-                    </button>
+                  <AnimatePresence initial={false}>
+                    {isPhaseOpen && (
+                      <motion.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={SPRING_SNAPPY}
+                        className="overflow-hidden divide-y divide-slate-200 border-t border-slate-200"
+                      >
+                        {phase.modules.map((mod) => {
+                          const isOpen = expandedModuleId === mod.id;
+                          const isDone = Boolean(enrollment?.modules[mod.id]?.completed);
+                          const modeMeta = MODE_META[mod.mode];
 
-                    <AnimatePresence initial={false}>
-                      {isOpen && (
-                        <motion.div
-                          initial={{ opacity: 0, height: 0 }}
-                          animate={{ opacity: 1, height: 'auto' }}
-                          exit={{ opacity: 0, height: 0 }}
-                          transition={SPRING_SNAPPY}
-                          className="overflow-hidden"
-                        >
-                          <div className="px-5 pb-5 pt-2 bg-slate-50/70 border-t border-slate-100 text-sm text-[#00205B]/80 space-y-3">
-                            <p className="leading-relaxed">{mod.lessonSummary}</p>
-                            <div className="pt-2">
-                              <p className="text-xs font-bold uppercase tracking-[0.04em] text-[#003087]">
-                                Lesson Goal: {mod.deliverableTitle}
-                              </p>
-                              <ul className="mt-2 space-y-1 text-xs">
-                                {mod.acceptanceCriteria.map((ac) => (
-                                  <li key={ac} className="flex items-start gap-2">
-                                    <CheckCircle2 className="w-3.5 h-3.5 text-[#003087] mt-0.5 shrink-0" />
-                                    <span>{ac}</span>
-                                  </li>
-                                ))}
-                              </ul>
+                          return (
+                            <div key={mod.id} className="bg-white">
+                              <button
+                                type="button"
+                                onClick={() => setExpandedModuleId(isOpen ? '' : mod.id)}
+                                className="tactile-press w-full min-h-[48px] px-5 py-3.5 flex items-center justify-between gap-4 text-left hover:bg-slate-50 cursor-pointer"
+                              >
+                                <div className="flex items-center gap-3.5 min-w-0">
+                                  <span
+                                    className={`w-8 h-8 rounded-lg font-mono text-xs font-bold flex items-center justify-center shrink-0 tabular-nums ${
+                                      isDone
+                                        ? 'bg-[#0056D2] text-white'
+                                        : 'bg-[#EFF6FF] text-[#0056D2]'
+                                    }`}
+                                  >
+                                    {mod.number}
+                                  </span>
+                                  <div className="min-w-0">
+                                    <p className="text-sm font-bold text-[#0F172A] truncate">
+                                      {mod.title}
+                                    </p>
+                                    <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-[#64748B]">
+                                      <span>{mod.handbook?.puzzlePiece ?? mod.scaffoldingStage}</span>
+                                      <span aria-hidden="true">·</span>
+                                      <span>{modeMeta.label}</span>
+                                      <span aria-hidden="true">·</span>
+                                      <span className="inline-flex items-center gap-1 tabular-nums">
+                                        <Clock className="w-3 h-3" />
+                                        {mod.durationMinutes}m
+                                      </span>
+                                    </div>
+                                  </div>
+                                </div>
+
+                                <div className="flex items-center gap-3 shrink-0">
+                                  {isDone && (
+                                    <span className="text-xs font-bold text-[#0056D2]">
+                                      Verified
+                                    </span>
+                                  )}
+                                  <motion.span
+                                    animate={{ rotate: isOpen ? 180 : 0 }}
+                                    transition={SPRING_SNAPPY}
+                                    className="text-[#64748B]"
+                                  >
+                                    <ChevronDown className="w-4 h-4" />
+                                  </motion.span>
+                                </div>
+                              </button>
+
+                              <AnimatePresence initial={false}>
+                                {isOpen && (
+                                  <motion.div
+                                    initial={{ opacity: 0, height: 0 }}
+                                    animate={{ opacity: 1, height: 'auto' }}
+                                    exit={{ opacity: 0, height: 0 }}
+                                    transition={SPRING_SNAPPY}
+                                    className="overflow-hidden"
+                                  >
+                                    <div className="px-5 pb-5 pt-2.5 bg-slate-50/70 border-t border-slate-100 text-sm text-[#334155] space-y-3">
+                                      <p className="leading-relaxed">{mod.lessonSummary}</p>
+                                      <div className="pt-2">
+                                        <p className="text-xs font-bold uppercase tracking-[0.04em] text-[#0056D2]">
+                                          Lesson Goal: {mod.deliverableTitle}
+                                        </p>
+                                        <ul className="mt-2 space-y-1 text-xs">
+                                          {mod.acceptanceCriteria.map((ac) => (
+                                            <li key={ac} className="flex items-start gap-2">
+                                              <CheckCircle2 className="w-3.5 h-3.5 text-[#0056D2] mt-0.5 shrink-0" />
+                                              <span>{ac}</span>
+                                            </li>
+                                          ))}
+                                        </ul>
+                                      </div>
+                                    </div>
+                                  </motion.div>
+                                )}
+                              </AnimatePresence>
                             </div>
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
-                </React.Fragment>
+                          );
+                        })}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
               );
             })}
           </div>
@@ -296,10 +367,10 @@ export function CourseDetailModal({
 
       {/* Sticky Modal Action Footer */}
       <div className="px-6 sm:px-8 py-4 bg-slate-50/95 backdrop-blur-md border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4 shrink-0">
-        <div className="text-xs text-[#00205B]/75">
+        <div className="text-xs text-[#475569]">
           {enrollment ? (
-            <span>
-              Enrolled · <strong className="text-[#00205B]">{completedCount} of {course.modules.length}</strong> lessons verified
+            <span className="tabular-nums">
+              Enrolled · <strong className="text-[#0F172A]">{completedCount} of {course.modules.length}</strong> lessons verified
             </span>
           ) : !isAuthenticated ? (
             <span>
@@ -318,14 +389,14 @@ export function CourseDetailModal({
               <Link
                 href={`/signin?enroll=${encodeURIComponent(course.id)}`}
                 onClick={onClose}
-                className="tactile-press w-full sm:w-auto inline-flex items-center justify-center px-4 py-3 rounded-full border border-[#00205B]/20 text-[#00205B] hover:bg-[#00205B]/5 font-bold text-xs whitespace-nowrap"
+                className="tactile-press w-full sm:w-auto inline-flex items-center justify-center min-h-[44px] px-4 py-2.5 rounded-full border border-slate-300 bg-white text-[#0F172A] hover:border-[#0056D2] hover:text-[#0056D2] font-bold text-xs whitespace-nowrap transition-colors"
               >
                 Sign In to Sync All 12
               </Link>
               <button
                 type="button"
                 onClick={() => onPreviewCourse(course)}
-                className="tactile-press w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#F2A900] hover:bg-[#FFE264] text-[#00205B] font-bold text-sm whitespace-nowrap shrink-0 cursor-pointer shadow-[0_8px_22px_rgba(242,169,0,0.25)]"
+                className="tactile-press w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-2.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white font-bold text-sm whitespace-nowrap shrink-0 cursor-pointer shadow-[0_8px_22px_rgba(0,86,210,0.24)]"
               >
                 <Play className="w-4 h-4 fill-current" />
                 <span>Try Lesson 1 Free</span>
@@ -335,7 +406,7 @@ export function CourseDetailModal({
             <button
               type="button"
               onClick={() => onEnrollAndOpen(course)}
-              className="tactile-press w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#F2A900] hover:bg-[#FFE264] text-[#00205B] font-bold text-sm whitespace-nowrap shrink-0 cursor-pointer shadow-[0_8px_22px_rgba(242,169,0,0.25)]"
+              className="tactile-press w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-2.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white font-bold text-sm whitespace-nowrap shrink-0 cursor-pointer shadow-[0_8px_22px_rgba(0,86,210,0.24)]"
             >
               <span>
                 {enrollment ? 'Open Course Workspace' : 'Enroll & Launch Workspace'}

@@ -152,17 +152,17 @@ export function AdminApiVolumeChart({ spend }: AdminApiVolumeChartProps) {
       {/* Header Row */}
       <div className="px-6 py-5 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#003087]">
+          <div className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0056D2]">
             <Activity className="w-4 h-4 text-[#F2A900] shrink-0" />
             <span>API Throughput &amp; Rate Limit Thresholds</span>
             <span className="text-slate-300" aria-hidden="true">
               ·
             </span>
-            <span className="font-mono text-[#00205B]/70 normal-case">
+            <span className="font-mono text-[#64748B] normal-case">
               DAILY_API_CALL_CAP={spend.envDailyApiCap.toLocaleString()}
             </span>
           </div>
-          <h2 className="mt-1 text-lg font-extrabold text-[#00205B]">
+          <h2 className="mt-1 text-lg font-extrabold text-[#0F172A]">
             Daily API Call Volume vs. Cap Threshold
           </h2>
         </div>
@@ -181,8 +181,8 @@ export function AdminApiVolumeChart({ spend }: AdminApiVolumeChartProps) {
                 onClick={() => setWindowRange(days)}
                 className={`px-3 py-1.5 rounded-md text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
                   windowRange === days
-                    ? 'bg-[#00205B] text-white'
-                    : 'text-[#00205B]/70 hover:text-[#00205B]'
+                    ? 'bg-[#0056D2] text-white shadow-sm'
+                    : 'text-[#475569] hover:text-[#0F172A]'
                 }`}
               >
                 {days}D
@@ -200,8 +200,8 @@ export function AdminApiVolumeChart({ spend }: AdminApiVolumeChartProps) {
               onClick={() => setScaleMode('cap')}
               className={`px-3 py-1.5 rounded-md text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
                 scaleMode === 'cap'
-                  ? 'bg-[#00205B] text-white'
-                  : 'text-[#00205B]/70 hover:text-[#00205B]'
+                  ? 'bg-[#0056D2] text-white shadow-sm'
+                  : 'text-[#475569] hover:text-[#0F172A]'
               }`}
             >
               Cap Scale
@@ -211,8 +211,8 @@ export function AdminApiVolumeChart({ spend }: AdminApiVolumeChartProps) {
               onClick={() => setScaleMode('activity')}
               className={`px-3 py-1.5 rounded-md text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
                 scaleMode === 'activity'
-                  ? 'bg-[#00205B] text-white'
-                  : 'text-[#00205B]/70 hover:text-[#00205B]'
+                  ? 'bg-[#0056D2] text-white shadow-sm'
+                  : 'text-[#475569] hover:text-[#0F172A]'
               }`}
             >
               Zoom Activity

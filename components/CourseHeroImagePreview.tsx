@@ -4,7 +4,8 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 import Image, { type StaticImageData } from 'next/image';
 import Link from 'next/link';
 import { Briefcase, Maximize2, Play, X } from 'lucide-react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
+import { useSafeReducedMotion } from './FluidPrimitives';
 
 interface CourseHeroImagePreviewProps {
   src: StaticImageData | string;
@@ -32,7 +33,7 @@ export function CourseHeroImagePreview({
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
   const titleId = useId();
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = useSafeReducedMotion();
 
   useEffect(() => {
     if (!isOpen) return;
@@ -71,7 +72,7 @@ export function CourseHeroImagePreview({
 
   return (
     <>
-      <div className="rounded-2xl overflow-hidden border border-white/15 bg-[#00205B] shadow-2xl">
+      <div className="rounded-2xl overflow-hidden border border-slate-200 bg-white shadow-lg">
         <button
           ref={triggerRef}
           type="button"
@@ -80,7 +81,7 @@ export function CourseHeroImagePreview({
           aria-expanded={isOpen}
           aria-label={`Open full-size cover image preview for ${courseTitle}`}
           data-testid="course-hero-image-trigger"
-          className="group relative block aspect-[4/3] w-full bg-[#00153D] overflow-hidden cursor-zoom-in text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2A900] focus-visible:ring-inset"
+          className="group relative block aspect-[4/3] w-full bg-slate-100 overflow-hidden cursor-zoom-in text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0056D2] focus-visible:ring-inset"
         >
           <Image
             src={src}
@@ -91,29 +92,29 @@ export function CourseHeroImagePreview({
             className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
             priority
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#00153D]/70 via-transparent to-transparent opacity-80 group-hover:opacity-100 transition-opacity duration-200" />
-          <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#00153D]/85 border border-white/25 text-xs font-semibold text-white shadow-sm transition-transform duration-200 group-hover:scale-[1.03]">
-            <Maximize2 className="w-3.5 h-3.5 text-[#F2A900] shrink-0" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A]/60 via-transparent to-transparent opacity-75 group-hover:opacity-95 transition-opacity duration-200" />
+          <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/95 border border-slate-200 text-xs font-semibold text-[#0F172A] shadow-sm transition-transform duration-200 group-hover:scale-[1.03]">
+            <Maximize2 className="w-3.5 h-3.5 text-[#0056D2] shrink-0" />
             <span>Expand Image</span>
           </span>
         </button>
 
         {outcome && (
-          <div className="p-5 border-t border-white/10 grid grid-cols-2 gap-4 bg-[#00205B]">
+          <div className="p-5 border-t border-slate-200 grid grid-cols-2 gap-4 bg-white">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.04em] text-white/60">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#64748B]">
                 Target Career Role
               </p>
-              <p className="mt-1 text-sm font-bold text-white flex items-center gap-1.5">
-                <Briefcase className="w-3.5 h-3.5 text-[#F2A900] shrink-0" />
+              <p className="mt-1 text-sm font-bold text-[#0F172A] flex items-center gap-1.5">
+                <Briefcase className="w-3.5 h-3.5 text-[#0056D2] shrink-0" />
                 <span>{outcome.roleTitle}</span>
               </p>
             </div>
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.04em] text-white/60">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#64748B]">
                 Typical Compensation
               </p>
-              <p className="mt-1 text-base font-extrabold text-[#FFE264] tabular-nums">
+              <p className="mt-1 text-base font-extrabold text-[#0056D2] tabular-nums">
                 {outcome.salaryBand}
               </p>
             </div>

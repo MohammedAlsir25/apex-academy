@@ -219,23 +219,23 @@ export function AdminOperationsPanel({ bearerToken }: AdminOperationsPanelProps)
   if (loading && !data) {
     return (
       <div className="space-y-4">
-        <div className="h-28 rounded-2xl bg-[#00153D] border border-white/10 animate-pulse" />
-        <div className="h-64 rounded-2xl bg-[#00153D] border border-white/10 animate-pulse" />
+        <div className="h-28 rounded-2xl bg-white border border-slate-200 animate-pulse" />
+        <div className="h-64 rounded-2xl bg-white border border-slate-200 animate-pulse" />
       </div>
     );
   }
 
   if (!data) {
     return (
-      <div className="rounded-2xl bg-[#00153D] border border-white/15 p-8 text-center">
-        <p className="text-sm text-white/80">Could not retrieve operations telemetry.</p>
+      <div className="rounded-2xl bg-white border border-slate-200 p-8 text-center shadow-sm">
+        <p className="text-sm text-[#475569]">Could not retrieve operations telemetry.</p>
         <button
           type="button"
           onClick={() => {
             setLoading(true);
             void loadOperations();
           }}
-          className="tactile-press mt-4 px-5 py-2.5 rounded-full bg-[#F2A900] text-[#00205B] text-xs font-bold cursor-pointer"
+          className="tactile-press mt-4 px-5 py-2.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold cursor-pointer"
         >
           Retry Health Check
         </button>
@@ -253,22 +253,22 @@ export function AdminOperationsPanel({ bearerToken }: AdminOperationsPanelProps)
           role={notice.type === 'err' ? 'alert' : 'status'}
           className={`rounded-xl px-4 py-3 text-xs font-semibold flex items-center justify-between gap-3 border ${
             notice.type === 'err'
-              ? 'bg-red-950/60 border-red-400/40 text-red-100'
-              : 'bg-[#00153D] border-[#F2A900]/40 text-[#FFE264]'
+              ? 'bg-red-50 border-red-200 text-red-800'
+              : 'bg-[#EFF6FF] border-[#0056D2]/25 text-[#0F172A]'
           }`}
         >
           <div className="flex items-center gap-2">
             {notice.type === 'err' ? (
-              <AlertTriangle className="w-4 h-4 text-red-400 shrink-0" />
+              <AlertTriangle className="w-4 h-4 text-red-600 shrink-0" />
             ) : (
-              <CheckCircle2 className="w-4 h-4 text-[#F2A900] shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-[#0056D2] shrink-0" />
             )}
             <span>{notice.text}</span>
           </div>
           <button
             type="button"
             onClick={() => setNotice(null)}
-            className="text-white/70 hover:text-white cursor-pointer whitespace-nowrap"
+            className="text-[#475569] hover:text-[#0F172A] cursor-pointer whitespace-nowrap"
           >
             Dismiss
           </button>
@@ -276,14 +276,14 @@ export function AdminOperationsPanel({ bearerToken }: AdminOperationsPanelProps)
       )}
 
       {/* 1. Live Database, Migrations & Security Guards Strip */}
-      <section className="rounded-2xl bg-[#00153D] border border-white/15 p-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-white/10">
+      <section className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200">
           <div>
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#F2A900]">
-              <Database className="w-4 h-4" />
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0056D2]">
+              <Database className="w-4 h-4 text-[#F2A900]" />
               <span>Live Database, Schema &amp; Security Guards</span>
             </div>
-            <h2 className="mt-1 text-xl font-extrabold text-white">
+            <h2 className="mt-1 text-xl font-extrabold text-[#0F172A]">
               PostgreSQL Readiness &amp; Runtime Protections
             </h2>
           </div>
@@ -291,52 +291,52 @@ export function AdminOperationsPanel({ bearerToken }: AdminOperationsPanelProps)
             type="button"
             onClick={() => void loadOperations()}
             disabled={loading}
-            className="tactile-press inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-xs font-bold text-white whitespace-nowrap shrink-0 cursor-pointer"
+            className="tactile-press inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#F8FAFC] hover:bg-slate-100 border border-slate-200 text-xs font-bold text-[#0F172A] whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 text-[#0056D2] ${loading ? 'animate-spin' : ''}`} />
             <span>Refresh Telemetry</span>
           </button>
         </div>
 
         <div className="mt-5 grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
           <div>
-            <p className="text-xs text-white/65">Live Database Status</p>
-            <p className="mt-1 text-base font-extrabold text-white">
+            <p className="text-xs text-[#64748B]">Live Database Status</p>
+            <p className="mt-1 text-base font-extrabold text-[#0F172A]">
               {data.health.dbReachable
                 ? 'Connected (Live DB)'
                 : data.health.supabaseConfigured
                   ? 'Awaiting Service Key'
                   : 'Preview Memory Store'}
             </p>
-            <p className="mt-0.5 text-xs font-mono tabular-nums text-[#FFE264]">
+            <p className="mt-0.5 text-xs font-mono tabular-nums text-[#0056D2] font-semibold">
               {data.health.dbLatencyMs !== null ? `${data.health.dbLatencyMs} ms latency` : 'Local mode'}
             </p>
           </div>
 
           <div>
-            <p className="text-xs text-white/65">Schema Migration Version</p>
-            <p className="mt-1 text-base font-extrabold font-mono tabular-nums text-white">
+            <p className="text-xs text-[#64748B]">Schema Migration Version</p>
+            <p className="mt-1 text-base font-extrabold font-mono tabular-nums text-[#0F172A]">
               {data.health.migrations.length > 0
                 ? `v${data.health.migrations[data.health.migrations.length - 1].version}`
                 : `Target v${data.health.targetMigration}`}
             </p>
-            <p className="mt-0.5 text-xs text-white/70">Up &amp; Down SQL scripts ready</p>
+            <p className="mt-0.5 text-xs text-[#64748B]">Up &amp; Down SQL scripts ready</p>
           </div>
 
           <div>
-            <p className="text-xs text-white/65">Webhook Auth Policy</p>
-            <p className="mt-1 text-base font-extrabold text-white">
+            <p className="text-xs text-[#64748B]">Webhook Auth Policy</p>
+            <p className="mt-1 text-base font-extrabold text-[#0F172A]">
               {data.health.emailStatus.webhookSecretConfigured
                 ? 'Fail-Closed (HMAC + Replay)'
                 : 'Fail-Closed (Secret Unset)'}
             </p>
-            <p className="mt-0.5 text-xs text-white/70">5-min timestamp replay guard</p>
+            <p className="mt-0.5 text-xs text-[#64748B]">5-min timestamp replay guard</p>
           </div>
 
           <div>
-            <p className="text-xs text-white/65">CORS &amp; Rate Limits</p>
-            <p className="mt-1 text-base font-extrabold text-white">Origin Allowlist Active</p>
-            <p className="mt-0.5 text-xs text-white/70">Sliding-window per-route caps</p>
+            <p className="text-xs text-[#64748B]">CORS &amp; Rate Limits</p>
+            <p className="mt-1 text-base font-extrabold text-[#0F172A]">Origin Allowlist Active</p>
+            <p className="mt-0.5 text-xs text-[#64748B]">Sliding-window per-route caps</p>
           </div>
         </div>
       </section>

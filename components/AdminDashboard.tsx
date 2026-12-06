@@ -289,16 +289,16 @@ export function AdminDashboard() {
   const activePreview = emailStudio?.previews[activeTemplate];
 
   return (
-    <div className="min-h-screen bg-[#00205B] bg-architectural-grid text-white flex flex-col">
-      <header className="sticky top-0 z-30 w-full border-b border-white/10 glass-midnight">
+    <div className="min-h-screen bg-[#F8FAFC] bg-architectural-grid text-[#0F172A] flex flex-col">
+      <header className="sticky top-0 z-30 w-full border-b border-slate-200 glass-daylight">
         <div className="max-w-[1200px] mx-auto px-6 h-18 flex items-center justify-between gap-6">
           <Link href="/" className="tactile-press shrink-0">
-            <ApexLogo variant="dark" size="sm" />
+            <ApexLogo variant="light" size="sm" />
           </Link>
           <div className="flex items-center gap-4">
             <Link
               href="/"
-              className="tactile-press inline-flex items-center gap-1.5 text-xs font-semibold text-white/80 hover:text-[#FFE264]"
+              className="tactile-press inline-flex items-center gap-1.5 text-xs font-semibold text-[#475569] hover:text-[#0056D2] transition-colors"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Return to Academy</span>
@@ -307,7 +307,7 @@ export function AdminDashboard() {
               <button
                 type="button"
                 onClick={handleSignOut}
-                className="tactile-press inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-xs font-bold text-white cursor-pointer"
+                className="tactile-press inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#F1F5F9] hover:bg-slate-200 border border-slate-200 text-xs font-bold text-[#0F172A] cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 <span>Sign Out</span>
@@ -319,23 +319,23 @@ export function AdminDashboard() {
 
       <main className="flex-1 w-full max-w-[1200px] mx-auto px-6 py-10">
         {loading && !status ? (
-          <div className="rounded-3xl bg-[#00153D] border border-white/10 p-12 text-center text-sm text-white/75">
+          <div className="rounded-3xl bg-white border border-slate-200 p-12 text-center text-sm text-[#475569] shadow-sm">
             Verifying admin session...
           </div>
         ) : !status?.authenticated ? (
-          <div className="max-w-lg mx-auto bg-white text-[#00205B] rounded-3xl p-8 sm:p-10 shadow-2xl border border-white/15">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#003087]">
+          <div className="max-w-lg mx-auto bg-white text-[#0F172A] rounded-3xl p-8 sm:p-10 shadow-xl border border-slate-200">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0056D2]">
               <ShieldCheck className="w-4 h-4 text-[#F2A900]" />
               <span>
                 {status?.needsSetup ? 'First-Run Admin Setup' : 'Restricted Admin Access'}
               </span>
             </div>
 
-            <h1 className="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-[#00205B]">
+            <h1 className="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0F172A]">
               {status?.needsSetup ? 'Claim Admin Account' : 'Admin Console Sign In'}
             </h1>
 
-            <p className="mt-2 text-sm text-[#00205B]/75 leading-relaxed">
+            <p className="mt-2 text-sm text-[#475569] leading-relaxed">
               {status?.needsSetup
                 ? 'Choose a strong password for your admin account below. Once claimed, this setup locks automatically. For Vercel production, also set ADMIN_EMAIL and ADMIN_PASSWORD in Environment Variables.'
                 : 'Sign in with your server-configured admin credentials or an admin-role Supabase account.'}
@@ -452,7 +452,7 @@ export function AdminDashboard() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full h-12 rounded-full bg-[#F2A900] hover:bg-[#FFE264] text-[#00205B] text-sm font-extrabold transition-colors disabled:opacity-50 cursor-pointer"
+                className="w-full h-12 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-sm font-extrabold transition-colors disabled:opacity-50 cursor-pointer shadow-sm"
               >
                 {submitting
                   ? 'Verifying...'
@@ -462,32 +462,32 @@ export function AdminDashboard() {
               </button>
             </form>
 
-            <div className="mt-6 pt-5 border-t border-slate-200 text-xs text-[#00205B]/75 flex items-center justify-between">
+            <div className="mt-6 pt-5 border-t border-slate-200 text-xs text-[#475569] flex items-center justify-between">
               <span>Have a Supabase admin-role account?</span>
-              <Link href="/signin?next=/admin" className="font-bold text-[#003087] hover:underline">
+              <Link href="/signin?next=/admin" className="font-bold text-[#0056D2] hover:underline">
                 Sign in via Supabase
               </Link>
             </div>
           </div>
         ) : (
           <div className="space-y-10">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/10 pb-6">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200 pb-6">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-[#F2A900]">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#0056D2]">
                   Verified Admin Console · {status.email}
                 </p>
-                <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-white">
+                <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-[#0F172A]">
                   Academy Operations, Email Studio &amp; Security
                 </h1>
               </div>
-              <span className="text-xs font-mono text-[#FFE264]">
+              <span className="text-xs font-mono font-semibold text-[#0056D2]">
                 Auth: {status.method === 'supabase' ? 'Supabase RBAC' : 'Server Bearer Session'}
               </span>
             </div>
 
             {/* 3-Tab Console Navigation */}
             <div
-              className="inline-flex flex-wrap items-center gap-1.5 p-1.5 rounded-xl bg-[#00153D] border border-white/15"
+              className="inline-flex flex-wrap items-center gap-1.5 p-1.5 rounded-xl bg-white border border-slate-200 shadow-sm"
               role="tablist"
               aria-label="Admin Console Sections"
             >
@@ -508,8 +508,8 @@ export function AdminDashboard() {
                     onClick={() => setActiveTab(tab.id)}
                     className={`tactile-press px-4 py-2 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer ${
                       selected
-                        ? 'bg-[#F2A900] text-[#00205B]'
-                        : 'text-white/80 hover:text-white'
+                        ? 'bg-[#0056D2] text-white shadow-sm'
+                        : 'text-[#475569] hover:text-[#0F172A] hover:bg-slate-50'
                     }`}
                   >
                     {tab.label}
@@ -519,8 +519,8 @@ export function AdminDashboard() {
             </div>
 
             {infoMsg && (
-              <div className="rounded-2xl bg-[#003087] border border-[#F2A900]/40 p-4 text-xs text-white flex items-center gap-2.5">
-                <CheckCircle2 className="w-4 h-4 text-[#F2A900] shrink-0" />
+              <div className="rounded-2xl bg-[#EFF6FF] border border-[#0056D2]/25 p-4 text-xs text-[#0F172A] flex items-center gap-2.5">
+                <CheckCircle2 className="w-4 h-4 text-[#0056D2] shrink-0" />
                 <span>{infoMsg}</span>
               </div>
             )}
@@ -532,32 +532,32 @@ export function AdminDashboard() {
             {/* KPI Strip */}
             {activeTab === 'overview' && overview && (
               <div className="grid sm:grid-cols-3 gap-5">
-                <div className="rounded-2xl bg-[#00153D] border border-white/15 p-6">
-                  <div className="flex items-center gap-2 text-xs text-white/70">
-                    <BookOpen className="w-4 h-4 text-[#F2A900]" />
+                <div className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-[#64748B]">
+                    <BookOpen className="w-4 h-4 text-[#0056D2]" />
                     <span>Published Courses</span>
                   </div>
-                  <p className="mt-2 text-3xl font-extrabold tabular-nums text-white">
+                  <p className="mt-2 text-3xl font-extrabold tabular-nums text-[#0F172A]">
                     {overview.catalogSummary.totalCourses}
                   </p>
                 </div>
 
-                <div className="rounded-2xl bg-[#00153D] border border-white/15 p-6">
-                  <div className="flex items-center gap-2 text-xs text-white/70">
-                    <Layers className="w-4 h-4 text-[#F2A900]" />
+                <div className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-[#64748B]">
+                    <Layers className="w-4 h-4 text-[#0056D2]" />
                     <span>Total Progressive Lessons</span>
                   </div>
-                  <p className="mt-2 text-3xl font-extrabold tabular-nums text-white">
+                  <p className="mt-2 text-3xl font-extrabold tabular-nums text-[#0F172A]">
                     {overview.catalogSummary.totalLessons}
                   </p>
                 </div>
 
-                <div className="rounded-2xl bg-[#00153D] border border-white/15 p-6">
-                  <div className="flex items-center gap-2 text-xs text-white/70">
+                <div className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-[#64748B]">
                     <Mail className="w-4 h-4 text-[#F2A900]" />
                     <span>Email Adapter Mode</span>
                   </div>
-                  <p className="mt-2 text-xl font-extrabold text-white capitalize">
+                  <p className="mt-2 text-xl font-extrabold text-[#0F172A] capitalize">
                     {emailStudio?.providerStatus.activeProvider === 'preview'
                       ? 'Preview Simulation'
                       : emailStudio?.providerStatus.activeProvider || 'Checking...'}
@@ -568,38 +568,38 @@ export function AdminDashboard() {
 
             {/* Email Notifications Studio & Audit Logs */}
             {activeTab === 'email' && emailStudio && (
-              <section className="rounded-3xl bg-white text-[#00205B] overflow-hidden shadow-2xl">
-                <div className="bg-[#00153D] text-white px-6 py-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <section className="rounded-3xl bg-white border border-slate-200 text-[#0F172A] overflow-hidden shadow-lg">
+                <div className="bg-[#F8FAFC] border-b border-slate-200 text-[#0F172A] px-6 py-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                   <div>
-                    <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#F2A900]">
-                      <Mail className="w-4 h-4" />
+                    <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#0056D2]">
+                      <Mail className="w-4 h-4 text-[#F2A900]" />
                       <span>Transactional Email Studio</span>
                     </div>
-                    <h2 className="mt-1 text-xl font-extrabold">
+                    <h2 className="mt-1 text-xl font-extrabold text-[#0F172A]">
                       Resend &amp; Postmark Templates, Test Dispatch &amp; Delivery Logs
                     </h2>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-4 text-xs text-white/80">
+                  <div className="flex flex-wrap items-center gap-4 text-xs text-[#475569]">
                     <span className="inline-flex items-center gap-1.5">
                       <CheckCircle2
                         className={`w-3.5 h-3.5 ${
                           emailStudio.providerStatus.resendConfigured
-                            ? 'text-[#F2A900]'
-                            : 'text-white/40'
+                            ? 'text-[#16A34A]'
+                            : 'text-slate-300'
                         }`}
                       />
                       <span>
                         Resend: {emailStudio.providerStatus.resendConfigured ? 'Configured' : 'Standby'}
                       </span>
                     </span>
-                    <span aria-hidden="true">/</span>
+                    <span aria-hidden="true" className="text-slate-300">/</span>
                     <span className="inline-flex items-center gap-1.5">
                       <CheckCircle2
                         className={`w-3.5 h-3.5 ${
                           emailStudio.providerStatus.postmarkConfigured
-                            ? 'text-[#F2A900]'
-                            : 'text-white/40'
+                            ? 'text-[#16A34A]'
+                            : 'text-slate-300'
                         }`}
                       />
                       <span>
@@ -836,35 +836,35 @@ export function AdminDashboard() {
             {/* Credential Verification Audit + Supabase Edge Function Guide */}
             {activeTab === 'overview' && (
             <div className="grid lg:grid-cols-2 gap-6">
-              <div className="rounded-3xl bg-[#00153D] border border-white/15 p-6 space-y-4">
-                <h2 className="text-base font-extrabold text-white">
+              <div className="rounded-3xl bg-white border border-slate-200 p-6 space-y-4 shadow-sm">
+                <h2 className="text-base font-extrabold text-[#0F172A]">
                   Verify Issued Certificate ID
                 </h2>
                 <form onSubmit={handleVerifyCertificate} className="flex gap-2">
                   <div className="relative flex-1">
-                    <Search className="w-4 h-4 text-white/45 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       type="search"
                       value={certQuery}
                       onChange={(e) => setCertQuery(e.target.value)}
                       placeholder="APEX-2026-..."
-                      className="w-full h-10 pl-10 pr-4 rounded-xl bg-[#00205B] border border-white/20 text-xs text-white focus:outline-none focus:border-[#F2A900]"
+                      className="w-full h-10 pl-10 pr-4 rounded-xl bg-[#F8FAFC] border border-slate-300 text-xs text-[#0F172A] focus:outline-none focus:border-[#0056D2]"
                     />
                   </div>
                   <button
                     type="submit"
-                    className="px-5 h-10 rounded-xl bg-[#F2A900] text-[#00205B] text-xs font-bold cursor-pointer"
+                    className="px-5 h-10 rounded-xl bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold cursor-pointer transition-colors"
                   >
                     Verify
                   </button>
                 </form>
 
                 {certLookupStatus && !certLookupStatus.loading && (
-                  <div className="text-xs text-white/80">
+                  <div className="text-xs text-[#475569]">
                     {certLookupStatus.error ? (
-                      <p className="text-red-300">{certLookupStatus.error}</p>
+                      <p className="text-red-600 font-semibold">{certLookupStatus.error}</p>
                     ) : certLookupStatus.found && certLookupStatus.certificate ? (
-                      <p className="text-[#FFE264] font-semibold">
+                      <p className="text-[#0056D2] font-semibold">
                         Verified: {certLookupStatus.certificate.learnerName} —{' '}
                         {certLookupStatus.certificate.capstoneTitle} (
                         {certLookupStatus.certificate.rubricScore}/100)
@@ -880,20 +880,20 @@ export function AdminDashboard() {
                 )}
               </div>
 
-              <div className="rounded-3xl bg-[#00153D] border border-white/15 p-6 space-y-3 text-xs text-white/80">
-                <h2 className="text-base font-extrabold text-white">
+              <div className="rounded-3xl bg-white border border-slate-200 p-6 space-y-3 text-xs text-[#475569] shadow-sm">
+                <h2 className="text-base font-extrabold text-[#0F172A]">
                   Deploy Supabase Edge Function &amp; Webhooks
                 </h2>
                 <p className="leading-relaxed">
-                  Deploy <code className="font-mono text-[#FFE264]">send-notifications</code>, set{' '}
-                  <code className="font-mono text-[#FFE264]">RESEND_API_KEY</code> or{' '}
-                  <code className="font-mono text-[#FFE264]">POSTMARK_SERVER_TOKEN</code> plus{' '}
-                  <code className="font-mono text-[#FFE264]">NOTIFICATION_WEBHOOK_SECRET</code>, and
+                  Deploy <code className="font-mono text-[#0056D2] font-semibold">send-notifications</code>, set{' '}
+                  <code className="font-mono text-[#0056D2] font-semibold">RESEND_API_KEY</code> or{' '}
+                  <code className="font-mono text-[#0056D2] font-semibold">POSTMARK_SERVER_TOKEN</code> plus{' '}
+                  <code className="font-mono text-[#0056D2] font-semibold">NOTIFICATION_WEBHOOK_SECRET</code>, and
                   point Supabase Database Webhooks (<code className="font-mono">INSERT</code> on{' '}
                   <code className="font-mono">profiles</code> and{' '}
                   <code className="font-mono">capstone_certificates</code>) to the function.
                 </p>
-                <pre className="p-3 rounded-xl bg-[#00205B] border border-white/10 font-mono text-[11px] text-[#FFE264] overflow-x-auto">
+                <pre className="p-3 rounded-xl bg-[#000B24] border border-slate-200 font-mono text-[11px] text-[#FFE264] overflow-x-auto">
                   {`supabase functions deploy send-notifications --no-verify-jwt`}
                 </pre>
               </div>

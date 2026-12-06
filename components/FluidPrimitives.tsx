@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
 import {
   MotionConfig,
   animate,
@@ -10,11 +10,28 @@ import {
   useTransform,
 } from 'motion/react';
 
+const subscribeNoop = () => () => {};
+
 /**
- * Apple Design Skill Spring Presets
- * - Critically damped (`bounce: 0`) for standard UI & state changes
- * - Slight overshoot (`bounce: 0.18`) strictly for momentum throws & milestone celebrations
+ * Hydration-safe reduced motion hook:
+ * Always returns false during SSR and initial client hydration, then reflects
+ * prefers-reduced-motion after mount to prevent attribute mismatches.
  */
+export function useSafeReducedMotion(): boolean {
+  const prefersReducedMotion = useReducedMotion();
+  const hasMounted = useSyncExternalStore(
+    subscribeNoop,
+    () => true,
+    () => false
+  );
+  return hasMounted ? Boolean(prefersReducedMotion) : false;
+}
+
+/**
+ * AWSMD-inspired smooth architectural deceleration curve & Apple Design spring presets
+ */
+export const AWSMD_EASE = [0.22, 1, 0.36, 1] as const;
+
 export const SPRING_CRITICALLY_DAMPED = {
   type: 'spring' as const,
   bounce: 0,
@@ -56,7 +73,43 @@ export function rubberbandClamp(
 }
 
 export function FluidMotionProvider({ children }: { children: React.ReactNode }) {
-  return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
+  const hasMounted = useSyncExternalStore(
+    subscribeNoop,
+    () => true,
+    () => false
+  );
+  return <MotionConfig reducedMotion={hasMounted ? 'user' : 'never'}>{children}</MotionConfig>;
+}
+
+interface ScrollRevealProps {
+  children: React.ReactNode;
+  delay?: number;
+  yOffset?: number;
+  className?: string;
+}
+
+/**
+ * AWSMD-inspired viewport-triggered smooth entrance reveal.
+ * Uses GPU-composited opacity + transform only, strictly deterministic on SSR & client,
+ * and automatically honors prefers-reduced-motion via MotionConfig.
+ */
+export function ScrollReveal({
+  children,
+  delay = 0,
+  yOffset = 20,
+  className = '',
+}: ScrollRevealProps) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: yOffset }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.12 }}
+      transition={{ duration: 0.56, delay, ease: AWSMD_EASE }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
 }
 
 interface FluidSheetProps {
@@ -124,8 +177,7 @@ export function FluidSheet({
   }, [dismissSmoothly]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    // Allow interactive buttons inside header (like Close X) to handle clicks directly
-    if ((e.target as HTMLElement).closest('button, a, input, textarea, select')) {
+    if ((e.target as HTMLElement).closest('button, a, input, textarea, select, label, [data-sheet-body]')) {
       return;
     }
     if (e.button !== 0 && e.pointerType === 'mouse') return;
@@ -191,18 +243,18 @@ export function FluidSheet({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+      transition={{ duration: 0.22, ease: AWSMD_EASE }}
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-6 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-labelledby={ariaLabelledBy}
     >
-      {/* Dimming Scrim — Click Outside to Dismiss */}
+      {/* Light-tinted dimming scrim */}
       <motion.div
         aria-hidden="true"
         style={prefersReducedMotion ? undefined : { opacity: scrimOpacity }}
         onClick={() => dismissSmoothly(0)}
-        className="fixed inset-0 bg-[#000B24]/70 backdrop-blur-md"
+        className="fixed inset-0 bg-slate-900/45 backdrop-blur-sm"
       />
 
       {/* Fluid Sheet Container */}
@@ -224,18 +276,17 @@ export function FluidSheet({
         }
         transition={SPRING_CRITICALLY_DAMPED}
         style={prefersReducedMotion ? undefined : { y, scale: sheetScale }}
-        className={`relative z-10 w-full ${maxWidthClass} bg-white text-[#00205B] rounded-t-3xl sm:rounded-3xl shadow-[0_32px_90px_rgba(0,11,36,0.65)] ring-1 ring-white/25 overflow-hidden my-auto max-h-[92vh] flex flex-col`}
+        className={`relative z-10 w-full ${maxWidthClass} bg-white text-[#0F172A] rounded-t-3xl sm:rounded-3xl shadow-[0_32px_80px_rgba(15,23,42,0.18)] ring-1 ring-slate-200 overflow-hidden my-auto max-h-[92vh] flex flex-col`}
       >
-        {/* Interactive Drag Zone & Grab Handle */}
         <div
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerEnd}
           onPointerCancel={handlePointerEnd}
-          className="bg-[#00205B]/95 backdrop-blur-xl text-white shrink-0 select-none touch-none cursor-grab active:cursor-grabbing border-b border-white/10"
+          className="bg-[#F8FAFC] text-[#0F172A] shrink-0 select-none touch-none cursor-grab active:cursor-grabbing flex flex-col min-h-0 flex-1"
         >
-          <div className="flex justify-center pt-2.5 pb-1" aria-hidden="true">
-            <span className="w-10 h-1 rounded-full bg-white/30" />
+          <div className="flex justify-center pt-2.5 pb-1 shrink-0" aria-hidden="true">
+            <span className="w-10 h-1 rounded-full bg-slate-300" />
           </div>
           {children}
         </div>

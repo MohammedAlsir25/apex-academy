@@ -44,28 +44,28 @@ export function Header({
   }, [mobileMenuOpen]);
 
   return (
-    <header className="sticky top-0 z-40 w-full glass-midnight no-print">
-      <div className="max-w-[1280px] mx-auto px-6 h-18 flex items-center justify-between gap-8">
+    <header className="sticky top-0 z-40 w-full glass-daylight border-b border-slate-200/90 no-print">
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 h-16 md:h-18 flex items-center justify-between gap-6 md:gap-8">
         {/* Zone 1: Brand Mark */}
         <button
           type="button"
           onClick={() => handleLink('home')}
-          className="tactile-press whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#F2A900] rounded-sm cursor-pointer"
+          className="tactile-press min-h-[40px] flex items-center whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0056D2] rounded-sm cursor-pointer"
           aria-label="Apex Academy Home"
         >
-          <ApexLogo variant="dark" size="sm" />
+          <ApexLogo variant="light" size="sm" />
         </button>
 
-        {/* Zone 2: 4 Clean Single-Line Nav Links with Spring Underline */}
+        {/* Zone 2: Clean Single-Line Nav Links with Spring Underline */}
         <nav
-          className="hidden md:flex items-center gap-7 text-sm font-medium text-white/85"
+          className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-700"
           aria-label="Primary Navigation"
         >
           <Link
             href="/courses"
             onClick={() => setMobileMenuOpen(false)}
-            className={`tactile-press relative whitespace-nowrap shrink-0 py-1.5 hover:text-white ${
-              currentRoute === 'courses' ? 'text-[#FFE264] font-semibold' : ''
+            className={`tactile-press relative whitespace-nowrap shrink-0 py-1.5 hover:text-[#0056D2] ${
+              currentRoute === 'courses' ? 'text-[#0056D2] font-semibold' : ''
             }`}
           >
             <span>Courses</span>
@@ -73,22 +73,22 @@ export function Header({
               <motion.span
                 layoutId="header-nav-indicator"
                 transition={SPRING_CRITICALLY_DAMPED}
-                className="absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full bg-[#F2A900]"
+                className="absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full bg-[#0056D2]"
               />
             )}
           </Link>
           <button
             type="button"
             onClick={() => handleLink('home', 'scaffolding')}
-            className="tactile-press relative whitespace-nowrap shrink-0 py-1.5 cursor-pointer hover:text-white"
+            className="tactile-press relative whitespace-nowrap shrink-0 py-1.5 cursor-pointer hover:text-[#0056D2]"
           >
             Scaffolding
           </button>
           <button
             type="button"
             onClick={() => handleLink('portfolio')}
-            className={`tactile-press relative whitespace-nowrap shrink-0 py-1.5 cursor-pointer hover:text-white ${
-              activeView === 'portfolio' ? 'text-[#FFE264] font-semibold' : ''
+            className={`tactile-press relative whitespace-nowrap shrink-0 py-1.5 cursor-pointer hover:text-[#0056D2] ${
+              activeView === 'portfolio' ? 'text-[#0056D2] font-semibold' : ''
             }`}
           >
             <span>Portfolio</span>
@@ -96,15 +96,15 @@ export function Header({
               <motion.span
                 layoutId="header-nav-indicator"
                 transition={SPRING_CRITICALLY_DAMPED}
-                className="absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full bg-[#F2A900]"
+                className="absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full bg-[#0056D2]"
               />
             )}
           </button>
           <button
             type="button"
             onClick={() => handleLink('certificates')}
-            className={`tactile-press relative whitespace-nowrap shrink-0 py-1.5 cursor-pointer hover:text-white ${
-              activeView === 'certificates' ? 'text-[#FFE264] font-semibold' : ''
+            className={`tactile-press relative whitespace-nowrap shrink-0 py-1.5 cursor-pointer hover:text-[#0056D2] ${
+              activeView === 'certificates' ? 'text-[#0056D2] font-semibold' : ''
             }`}
           >
             <span>Certificates</span>
@@ -112,13 +112,13 @@ export function Header({
               <motion.span
                 layoutId="header-nav-indicator"
                 transition={SPRING_CRITICALLY_DAMPED}
-                className="absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full bg-[#F2A900]"
+                className="absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full bg-[#0056D2]"
               />
             )}
           </button>
           <Link
             href="/pricing"
-            className="tactile-press relative whitespace-nowrap shrink-0 py-1.5 hover:text-[#FFE264]"
+            className="tactile-press relative whitespace-nowrap shrink-0 py-1.5 hover:text-[#0056D2]"
           >
             Pricing
           </Link>
@@ -130,14 +130,14 @@ export function Header({
             <button
               type="button"
               onClick={onOpenAccount}
-              className="tactile-press hidden sm:inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-[#F2A900] hover:bg-[#FFE264] text-[#00205B] text-sm font-bold whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white shadow-[0_6px_18px_rgba(242,169,0,0.22)]"
+              className="tactile-press hidden sm:inline-flex items-center justify-center min-h-[40px] px-5 py-2 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-sm font-bold whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0056D2] shadow-[0_6px_18px_rgba(0,86,210,0.22)]"
             >
               {enrolledCount > 0 ? `My Learning (${enrolledCount})` : 'Account'}
             </button>
           ) : (
             <Link
               href="/signin"
-              className="tactile-press hidden sm:inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-[#F2A900] hover:bg-[#FFE264] text-[#00205B] text-sm font-bold whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white shadow-[0_6px_18px_rgba(242,169,0,0.22)]"
+              className="tactile-press hidden sm:inline-flex items-center justify-center min-h-[40px] px-5 py-2 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-sm font-bold whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0056D2] shadow-[0_6px_18px_rgba(0,86,210,0.22)]"
             >
               Sign In
             </Link>
@@ -146,7 +146,7 @@ export function Header({
           <button
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
-            className="tactile-press md:hidden p-2 rounded-lg text-white hover:bg-white/10 cursor-pointer"
+            className="tactile-press md:hidden w-11 h-11 inline-flex items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 cursor-pointer"
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileMenuOpen}
           >
@@ -155,7 +155,7 @@ export function Header({
         </div>
       </div>
 
-      {/* Frosted Glass Mobile Drawer */}
+      {/* Frosted Daylight Mobile Drawer */}
       <AnimatePresence>
         {mobileMenuOpen && (
           <motion.div
@@ -163,14 +163,14 @@ export function Header({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={SPRING_SNAPPY}
-            className="md:hidden border-t border-white/15 glass-midnight-deep px-6 py-4 space-y-3"
+            className="md:hidden border-t border-slate-200 bg-white/95 backdrop-blur-xl px-6 py-4 space-y-3 shadow-lg"
           >
-            <div className="flex flex-col gap-1.5 text-sm font-medium text-white/90">
+            <div className="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
               <Link
                 href="/courses"
                 onClick={() => setMobileMenuOpen(false)}
-                className={`tactile-press text-left py-2.5 px-2 rounded-lg hover:bg-white/10 hover:text-[#FFE264] ${
-                  currentRoute === 'courses' ? 'text-[#F2A900] font-bold' : ''
+                className={`tactile-press text-left py-2.5 px-2.5 rounded-lg hover:bg-slate-100 hover:text-[#0056D2] ${
+                  currentRoute === 'courses' ? 'text-[#0056D2] font-bold bg-blue-50/60' : ''
                 }`}
               >
                 Courses
@@ -178,15 +178,15 @@ export function Header({
               <button
                 type="button"
                 onClick={() => handleLink('home', 'scaffolding')}
-                className="tactile-press text-left py-2.5 px-2 rounded-lg hover:bg-white/10 hover:text-[#FFE264] cursor-pointer"
+                className="tactile-press text-left py-2.5 px-2.5 rounded-lg hover:bg-slate-100 hover:text-[#0056D2] cursor-pointer"
               >
                 Scaffolding
               </button>
               <button
                 type="button"
                 onClick={() => handleLink('portfolio')}
-                className={`tactile-press text-left py-2.5 px-2 rounded-lg hover:bg-white/10 hover:text-[#FFE264] cursor-pointer ${
-                  activeView === 'portfolio' ? 'text-[#F2A900] font-bold' : ''
+                className={`tactile-press text-left py-2.5 px-2.5 rounded-lg hover:bg-slate-100 hover:text-[#0056D2] cursor-pointer ${
+                  activeView === 'portfolio' ? 'text-[#0056D2] font-bold bg-blue-50/60' : ''
                 }`}
               >
                 Portfolio
@@ -194,8 +194,8 @@ export function Header({
               <button
                 type="button"
                 onClick={() => handleLink('certificates')}
-                className={`tactile-press text-left py-2.5 px-2 rounded-lg hover:bg-white/10 hover:text-[#FFE264] cursor-pointer ${
-                  activeView === 'certificates' ? 'text-[#F2A900] font-bold' : ''
+                className={`tactile-press text-left py-2.5 px-2.5 rounded-lg hover:bg-slate-100 hover:text-[#0056D2] cursor-pointer ${
+                  activeView === 'certificates' ? 'text-[#0056D2] font-bold bg-blue-50/60' : ''
                 }`}
               >
                 Certificates
@@ -203,7 +203,7 @@ export function Header({
               <Link
                 href="/pricing"
                 onClick={() => setMobileMenuOpen(false)}
-                className="tactile-press text-left py-2.5 px-2 rounded-lg hover:bg-white/10 hover:text-[#FFE264]"
+                className="tactile-press text-left py-2.5 px-2.5 rounded-lg hover:bg-slate-100 hover:text-[#0056D2]"
               >
                 Pricing
               </Link>
@@ -215,7 +215,7 @@ export function Header({
                   setMobileMenuOpen(false);
                   onOpenAccount();
                 }}
-                className="tactile-press w-full py-2.5 rounded-full bg-[#F2A900] text-[#00205B] text-sm font-bold cursor-pointer"
+                className="tactile-press w-full py-2.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-sm font-bold cursor-pointer"
               >
                 {enrolledCount > 0 ? `My Learning (${enrolledCount})` : 'Account'}
               </button>
@@ -223,7 +223,7 @@ export function Header({
               <Link
                 href="/signin"
                 onClick={() => setMobileMenuOpen(false)}
-                className="tactile-press block w-full py-2.5 rounded-full bg-[#F2A900] text-[#00205B] text-sm font-bold text-center"
+                className="tactile-press block w-full py-2.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-sm font-bold text-center"
               >
                 Sign In
               </Link>

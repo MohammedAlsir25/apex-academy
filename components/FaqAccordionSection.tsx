@@ -2,7 +2,8 @@
 
 import React, { useId, useMemo, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
+import { useSafeReducedMotion } from './FluidPrimitives';
 
 export type FaqCategory = 'all' | 'curriculum' | 'grading' | 'certification';
 
@@ -19,7 +20,7 @@ interface FaqAccordionSectionProps {
   courseTitle?: string;
   capstoneTitle?: string;
   moduleCount?: number;
-  surfaceVariant?: 'midnight' | 'deep';
+  surfaceVariant?: 'daylight' | 'muted' | 'midnight' | 'deep';
 }
 
 const CATEGORY_TABS: Array<{ id: FaqCategory; label: string }> = [
@@ -33,10 +34,10 @@ export function FaqAccordionSection({
   courseTitle,
   capstoneTitle,
   moduleCount = 12,
-  surfaceVariant = 'midnight',
+  surfaceVariant = 'daylight',
 }: FaqAccordionSectionProps) {
   const baseId = useId();
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = useSafeReducedMotion();
   const [activeCategory, setActiveCategory] = useState<FaqCategory>('all');
   const [openIds, setOpenIds] = useState<string[]>(['faq-scaffolding']);
 
@@ -113,34 +114,37 @@ export function FaqAccordionSection({
     );
   };
 
+  const sectionBgClass =
+    surfaceVariant === 'muted' || surfaceVariant === 'deep'
+      ? 'bg-white'
+      : 'bg-[#F8FAFC]';
+
   return (
     <section
       id="faq"
       aria-labelledby={`${baseId}-heading`}
       data-testid="landing-faq-section"
-      className={`py-20 border-t border-white/10 ${
-        surfaceVariant === 'deep' ? 'bg-[#00153D]' : 'bg-[#00205B]'
-      }`}
+      className={`py-20 border-t border-slate-200 ${sectionBgClass}`}
     >
       <div className="max-w-[1200px] mx-auto px-6 grid lg:grid-cols-12 gap-10 items-start">
         {/* Left Context & Category Filter Column */}
         <div className="lg:col-span-4 min-w-0">
-          <p className="text-xs font-semibold tracking-[0.06em] uppercase text-[#F2A900]">
+          <p className="text-xs font-semibold tracking-[0.06em] uppercase text-[#0056D2]">
             Curriculum, Grading &amp; Credentials
           </p>
           <h2
             id={`${baseId}-heading`}
-            className="mt-2 text-3xl sm:text-4xl font-extrabold tracking-[-0.02em] leading-[1.12] text-white text-balance"
+            className="mt-2 text-3xl sm:text-4xl font-extrabold tracking-[-0.02em] leading-[1.12] text-[#0F172A] text-balance"
           >
             Frequently asked questions
           </h2>
-          <p className="mt-3 text-sm sm:text-base text-white/80 leading-relaxed">
+          <p className="mt-3 text-sm sm:text-base text-[#475569] leading-relaxed">
             Clear answers on how incremental lessons progress, how automated and rubric grading
             work, and how employers verify your final certificate.
           </p>
 
           <div
-            className="mt-6 inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[#00153D] border border-white/15"
+            className="mt-6 inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[#F1F5F9] border border-slate-200"
             role="tablist"
             aria-label="Filter FAQ topics"
           >
@@ -155,8 +159,8 @@ export function FaqAccordionSection({
                   onClick={() => setActiveCategory(tab.id)}
                   className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     selected
-                      ? 'bg-[#F2A900] text-[#00205B]'
-                      : 'text-white/80 hover:text-white'
+                      ? 'bg-[#0056D2] text-white shadow-xs'
+                      : 'text-[#475569] hover:text-[#0F172A]'
                   }`}
                 >
                   {tab.label}
@@ -168,7 +172,7 @@ export function FaqAccordionSection({
 
         {/* Right Crisp White Accordion Surface */}
         <div className="lg:col-span-8 min-w-0">
-          <div className="rounded-2xl bg-white text-[#00205B] border border-slate-200 divide-y divide-slate-200 overflow-hidden shadow-xl">
+          <div className="rounded-2xl bg-white text-[#0F172A] border border-slate-200 divide-y divide-slate-200 overflow-hidden shadow-[0_12px_32px_rgba(15,23,42,0.05)]">
             {filteredItems.map((item) => {
               const isOpen = openIds.includes(item.id);
               const triggerId = `${baseId}-trigger-${item.id}`;
@@ -182,11 +186,11 @@ export function FaqAccordionSection({
                     aria-expanded={isOpen}
                     aria-controls={panelId}
                     onClick={() => toggleItem(item.id)}
-                    className="w-full px-6 py-5 text-left flex items-start justify-between gap-4 hover:bg-slate-50/80 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#003087]"
+                    className="w-full px-6 py-5 text-left flex items-start justify-between gap-4 hover:bg-slate-50/80 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#0056D2]"
                   >
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2 text-xs text-[#003087] font-semibold">
-                        <span className="font-mono tabular-nums text-[#00205B]/55">
+                      <div className="flex items-center gap-2 text-xs text-[#0056D2] font-semibold">
+                        <span className="font-mono tabular-nums text-[#64748B]">
                           {item.number}
                         </span>
                         <span aria-hidden="true" className="text-slate-300">
@@ -194,14 +198,14 @@ export function FaqAccordionSection({
                         </span>
                         <span>{item.categoryLabel}</span>
                       </div>
-                      <span className="mt-1.5 block text-base sm:text-lg font-extrabold text-[#00205B] leading-snug">
+                      <span className="mt-1.5 block text-base sm:text-lg font-extrabold text-[#0F172A] leading-snug">
                         {item.question}
                       </span>
                     </div>
 
                     <ChevronDown
                       aria-hidden="true"
-                      className={`w-5 h-5 text-[#003087] shrink-0 mt-1 transition-transform duration-200 ${
+                      className={`w-5 h-5 text-[#0056D2] shrink-0 mt-1 transition-transform duration-200 ${
                         isOpen ? 'rotate-180' : 'rotate-0'
                       }`}
                     />
@@ -217,7 +221,7 @@ export function FaqAccordionSection({
                         animate={{ opacity: 1 }}
                         exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0 }}
                         transition={{ duration: 0.16, ease: 'easeOut' }}
-                        className="px-6 pb-5 pt-0.5 text-sm text-[#00205B]/80 leading-relaxed"
+                        className="px-6 pb-5 pt-0.5 text-sm text-[#475569] leading-relaxed"
                       >
                         <p>{item.answer}</p>
                       </motion.div>

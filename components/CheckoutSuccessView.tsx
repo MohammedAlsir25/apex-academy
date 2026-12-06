@@ -123,15 +123,15 @@ export function CheckoutSuccessView() {
     : '/';
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#00205B] text-white">
-      <header className="sticky top-0 z-40 w-full glass-midnight border-b border-white/10">
+    <div className="min-h-screen flex flex-col bg-[#F8FAFC] bg-architectural-grid text-[#0F172A]">
+      <header className="sticky top-0 z-40 w-full glass-daylight border-b border-slate-200">
         <div className="max-w-[1200px] mx-auto px-6 h-18 flex items-center justify-between">
           <Link href="/" aria-label="Apex Academy Home">
-            <ApexLogo variant="dark" size="sm" />
+            <ApexLogo variant="light" size="sm" />
           </Link>
           <Link
             href="/pricing"
-            className="text-xs font-semibold text-white/80 hover:text-white"
+            className="text-xs font-semibold text-[#475569] hover:text-[#0056D2] transition-colors"
           >
             All Plans
           </Link>
@@ -139,14 +139,14 @@ export function CheckoutSuccessView() {
       </header>
 
       <main className="flex-1 flex items-center justify-center px-6 py-16">
-        <div className="w-full max-w-lg rounded-3xl bg-white text-[#00205B] p-8 shadow-2xl space-y-6">
+        <div className="w-full max-w-lg rounded-3xl bg-white border border-slate-200 text-[#0F172A] p-8 shadow-xl space-y-6">
           {state.loading ? (
             <div className="py-8 text-center space-y-4">
-              <Loader2 className="w-10 h-10 text-[#003087] animate-spin mx-auto" />
-              <h1 className="text-xl font-extrabold">
+              <Loader2 className="w-10 h-10 text-[#0056D2] animate-spin mx-auto" />
+              <h1 className="text-xl font-extrabold text-[#0F172A]">
                 Verifying your Ziina payment...
               </h1>
-              <p className="text-sm text-[#00205B]/75">
+              <p className="text-sm text-[#475569]">
                 Confirming your order status on the server and unlocking your workspace access.
               </p>
             </div>
@@ -157,25 +157,25 @@ export function CheckoutSuccessView() {
                   <CheckCircle2 className="w-6 h-6" />
                 </div>
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.05em] text-[#003087]">
+                  <p className="text-xs font-bold uppercase tracking-[0.05em] text-[#0056D2]">
                     {state.sandboxPreview ? 'Ziina Sandbox Test Confirmed' : 'Payment Verified'}
                   </p>
-                  <h1 className="text-2xl font-extrabold text-[#00205B]">
+                  <h1 className="text-2xl font-extrabold text-[#0F172A]">
                     Access Unlocked
                   </h1>
                 </div>
               </div>
 
-              <div className="rounded-2xl bg-[#00205B]/[0.04] border border-[#00205B]/15 p-4 space-y-1.5 text-sm">
-                <p className="font-bold text-[#00205B]">{grantLabel}</p>
-                <p className="text-xs text-[#00205B]/75">
+              <div className="rounded-2xl bg-[#EFF6FF] border border-[#0056D2]/20 p-4 space-y-1.5 text-sm">
+                <p className="font-bold text-[#0F172A]">{grantLabel}</p>
+                <p className="text-xs text-[#475569]">
                   Reference ID:{' '}
-                  <span className="font-mono font-semibold text-[#003087]">
+                  <span className="font-mono font-semibold text-[#0056D2]">
                     {paymentIntentId}
                   </span>
                 </p>
                 {state.sandboxPreview && (
-                  <p className="text-xs text-[#003087] pt-1">
+                  <p className="text-xs text-[#0056D2] pt-1">
                     Completed in local Ziina test preview mode because no live merchant API token is attached yet.
                   </p>
                 )}
@@ -184,14 +184,14 @@ export function CheckoutSuccessView() {
               <div className="flex flex-col sm:flex-row gap-3 pt-2">
                 <Link
                   href={continueHref}
-                  className="tactile-press flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#F2A900] hover:bg-[#FFE264] text-[#00205B] text-sm font-bold"
+                  className="tactile-press flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-sm font-bold shadow-sm"
                 >
                   <span>{course ? 'Continue to Course' : 'Open My Academy'}</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
                 <Link
                   href="/pricing"
-                  className="tactile-press inline-flex items-center justify-center px-5 py-3 rounded-full border border-[#00205B]/20 hover:border-[#00205B] text-xs font-bold text-[#00205B]"
+                  className="tactile-press inline-flex items-center justify-center px-5 py-3 rounded-full border border-slate-300 hover:border-[#0056D2] text-xs font-bold text-[#0F172A]"
                 >
                   View Plans
                 </Link>
@@ -207,27 +207,27 @@ export function CheckoutSuccessView() {
                   <p className="text-xs font-bold uppercase tracking-[0.05em] text-red-700">
                     Verification Incomplete
                   </p>
-                  <h1 className="text-2xl font-extrabold text-[#00205B]">
+                  <h1 className="text-2xl font-extrabold text-[#0F172A]">
                     Unable to confirm order yet
                   </h1>
                 </div>
               </div>
 
-              <p className="text-sm text-[#00205B]/80 leading-relaxed">
+              <p className="text-sm text-[#475569] leading-relaxed">
                 {state.error}
               </p>
 
               <div className="flex flex-col sm:flex-row gap-3">
                 <Link
                   href={course ? `/pricing?course=${encodeURIComponent(course.id)}` : '/pricing'}
-                  className="tactile-press flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#00205B] hover:bg-[#003087] text-white text-sm font-bold"
+                  className="tactile-press flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-sm font-bold"
                 >
                   <span>Return to Pricing</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
                 <Link
                   href="/"
-                  className="tactile-press inline-flex items-center justify-center px-5 py-3 rounded-full border border-[#00205B]/20 text-xs font-bold text-[#00205B]"
+                  className="tactile-press inline-flex items-center justify-center px-5 py-3 rounded-full border border-slate-300 hover:border-[#0056D2] text-xs font-bold text-[#0F172A]"
                 >
                   Home
                 </Link>

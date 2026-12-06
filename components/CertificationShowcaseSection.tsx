@@ -2,10 +2,12 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowRight,
   Award,
+  ChevronLeft,
+  ChevronRight,
   GraduationCap,
   Play,
   ShieldCheck,
@@ -15,7 +17,11 @@ import {
   CertificateDisplay,
   type CertificateSheetPage,
 } from './CertificateDisplay';
-import { SPRING_CRITICALLY_DAMPED } from './FluidPrimitives';
+import {
+  ScrollReveal,
+  SPRING_CRITICALLY_DAMPED,
+  useSafeReducedMotion,
+} from './FluidPrimitives';
 
 interface CertificationShowcaseSectionProps {
   onPreviewSampleCourse: () => void;
@@ -136,27 +142,39 @@ export function CertificationShowcaseSection({
   onPreviewSampleCourse,
   onOpenCertificatesView,
 }: CertificationShowcaseSectionProps) {
-  const prefersReducedMotion = useReducedMotion();
-  const [activeTabId, setActiveTabId] = useState<PreviewTabKey>('course');
-  const activeSpec =
-    PREVIEW_TABS.find((t) => t.id === activeTabId) ?? PREVIEW_TABS[0];
+  const shouldReduceMotion = useSafeReducedMotion();
+
+  const [{ index: activeIndex, direction }, setSlideState] = useState<{
+    index: number;
+    direction: number;
+  }>({ index: 0, direction: 1 });
+
+  const activeSpec = PREVIEW_TABS[activeIndex] ?? PREVIEW_TABS[0];
+  const activeTabId = activeSpec.id;
+
+  const goToIndex = (targetIndex: number, explicitDirection?: number) => {
+    const total = PREVIEW_TABS.length;
+    const wrapped = ((targetIndex % total) + total) % total;
+    const dir = explicitDirection ?? (targetIndex >= activeIndex ? 1 : -1);
+    setSlideState({ index: wrapped, direction: dir });
+  };
 
   return (
     <section
       id="certifications"
-      className="py-20 bg-gradient-to-b from-[#00153D] to-[#00205B] border-t border-white/10"
+      className="py-20 bg-gradient-to-b from-white to-[#F8FAFC] border-t border-slate-200 overflow-x-clip"
     >
       <div className="max-w-[1200px] mx-auto px-6 grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
         {/* Left Column: Coursera Plus-Inspired Value Proposition & Conversion CTAs */}
-        <div className="lg:col-span-5 space-y-6">
+        <ScrollReveal className="lg:col-span-5 space-y-6">
           <div>
-            <p className="text-xs font-semibold tracking-[0.06em] uppercase text-[#F2A900]">
+            <p className="text-xs font-semibold tracking-[0.06em] uppercase text-[#0056D2]">
               Apex Pro &amp; Verified Credentials
             </p>
-            <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold tracking-[-0.02em] leading-[1.12] text-white text-balance">
+            <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold tracking-[-0.02em] leading-[1.12] text-[#0F172A] text-balance">
               Turn every completed capstone into employer-verified proof.
             </h2>
-            <p className="mt-4 text-base text-white/80 leading-relaxed">
+            <p className="mt-4 text-base text-[#475569] leading-relaxed">
               Try Lesson 1 free on any course. Upgrade to Apex Pro to unlock all 14 tracks,
               graded capstone rubrics, and unlimited verified credentials with attached
               score transcripts.
@@ -169,14 +187,14 @@ export function CertificationShowcaseSection({
               return (
                 <div
                   key={pillar.title}
-                  className="flex items-start gap-3.5 rounded-xl bg-[#00153D]/80 border border-white/12 p-4"
+                  className="flex items-start gap-3.5 rounded-xl bg-white border border-slate-200 p-4 shadow-xs"
                 >
-                  <div className="w-9 h-9 rounded-lg bg-[#00205B] border border-[#F2A900]/30 flex items-center justify-center shrink-0">
-                    <Icon className="w-4.5 h-4.5 text-[#F2A900]" />
+                  <div className="w-9 h-9 rounded-lg bg-[#EFF6FF] border border-[#0056D2]/15 flex items-center justify-center shrink-0">
+                    <Icon className="w-4.5 h-4.5 text-[#0056D2]" />
                   </div>
                   <div>
-                    <h3 className="text-sm font-bold text-white">{pillar.title}</h3>
-                    <p className="mt-1 text-xs sm:text-sm text-white/75 leading-relaxed">
+                    <h3 className="text-sm font-bold text-[#0F172A]">{pillar.title}</h3>
+                    <p className="mt-1 text-xs sm:text-sm text-[#475569] leading-relaxed">
                       {pillar.description}
                     </p>
                   </div>
@@ -189,7 +207,7 @@ export function CertificationShowcaseSection({
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
               <Link
                 href="/pricing"
-                className="tactile-press inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-[#F2A900] hover:bg-[#FFE264] text-[#00205B] text-sm font-extrabold shadow-[0_10px_28px_rgba(242,169,0,0.28)]"
+                className="tactile-press inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-sm font-extrabold shadow-[0_10px_28px_rgba(0,86,210,0.24)]"
               >
                 <span>Unlock Unlimited Certificates</span>
                 <ArrowRight className="w-4 h-4" />
@@ -198,28 +216,28 @@ export function CertificationShowcaseSection({
               <button
                 type="button"
                 onClick={onPreviewSampleCourse}
-                className="tactile-press inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/20 text-white text-sm font-bold cursor-pointer"
+                className="tactile-press inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-3 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-[#0F172A] text-sm font-bold cursor-pointer shadow-xs"
               >
-                <Play className="w-3.5 h-3.5 fill-current text-[#FFE264]" />
+                <Play className="w-3.5 h-3.5 fill-current text-[#0056D2]" />
                 <span>Try Lesson 1 Free</span>
               </button>
             </div>
 
-            <p className="text-xs text-white/70 tabular-nums">
+            <p className="text-xs text-[#64748B] tabular-nums">
               Apex Pro from $27/mo · Save 33% on Annual ($219/yr) · Single Certificate Pass $29
             </p>
           </div>
-        </div>
+        </ScrollReveal>
 
-        {/* Right Column: Live Unified Apple-Inspired Certificate & Transcript Showcase */}
-        <div className="lg:col-span-7">
+        {/* Right Column: Live Swipeable Apple-Inspired Certificate & Transcript Stack */}
+        <ScrollReveal delay={0.1} className="lg:col-span-7">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div
               role="tablist"
               aria-label="Preview credential format"
-              className="inline-flex flex-wrap items-center p-1 rounded-xl bg-[#00153D] border border-white/15"
+              className="inline-flex flex-wrap items-center p-1 rounded-xl bg-[#F1F5F9] border border-slate-200"
             >
-              {PREVIEW_TABS.map((tab) => {
+              {PREVIEW_TABS.map((tab, idx) => {
                 const active = activeTabId === tab.id;
                 return (
                   <button
@@ -227,16 +245,20 @@ export function CertificationShowcaseSection({
                     type="button"
                     role="tab"
                     aria-selected={active}
-                    onClick={() => setActiveTabId(tab.id)}
-                    className={`tactile-press relative px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
-                      active ? 'text-[#00205B]' : 'text-white/75 hover:text-white'
+                    onClick={() => {
+                      if (idx !== activeIndex) {
+                        goToIndex(idx, idx > activeIndex ? 1 : -1);
+                      }
+                    }}
+                    className={`tactile-press relative min-h-[40px] px-3.5 py-2 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
+                      active ? 'text-white' : 'text-[#475569] hover:text-[#0F172A]'
                     }`}
                   >
                     {active && (
                       <motion.span
                         layoutId="home-cert-preview-mode"
                         transition={SPRING_CRITICALLY_DAMPED}
-                        className="absolute inset-0 rounded-lg bg-[#F2A900]"
+                        className="absolute inset-0 rounded-lg bg-[#0056D2]"
                       />
                     )}
                     <span className="relative z-10 whitespace-nowrap">{tab.label}</span>
@@ -245,57 +267,162 @@ export function CertificationShowcaseSection({
               })}
             </div>
 
-            <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#FFE264]">
-              2-Page Landscape Preview
+            <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#0056D2]">
+              Swipe Deck · {activeIndex + 1} / {PREVIEW_TABS.length}
             </span>
           </div>
 
-          <div className="relative pb-3.5 pr-3.5">
-            {/* Coursera-inspired stacked credential depth layers */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute top-3.5 left-3.5 right-0 bottom-0 rounded-2xl bg-[#EEF2F7]/85 border border-[#00205B]/15 shadow-lg"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute top-1.5 left-1.5 right-1.5 bottom-1.5 rounded-2xl bg-white/95 border border-[#00205B]/15 shadow-md"
-            />
+          <div
+            className="select-none"
+            tabIndex={0}
+            aria-roledescription="carousel"
+            aria-label="Swipeable credential preview deck"
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                goToIndex(activeIndex + 1, 1);
+              } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                goToIndex(activeIndex - 1, -1);
+              }
+            }}
+          >
+            <div className="relative pb-3.5 pr-3.5">
+              {/* Coursera-inspired stacked credential depth layers */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute top-3.5 left-3.5 right-0 bottom-0 rounded-2xl bg-slate-200/80 border border-slate-300/70 shadow-sm"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1.5 left-1.5 right-1.5 bottom-1.5 rounded-2xl bg-white border border-slate-200 shadow-sm"
+              />
 
-            <div className="relative z-10">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={activeSpec.id}
-                  initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={prefersReducedMotion ? undefined : { opacity: 0, y: -6 }}
-                  transition={SPRING_CRITICALLY_DAMPED}
+              <div className="relative z-10">
+                <AnimatePresence initial={false} mode="wait" custom={direction}>
+                  <motion.div
+                    key={activeSpec.id}
+                    custom={direction}
+                    variants={{
+                      enter: (dir: number) =>
+                        shouldReduceMotion
+                          ? { opacity: 1, x: 0, rotate: 0 }
+                          : {
+                              opacity: 0,
+                              x: dir >= 0 ? 52 : -52,
+                              rotate: dir >= 0 ? 1 : -1,
+                            },
+                      center: { opacity: 1, x: 0, rotate: 0 },
+                      exit: (dir: number) =>
+                        shouldReduceMotion
+                          ? { opacity: 0 }
+                          : {
+                              opacity: 0,
+                              x: dir >= 0 ? -72 : 72,
+                              rotate: dir >= 0 ? -1.4 : 1.4,
+                            },
+                    }}
+                    initial="enter"
+                    animate="center"
+                    exit="exit"
+                    transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                    drag={shouldReduceMotion ? false : 'x'}
+                    dragConstraints={{ left: 0, right: 0 }}
+                    dragElastic={0.28}
+                    dragMomentum={false}
+                    whileDrag={{ scale: 0.988, cursor: 'grabbing' }}
+                    onDragEnd={(_, info) => {
+                      if (info.offset.x < -45 || info.velocity.x < -300) {
+                        goToIndex(activeIndex + 1, 1);
+                      } else if (info.offset.x > 45 || info.velocity.x > 300) {
+                        goToIndex(activeIndex - 1, -1);
+                      }
+                    }}
+                    style={{ touchAction: 'pan-y' }}
+                    className="cursor-grab active:cursor-grabbing"
+                  >
+                    <CertificateDisplay
+                      cert={activeSpec.cert}
+                      isDiploma={activeSpec.isDiploma}
+                      page={activeSpec.page}
+                      compact={true}
+                      promotional={true}
+                    />
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+            </div>
+
+            {/* Subtle Swipe Controls & Slide Indicator */}
+            <div className="mt-2.5 flex items-center justify-between gap-3 px-1">
+              <p className="text-[11px] font-medium text-[#64748B]">
+                Swipe or drag card to switch credentials
+              </p>
+
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => goToIndex(activeIndex - 1, -1)}
+                  aria-label="Previous certificate"
+                  className="tactile-press w-11 h-11 rounded-xl bg-white border border-slate-200 hover:border-[#0056D2] text-[#475569] hover:text-[#0056D2] flex items-center justify-center cursor-pointer transition-colors"
                 >
-                  <CertificateDisplay
-                    cert={activeSpec.cert}
-                    isDiploma={activeSpec.isDiploma}
-                    page={activeSpec.page}
-                    compact={true}
-                    promotional={true}
-                  />
-                </motion.div>
-              </AnimatePresence>
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+
+                <div className="flex items-center" role="group" aria-label="Certificate slides">
+                  {PREVIEW_TABS.map((tab, idx) => {
+                    const isCurrent = idx === activeIndex;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => {
+                          if (idx !== activeIndex) {
+                            goToIndex(idx, idx > activeIndex ? 1 : -1);
+                          }
+                        }}
+                        aria-label={`Show ${tab.label}`}
+                        aria-current={isCurrent ? 'true' : undefined}
+                        className="min-w-[28px] min-h-[40px] flex items-center justify-center cursor-pointer"
+                      >
+                        <span
+                          className={`h-1.5 rounded-full transition-all ${
+                            isCurrent
+                              ? 'w-5 bg-[#0056D2]'
+                              : 'w-1.5 bg-slate-300 hover:bg-slate-400'
+                          }`}
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => goToIndex(activeIndex + 1, 1)}
+                  aria-label="Next certificate"
+                  className="tactile-press w-11 h-11 rounded-xl bg-white border border-slate-200 hover:border-[#0056D2] text-[#475569] hover:text-[#0056D2] flex items-center justify-center cursor-pointer transition-colors"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
             </div>
           </div>
 
           <div className="mt-4 flex flex-wrap items-center justify-between gap-4 px-1">
-            <p className="text-xs text-white/70">
+            <p className="text-xs text-[#64748B]">
               High-resolution PNG, 2-Page Landscape PDF &amp; LinkedIn sharing included
             </p>
             <button
               type="button"
               onClick={onOpenCertificatesView}
-              className="tactile-press inline-flex items-center gap-1.5 text-xs font-bold text-[#FFE264] hover:text-white shrink-0 cursor-pointer"
+              className="tactile-press inline-flex items-center gap-1.5 min-h-[40px] px-2 text-xs font-bold text-[#0056D2] hover:text-[#0041A3] shrink-0 cursor-pointer"
             >
               <span>Open Verification Registry</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
-        </div>
+        </ScrollReveal>
       </div>
     </section>
   );

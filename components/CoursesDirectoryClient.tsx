@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import { ArrowLeft } from 'lucide-react';
 import { getCourseById, type Course, type DisciplineTrack } from '@/lib/curriculum';
 import type { QaEntry } from '@/lib/module-study-data';
@@ -31,7 +31,7 @@ import { CourseCatalog } from './CourseCatalog';
 import { CoursePlayer } from './CoursePlayer';
 import { AccountModal } from './AccountModal';
 import { Footer } from './Footer';
-import { SPRING_CRITICALLY_DAMPED } from './FluidPrimitives';
+import { SPRING_CRITICALLY_DAMPED, useSafeReducedMotion } from './FluidPrimitives';
 
 interface CoursesDirectoryClientProps {
   initialTrack?: 'All Tracks' | DisciplineTrack;
@@ -40,7 +40,7 @@ interface CoursesDirectoryClientProps {
 export function CoursesDirectoryClient({
   initialTrack = 'All Tracks',
 }: CoursesDirectoryClientProps) {
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = useSafeReducedMotion();
   const router = useRouter();
   const [state, setState] = useState<AcademyState>(DEFAULT_STATE);
   const [authReady, setAuthReady] = useState(false);
@@ -443,7 +443,7 @@ export function CoursesDirectoryClient({
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#00153D] text-white overflow-x-clip">
+    <div className="min-h-screen flex flex-col bg-[#F1F5F9] text-[#0F172A] overflow-x-clip">
       <motion.div
         animate={
           accountOpen && !prefersReducedMotion
@@ -451,7 +451,7 @@ export function CoursesDirectoryClient({
             : { scale: 1, borderRadius: '0px' }
         }
         transition={SPRING_CRITICALLY_DAMPED}
-        className="min-h-screen flex flex-col bg-[#00205B] origin-top overflow-x-clip"
+        className="min-h-screen flex flex-col bg-[#F8FAFC] origin-top overflow-x-clip"
       >
         <Header
           activeView="home"
@@ -464,18 +464,18 @@ export function CoursesDirectoryClient({
         />
 
         <main className="flex-1">
-          <div className="bg-[#00153D] border-b border-white/10">
+          <div className="bg-white border-b border-slate-200">
             <div className="max-w-[1200px] mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-3 text-xs">
               <Link
                 href="/"
-                className="inline-flex items-center gap-1.5 font-semibold text-white/80 hover:text-white"
+                className="inline-flex items-center gap-1.5 font-semibold text-[#475569] hover:text-[#0F172A]"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>Back to Home</span>
               </Link>
               <Link
                 href="/pricing"
-                className="font-bold text-[#FFE264] hover:text-white"
+                className="font-bold text-[#0056D2] hover:text-[#0041A3]"
               >
                 Unlock all 14 courses with Apex Pro →
               </Link>
