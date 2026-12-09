@@ -191,7 +191,7 @@ export async function POST(request: NextRequest) {
         request,
         {
           error:
-            'Claiming a verified certificate requires Apex Pro, a Single Course/Track unlock, or the Paid Verified Certificate Pass.',
+            'Claiming a verified certificate requires Apex Plus (7-day free trial or active subscription) or a Team seat.',
           requiresUpgrade: true,
         },
         { status: 402 }

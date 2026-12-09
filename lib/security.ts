@@ -1,4 +1,4 @@
-import { getCourseById } from './curriculum';
+import { getCourseSummaryById } from './catalog-index';
 
 /**
  * Prevents Open Redirect vulnerabilities by ensuring redirect targets
@@ -22,7 +22,7 @@ export function sanitizeCourseId(rawCourseId: string | null | undefined): string
   if (!rawCourseId || typeof rawCourseId !== 'string') return null;
   const trimmed = rawCourseId.trim();
   if (!/^[a-z0-9-]{2,80}$/i.test(trimmed)) return null;
-  return getCourseById(trimmed) ? trimmed : null;
+  return getCourseSummaryById(trimmed) ? trimmed : null;
 }
 
 /**

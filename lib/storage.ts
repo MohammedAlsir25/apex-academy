@@ -28,6 +28,7 @@ export interface ModuleProgressRecord {
   completed: boolean;
   completedAt: string | null;
   codeDraft?: string;
+  scratchpadCode?: string;
   deliverableValues?: Record<string, string>;
   quizPassed?: boolean;
   revealedHintCount?: number;
@@ -78,6 +79,7 @@ export interface AcademyState {
   enrollments: Record<string, EnrollmentRecord>;
   certificates: Record<string, CertificateRecord>;
   qaPosts: Record<string, QaEntry[]>;
+  bookmarkedCourseIds?: string[];
   entitlements?: EntitlementGrant[];
 }
 
@@ -85,7 +87,32 @@ const STORAGE_PREFIX = 'apex_academy_state_v2_';
 const LEGACY_STORAGE_KEY = 'apex_academy_state_v1';
 const LOCAL_PREVIEW_SESSION_KEY = 'apex_preview_session_v1';
 const LOCAL_PREVIEW_USERS_KEY = 'apex_preview_users_v1';
+const GUEST_BOOKMARKS_KEY = 'apex_guest_bookmarks_v1';
 export const CURRENT_CURRICULUM_VERSION = 2;
+
+export function loadGuestBookmarks(): string[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = window.localStorage.getItem(GUEST_BOOKMARKS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed)
+      ? parsed.filter((id): id is string => typeof id === 'string')
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveGuestBookmarks(courseIds: string[]): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const unique = Array.from(new Set(courseIds));
+    window.localStorage.setItem(GUEST_BOOKMARKS_KEY, JSON.stringify(unique));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
 
 export interface LocalPreviewSession {
   userId: string;
@@ -186,6 +213,7 @@ export const DEFAULT_STATE: AcademyState = {
   enrollments: {},
   certificates: {},
   qaPosts: {},
+  bookmarkedCourseIds: [],
   entitlements: [],
 };
 
@@ -254,6 +282,9 @@ export function loadLocalState(userId: string | null = null): AcademyState {
       enrollments: migratedEnrollments,
       certificates: parsed.certificates ?? {},
       qaPosts: parsed.qaPosts ?? {},
+      bookmarkedCourseIds: Array.isArray(parsed.bookmarkedCourseIds)
+        ? parsed.bookmarkedCourseIds.filter((id): id is string => typeof id === 'string')
+        : [],
       entitlements: Array.isArray(parsed.entitlements) ? parsed.entitlements : [],
     };
     if (parsed.curriculumVersion !== CURRENT_CURRICULUM_VERSION) {
@@ -315,10 +346,16 @@ export async function syncStateFromSupabase(): Promise<AcademyState> {
   const supabase = getSupabaseClient();
   if (!supabase || !isSupabaseConfigured) {
     const previewSession = getLocalPreviewSession();
-    if (!previewSession) return DEFAULT_STATE;
+    const guestBookmarks = loadGuestBookmarks();
+    if (!previewSession) {
+      return { ...DEFAULT_STATE, bookmarkedCourseIds: guestBookmarks };
+    }
     const cached = loadLocalState(previewSession.userId);
     const hydrated: AcademyState = {
       ...cached,
+      bookmarkedCourseIds: Array.from(
+        new Set([...(cached.bookmarkedCourseIds ?? []), ...guestBookmarks])
+      ),
       profile: {
         ...cached.profile,
         userId: previewSession.userId,
@@ -335,7 +372,7 @@ export async function syncStateFromSupabase(): Promise<AcademyState> {
     const { data: userData, error: userErr } = await supabase.auth.getUser();
     const user = userData?.user;
     if (userErr || !user) {
-      return DEFAULT_STATE;
+      return { ...DEFAULT_STATE, bookmarkedCourseIds: loadGuestBookmarks() };
     }
 
     const userScopedCache = loadLocalState(user.id);
@@ -389,6 +426,9 @@ export async function syncStateFromSupabase(): Promise<AcademyState> {
         completed: Boolean(mRow.completed),
         completedAt: mRow.completed_at ?? null,
         codeDraft: payload.codeDraft,
+        scratchpadCode:
+          payload.scratchpadCode ??
+          nextEnrollments[mRow.course_id]?.modules[mRow.module_id]?.scratchpadCode,
         deliverableValues: payload.deliverableValues,
         quizPassed: payload.quizPassed,
         revealedHintCount: payload.revealedHintCount,
@@ -447,6 +487,9 @@ export async function syncStateFromSupabase(): Promise<AcademyState> {
       enrollments: nextEnrollments,
       certificates: nextCerts,
       qaPosts: userScopedCache.qaPosts,
+      bookmarkedCourseIds: Array.from(
+        new Set([...(userScopedCache.bookmarkedCourseIds ?? []), ...loadGuestBookmarks()])
+      ),
     };
 
     saveLocalState(merged);
@@ -636,4 +679,38 @@ export async function verifyZiinaOrder(params: {
     return { ok: false, error: 'Unable to reach verification server.' };
   }
 }
+
+export async function activateSevenDayTrial(params?: {
+  previewUserId?: string | null;
+}): Promise<{
+  ok: boolean;
+  alreadyClaimed?: boolean;
+  entitlement?: EntitlementGrant;
+  error?: string;
+}> {
+  try {
+    const res = await fetch('/api/billing/trial', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ previewUserId: params?.previewUserId ?? null }),
+    });
+    const data = (await res.json()) as {
+      ok?: boolean;
+      alreadyClaimed?: boolean;
+      entitlement?: EntitlementGrant;
+      error?: string;
+    };
+    if (!res.ok || !data.ok || !data.entitlement) {
+      return { ok: false, error: data.error || 'Unable to start 7-day Apex Plus trial.' };
+    }
+    return {
+      ok: true,
+      alreadyClaimed: Boolean(data.alreadyClaimed),
+      entitlement: data.entitlement,
+    };
+  } catch {
+    return { ok: false, error: 'Network error while activating 7-day Apex Plus trial.' };
+  }
+}
+
 

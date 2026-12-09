@@ -7,17 +7,25 @@ import {
   ArrowRight,
   Award,
   CheckCircle2,
-  Clock,
   Play,
   ShieldCheck,
   Star,
 } from 'lucide-react';
-import { COURSES, getCourseBySlug } from '@/lib/curriculum';
+import { getCourseBySlug } from '@/lib/curriculum';
+import { COURSE_CATALOG } from '@/lib/catalog-index';
 import { COURSE_CAREER_OUTCOMES } from '@/lib/career-outcomes';
 import { getCourseThumbnail } from '@/lib/course-assets';
 import { getCourseTestimonials } from '@/lib/course-testimonials';
+import {
+  CAPSTONE_SHIP_GUARANTEE,
+  TOTAL_BONUS_STACK_VALUE_USD,
+  VALUE_STACK_BONUSES,
+  getActiveCohortWindow,
+} from '@/lib/grand-slam-offer';
 import { ApexLogo } from '@/components/ApexLogo';
+import { CourseBookmarkButton } from '@/components/CourseBookmarkButton';
 import { CourseHeroImagePreview } from '@/components/CourseHeroImagePreview';
+import { CourseSyllabusExplorer } from '@/components/CourseSyllabusExplorer';
 import { CourseTestimonialsSection } from '@/components/CourseTestimonialsSection';
 import { FaqAccordionSection } from '@/components/FaqAccordionSection';
 import { ScrollReveal } from '@/components/FluidPrimitives';
@@ -27,7 +35,7 @@ interface CoursePageProps {
 }
 
 export async function generateStaticParams() {
-  return COURSES.map((course) => ({ slug: course.slug }));
+  return COURSE_CATALOG.map((course) => ({ slug: course.slug }));
 }
 
 export async function generateMetadata({ params }: CoursePageProps): Promise<Metadata> {
@@ -86,9 +94,19 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
   const outcome = COURSE_CAREER_OUTCOMES[course.id];
   const thumb = getCourseThumbnail(course);
   const testimonials = getCourseTestimonials(course.id);
-  const relatedCourses = COURSES.filter(
+  const cohortWindow = getActiveCohortWindow();
+  const relatedCourses = COURSE_CATALOG.filter(
     (c) => c.track === course.track && c.id !== course.id
   ).slice(0, 2);
+  const lessonOne = course.modules[0];
+  const syllabusModules = course.modules.map((mod) => ({
+    id: mod.id,
+    number: mod.number,
+    title: mod.title,
+    scaffoldingStage: mod.scaffoldingStage,
+    durationMinutes: mod.durationMinutes,
+    lessonSummary: mod.lessonSummary,
+  }));
 
   const courseJsonLd = {
     '@context': 'https://schema.org',
@@ -161,7 +179,7 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
         </div>
       </header>
 
-      <main className="flex-1">
+      <main className="flex-1 pb-20 md:pb-0">
         {/* Hero Overview Band */}
         <section className="border-b border-slate-200 bg-white bg-architectural-grid py-14 md:py-20">
           <div className="max-w-[1200px] mx-auto px-6 grid lg:grid-cols-12 gap-10 items-center">
@@ -184,32 +202,39 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
                 {course.subtitle}
               </p>
 
+              <p className="mt-3 text-sm font-semibold text-[#0F172A] max-w-2xl leading-relaxed">
+                Dream Outcome: Ship <span className="text-[#0056D2]">&ldquo;{course.capstoneTitle}&rdquo;</span>
+                {outcome ? ` in ${outcome.completionWeeks}` : ' fast'}—with ready case study templates, a
+                100-point rubric checklist, and our 30-day ship guarantee.
+              </p>
+
               <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-[#475569]">
                 <div className="flex items-center gap-1.5 tabular-nums">
                   <Star className="w-4 h-4 fill-[#F2A900] text-[#F2A900]" />
                   <span className="font-bold text-[#0F172A]">{course.rating.toFixed(1)}</span>
                   <span>({course.reviewCount.toLocaleString('en-US')} reviews)</span>
                 </div>
-                <span>
-                  Offered by <strong className="text-[#0F172A]">Apex Academy</strong>
+                <span className="tabular-nums">
+                  {cohortWindow.cohortLabel} · Priority review closes {cohortWindow.deadlineLabel}
                 </span>
               </div>
 
-              <div className="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5">
+              <div className="mt-8 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
                 <Link
                   href={`/?preview=${encodeURIComponent(course.id)}`}
-                  className="tactile-press inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white font-bold text-sm shadow-[0_10px_28px_rgba(0,86,210,0.22)] whitespace-nowrap"
+                  className="tactile-press inline-flex items-center justify-center gap-2 min-h-[44px] px-7 py-3.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white font-bold text-sm shadow-[0_10px_28px_rgba(0,86,210,0.22)] whitespace-nowrap"
                 >
                   <Play className="w-4 h-4 fill-current" />
                   <span>Try Lesson 1 Free (No Sign-Up)</span>
                 </Link>
                 <Link
                   href={`/signup?enroll=${encodeURIComponent(course.id)}`}
-                  className="tactile-press inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-slate-300 text-[#0F172A] font-semibold text-sm whitespace-nowrap"
+                  className="tactile-press inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-3.5 rounded-full bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-slate-300 text-[#0F172A] font-semibold text-sm whitespace-nowrap"
                 >
                   <span>Create Free Account &amp; Enroll</span>
                   <ArrowRight className="w-4 h-4 text-[#0056D2]" />
                 </Link>
+                <CourseBookmarkButton courseId={course.id} courseTitle={course.title} />
               </div>
             </div>
 
@@ -287,6 +312,65 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
                 )}
               </div>
             </div>
+
+            {/* Included Value Stack Bonuses & 30-Day Guarantee */}
+            <div className="max-w-[1200px] mx-auto px-6 mt-8 grid lg:grid-cols-12 gap-8">
+              <div className="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-6 sm:p-7 shadow-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-bold uppercase tracking-[0.04em] text-[#0056D2]">
+                    Included Bonus Kit · ${TOTAL_BONUS_STACK_VALUE_USD} Standalone Value
+                  </span>
+                  <span className="text-xs font-semibold text-[#64748B]">
+                    Unlocked inside Module 12 &amp; Portfolio
+                  </span>
+                </div>
+                <ul className="mt-4 space-y-2.5 text-sm text-[#334155]">
+                  {VALUE_STACK_BONUSES.map((bonus) => (
+                    <li key={bonus.id} className="flex items-start justify-between gap-3">
+                      <span className="flex items-start gap-2">
+                        <CheckCircle2 className="w-4 h-4 text-[#0056D2] mt-0.5 shrink-0" />
+                        <span>
+                          <strong className="text-[#0F172A]">{bonus.title}</strong> — {bonus.subtitle}
+                        </span>
+                      </span>
+                      <span className="text-xs font-bold text-[#0056D2] tabular-nums whitespace-nowrap shrink-0">
+                        ${bonus.standaloneValueUsd} value
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="lg:col-span-5 bg-white border-2 border-[#F2A900]/75 rounded-2xl p-6 sm:p-7 shadow-xs flex flex-col justify-between gap-4">
+                <div>
+                  <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.04em] text-[#0F172A]">
+                    <ShieldCheck className="w-4 h-4 text-[#F2A900] shrink-0" />
+                    <span>{CAPSTONE_SHIP_GUARANTEE.badgeLabel}</span>
+                  </div>
+                  <h3 className="mt-1.5 text-lg font-extrabold text-[#0F172A]">
+                    {CAPSTONE_SHIP_GUARANTEE.headline}
+                  </h3>
+                  <p className="mt-2 text-xs sm:text-sm text-[#475569] leading-relaxed">
+                    {CAPSTONE_SHIP_GUARANTEE.shortPromise}
+                  </p>
+                </div>
+
+                <div className="pt-2 flex flex-wrap items-center gap-4 text-xs">
+                  <Link
+                    href={`/?preview=${encodeURIComponent(course.id)}`}
+                    className="font-bold text-[#0056D2] hover:underline"
+                  >
+                    Try Lesson 1 Free →
+                  </Link>
+                  <Link
+                    href={`/pricing?course=${encodeURIComponent(course.id)}`}
+                    className="font-semibold text-[#475569] hover:text-[#0F172A]"
+                  >
+                    View Plans &amp; Guarantee Terms
+                  </Link>
+                </div>
+              </div>
+            </div>
           </ScrollReveal>
         </section>
 
@@ -313,49 +397,17 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
               </div>
             </ScrollReveal>
 
-            <div className="grid md:grid-cols-2 gap-4">
-              {course.modules.map((mod, idx) => (
-                <ScrollReveal key={mod.id} delay={Math.min(idx * 0.03, 0.25)} yOffset={12}>
-                  <div className="h-full rounded-2xl bg-[#F8FAFC] text-[#0F172A] p-5 border border-slate-200 hover:border-[#0056D2]/35 transition-colors flex items-start gap-4">
-                    <span
-                      className={`w-9 h-9 rounded-xl font-mono text-xs font-bold flex items-center justify-center shrink-0 tabular-nums ${
-                        idx === 0
-                          ? 'bg-[#F2A900] text-[#00205B]'
-                          : 'bg-[#EFF6FF] text-[#0056D2] border border-[#0056D2]/15'
-                      }`}
-                    >
-                      {mod.number}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-[11px] font-bold uppercase tracking-[0.04em] text-[#0056D2]">
-                          {mod.scaffoldingStage}
-                        </span>
-                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#64748B] tabular-nums">
-                          <Clock className="w-3 h-3" />
-                          {mod.durationMinutes}m
-                        </span>
-                      </div>
-                      <h3 className="mt-1 text-base font-extrabold text-[#0F172A]">
-                        {mod.title}
-                      </h3>
-                      <p className="mt-1 text-xs text-[#475569] leading-relaxed">
-                        {mod.lessonSummary}
-                      </p>
-                      {idx === 0 && (
-                        <Link
-                          href={`/?preview=${encodeURIComponent(course.id)}`}
-                          className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-[#0056D2] hover:underline"
-                        >
-                          <Play className="w-3 h-3 fill-[#F2A900] text-[#F2A900]" />
-                          <span>Open Free Interactive Preview</span>
-                        </Link>
-                      )}
-                    </div>
-                  </div>
-                </ScrollReveal>
-              ))}
-            </div>
+            <CourseSyllabusExplorer
+              courseId={course.id}
+              modules={syllabusModules}
+              lessonOnePreview={{
+                deliverableTitle: lessonOne?.deliverableTitle ?? 'Lesson 01 Hands-On Challenge',
+                puzzlePiece: lessonOne?.handbook?.puzzlePiece,
+                tryItMission: lessonOne?.handbook?.tryItMission,
+                starterCode: lessonOne?.starterCode,
+                runtime: lessonOne?.runtime,
+              }}
+            />
           </div>
         </section>
 
@@ -391,7 +443,7 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
                   >
                     <div className="min-w-0">
                       <p className="text-xs font-semibold text-[#0056D2]">
-                        {rel.level} · {rel.durationHours}h · {rel.modules.length} Lessons
+                        {rel.level} · {rel.durationHours}h · {rel.moduleCount} Lessons
                       </p>
                       <h3 className="mt-1 text-lg font-extrabold text-[#0F172A] truncate">
                         {rel.title}
@@ -408,6 +460,25 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
           </section>
         )}
       </main>
+
+      {/* Mobile Sticky 56px Action Bar (Fitts's Law, <= 15% Viewport Height) */}
+      <div
+        aria-label="Course quick actions"
+        className="md:hidden fixed inset-x-0 bottom-0 z-30 h-14 bg-white/95 backdrop-blur-md border-t border-slate-200 px-4 flex items-center justify-between gap-2.5 shadow-[0_-8px_24px_rgba(15,23,42,0.08)]"
+      >
+        <CourseBookmarkButton
+          courseId={course.id}
+          courseTitle={course.title}
+          variant="compact"
+        />
+        <Link
+          href={`/?preview=${encodeURIComponent(course.id)}`}
+          className="tactile-press flex-1 min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold whitespace-nowrap shadow-sm"
+        >
+          <Play className="w-3.5 h-3.5 fill-current" />
+          <span>Try Lesson 1 Free</span>
+        </Link>
+      </div>
     </div>
   );
 }

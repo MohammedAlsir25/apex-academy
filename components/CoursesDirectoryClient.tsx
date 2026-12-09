@@ -1,11 +1,14 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowLeft } from 'lucide-react';
-import { getCourseById, type Course, type DisciplineTrack } from '@/lib/curriculum';
+import { getCourseSummaryById } from '@/lib/catalog-index';
+import { loadFullCourseById } from '@/lib/course-loader';
+import type { Course, CourseSummary, DisciplineTrack } from '@/lib/curriculum-types';
 import type { QaEntry } from '@/lib/module-study-data';
 import type { EntitlementGrant } from '@/lib/pricing';
 import { getSupabaseClient, isSupabaseConfigured } from '@/lib/supabase';
@@ -14,10 +17,12 @@ import {
   clearUserLocalCache,
   computeNextStudyStreak,
   fetchUserEntitlements,
+  loadGuestBookmarks,
   persistCertificateToSupabase,
   persistEnrollmentToSupabase,
   persistMilestoneToSupabase,
   persistProfileToSupabase,
+  saveGuestBookmarks,
   saveLocalState,
   syncStateFromSupabase,
   type AcademyState,
@@ -27,11 +32,31 @@ import {
   type ModuleProgressRecord,
 } from '@/lib/storage';
 import { Header, type ActiveView } from './Header';
+import { ResumeAndSavedBanner } from './ResumeAndSavedBanner';
 import { CourseCatalog } from './CourseCatalog';
-import { CoursePlayer } from './CoursePlayer';
-import { AccountModal } from './AccountModal';
 import { Footer } from './Footer';
+import BoxLoader from './ui/box-loader';
 import { SPRING_CRITICALLY_DAMPED, useSafeReducedMotion } from './FluidPrimitives';
+
+const CoursePlayer = dynamic(
+  () => import('./CoursePlayer').then((m) => m.CoursePlayer),
+  {
+    ssr: false,
+    loading: () => (
+      <div
+        role="status"
+        aria-label="Loading workspace"
+        className="fixed inset-0 z-50 apple-glass-overlay flex items-center justify-center p-6"
+      >
+        <BoxLoader />
+      </div>
+    ),
+  }
+);
+const AccountModal = dynamic(
+  () => import('./AccountModal').then((m) => m.AccountModal),
+  { ssr: false }
+);
 
 interface CoursesDirectoryClientProps {
   initialTrack?: 'All Tracks' | DisciplineTrack;
@@ -47,16 +72,57 @@ export function CoursesDirectoryClient({
   const [playerCourseId, setPlayerCourseId] = useState<string | null>(null);
   const [previewCourseId, setPreviewCourseId] = useState<string | null>(null);
   const [previewEnrollment, setPreviewEnrollment] = useState<EnrollmentRecord | null>(null);
+  const [loadedCourses, setLoadedCourses] = useState<Record<string, Course>>({});
+  const [loadingCourseId, setLoadingCourseId] = useState<string | null>(null);
+  const [lessonChunkLoading, setLessonChunkLoading] = useState(false);
+  const [savedOnly, setSavedOnly] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const lastUserIdRef = useRef<string | null>(null);
 
   const isAuthenticated = Boolean(state.profile.userId);
+  const bookmarkedCourseIds = state.bookmarkedCourseIds ?? [];
 
   const updateState = useCallback((updater: (prev: AcademyState) => AcademyState) => {
     setState((prev) => {
       const next = updater(prev);
       saveLocalState(next);
       return next;
+    });
+  }, []);
+
+  const ensureFullCourseLoaded = useCallback(
+    async (courseId: string): Promise<Course | undefined> => {
+      if (loadedCourses[courseId]) return loadedCourses[courseId];
+      setLoadingCourseId(courseId);
+      try {
+        const loaded = await loadFullCourseById(courseId);
+        if (loaded) {
+          setLoadedCourses((prev) => ({ ...prev, [loaded.id]: loaded }));
+        }
+        return loaded;
+      } finally {
+        setLoadingCourseId((cur) => (cur === courseId ? null : cur));
+      }
+    },
+    [loadedCourses]
+  );
+
+  const handleToggleBookmark = useCallback((courseId: string) => {
+    setState((prev) => {
+      const current = prev.bookmarkedCourseIds ?? [];
+      const exists = current.includes(courseId);
+      const nextBookmarks = exists
+        ? current.filter((id) => id !== courseId)
+        : [courseId, ...current];
+      saveGuestBookmarks(nextBookmarks);
+      const nextState: AcademyState = {
+        ...prev,
+        bookmarkedCourseIds: nextBookmarks,
+      };
+      if (prev.profile.userId) {
+        saveLocalState(nextState);
+      }
+      return nextState;
     });
   }, []);
 
@@ -102,7 +168,7 @@ export function CoursesDirectoryClient({
         clearUserLocalCache(lastUserIdRef.current);
         lastUserIdRef.current = null;
         setPlayerCourseId(null);
-        setState(DEFAULT_STATE);
+        setState({ ...DEFAULT_STATE, bookmarkedCourseIds: loadGuestBookmarks() });
       } else if (
         event === 'SIGNED_IN' ||
         event === 'USER_UPDATED' ||
@@ -141,10 +207,24 @@ export function CoursesDirectoryClient({
   }, []);
 
   const enrollCourseImmediately = useCallback(
-    (course: Course) => {
+    async (courseSummary: CourseSummary | Course) => {
+      const needsChunkFetch = !loadedCourses[courseSummary.id];
+      if (needsChunkFetch) {
+        setLessonChunkLoading(true);
+      }
+      let full: Course | undefined;
+      try {
+        full = await ensureFullCourseLoaded(courseSummary.id);
+      } finally {
+        if (needsChunkFetch) {
+          setLessonChunkLoading(false);
+        }
+      }
+      if (!full) return;
+
       updateState((prev) => {
         if (!prev.profile.userId) return prev;
-        if (prev.enrollments[course.id]) {
+        if (prev.enrollments[full.id]) {
           return prev;
         }
         return {
@@ -152,8 +232,8 @@ export function CoursesDirectoryClient({
           studyStreak: computeNextStudyStreak(prev.studyStreak),
           enrollments: {
             ...prev.enrollments,
-            [course.id]: {
-              courseId: course.id,
+            [full.id]: {
+              courseId: full.id,
               enrolledAt: new Date().toISOString(),
               currentModuleIndex: 0,
               modules: {},
@@ -161,37 +241,57 @@ export function CoursesDirectoryClient({
           },
         };
       });
-      void persistEnrollmentToSupabase(course.id, 0);
-      setPlayerCourseId(course.id);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      void persistEnrollmentToSupabase(full.id, 0);
+      setPlayerCourseId(full.id);
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
     },
-    [updateState]
+    [ensureFullCourseLoaded, loadedCourses, prefersReducedMotion, updateState]
   );
 
-  const handleResumeCourse = (course: Course) => {
+  const handleResumeCourse = (course: CourseSummary) => {
     if (!state.profile.userId) {
       router.push(`/signin?enroll=${encodeURIComponent(course.id)}`);
       return;
     }
-    enrollCourseImmediately(course);
+    void enrollCourseImmediately(course);
   };
 
   const handlePreviewLessonOne = useCallback(
-    (course: Course) => {
+    async (course: CourseSummary) => {
       if (state.profile.userId) {
-        enrollCourseImmediately(course);
+        await enrollCourseImmediately(course);
         return;
       }
+      const needsChunkFetch = !loadedCourses[course.id];
+      if (needsChunkFetch) {
+        setLessonChunkLoading(true);
+      }
+      let full: Course | undefined;
+      try {
+        full = await ensureFullCourseLoaded(course.id);
+      } finally {
+        if (needsChunkFetch) {
+          setLessonChunkLoading(false);
+        }
+      }
+      if (!full) return;
+
       setPreviewEnrollment({
-        courseId: course.id,
+        courseId: full.id,
         enrolledAt: new Date().toISOString(),
         currentModuleIndex: 0,
         modules: {},
       });
-      setPreviewCourseId(course.id);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      setPreviewCourseId(full.id);
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
     },
-    [state.profile.userId, enrollCourseImmediately]
+    [
+      state.profile.userId,
+      enrollCourseImmediately,
+      ensureFullCourseLoaded,
+      loadedCourses,
+      prefersReducedMotion,
+    ]
   );
 
   const handleUpdatePreviewProgress = useCallback(
@@ -354,7 +454,7 @@ export function CoursesDirectoryClient({
     clearUserLocalCache(lastUserIdRef.current);
     lastUserIdRef.current = null;
     setPlayerCourseId(null);
-    setState(DEFAULT_STATE);
+    setState({ ...DEFAULT_STATE, bookmarkedCourseIds: loadGuestBookmarks() });
   };
 
   const handleNavigate = (view: ActiveView, sectionId?: string) => {
@@ -371,12 +471,12 @@ export function CoursesDirectoryClient({
 
   const activePlayerCourse =
     authReady && isAuthenticated && playerCourseId
-      ? getCourseById(playerCourseId)
+      ? loadedCourses[playerCourseId]
       : undefined;
 
   const activePreviewCourse =
     authReady && !isAuthenticated && previewCourseId
-      ? getCourseById(previewCourseId)
+      ? loadedCourses[previewCourseId]
       : undefined;
 
   if (activePlayerCourse) {
@@ -477,10 +577,27 @@ export function CoursesDirectoryClient({
                 href="/pricing"
                 className="font-bold text-[#0056D2] hover:text-[#0041A3]"
               >
-                Unlock all 14 courses with Apex Pro →
+                Start 7-day free trial on Apex Plus →
               </Link>
             </div>
           </div>
+
+          <ResumeAndSavedBanner
+            enrollments={state.enrollments}
+            certificates={state.certificates}
+            bookmarkedCourseIds={bookmarkedCourseIds}
+            isAuthenticated={isAuthenticated}
+            loadingCourseId={loadingCourseId}
+            onResumeCourse={handleResumeCourse}
+            onPreviewCourse={(course) => void handlePreviewLessonOne(course)}
+            onToggleBookmark={handleToggleBookmark}
+            onJumpToSavedCatalog={() => {
+              setSavedOnly(true);
+              document.getElementById('catalog')?.scrollIntoView({
+                behavior: prefersReducedMotion ? 'auto' : 'smooth',
+              });
+            }}
+          />
 
           <CourseCatalog
             key={initialTrack}
@@ -488,9 +605,14 @@ export function CoursesDirectoryClient({
             initialTrack={initialTrack}
             enrollments={state.enrollments}
             certificates={state.certificates}
+            bookmarkedCourseIds={bookmarkedCourseIds}
+            savedOnly={savedOnly}
+            loadingCourseId={loadingCourseId}
+            onSavedOnlyChange={setSavedOnly}
+            onToggleBookmark={handleToggleBookmark}
             isAuthenticated={isAuthenticated}
             onResumeCourse={handleResumeCourse}
-            onPreviewCourse={handlePreviewLessonOne}
+            onPreviewCourse={(course) => void handlePreviewLessonOne(course)}
           />
         </main>
 
@@ -512,6 +634,17 @@ export function CoursesDirectoryClient({
           />
         )}
       </AnimatePresence>
+
+      {lessonChunkLoading && (
+        <div
+          role="status"
+          aria-label="Loading lesson"
+          data-testid="lesson-chunk-loader"
+          className="fixed inset-0 z-50 apple-glass-overlay flex items-center justify-center p-6"
+        >
+          <BoxLoader />
+        </div>
+      )}
     </div>
   );
 }

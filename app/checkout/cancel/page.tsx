@@ -1,6 +1,7 @@
 import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { CheckoutCancelView } from '@/components/CheckoutCancelView';
+import BoxLoader from '@/components/ui/box-loader';
 
 export const metadata: Metadata = {
   title: 'Checkout Canceled | Apex Academy',
@@ -11,8 +12,8 @@ export default function CheckoutCancelPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] flex items-center justify-center text-sm">
-          Loading...
+        <div className="min-h-screen apple-glass-overlay flex items-center justify-center p-6">
+          <BoxLoader />
         </div>
       }
     >

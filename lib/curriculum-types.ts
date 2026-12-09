@@ -139,6 +139,42 @@ export interface CourseModule {
   rubricCriteria?: RubricCriterion[];
 }
 
+export interface CourseModuleOutline {
+  id: string;
+  number: string;
+  title: string;
+  durationMinutes: number;
+  scaffoldingStage: string;
+  mode: ScaffoldingMode;
+  lessonSummary: string;
+}
+
+export interface CourseSummary {
+  id: string;
+  slug: string;
+  track: DisciplineTrack;
+  level: SkillLevel;
+  title: string;
+  subtitle: string;
+  durationHours: number;
+  rating: number;
+  reviewCount: number;
+  instructor: {
+    name: string;
+    role: string;
+    organization: string;
+  };
+  thumbnailKey: 'software-ai' | 'data-cloud' | 'ux-product';
+  primaryMode: ScaffoldingMode;
+  primaryRuntime?: SandboxRuntime;
+  capstoneTitle: string;
+  capstoneSummary: string;
+  capstoneDeliverables: string[];
+  outcomes: string[];
+  moduleCount: number;
+  modulesMeta: CourseModuleOutline[];
+}
+
 export interface Course {
   id: string;
   slug: string;

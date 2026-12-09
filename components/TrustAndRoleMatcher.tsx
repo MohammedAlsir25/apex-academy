@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowRight,
+  Bookmark,
   Briefcase,
   ChevronLeft,
   ChevronRight,
@@ -15,7 +16,8 @@ import {
   Star,
   TrendingUp,
 } from 'lucide-react';
-import { getCourseById, type Course } from '@/lib/curriculum';
+import { getCourseSummaryById } from '@/lib/catalog-index';
+import type { CourseSummary } from '@/lib/curriculum-types';
 import { getCourseThumbnail } from '@/lib/course-assets';
 import {
   CAREER_ROLES,
@@ -29,11 +31,15 @@ import {
 } from './FluidPrimitives';
 
 interface TrustAndRoleMatcherProps {
-  onPreviewCourse: (course: Course) => void;
-  onSelectCourse?: (course: Course) => void;
+  bookmarkedCourseIds?: string[];
+  onToggleBookmark?: (courseId: string) => void;
+  onPreviewCourse: (course: CourseSummary) => void;
+  onSelectCourse?: (course: CourseSummary) => void;
 }
 
 export function TrustAndRoleMatcher({
+  bookmarkedCourseIds = [],
+  onToggleBookmark,
   onPreviewCourse,
   onSelectCourse,
 }: TrustAndRoleMatcherProps) {
@@ -48,8 +54,8 @@ export function TrustAndRoleMatcher({
     CAREER_ROLES.find((role) => role.id === selectedRoleId) ?? CAREER_ROLES[0];
 
   const matchedCourses = activeRole.courseIds
-    .map((id) => getCourseById(id))
-    .filter((course): course is Course => Boolean(course));
+    .map((id) => getCourseSummaryById(id))
+    .filter((course): course is CourseSummary => Boolean(course));
 
   useEffect(() => {
     courseListRef.current?.scrollTo({ left: 0, behavior: 'auto' });
@@ -269,6 +275,7 @@ export function TrustAndRoleMatcher({
                 >
                   {matchedCourses.map((course, idx) => {
                     const thumb = getCourseThumbnail(course);
+                    const isBookmarked = bookmarkedCourseIds.includes(course.id);
                     return (
                       <motion.article
                         key={course.id}
@@ -277,20 +284,46 @@ export function TrustAndRoleMatcher({
                         className="shrink-0 snap-start w-[72vw] max-w-[260px] md:w-auto rounded-2xl bg-white border border-slate-200 overflow-hidden flex flex-col justify-between shadow-[0_8px_24px_rgba(15,23,42,0.05)] hover:shadow-[0_14px_32px_rgba(0,86,210,0.1)] transition-shadow"
                       >
                         <div>
-                          <Link
-                            href={`/courses/${course.slug}`}
-                            className="group/thumb relative block h-32 w-full bg-[#00205B] overflow-hidden"
-                          >
-                            <Image
-                              src={thumb}
-                              alt={course.title}
-                              fill
-                              sizes="(max-width: 768px) 260px, 240px"
-                              referrerPolicy="no-referrer"
-                              className="object-cover transition-transform duration-300 group-hover/thumb:scale-[1.04]"
-                            />
-                            <div className="absolute inset-0 bg-gradient-to-t from-[#00153D]/60 via-transparent to-transparent" />
-                          </Link>
+                          <div className="relative h-32 w-full bg-[#00205B] overflow-hidden">
+                            <Link
+                              href={`/courses/${course.slug}`}
+                              className="group/thumb relative block h-full w-full"
+                            >
+                              <Image
+                                src={thumb}
+                                alt={course.title}
+                                fill
+                                sizes="(max-width: 768px) 260px, 240px"
+                                referrerPolicy="no-referrer"
+                                className="object-cover transition-transform duration-300 group-hover/thumb:scale-[1.04]"
+                              />
+                              <div className="absolute inset-0 bg-gradient-to-t from-[#00153D]/60 via-transparent to-transparent" />
+                            </Link>
+
+                            {onToggleBookmark && (
+                              <button
+                                type="button"
+                                onClick={() => onToggleBookmark(course.id)}
+                                aria-pressed={isBookmarked}
+                                aria-label={
+                                  isBookmarked
+                                    ? `Remove ${course.title} from saved courses`
+                                    : `Save ${course.title} to bookmarks`
+                                }
+                                className={`tactile-press absolute top-2.5 left-2.5 w-9 h-9 rounded-full flex items-center justify-center border shadow-xs cursor-pointer transition-colors ${
+                                  isBookmarked
+                                    ? 'bg-[#FFFBEB] border-[#F2A900] text-[#B45309]'
+                                    : 'bg-white/90 hover:bg-white border-slate-200 text-[#334155]'
+                                }`}
+                              >
+                                <Bookmark
+                                  className={`w-3.5 h-3.5 ${
+                                    isBookmarked ? 'fill-[#F2A900] text-[#F2A900]' : ''
+                                  }`}
+                                />
+                              </button>
+                            )}
+                          </div>
 
                           <div className="p-4">
                             <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-[#64748B]">

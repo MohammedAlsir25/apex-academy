@@ -2,10 +2,15 @@
 
 import React from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { motion } from 'motion/react';
 import { ArrowRight, CheckCircle2, Code2, Play, ShieldCheck, Star } from 'lucide-react';
 import { HERO_ASSETS } from '@/lib/course-assets';
-import { SPRING_CRITICALLY_DAMPED, SPRING_SNAPPY } from './FluidPrimitives';
+import {
+  SPRING_CRITICALLY_DAMPED,
+  SPRING_SNAPPY,
+  useActiveCohortWindow,
+} from './FluidPrimitives';
 
 interface HeroShowcaseProps {
   onExploreCatalog: () => void;
@@ -16,6 +21,8 @@ export function HeroShowcase({
   onExploreCatalog,
   onLaunchDemoCourse,
 }: HeroShowcaseProps) {
+  const cohortWindow = useActiveCohortWindow();
+
   return (
     <section className="relative overflow-hidden bg-[#F8FAFC] bg-architectural-grid pt-14 pb-0 md:pt-20 border-b border-slate-200">
       {/* Subtle Academic Blue daylight halo */}
@@ -27,37 +34,36 @@ export function HeroShowcase({
       <div className="relative max-w-[1200px] mx-auto px-6 text-center">
         {/* Clean unboxed editorial kicker (Zero-Pill discipline) */}
         <p className="text-xs font-semibold tracking-[0.04em] text-[#0056D2] mb-5">
-          Capstone Learning · Interactive Browser Sandboxes · Zero Sign-Up Required
+          Ship a Job-Ready Capstone Portfolio Fast · Zero Setup · 30-Day Ship Guarantee
         </p>
 
         {/* Main Display Headline */}
         <h1 className="max-w-3xl mx-auto text-4xl sm:text-5xl md:text-[64px] font-extrabold tracking-[-0.03em] leading-[1.04] text-[#0F172A] text-balance">
-          Ship real systems
+          Ship a job-ready capstone
           <br />
-          before the{' '}
           <span className="font-serif italic font-semibold text-[#0056D2]">
-            certificate lands.
+            portfolio in weeks.
           </span>
         </h1>
 
         {/* Subheading */}
         <p className="mt-6 max-w-2xl mx-auto text-base sm:text-lg text-slate-600 leading-relaxed">
-          Every Apex Academy course is engineered around Project-Based Incremental
-          Scaffolding—unlocking live code sandboxes, architecture checklists, and
-          rubric-graded capstones you can prove to any hiring panel.
+          Skip passive videos and setup delays. Build piece-by-piece in live browser
+          sandboxes, audit your work with ready-made case study templates, and graduate
+          with employer-verifiable capstones backed by a 30-day guarantee.
         </p>
 
         {/* Von Restorff Focal Anchor: One Standout Primary CTA + Quiet Secondary Link */}
         <div className="mt-8 flex flex-col items-center justify-center gap-4">
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <button
-              type="button"
-              onClick={onLaunchDemoCourse}
-              className="tactile-press inline-flex items-center justify-center gap-2.5 min-h-[48px] px-8 py-3.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white font-bold text-base shadow-[0_14px_34px_rgba(0,86,210,0.28)] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0056D2]"
+            <Link
+              href="/courses"
+              data-testid="hero-try-lesson-free"
+              className="tactile-press inline-flex items-center justify-center gap-2.5 min-h-[48px] px-8 py-3.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white font-bold text-base shadow-[0_14px_34px_rgba(0,86,210,0.28)] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0056D2]"
             >
               <Play className="w-4 h-4 fill-[#F2A900] text-[#F2A900]" />
               <span>Try Lesson 1 Free</span>
-            </button>
+            </Link>
 
             <button
               type="button"
@@ -69,7 +75,7 @@ export function HeroShowcase({
             </button>
           </div>
 
-          <div className="flex items-center gap-2.5 text-sm text-slate-600">
+          <div className="flex flex-wrap items-center justify-center gap-2.5 text-sm text-slate-600">
             <div className="flex items-center gap-0.5 text-[#F2A900]" aria-label="4.9 out of 5 stars">
               <Star className="w-4 h-4 fill-[#F2A900]" />
               <Star className="w-4 h-4 fill-[#F2A900]" />
@@ -78,7 +84,9 @@ export function HeroShowcase({
               <Star className="w-4 h-4 fill-[#F2A900]" />
             </div>
             <span className="font-bold tabular-nums text-[#0F172A]">4.9</span>
-            <span className="text-slate-600">from 17,300+ capstone reviews · No card required</span>
+            <span className="text-slate-600">
+              from 17,300+ capstone reviews · {cohortWindow.cohortLabel} open
+            </span>
           </div>
         </div>
 
@@ -124,7 +132,7 @@ export function HeroShowcase({
               {/* Notch & Header */}
               <div className="w-20 h-4 bg-[#0F172A] rounded-full mx-auto mb-4" />
               <div className="flex items-center justify-between text-xs text-slate-500 font-medium">
-                <span>Cohort · Fall 2026</span>
+                <span className="tabular-nums">{cohortWindow.cohortLabel}</span>
                 <span className="tabular-nums font-semibold text-[#0056D2]">
                   67% Complete
                 </span>

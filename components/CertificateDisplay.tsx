@@ -2,7 +2,7 @@
 
 import React, { useId, useMemo } from 'react';
 import { Award, ExternalLink, ShieldCheck } from 'lucide-react';
-import { COURSES, getCourseById } from '@/lib/curriculum';
+import { COURSE_CATALOG, getCourseSummaryById } from '@/lib/catalog-index';
 import { isSafeHttpUrl } from '@/lib/security';
 import type { CertificateRecord } from '@/lib/storage';
 import { ApexLogo } from './ApexLogo';
@@ -29,8 +29,8 @@ export function resolveTranscriptDetails(
   cert: CertificateRecord,
   isDiploma = false
 ): ResolvedTranscriptDetails {
-  const directCourse = getCourseById(cert.courseId);
-  const trackCourses = COURSES.filter((c) => c.track === cert.track);
+  const directCourse = getCourseSummaryById(cert.courseId);
+  const trackCourses = COURSE_CATALOG.filter((c) => c.track === cert.track);
 
   const durationHours = directCourse
     ? directCourse.durationHours
@@ -39,9 +39,9 @@ export function resolveTranscriptDetails(
       : 36;
 
   const moduleCount = directCourse
-    ? directCourse.modules.length
+    ? directCourse.moduleCount
     : isDiploma && trackCourses.length > 0
-      ? trackCourses.reduce((sum, c) => sum + c.modules.length, 0)
+      ? trackCourses.reduce((sum, c) => sum + c.moduleCount, 0)
       : 12;
 
   const levelLabel = directCourse
@@ -53,29 +53,6 @@ export function resolveTranscriptDetails(
   let rubricRows: RubricRow[] = [];
   if (cert.rubricBreakdown && cert.rubricBreakdown.length > 0) {
     rubricRows = cert.rubricBreakdown.slice(0, 5);
-  } else if (directCourse) {
-    const finalModule = directCourse.modules[directCourse.modules.length - 1];
-    const criteria = finalModule?.rubricCriteria ?? [];
-    if (criteria.length > 0) {
-      const totalWeight = criteria.reduce((sum, item) => sum + item.weight, 0) || 100;
-      let remainingTarget = Math.round((cert.rubricScore / 100) * totalWeight);
-      rubricRows = criteria.slice(0, 4).map((item, idx, arr) => {
-        const isLast = idx === arr.length - 1;
-        const proportional = isLast
-          ? Math.min(item.weight, Math.max(0, remainingTarget))
-          : Math.min(
-              item.weight,
-              Math.max(0, Math.round((item.weight * cert.rubricScore) / 100))
-            );
-        remainingTarget -= proportional;
-        return {
-          criterion: item.criterion,
-          earned: proportional,
-          max: item.weight,
-          passed: proportional >= Math.ceil(item.weight * 0.7),
-        };
-      });
-    }
   }
 
   if (rubricRows.length === 0) {

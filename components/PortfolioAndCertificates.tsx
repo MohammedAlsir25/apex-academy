@@ -5,14 +5,25 @@ import Link from 'next/link';
 import {
   ArrowRight,
   Award,
+  Bookmark,
+  Check,
   CheckCircle2,
+  Download,
   ExternalLink,
   GraduationCap,
+  Play,
   Search,
+  Share2,
   ShieldCheck,
 } from 'lucide-react';
-import { COURSES, getCourseById, type Course, type DisciplineTrack } from '@/lib/curriculum';
+import { COURSE_CATALOG, getCourseSummaryById } from '@/lib/catalog-index';
+import type { CourseSummary, DisciplineTrack } from '@/lib/curriculum-types';
 import { COURSE_SKILLS_VERIFIED } from '@/lib/module-study-data';
+import {
+  buildCapstoneReadmeMarkdown,
+  buildEmployerSharePost,
+  downloadMarkdownFile,
+} from '@/lib/grand-slam-offer';
 import { isSafeHttpUrl, isValidVerificationCode } from '@/lib/security';
 import type { CertificateRecord, EnrollmentRecord } from '@/lib/storage';
 import { CertificateCard } from './CertificateCredential';
@@ -24,8 +35,11 @@ interface PortfolioAndCertificatesProps {
   learnerHeadline: string;
   enrollments: Record<string, EnrollmentRecord>;
   certificates: Record<string, CertificateRecord>;
+  bookmarkedCourseIds?: string[];
   initialVerifyCode?: string | null;
-  onOpenCourse: (course: Course) => void;
+  onToggleBookmark?: (courseId: string) => void;
+  onOpenCourse: (course: CourseSummary) => void;
+  onPreviewCourse?: (course: CourseSummary) => void;
   onBrowseCatalog: () => void;
 }
 
@@ -36,8 +50,11 @@ export function PortfolioAndCertificates({
   learnerHeadline,
   enrollments,
   certificates,
+  bookmarkedCourseIds = [],
   initialVerifyCode,
+  onToggleBookmark,
   onOpenCourse,
+  onPreviewCourse,
   onBrowseCatalog,
 }: PortfolioAndCertificatesProps) {
   const certificateList = Object.values(certificates);
@@ -46,20 +63,63 @@ export function PortfolioAndCertificates({
   );
   const [verifyQuery, setVerifyQuery] = useState<string>(initialVerifyCode ?? '');
   const [activeDiplomaTrack, setActiveDiplomaTrack] = useState<string | null>(null);
+  const [portfolioQuery, setPortfolioQuery] = useState<string>('');
+  const [portfolioTrackFilter, setPortfolioTrackFilter] = useState<'ALL' | DisciplineTrack>('ALL');
+  const [copiedShareCode, setCopiedShareCode] = useState<string | null>(null);
   const [remoteCertResult, setRemoteCertResult] = useState<{
     code: string;
     record: CertificateRecord | null;
     loading: boolean;
   } | null>(null);
 
+  const handleCopySharePost = async (cert: CertificateRecord) => {
+    const origin =
+      typeof window !== 'undefined' ? window.location.origin : 'https://apexacademy.dev';
+    const post = buildEmployerSharePost({
+      learnerName: cert.learnerName || learnerName,
+      courseTitle: cert.courseTitle,
+      track: cert.track,
+      capstoneTitle: cert.capstoneTitle,
+      rubricScore: cert.rubricScore,
+      verificationCode: cert.verificationCode,
+      verifyUrl: `${origin}/?verify=${encodeURIComponent(cert.verificationCode)}`,
+    });
+    try {
+      await navigator.clipboard.writeText(post);
+      setCopiedShareCode(cert.verificationCode);
+      window.setTimeout(() => {
+        setCopiedShareCode((cur) => (cur === cert.verificationCode ? null : cur));
+      }, 2200);
+    } catch {
+      downloadMarkdownFile(`${cert.courseId}-employer-share.md`, post);
+    }
+  };
+
+  const handleDownloadCaseStudy = (cert: CertificateRecord) => {
+    const summary = getCourseSummaryById(cert.courseId);
+    const md = buildCapstoneReadmeMarkdown({
+      courseTitle: cert.courseTitle,
+      track: cert.track,
+      capstoneTitle: cert.capstoneTitle,
+      capstoneSummary: cert.capstoneSummary,
+      deliverables: summary?.capstoneDeliverables,
+      outcomes: cert.skillsVerified,
+      artifactUrl: cert.artifactUrl,
+      rubricScore: cert.rubricScore,
+      verificationCode: cert.verificationCode,
+    });
+    downloadMarkdownFile(`${cert.courseId}-case-study.md`, md);
+  };
+
   // Compute Multi-Course Track Specialization Diplomas
   const trackProgress = useMemo(() => {
-    const tracks = Array.from(new Set(COURSES.map((c) => c.track))) as DisciplineTrack[];
+    const tracks = Array.from(new Set(COURSE_CATALOG.map((c) => c.track))) as DisciplineTrack[];
     return tracks.map((track) => {
-      const trackCourses = COURSES.filter((c) => c.track === track);
+      const trackCourses = COURSE_CATALOG.filter((c) => c.track === track);
       const earnedCerts = trackCourses
         .map((c) => certificates[c.id])
         .filter((c): c is CertificateRecord => Boolean(c));
+      const enrolledCount = trackCourses.filter((c) => Boolean(enrollments[c.id])).length;
       const completed = trackCourses.length > 0 && earnedCerts.length === trackCourses.length;
       const avgScore =
         earnedCerts.length > 0
@@ -100,12 +160,17 @@ export function PortfolioAndCertificates({
       return {
         track,
         totalCourses: trackCourses.length,
+        enrolledCount,
         earnedCount: earnedCerts.length,
+        readinessPct:
+          trackCourses.length > 0
+            ? Math.round((earnedCerts.length / trackCourses.length) * 100)
+            : 0,
         completed,
         diplomaRecord,
       };
     });
-  }, [certificates, learnerName]);
+  }, [certificates, enrollments, learnerName]);
 
   const activeCert =
     certificates[selectedCertId] ?? certificateList[0] ?? null;
@@ -178,12 +243,50 @@ export function PortfolioAndCertificates({
 
   const enrolledList = Object.values(enrollments)
     .map((enr) => {
-      const course = getCourseById(enr.courseId);
+      const course = getCourseSummaryById(enr.courseId);
       if (!course) return null;
-      const done = course.modules.filter((m) => enr.modules[m.id]?.completed).length;
+      const done = course.modulesMeta.filter((m) => enr.modules[m.id]?.completed).length;
       return { course, enrollment: enr, completedCount: done };
     })
     .filter((item): item is NonNullable<typeof item> => Boolean(item));
+
+  const bookmarkedCourses = useMemo(
+    () =>
+      bookmarkedCourseIds
+        .map((id) => getCourseSummaryById(id))
+        .filter((c): c is CourseSummary => Boolean(c)),
+    [bookmarkedCourseIds]
+  );
+
+  const normalizedPortfolioQuery = portfolioQuery.trim().toLowerCase();
+  const filteredEnrolledList = useMemo(() => {
+    return enrolledList.filter(({ course }) => {
+      if (portfolioTrackFilter !== 'ALL' && course.track !== portfolioTrackFilter) {
+        return false;
+      }
+      if (!normalizedPortfolioQuery) return true;
+      return (
+        course.title.toLowerCase().includes(normalizedPortfolioQuery) ||
+        course.capstoneTitle.toLowerCase().includes(normalizedPortfolioQuery) ||
+        course.track.toLowerCase().includes(normalizedPortfolioQuery)
+      );
+    });
+  }, [enrolledList, portfolioTrackFilter, normalizedPortfolioQuery]);
+
+  const filteredCertificates = useMemo(() => {
+    return certificateList.filter((cert) => {
+      if (portfolioTrackFilter !== 'ALL' && cert.track !== portfolioTrackFilter) {
+        return false;
+      }
+      if (!normalizedPortfolioQuery) return true;
+      return (
+        cert.capstoneTitle.toLowerCase().includes(normalizedPortfolioQuery) ||
+        cert.courseTitle.toLowerCase().includes(normalizedPortfolioQuery) ||
+        cert.capstoneSummary.toLowerCase().includes(normalizedPortfolioQuery) ||
+        cert.verificationCode.toLowerCase().includes(normalizedPortfolioQuery)
+      );
+    });
+  }, [certificateList, portfolioTrackFilter, normalizedPortfolioQuery]);
 
   if (mode === 'certificates') {
     const selectedDiploma = trackProgress.find(
@@ -371,12 +474,21 @@ export function PortfolioAndCertificates({
                   }`}
                 >
                   <div>
-                    <p className="text-xs font-bold text-[#0056D2] tabular-nums">
-                      {item.earnedCount} / {item.totalCourses} Courses Certified
-                    </p>
+                    <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#0056D2] tabular-nums">
+                      <span>
+                        {item.earnedCount} / {item.totalCourses} Courses Certified
+                      </span>
+                      <span>{item.readinessPct}%</span>
+                    </div>
                     <h3 className="mt-1.5 text-sm font-extrabold text-[#0F172A] leading-snug">
                       {item.track}
                     </h3>
+                    <div className="mt-2.5 w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                      <div
+                        className="h-full bg-[#0056D2] transition-all duration-300"
+                        style={{ width: `${item.readinessPct}%` }}
+                      />
+                    </div>
                   </div>
 
                   {item.completed && item.diplomaRecord ? (
@@ -417,6 +529,7 @@ export function PortfolioAndCertificates({
               {learnerHeadline} ·{' '}
               <span className="tabular-nums">
                 {certificateList.length} Verified Capstones · {enrolledList.length} Active Courses
+                {bookmarkedCourses.length > 0 ? ` · ${bookmarkedCourses.length} Saved` : ''}
               </span>
             </p>
           </div>
@@ -430,6 +543,138 @@ export function PortfolioAndCertificates({
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>
+
+        {/* Saved / Bookmarked Courses Quick-Launch Strip */}
+        {bookmarkedCourses.length > 0 && (
+          <div data-testid="portfolio-bookmarks-section">
+            <div className="flex items-center justify-between gap-4 mb-4">
+              <div className="flex items-center gap-2">
+                <Bookmark className="w-4 h-4 fill-[#F2A900] text-[#F2A900]" />
+                <h2 className="text-xl font-extrabold text-[#0F172A]">
+                  Saved Courses ({bookmarkedCourses.length})
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={onBrowseCatalog}
+                className="text-xs font-bold text-[#0056D2] hover:underline cursor-pointer"
+              >
+                Browse Catalog →
+              </button>
+            </div>
+
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {bookmarkedCourses.map((course) => {
+                const enrolled = Boolean(enrollments[course.id]);
+                return (
+                  <div
+                    key={course.id}
+                    className="rounded-2xl bg-white border border-slate-200 p-5 flex flex-col justify-between gap-4 shadow-xs"
+                  >
+                    <div>
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="text-[11px] font-bold uppercase tracking-[0.04em] text-[#0056D2]">
+                          {course.track}
+                        </span>
+                        {onToggleBookmark && (
+                          <button
+                            type="button"
+                            onClick={() => onToggleBookmark(course.id)}
+                            aria-label={`Remove ${course.title} from saved courses`}
+                            className="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-[#F2A900] cursor-pointer shrink-0"
+                          >
+                            <Bookmark className="w-4 h-4 fill-[#F2A900] text-[#F2A900]" />
+                          </button>
+                        )}
+                      </div>
+                      <h3 className="mt-1 text-base font-extrabold text-[#0F172A] leading-snug">
+                        {course.title}
+                      </h3>
+                      <p className="mt-1 text-xs text-[#64748B] line-clamp-1">
+                        Capstone: {course.capstoneTitle}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                      <Link
+                        href={`/courses/${course.slug}`}
+                        className="text-xs font-semibold text-[#475569] hover:text-[#0056D2]"
+                      >
+                        Syllabus
+                      </Link>
+                      {enrolled ? (
+                        <button
+                          type="button"
+                          onClick={() => onOpenCourse(course)}
+                          className="tactile-press min-h-[38px] px-4 py-1.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold cursor-pointer"
+                        >
+                          Resume Lab
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onPreviewCourse ? onPreviewCourse(course) : onOpenCourse(course)
+                          }
+                          className="tactile-press inline-flex items-center gap-1.5 min-h-[38px] px-4 py-1.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold cursor-pointer"
+                        >
+                          <Play className="w-3 h-3 fill-current" />
+                          <span>Try Lesson 1 Free</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Portfolio Search & Track Specialization Filter */}
+        {(enrolledList.length > 0 || certificateList.length > 0) && (
+          <div className="rounded-2xl bg-white border border-slate-200 p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-xs">
+            <div className="relative flex-1 max-w-md">
+              <Search className="w-4 h-4 text-[#64748B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="search"
+                value={portfolioQuery}
+                onChange={(e) => setPortfolioQuery(e.target.value)}
+                placeholder="Search workspaces, capstones, or verification ID..."
+                aria-label="Filter portfolio workspaces and capstones"
+                data-testid="portfolio-search-input"
+                className="w-full min-h-[42px] pl-10 pr-4 py-2 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs sm:text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#0056D2]"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setPortfolioTrackFilter('ALL')}
+                className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer border ${
+                  portfolioTrackFilter === 'ALL'
+                    ? 'bg-[#0056D2] border-[#0056D2] text-white'
+                    : 'bg-[#F8FAFC] border-slate-200 text-[#475569] hover:text-[#0F172A]'
+                }`}
+              >
+                All Tracks
+              </button>
+              {trackProgress.map((tp) => (
+                <button
+                  key={tp.track}
+                  type="button"
+                  onClick={() => setPortfolioTrackFilter(tp.track)}
+                  className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer border ${
+                    portfolioTrackFilter === tp.track
+                      ? 'bg-[#0056D2] border-[#0056D2] text-white'
+                      : 'bg-[#F8FAFC] border-slate-200 text-[#475569] hover:text-[#0F172A]'
+                  }`}
+                >
+                  {tp.track}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Active Enrolled Courses */}
         <div>
@@ -467,7 +712,7 @@ export function PortfolioAndCertificates({
                 You haven&apos;t enrolled in a course yet
               </p>
               <p className="mt-1.5 text-sm text-[#475569]">
-                Pick any track from our {COURSES.length} flagship capstone courses to start building.
+                Pick any track from our {COURSE_CATALOG.length} flagship capstone courses to start building.
               </p>
               <button
                 type="button"
@@ -477,10 +722,24 @@ export function PortfolioAndCertificates({
                 Open Course Catalog
               </button>
             </div>
+          ) : filteredEnrolledList.length === 0 ? (
+            <div className="rounded-2xl bg-white border border-slate-200 p-6 text-sm text-[#475569]">
+              No active workspaces match your search or track filter.{' '}
+              <button
+                type="button"
+                onClick={() => {
+                  setPortfolioQuery('');
+                  setPortfolioTrackFilter('ALL');
+                }}
+                className="font-bold text-[#0056D2] hover:underline cursor-pointer"
+              >
+                Reset filters
+              </button>
+            </div>
           ) : (
             <div className="grid md:grid-cols-2 gap-6">
-              {enrolledList.map(({ course, completedCount }) => {
-                const pct = Math.round((completedCount / course.modules.length) * 100);
+              {filteredEnrolledList.map(({ course, completedCount }) => {
+                const pct = Math.round((completedCount / Math.max(1, course.moduleCount)) * 100);
                 return (
                   <div
                     key={course.id}
@@ -490,7 +749,7 @@ export function PortfolioAndCertificates({
                       <div className="flex items-center justify-between text-xs text-[#64748B]">
                         <span>{course.track}</span>
                         <span className="tabular-nums font-bold text-[#0056D2]">
-                          {completedCount}/{course.modules.length} Lessons
+                          {completedCount}/{course.moduleCount} Lessons
                         </span>
                       </div>
                       <h3 className="mt-2 text-lg font-extrabold text-[#0F172A]">
@@ -523,6 +782,48 @@ export function PortfolioAndCertificates({
           )}
         </div>
 
+        {/* Track Specialization Readiness */}
+        <div>
+          <div className="flex items-center gap-2 mb-5">
+            <GraduationCap className="w-5 h-5 text-[#0056D2]" />
+            <h2 className="text-xl font-extrabold text-[#0F172A]">
+              Track Specialization Readiness
+            </h2>
+          </div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {trackProgress.map((item) => (
+              <div
+                key={item.track}
+                className={`rounded-2xl p-5 border space-y-2.5 shadow-xs ${
+                  item.completed
+                    ? 'bg-[#EFF6FF] border-[#0056D2]/40'
+                    : 'bg-white border-slate-200'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#0056D2] tabular-nums">
+                  <span>{item.track}</span>
+                  <span>
+                    {item.earnedCount}/{item.totalCourses}
+                  </span>
+                </div>
+                <div className="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                  <div
+                    className="h-full bg-[#0056D2] transition-all duration-300"
+                    style={{ width: `${item.readinessPct}%` }}
+                  />
+                </div>
+                <p className="text-[11px] text-[#64748B] tabular-nums">
+                  {item.completed
+                    ? 'Specialization diploma unlocked'
+                    : `${item.enrolledCount} active · ${item.totalCourses - item.earnedCount} capstone${
+                        item.totalCourses - item.earnedCount === 1 ? '' : 's'
+                      } remaining`}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+
         {/* Verified Capstone Case Studies */}
         <div>
           <h2 className="text-xl font-extrabold text-[#0F172A] mb-5">
@@ -533,9 +834,13 @@ export function PortfolioAndCertificates({
               Completed capstone projects and mentor rubric scores appear here once you
               pass the final capstone milestone of any course.
             </div>
+          ) : filteredCertificates.length === 0 ? (
+            <div className="rounded-2xl bg-white border border-slate-200 p-6 text-sm text-[#475569] shadow-xs">
+              No capstone case studies match your filter.
+            </div>
           ) : (
             <div className="grid md:grid-cols-2 gap-6">
-              {certificateList.map((cert) => (
+              {filteredCertificates.map((cert) => (
                 <div
                   key={cert.verificationCode}
                   className="rounded-2xl bg-white border border-slate-200 text-[#0F172A] p-6 flex flex-col justify-between gap-5 shadow-xs"
@@ -559,17 +864,48 @@ export function PortfolioAndCertificates({
                       <span>{cert.verificationCode}</span>
                     </span>
 
-                    {cert.artifactUrl && isSafeHttpUrl(cert.artifactUrl) && (
-                      <a
-                        href={cert.artifactUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 font-bold text-[#0F172A] hover:text-[#0056D2]"
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => void handleCopySharePost(cert)}
+                        data-testid={`copy-share-kit-${cert.courseId}`}
+                        className="tactile-press inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1 rounded-full bg-[#F8FAFC] border border-slate-200 hover:border-[#0056D2] font-bold text-[#0F172A] cursor-pointer whitespace-nowrap"
                       >
-                        <span>View Artifact</span>
-                        <ExternalLink className="w-3.5 h-3.5" />
-                      </a>
-                    )}
+                        {copiedShareCode === cert.verificationCode ? (
+                          <>
+                            <Check className="w-3.5 h-3.5 text-emerald-600" />
+                            <span>Share Kit Copied</span>
+                          </>
+                        ) : (
+                          <>
+                            <Share2 className="w-3.5 h-3.5 text-[#0056D2]" />
+                            <span>Copy Share Kit</span>
+                          </>
+                        )}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => handleDownloadCaseStudy(cert)}
+                        data-testid={`download-case-study-${cert.courseId}`}
+                        className="tactile-press inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1 rounded-full bg-[#F8FAFC] border border-slate-200 hover:border-[#0056D2] font-bold text-[#0F172A] cursor-pointer whitespace-nowrap"
+                      >
+                        <Download className="w-3.5 h-3.5 text-[#0056D2]" />
+                        <span>README (.md)</span>
+                      </button>
+
+                      {cert.artifactUrl && isSafeHttpUrl(cert.artifactUrl) && (
+                        <a
+                          href={cert.artifactUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 font-bold text-[#0F172A] hover:text-[#0056D2] px-1.5"
+                        >
+                          <span>View Artifact</span>
+                          <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      )}
+                    </div>
                   </div>
                 </div>
               ))}

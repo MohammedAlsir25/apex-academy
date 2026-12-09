@@ -24,7 +24,6 @@ import {
 } from './FluidPrimitives';
 
 interface CertificationShowcaseSectionProps {
-  onPreviewSampleCourse: () => void;
   onOpenCertificatesView: () => void;
 }
 
@@ -139,7 +138,6 @@ const PROOF_PILLARS = [
 ];
 
 export function CertificationShowcaseSection({
-  onPreviewSampleCourse,
   onOpenCertificatesView,
 }: CertificationShowcaseSectionProps) {
   const shouldReduceMotion = useSafeReducedMotion();
@@ -169,15 +167,15 @@ export function CertificationShowcaseSection({
         <ScrollReveal className="lg:col-span-5 space-y-6">
           <div>
             <p className="text-xs font-semibold tracking-[0.06em] uppercase text-[#0056D2]">
-              Apex Pro &amp; Verified Credentials
+              Apex Plus &amp; Verified Credentials
             </p>
             <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold tracking-[-0.02em] leading-[1.12] text-[#0F172A] text-balance">
               Turn every completed capstone into employer-verified proof.
             </h2>
             <p className="mt-4 text-base text-[#475569] leading-relaxed">
-              Try Lesson 1 free on any course. Upgrade to Apex Pro to unlock all 14 tracks,
-              graded capstone rubrics, and unlimited verified credentials with attached
-              score transcripts.
+              Try Lesson 1 free on any course, or start a 7-day free trial on Apex Plus to unlock
+              all 14 tracks, graded capstone rubrics, downloadable case study templates, and
+              unlimited verified credentials covered by our 30-day guarantee.
             </p>
           </div>
 
@@ -209,22 +207,22 @@ export function CertificationShowcaseSection({
                 href="/pricing"
                 className="tactile-press inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-sm font-extrabold shadow-[0_10px_28px_rgba(0,86,210,0.24)]"
               >
-                <span>Unlock Unlimited Certificates</span>
+                <span>Start 7-Day Free Trial</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
 
-              <button
-                type="button"
-                onClick={onPreviewSampleCourse}
-                className="tactile-press inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-3 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-[#0F172A] text-sm font-bold cursor-pointer shadow-xs"
+              <Link
+                href="/courses"
+                data-testid="cert-try-lesson-free"
+                className="tactile-press inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-3 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-[#0F172A] text-sm font-bold shadow-xs"
               >
                 <Play className="w-3.5 h-3.5 fill-current text-[#0056D2]" />
                 <span>Try Lesson 1 Free</span>
-              </button>
+              </Link>
             </div>
 
             <p className="text-xs text-[#64748B] tabular-nums">
-              Apex Pro from $27/mo · Save 33% on Annual ($219/yr) · Single Certificate Pass $29
+              Apex Plus: 7 days free · then $49/mo or $299/yr (save $289) · 30-Day Guarantee
             </p>
           </div>
         </ScrollReveal>

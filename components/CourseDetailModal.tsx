@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowRight,
   Award,
+  Bookmark,
   CheckCircle2,
   ChevronDown,
   Clock,
@@ -17,7 +18,7 @@ import {
   Star,
   X,
 } from 'lucide-react';
-import type { Course, ScaffoldingMode } from '@/lib/curriculum';
+import type { Course, ScaffoldingMode } from '@/lib/curriculum-types';
 import { COURSE_CAREER_OUTCOMES } from '@/lib/career-outcomes';
 import { getCourseThumbnail } from '@/lib/course-assets';
 import type { EnrollmentRecord } from '@/lib/storage';
@@ -26,6 +27,8 @@ import { FluidSheet, SPRING_SNAPPY } from './FluidPrimitives';
 interface CourseDetailModalProps {
   course: Course;
   enrollment?: EnrollmentRecord;
+  isBookmarked?: boolean;
+  onToggleBookmark?: () => void;
   isAuthenticated: boolean;
   onClose: () => void;
   onEnrollAndOpen: (course: Course) => void;
@@ -41,6 +44,8 @@ const MODE_META: Record<ScaffoldingMode, { label: string; icon: React.ReactNode 
 export function CourseDetailModal({
   course,
   enrollment,
+  isBookmarked = false,
+  onToggleBookmark,
   isAuthenticated,
   onClose,
   onEnrollAndOpen,
@@ -128,14 +133,33 @@ export function CourseDetailModal({
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={onClose}
-            className="tactile-press w-11 h-11 rounded-full bg-slate-200/70 hover:bg-slate-200 text-[#0F172A] flex items-center justify-center shrink-0 cursor-pointer"
-            aria-label="Close course syllabus"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            {onToggleBookmark && (
+              <button
+                type="button"
+                onClick={onToggleBookmark}
+                aria-pressed={isBookmarked}
+                aria-label={isBookmarked ? 'Remove saved bookmark' : 'Save course bookmark'}
+                className={`tactile-press w-11 h-11 rounded-full border flex items-center justify-center shrink-0 cursor-pointer transition-colors ${
+                  isBookmarked
+                    ? 'bg-[#FFFBEB] border-[#F2A900] text-[#92400E]'
+                    : 'bg-white hover:bg-slate-100 border-slate-200 text-[#475569]'
+                }`}
+              >
+                <Bookmark
+                  className={`w-4 h-4 ${isBookmarked ? 'fill-[#F2A900] text-[#F2A900]' : ''}`}
+                />
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              className="tactile-press w-11 h-11 rounded-full bg-slate-200/70 hover:bg-slate-200 text-[#0F172A] flex items-center justify-center shrink-0 cursor-pointer"
+              aria-label="Close course syllabus"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
         </div>
       </div>
 
@@ -147,7 +171,7 @@ export function CourseDetailModal({
             href={`/courses/${course.slug}`}
             onClick={onClose}
             aria-label={`Open ${course.title} course page`}
-            className="group md:col-span-5 relative aspect-[4/3] rounded-xl overflow-hidden bg-[#00153D] block cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2A900]"
+            className="group md:col-span-5 relative aspect-[4/3] rounded-xl overflow-hidden bg-slate-900 block cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2A900]"
           >
             <Image
               src={thumb}

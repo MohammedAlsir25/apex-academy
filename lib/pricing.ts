@@ -68,6 +68,9 @@ export interface PaymentOrderSummary {
  */
 export const FREE_SIGNED_IN_LESSON_COUNT = 3;
 
+export const APEX_PLUS_TRIAL_DAYS = 7;
+export const APEX_PLUS_STANDALONE_VALUE_USD = 1253;
+
 export const TRACK_BUNDLES: Array<{
   track: DisciplineTrack;
   label: string;
@@ -93,48 +96,48 @@ export const TRACK_BUNDLES: Array<{
 export const PRICING_PLANS: Record<PlanSkuId, PricingPlanSpec> = {
   pro_monthly: {
     id: 'pro_monthly',
-    name: 'Apex Pro Monthly',
-    tagline: 'All 14 courses, 168 scaffolded lessons, and unlimited verified certificates.',
+    name: 'Apex Plus Monthly',
+    tagline: 'All 14 capstone courses, 168 browser labs, portfolio kits, and unlimited verified certificates.',
     audience: 'learner',
     billingMode: 'subscription',
-    intervalLabel: 'per month',
-    priceUsd: 27,
-    priceAed: 99,
-    amountCents: 2700,
-    amountFils: 9900,
+    intervalLabel: 'per month · after 7-day free trial',
+    priceUsd: 49,
+    priceAed: 179,
+    amountCents: 4900,
+    amountFils: 17900,
     grantType: 'pro_subscription',
-    highlightLabel: 'Most Flexible',
+    highlightLabel: '7-Day Free Trial · Cancel Anytime',
     features: [
-      'Unlock Modules 04–12 across all 14 courses immediately',
-      'Unlimited interactive Python, SQL, Prompt & Web sandboxes',
-      'Unlimited verified capstone certificates included',
-      'Priority rubric review & portfolio credential sharing',
+      '7 days completely free to build inside Modules 04–12 across all 14 tracks',
+      'Unlimited interactive Python, SQL, Prompt & TypeScript sandboxes',
+      'Includes Case Study README Templates, Pre-Flight Audit & Share Kit ($147 value)',
+      'Unlimited verified certificates + Conditional 30-Day Capstone Ship Guarantee',
     ],
   },
   pro_annual: {
     id: 'pro_annual',
-    name: 'Apex Pro Annual',
-    tagline: 'Full-year mastery across every technical, data, product, and growth track.',
+    name: 'Apex Plus Annual',
+    tagline: 'Save $289/year compared to monthly—our complete Grand Slam system across every career track.',
     audience: 'learner',
     billingMode: 'subscription',
-    intervalLabel: 'per year (Save 33%)',
-    priceUsd: 219,
-    priceAed: 799,
-    amountCents: 21900,
-    amountFils: 79900,
+    intervalLabel: 'per year (Save $289 vs monthly)',
+    priceUsd: 299,
+    priceAed: 1099,
+    amountCents: 29900,
+    amountFils: 109900,
     grantType: 'pro_subscription',
-    highlightLabel: 'Best Value · Save 33%',
+    highlightLabel: 'Best Value · Save 49% · 7-Day Free Trial',
     features: [
-      'Full 12-month access to all 14 courses & future releases',
-      'All Multi-Course Track Specialization Diplomas included',
-      'Unlimited verified capstone certificates & cryptographic verification links',
-      'Direct downloadable executive portfolio & rubric breakdowns',
+      'Start with a risk-free 7-day full-access trial across all 14 capstone courses',
+      'All 3 Value Stack Bonuses included free (Templates, Rubric Audit & Share Kit)',
+      'Unlimited verified certificates + Multi-Course Track Specialization Diplomas',
+      'Backed by our Conditional 30-Day Capstone Ship Guarantee',
     ],
   },
   single_course: {
     id: 'single_course',
     name: 'Single Course Lifetime',
-    tagline: 'Buy once and own every lesson and verified credential for your chosen course.',
+    tagline: 'Own one complete 12-lesson capstone system, bonus templates, and verified credential forever.',
     audience: 'learner',
     billingMode: 'one_time',
     intervalLabel: 'one-time lifetime access',
@@ -145,16 +148,16 @@ export const PRICING_PLANS: Record<PlanSkuId, PricingPlanSpec> = {
     grantType: 'course_unlock',
     requiresCourse: true,
     features: [
-      'Lifetime access to all 12 lessons of any 1 selected course',
-      'Module 12 capstone rubric grading included',
-      'Verified course certificate & public lookup ID included',
-      'Zero recurring monthly billing',
+      'Lifetime access to all 12 scaffolded lessons of any 1 selected course',
+      'Includes Case Study README Template, Rubric Checklist & Share Kit',
+      'Module 12 rubric grading + verified certificate & public lookup ID',
+      'Backed by our Conditional 30-Day Capstone Ship Guarantee',
     ],
   },
   track_bundle: {
     id: 'track_bundle',
     name: 'Career Track Bundle',
-    tagline: 'Own every course in one career discipline plus your Track Specialization Diploma.',
+    tagline: 'Ship 4–6 related capstones in one career discipline and graduate with a Track Specialization Diploma.',
     audience: 'learner',
     billingMode: 'one_time',
     intervalLabel: 'one-time bundle access',
@@ -166,16 +169,16 @@ export const PRICING_PLANS: Record<PlanSkuId, PricingPlanSpec> = {
     requiresTrack: true,
     highlightLabel: 'Save up to 55%',
     features: [
-      'Lifetime unlock for 4–6 courses inside your chosen discipline track',
-      'Individual verified certificates for every course in the track',
-      'Automatic Multi-Course Specialization Diploma eligibility',
-      'Lifetime curriculum updates inside the track',
+      'Lifetime unlock for 4–6 courses inside your chosen career track',
+      'Includes Case Study Templates, Pre-Flight Rubric Audit & Share Kit',
+      'Verified certificates per course + Track Specialization Diploma',
+      'Backed by our Conditional 30-Day Capstone Ship Guarantee',
     ],
   },
   certificate_offer: {
     id: 'certificate_offer',
     name: 'Paid Verified Certificate Pass',
-    tagline: 'Learn foundational lessons free and pay once to mint & publish a verified credential.',
+    tagline: 'Test free lessons first, then mint your cryptographic credential, rubric transcript, and LinkedIn share kit.',
     audience: 'offer',
     billingMode: 'one_time',
     intervalLabel: 'one-time credential fee',
@@ -187,10 +190,10 @@ export const PRICING_PLANS: Record<PlanSkuId, PricingPlanSpec> = {
     requiresCourse: true,
     highlightLabel: 'Introductory Offer',
     features: [
-      'Covers official cryptographic verification ID & public employer lookup',
-      'Generates printable executive certificate & rubric scorecard PDF',
-      'Attaches Apex Academy Academic Board endorsement and capstone artifact link',
-      'One-time fee for a single course credential',
+      'Generates official cryptographic verification ID & public employer lookup',
+      'Includes 2-page executive certificate + Rubric Transcript PDF export',
+      'Includes Employer Verification & LinkedIn Share Kit ($59 value)',
+      'One-time fee when you are ready to publish your credential',
     ],
   },
   team_5_seats: {
@@ -208,7 +211,7 @@ export const PRICING_PLANS: Record<PlanSkuId, PricingPlanSpec> = {
     highlightLabel: 'Team Plan',
     features: [
       '5 full-access Pro learner seats across all 14 capstone tracks',
-      'Standardized rubric scoring across employee capstone submissions',
+      'Standardized 100-point rubric scoring across employee submissions',
       'Includes Employer Talent Verification lookup privileges',
       'Consolidated annual Ziina invoice for finance teams',
     ],
@@ -299,3 +302,28 @@ export function hasEmployerVerificationAccess(grants: EntitlementGrant[]): boole
       (g.grantType === 'employer_verify' || g.grantType === 'team_seat')
   );
 }
+
+export const TRIAL_SOURCE_ORDER_ID = 'apex_plus_7day_trial';
+
+export function hasClaimedSevenDayTrial(grants: EntitlementGrant[]): boolean {
+  return grants.some((g) => g.sourceOrderId === TRIAL_SOURCE_ORDER_ID);
+}
+
+export function getActiveTrialGrant(grants: EntitlementGrant[]): EntitlementGrant | null {
+  return (
+    grants.find(
+      (g) =>
+        g.sourceOrderId === TRIAL_SOURCE_ORDER_ID &&
+        g.grantType === 'pro_subscription' &&
+        isGrantActive(g)
+    ) ?? null
+  );
+}
+
+export function getTrialDaysRemaining(grant: EntitlementGrant | null): number {
+  if (!grant?.expiresAt) return 0;
+  const msLeft = new Date(grant.expiresAt).getTime() - Date.now();
+  if (msLeft <= 0) return 0;
+  return Math.max(1, Math.ceil(msLeft / (1000 * 60 * 60 * 24)));
+}
+

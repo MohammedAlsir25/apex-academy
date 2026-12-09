@@ -11,6 +11,8 @@ export interface SandboxTestResult {
   expectedDescription: string;
   passed: boolean;
   error?: string;
+  actualValue?: string;
+  durationMs?: number;
 }
 
 export interface SqlTableRow {
@@ -22,6 +24,7 @@ export interface SqlExecutionOutput {
   rows: SqlTableRow[];
   logs: string[];
   results: SandboxTestResult[];
+  durationMs?: number;
   error?: string;
 }
 
@@ -29,6 +32,7 @@ export interface PythonExecutionOutput {
   logs: string[];
   results: SandboxTestResult[];
   runtimeMode: 'pyodide' | 'local-python';
+  durationMs?: number;
   error?: string;
 }
 
@@ -43,6 +47,7 @@ export interface PromptExecutionOutput {
   estimatedTokens: number;
   logs: string[];
   results: SandboxTestResult[];
+  durationMs?: number;
   error?: string;
 }
 
@@ -50,13 +55,73 @@ export interface PromptExecutionOutput {
 // 1. JAVASCRIPT SANDBOX RUNNER
 // ============================================================================
 
+function formatDiagnosticValue(val: unknown): string {
+  if (val === undefined) return 'undefined';
+  if (val === null) return 'null';
+  if (typeof val === 'string') {
+    const clean = JSON.stringify(val);
+    return clean.length > 72 ? `${clean.slice(0, 69)}..."` : clean;
+  }
+  if (typeof val === 'object') {
+    try {
+      const json = JSON.stringify(val);
+      return json.length > 72 ? `${json.slice(0, 69)}...` : json;
+    } catch {
+      return String(val);
+    }
+  }
+  return String(val);
+}
+
+function extractComparisonLhs(expression: string): string | null {
+  const expr = expression.trim();
+  let pDepth = 0;
+  let bDepth = 0;
+  let cDepth = 0;
+  let quote: string | null = null;
+  let opIdx = -1;
+
+  for (let i = 0; i < expr.length; i++) {
+    const ch = expr[i];
+    if ((ch === '"' || ch === "'" || ch === '`') && expr[i - 1] !== '\\') {
+      quote = quote === ch ? null : quote ?? ch;
+      continue;
+    }
+    if (quote) continue;
+    if (ch === '(') pDepth++;
+    else if (ch === ')') pDepth = Math.max(0, pDepth - 1);
+    else if (ch === '[') bDepth++;
+    else if (ch === ']') bDepth = Math.max(0, bDepth - 1);
+    else if (ch === '{') cDepth++;
+    else if (ch === '}') cDepth = Math.max(0, cDepth - 1);
+    else if (pDepth === 0 && bDepth === 0 && cDepth === 0) {
+      const rest = expr.slice(i);
+      if (/^(&&|\|\||\band\b|\bor\b)/.test(rest)) {
+        return null;
+      }
+      if (opIdx === -1 && /^(===|!==|==|!=|>=|<=|>|<)/.test(rest)) {
+        if (rest.startsWith('=>')) {
+          i++;
+          continue;
+        }
+        opIdx = i;
+      }
+    }
+  }
+
+  if (opIdx <= 0) return null;
+  return expr.slice(0, opIdx).trim();
+}
+
 export function runJsSandbox(
   codeDraft: string,
   tests: SandboxTestCase[]
-): { logs: string[]; results: SandboxTestResult[] } {
+): { logs: string[]; results: SandboxTestResult[]; durationMs: number; error?: string } {
+  const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
   let capturedLogs: string[] = [];
 
   const results: SandboxTestResult[] = tests.map((t, idx) => {
+    const caseStart = typeof performance !== 'undefined' ? performance.now() : Date.now();
     const localLogs: string[] = [];
     const customConsole = {
       log: (...args: unknown[]) => {
@@ -78,31 +143,47 @@ export function runJsSandbox(
       },
     };
     try {
+      const lhsExpr = extractComparisonLhs(t.expression);
       const runner = new Function(
         'console',
         '__localLogs',
-        `"use strict";\nconst logs = __localLogs;\n${codeDraft}\nreturn Boolean(${t.expression});`
+        `"use strict";\nconst logs = __localLogs;\n${codeDraft}\nconst __passed = Boolean(${t.expression});\nlet __actual;\ntry { ${lhsExpr ? `__actual = (${lhsExpr});` : ''} } catch {}\nreturn { passed: __passed, actual: __actual };`
       );
-      const passed = Boolean(runner(customConsole, localLogs));
+      const out = runner(customConsole, localLogs) as { passed: boolean; actual?: unknown };
       if (idx === 0) capturedLogs = localLogs;
+      const caseMs = Math.max(
+        1,
+        Math.round((typeof performance !== 'undefined' ? performance.now() : Date.now()) - caseStart)
+      );
       return {
         id: t.id,
         label: t.label,
         expectedDescription: t.expectedDescription,
-        passed,
+        passed: Boolean(out?.passed),
+        actualValue:
+          !out?.passed && lhsExpr && out?.actual !== undefined
+            ? formatDiagnosticValue(out.actual)
+            : undefined,
+        durationMs: caseMs,
       };
     } catch (err) {
       if (idx === 0) capturedLogs = localLogs;
+      const caseMs = Math.max(
+        1,
+        Math.round((typeof performance !== 'undefined' ? performance.now() : Date.now()) - caseStart)
+      );
       return {
         id: t.id,
         label: t.label,
         expectedDescription: t.expectedDescription,
         passed: false,
         error: err instanceof Error ? err.message : 'Execution error',
+        durationMs: caseMs,
       };
     }
   });
 
+  let scratchError: string | undefined;
   if (tests.length === 0) {
     const customConsole = {
       log: (...args: unknown[]) =>
@@ -123,12 +204,16 @@ export function runJsSandbox(
     try {
       const fn = new Function('console', `"use strict";\n${codeDraft}`);
       fn(customConsole);
-    } catch {
-      // ignore empty run errors
+    } catch (err) {
+      scratchError = err instanceof Error ? err.message : 'Execution error';
     }
   }
 
-  return { logs: capturedLogs.slice(0, 15), results };
+  const durationMs = Math.max(
+    1,
+    Math.round((typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0)
+  );
+  return { logs: capturedLogs.slice(0, 15), results, durationMs, error: scratchError };
 }
 
 // ============================================================================
@@ -689,6 +774,9 @@ export async function runPythonSandbox(
   codeDraft: string,
   tests: SandboxTestCase[]
 ): Promise<PythonExecutionOutput> {
+  const pyStart = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  const elapsedMs = () =>
+    Math.max(1, Math.round((typeof performance !== 'undefined' ? performance.now() : Date.now()) - pyStart));
   const pyodide = await getPyodideInstance();
 
   if (pyodide) {
@@ -714,13 +802,34 @@ export async function runPythonSandbox(
 
       const results: SandboxTestResult[] = [];
       for (const t of tests) {
+        const caseStart = typeof performance !== 'undefined' ? performance.now() : Date.now();
         try {
           const ok = await pyodide.runPythonAsync(`bool(${t.expression})`);
+          const passed = Boolean(ok);
+          let actualValue: string | undefined;
+          if (!passed) {
+            const lhsExpr = extractComparisonLhs(t.expression);
+            if (lhsExpr) {
+              try {
+                const rawActual = await pyodide.runPythonAsync(`repr(${lhsExpr})`);
+                if (rawActual !== undefined) {
+                  actualValue = formatDiagnosticValue(String(rawActual));
+                }
+              } catch {
+                // ignore optional actual eval error
+              }
+            }
+          }
           results.push({
             id: t.id,
             label: t.label,
             expectedDescription: t.expectedDescription,
-            passed: Boolean(ok),
+            passed,
+            actualValue,
+            durationMs: Math.max(
+              1,
+              Math.round((typeof performance !== 'undefined' ? performance.now() : Date.now()) - caseStart)
+            ),
           });
         } catch (err) {
           results.push({
@@ -729,10 +838,14 @@ export async function runPythonSandbox(
             expectedDescription: t.expectedDescription,
             passed: false,
             error: err instanceof Error ? err.message : 'Python test assertion failed',
+            durationMs: Math.max(
+              1,
+              Math.round((typeof performance !== 'undefined' ? performance.now() : Date.now()) - caseStart)
+            ),
           });
         }
       }
-      return { logs: logs.slice(0, 15), results, runtimeMode: 'pyodide' };
+      return { logs: logs.slice(0, 15), results, runtimeMode: 'pyodide', durationMs: elapsedMs() };
     } catch (err) {
       return {
         logs: logs.slice(0, 15),
@@ -744,6 +857,7 @@ export async function runPythonSandbox(
           error: 'Fix syntax/runtime error above',
         })),
         runtimeMode: 'pyodide',
+        durationMs: elapsedMs(),
         error: err instanceof Error ? err.message : 'Python syntax/runtime error',
       };
     }
@@ -757,20 +871,40 @@ export async function runPythonSandbox(
       const runLogs: string[] = [];
       const fn = new Function('__logs', jsBody);
       fn(runLogs);
-      return { logs: runLogs.slice(0, 15), results: [], runtimeMode: 'local-python' };
+      return { logs: runLogs.slice(0, 15), results: [], runtimeMode: 'local-python', durationMs: elapsedMs() };
     }
     const results: SandboxTestResult[] = tests.map((t, idx) => {
+      const caseStart = typeof performance !== 'undefined' ? performance.now() : Date.now();
       const runLogs: string[] = [];
       try {
         const testExprJs = transpilePythonSubsetToJs(`return bool(${t.expression})`, false);
+        const lhsExpr = extractComparisonLhs(t.expression);
+        const lhsJs = lhsExpr ? transpilePythonSubsetToJs(`return (${lhsExpr})`, false) : null;
         const fn = new Function('__logs', `${jsBody}\n${testExprJs}`);
         const passed = Boolean(fn(runLogs));
+        let actualValue: string | undefined;
+        if (!passed && lhsJs) {
+          try {
+            const actualFn = new Function('__logs', `${jsBody}\n${lhsJs}`);
+            const rawActual = actualFn([]);
+            if (rawActual !== undefined) {
+              actualValue = formatDiagnosticValue(rawActual);
+            }
+          } catch {
+            // ignore optional actual eval error
+          }
+        }
         if (idx === 0) capturedFirstLogs = runLogs;
         return {
           id: t.id,
           label: t.label,
           expectedDescription: t.expectedDescription,
           passed,
+          actualValue,
+          durationMs: Math.max(
+            1,
+            Math.round((typeof performance !== 'undefined' ? performance.now() : Date.now()) - caseStart)
+          ),
         };
       } catch (err) {
         if (idx === 0) capturedFirstLogs = runLogs;
@@ -780,10 +914,14 @@ export async function runPythonSandbox(
           expectedDescription: t.expectedDescription,
           passed: false,
           error: err instanceof Error ? err.message : 'Python evaluation error',
+          durationMs: Math.max(
+            1,
+            Math.round((typeof performance !== 'undefined' ? performance.now() : Date.now()) - caseStart)
+          ),
         };
       }
     });
-    return { logs: capturedFirstLogs.slice(0, 15), results, runtimeMode: 'local-python' };
+    return { logs: capturedFirstLogs.slice(0, 15), results, runtimeMode: 'local-python', durationMs: elapsedMs() };
   } catch (err) {
     return {
       logs: capturedFirstLogs.slice(0, 15),
@@ -795,6 +933,7 @@ export async function runPythonSandbox(
         error: err instanceof Error ? err.message : 'Python syntax error',
       })),
       runtimeMode: 'local-python',
+      durationMs: elapsedMs(),
       error: err instanceof Error ? err.message : 'Python syntax error',
     };
   }
@@ -1308,6 +1447,9 @@ export function runSqlSandbox(
   sqlQuery: string,
   tests: SandboxTestCase[]
 ): SqlExecutionOutput {
+  const sqlStart = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  const elapsedMs = () =>
+    Math.max(1, Math.round((typeof performance !== 'undefined' ? performance.now() : Date.now()) - sqlStart));
   try {
     const { columns, rows } = executeSingleSelect(tables, sqlQuery);
     const logs = [
@@ -1316,18 +1458,28 @@ export function runSqlSandbox(
     ];
 
     const results: SandboxTestResult[] = tests.map((t) => {
+      const caseStart = typeof performance !== 'undefined' ? performance.now() : Date.now();
       try {
+        const lhsExpr = extractComparisonLhs(t.expression);
         const fn = new Function(
           'rows',
           'columns',
-          `"use strict"; return Boolean(${t.expression});`
+          `"use strict"; const __passed = Boolean(${t.expression}); let __actual; try { ${lhsExpr ? `__actual = (${lhsExpr});` : ''} } catch {} return { passed: __passed, actual: __actual };`
         );
-        const passed = Boolean(fn(rows, columns));
+        const out = fn(rows, columns) as { passed: boolean; actual?: unknown };
         return {
           id: t.id,
           label: t.label,
           expectedDescription: t.expectedDescription,
-          passed,
+          passed: Boolean(out?.passed),
+          actualValue:
+            !out?.passed && lhsExpr && out?.actual !== undefined
+              ? formatDiagnosticValue(out.actual)
+              : undefined,
+          durationMs: Math.max(
+            1,
+            Math.round((typeof performance !== 'undefined' ? performance.now() : Date.now()) - caseStart)
+          ),
         };
       } catch (err) {
         return {
@@ -1336,11 +1488,15 @@ export function runSqlSandbox(
           expectedDescription: t.expectedDescription,
           passed: false,
           error: err instanceof Error ? err.message : 'SQL assertion check failed',
+          durationMs: Math.max(
+            1,
+            Math.round((typeof performance !== 'undefined' ? performance.now() : Date.now()) - caseStart)
+          ),
         };
       }
     });
 
-    return { columns, rows, logs, results };
+    return { columns, rows, logs, results, durationMs: elapsedMs() };
   } catch (err) {
     const message = err instanceof Error ? err.message : 'SQL query failed';
     return {
@@ -1354,6 +1510,7 @@ export function runSqlSandbox(
         passed: false,
         error: message,
       })),
+      durationMs: elapsedMs(),
       error: message,
     };
   }
@@ -1368,6 +1525,7 @@ export function runPromptSandbox(
   fixtures: PromptFixture[],
   tests: SandboxTestCase[]
 ): PromptExecutionOutput {
+  const promptStart = typeof performance !== 'undefined' ? performance.now() : Date.now();
   const words = promptTemplate.trim().split(/\s+/).filter(Boolean).length;
   const estimatedTokens = Math.max(1, Math.round(words * 1.35));
 
@@ -1415,25 +1573,33 @@ export function runPromptSandbox(
   ];
 
   const results: SandboxTestResult[] = tests.map((t) => {
+    const caseStart = typeof performance !== 'undefined' ? performance.now() : Date.now();
     try {
+      const lhsExpr = extractComparisonLhs(t.expression);
       const fn = new Function(
         'prompt',
         'tokens',
         'outputs',
-        `"use strict"; return Boolean(${t.expression});`
+        `"use strict"; const __passed = Boolean(${t.expression}); let __actual; try { ${lhsExpr ? `__actual = (${lhsExpr});` : ''} } catch {} return { passed: __passed, actual: __actual };`
       );
-      const passed = Boolean(
-        fn(
-          promptTemplate,
-          estimatedTokens,
-          renderedPrompts.map((r) => r.simulatedOutput)
-        )
-      );
+      const out = fn(
+        promptTemplate,
+        estimatedTokens,
+        renderedPrompts.map((r) => r.simulatedOutput)
+      ) as { passed: boolean; actual?: unknown };
       return {
         id: t.id,
         label: t.label,
         expectedDescription: t.expectedDescription,
-        passed,
+        passed: Boolean(out?.passed),
+        actualValue:
+          !out?.passed && lhsExpr && out?.actual !== undefined
+            ? formatDiagnosticValue(out.actual)
+            : undefined,
+        durationMs: Math.max(
+          1,
+          Math.round((typeof performance !== 'undefined' ? performance.now() : Date.now()) - caseStart)
+        ),
       };
     } catch (err) {
       return {
@@ -1442,14 +1608,23 @@ export function runPromptSandbox(
         expectedDescription: t.expectedDescription,
         passed: false,
         error: err instanceof Error ? err.message : 'Prompt evaluation error',
+        durationMs: Math.max(
+          1,
+          Math.round((typeof performance !== 'undefined' ? performance.now() : Date.now()) - caseStart)
+        ),
       };
     }
   });
 
+  const durationMs = Math.max(
+    1,
+    Math.round((typeof performance !== 'undefined' ? performance.now() : Date.now()) - promptStart)
+  );
   return {
     renderedPrompts,
     estimatedTokens,
     logs,
     results,
+    durationMs,
   };
 }

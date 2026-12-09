@@ -1,6 +1,7 @@
 import React from 'react';
 import type { Metadata } from 'next';
-import { TRACK_FILTERS, type DisciplineTrack } from '@/lib/curriculum';
+import { TRACK_FILTERS } from '@/lib/catalog-index';
+import type { DisciplineTrack } from '@/lib/curriculum-types';
 import { CoursesDirectoryClient } from '@/components/CoursesDirectoryClient';
 
 export const metadata: Metadata = {

@@ -2,10 +2,13 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'motion/react';
 import { BookOpen, Play } from 'lucide-react';
-import { COURSES, getCourseById, type Course } from '@/lib/curriculum';
+import { COURSE_CATALOG, getCourseSummaryById } from '@/lib/catalog-index';
+import { loadFullCourseById } from '@/lib/course-loader';
+import type { Course, CourseSummary } from '@/lib/curriculum-types';
 import { getSupabaseClient, isSupabaseConfigured } from '@/lib/supabase';
 import { sanitizeCourseId } from '@/lib/security';
 import type { QaEntry } from '@/lib/module-study-data';
@@ -22,22 +25,27 @@ import {
   clearUserLocalCache,
   computeNextStudyStreak,
   fetchUserEntitlements,
+  loadGuestBookmarks,
   persistCertificateToSupabase,
   persistEnrollmentToSupabase,
   persistMilestoneToSupabase,
   persistProfileToSupabase,
+  saveGuestBookmarks,
   saveLocalState,
   syncStateFromSupabase,
 } from '@/lib/storage';
 import { Header, type ActiveView } from './Header';
 import { HeroShowcase } from './HeroShowcase';
 import { TrustAndRoleMatcher } from './TrustAndRoleMatcher';
+import { ResumeAndSavedBanner } from './ResumeAndSavedBanner';
 import { ScaffoldingSection } from './ScaffoldingSection';
 import { CourseCatalog } from './CourseCatalog';
 import { CertificationShowcaseSection } from './CertificationShowcaseSection';
+import { GrandSlamOfferSection } from './GrandSlamOfferSection';
 import { LearnerOutcomesSection } from './LearnerOutcomesSection';
 import { FaqAccordionSection } from './FaqAccordionSection';
 import { Footer } from './Footer';
+import BoxLoader from './ui/box-loader';
 import { SPRING_CRITICALLY_DAMPED, useSafeReducedMotion } from './FluidPrimitives';
 
 const CourseDetailModal = dynamic(
@@ -49,8 +57,12 @@ const CoursePlayer = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-6">
-        <p className="text-sm font-semibold text-[#475569]">Loading interactive workspace...</p>
+      <div
+        role="status"
+        aria-label="Loading workspace"
+        className="fixed inset-0 z-50 apple-glass-overlay flex items-center justify-center p-6"
+      >
+        <BoxLoader />
       </div>
     ),
   }
@@ -82,10 +94,15 @@ export function ApexAcademyApp() {
   const [playerCourseId, setPlayerCourseId] = useState<string | null>(null);
   const [previewCourseId, setPreviewCourseId] = useState<string | null>(null);
   const [previewEnrollment, setPreviewEnrollment] = useState<EnrollmentRecord | null>(null);
+  const [loadedCourses, setLoadedCourses] = useState<Record<string, Course>>({});
+  const [loadingCourseId, setLoadingCourseId] = useState<string | null>(null);
+  const [lessonChunkLoading, setLessonChunkLoading] = useState(false);
+  const [catalogSavedOnly, setCatalogSavedOnly] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const lastUserIdRef = useRef<string | null>(null);
 
   const isAuthenticated = Boolean(state.profile.userId);
+  const bookmarkedCourseIds = state.bookmarkedCourseIds ?? [];
 
   const updateState = useCallback((updater: (prev: AcademyState) => AcademyState) => {
     setState((prev) => {
@@ -95,12 +112,75 @@ export function ApexAcademyApp() {
     });
   }, []);
 
+  const ensureFullCourseLoaded = useCallback(
+    async (courseId: string): Promise<Course | undefined> => {
+      if (loadedCourses[courseId]) return loadedCourses[courseId];
+      setLoadingCourseId(courseId);
+      try {
+        const loaded = await loadFullCourseById(courseId);
+        if (loaded) {
+          setLoadedCourses((prev) => ({ ...prev, [loaded.id]: loaded }));
+        }
+        return loaded;
+      } finally {
+        setLoadingCourseId((cur) => (cur === courseId ? null : cur));
+      }
+    },
+    [loadedCourses]
+  );
+
+  const handleToggleBookmark = useCallback(
+    (courseId: string) => {
+      setState((prev) => {
+        const current = prev.bookmarkedCourseIds ?? [];
+        const exists = current.includes(courseId);
+        const nextBookmarks = exists
+          ? current.filter((id) => id !== courseId)
+          : [courseId, ...current];
+        saveGuestBookmarks(nextBookmarks);
+        const nextState: AcademyState = {
+          ...prev,
+          bookmarkedCourseIds: nextBookmarks,
+        };
+        if (prev.profile.userId) {
+          saveLocalState(nextState);
+        }
+        return nextState;
+      });
+    },
+    []
+  );
+
+  const handleOpenCourseDetail = useCallback(
+    async (summary: CourseSummary | Course) => {
+      const full = await ensureFullCourseLoaded(summary.id);
+      if (full) {
+        setDetailCourse(full);
+      }
+    },
+    [ensureFullCourseLoaded]
+  );
+
   const enrollCourseImmediately = useCallback(
-    (course: Course) => {
+    async (courseSummary: CourseSummary | Course) => {
       setDetailCourse(null);
+      const needsChunkFetch = !loadedCourses[courseSummary.id];
+      if (needsChunkFetch) {
+        setLessonChunkLoading(true);
+      }
+      let full: Course | undefined;
+      try {
+        full = await ensureFullCourseLoaded(courseSummary.id);
+      } finally {
+        if (needsChunkFetch) {
+          setLessonChunkLoading(false);
+        }
+      }
+      if (!full) return;
+
       updateState((prev) => {
         if (!prev.profile.userId) return prev;
-        if (prev.enrollments[course.id]) {
+        if (prev.enrollments[full.id]) {
           return prev;
         }
         return {
@@ -108,8 +188,8 @@ export function ApexAcademyApp() {
           studyStreak: computeNextStudyStreak(prev.studyStreak),
           enrollments: {
             ...prev.enrollments,
-            [course.id]: {
-              courseId: course.id,
+            [full.id]: {
+              courseId: full.id,
               enrolledAt: new Date().toISOString(),
               currentModuleIndex: 0,
               modules: {},
@@ -117,11 +197,11 @@ export function ApexAcademyApp() {
           },
         };
       });
-      void persistEnrollmentToSupabase(course.id, 0);
-      setPlayerCourseId(course.id);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      void persistEnrollmentToSupabase(full.id, 0);
+      setPlayerCourseId(full.id);
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
     },
-    [updateState]
+    [ensureFullCourseLoaded, loadedCourses, prefersReducedMotion, updateState]
   );
 
   // Hydrate Supabase session, handle ?verify= and post-login ?enroll= intent, and subscribe to auth state changes
@@ -182,64 +262,65 @@ export function ApexAcademyApp() {
 
       if (pendingEnrollId) {
         if (synced.profile.userId) {
-          const targetCourse = getCourseById(pendingEnrollId);
-          if (targetCourse) {
-            if (!synced.enrollments[targetCourse.id]) {
-              const nextState: AcademyState = {
-                ...synced,
-                studyStreak: computeNextStudyStreak(synced.studyStreak),
-                enrollments: {
-                  ...synced.enrollments,
-                  [targetCourse.id]: {
-                    courseId: targetCourse.id,
-                    enrolledAt: new Date().toISOString(),
-                    currentModuleIndex: 0,
-                    modules: {},
-                  },
-                },
-              };
-              setState(nextState);
-              saveLocalState(nextState);
-              void persistEnrollmentToSupabase(targetCourse.id, 0);
-            }
-            setPlayerCourseId(targetCourse.id);
+          const targetSummary = getCourseSummaryById(pendingEnrollId);
+          if (targetSummary) {
+            setLessonChunkLoading(true);
+            void loadFullCourseById(pendingEnrollId)
+              .then((targetCourse) => {
+                if (!active || !targetCourse) return;
+                setLoadedCourses((prev) => ({ ...prev, [targetCourse.id]: targetCourse }));
+                setState((prev) => {
+                  if (prev.enrollments[targetCourse.id]) return prev;
+                  const next: AcademyState = {
+                    ...prev,
+                    studyStreak: computeNextStudyStreak(prev.studyStreak),
+                    enrollments: {
+                      ...prev.enrollments,
+                      [targetCourse.id]: {
+                        courseId: targetCourse.id,
+                        enrolledAt: new Date().toISOString(),
+                        currentModuleIndex: 0,
+                        modules: {},
+                      },
+                    },
+                  };
+                  saveLocalState(next);
+                  return next;
+                });
+                void persistEnrollmentToSupabase(targetCourse.id, 0);
+                setPlayerCourseId(targetCourse.id);
+              })
+              .finally(() => {
+                if (active) setLessonChunkLoading(false);
+              });
             router.replace('/');
           }
         } else {
           router.replace(`/signin?enroll=${encodeURIComponent(pendingEnrollId)}`);
         }
       } else if (pendingPreviewId) {
-        const targetCourse = getCourseById(pendingPreviewId);
-        if (targetCourse) {
-          if (synced.profile.userId) {
-            if (!synced.enrollments[targetCourse.id]) {
-              const nextState: AcademyState = {
-                ...synced,
-                studyStreak: computeNextStudyStreak(synced.studyStreak),
-                enrollments: {
-                  ...synced.enrollments,
-                  [targetCourse.id]: {
-                    courseId: targetCourse.id,
-                    enrolledAt: new Date().toISOString(),
-                    currentModuleIndex: 0,
-                    modules: {},
-                  },
-                },
-              };
-              setState(nextState);
-              saveLocalState(nextState);
-              void persistEnrollmentToSupabase(targetCourse.id, 0);
-            }
-            setPlayerCourseId(targetCourse.id);
-          } else {
-            setPreviewEnrollment({
-              courseId: targetCourse.id,
-              enrolledAt: new Date().toISOString(),
-              currentModuleIndex: 0,
-              modules: {},
+        const targetSummary = getCourseSummaryById(pendingPreviewId);
+        if (targetSummary) {
+          setLessonChunkLoading(true);
+          void loadFullCourseById(pendingPreviewId)
+            .then((targetCourse) => {
+              if (!active || !targetCourse) return;
+              setLoadedCourses((prev) => ({ ...prev, [targetCourse.id]: targetCourse }));
+              if (synced.profile.userId) {
+                setPlayerCourseId(targetCourse.id);
+              } else {
+                setPreviewEnrollment({
+                  courseId: targetCourse.id,
+                  enrolledAt: new Date().toISOString(),
+                  currentModuleIndex: 0,
+                  modules: {},
+                });
+                setPreviewCourseId(targetCourse.id);
+              }
+            })
+            .finally(() => {
+              if (active) setLessonChunkLoading(false);
             });
-            setPreviewCourseId(targetCourse.id);
-          }
           router.replace('/');
         }
       }
@@ -259,7 +340,7 @@ export function ApexAcademyApp() {
         lastUserIdRef.current = null;
         setPlayerCourseId(null);
         setDetailCourse(null);
-        setState(DEFAULT_STATE);
+        setState({ ...DEFAULT_STATE, bookmarkedCourseIds: loadGuestBookmarks() });
       } else if (event === 'SIGNED_IN' || event === 'USER_UPDATED' || event === 'TOKEN_REFRESHED') {
         syncStateFromSupabase().then(async (synced) => {
           if (!active) return;
@@ -312,36 +393,58 @@ export function ApexAcademyApp() {
    * Account-gated enrollment for full 12-lesson workspace & saving:
    * authenticated users enroll directly; guests route to sign-in.
    */
-  const handleEnrollAndOpen = (course: Course) => {
-    if (!state.profile.userId) {
-      setDetailCourse(null);
-      router.push(`/signin?enroll=${encodeURIComponent(course.id)}`);
-      return;
-    }
-    enrollCourseImmediately(course);
-  };
-
-  /**
-   * Try-Before-Signup PLG preview: guests launch Lesson 01 live immediately
-   * without an account; authenticated learners enroll & launch directly.
-   */
-  const handlePreviewLessonOne = useCallback(
-    (course: Course) => {
-      setDetailCourse(null);
-      if (state.profile.userId) {
-        enrollCourseImmediately(course);
+  const handleEnrollAndOpen = useCallback(
+    (course: CourseSummary | Course) => {
+      if (!state.profile.userId) {
+        setDetailCourse(null);
+        router.push(`/signin?enroll=${encodeURIComponent(course.id)}`);
         return;
       }
+      void enrollCourseImmediately(course);
+    },
+    [state.profile.userId, router, enrollCourseImmediately]
+  );
+
+  /**
+   * Direct lesson launch: opens Lesson 01 directly after loading workspace chunks over Apple Glass cubes.
+   */
+  const handlePreviewLessonOne = useCallback(
+    async (course: CourseSummary | Course) => {
+      setDetailCourse(null);
+      if (state.profile.userId) {
+        await enrollCourseImmediately(course);
+        return;
+      }
+      const needsChunkFetch = !loadedCourses[course.id];
+      if (needsChunkFetch) {
+        setLessonChunkLoading(true);
+      }
+      let full: Course | undefined;
+      try {
+        full = await ensureFullCourseLoaded(course.id);
+      } finally {
+        if (needsChunkFetch) {
+          setLessonChunkLoading(false);
+        }
+      }
+      if (!full) return;
+
       setPreviewEnrollment({
-        courseId: course.id,
+        courseId: full.id,
         enrolledAt: new Date().toISOString(),
         currentModuleIndex: 0,
         modules: {},
       });
-      setPreviewCourseId(course.id);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      setPreviewCourseId(full.id);
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
     },
-    [state.profile.userId, enrollCourseImmediately]
+    [
+      state.profile.userId,
+      enrollCourseImmediately,
+      ensureFullCourseLoaded,
+      loadedCourses,
+      prefersReducedMotion,
+    ]
   );
 
   const handleUpdatePreviewProgress = useCallback(
@@ -500,23 +603,36 @@ export function ApexAcademyApp() {
     void persistProfileToSupabase(profile);
   };
 
+  const handleEntitlementGranted = useCallback(
+    (grant: EntitlementGrant) => {
+      updateState((prev) => ({
+        ...prev,
+        entitlements: [
+          grant,
+          ...(prev.entitlements ?? []).filter((g) => g.id !== grant.id),
+        ],
+      }));
+    },
+    [updateState]
+  );
+
   const handleSignedOut = () => {
     clearUserLocalCache(lastUserIdRef.current);
     lastUserIdRef.current = null;
     setPlayerCourseId(null);
     setDetailCourse(null);
-    setState(DEFAULT_STATE);
+    setState({ ...DEFAULT_STATE, bookmarkedCourseIds: loadGuestBookmarks() });
   };
 
   // Active full-screen Course Player mode (authenticated OR guest Lesson 01 preview)
   const activePlayerCourse =
     authReady && isAuthenticated && playerCourseId
-      ? getCourseById(playerCourseId)
+      ? loadedCourses[playerCourseId]
       : undefined;
 
   const activePreviewCourse =
     authReady && !isAuthenticated && previewCourseId
-      ? getCourseById(previewCourseId)
+      ? loadedCourses[previewCourseId]
       : undefined;
 
   if (activePlayerCourse) {
@@ -537,6 +653,7 @@ export function ApexAcademyApp() {
         qaPosts={state.qaPosts}
         entitlementGrants={state.entitlements ?? []}
         userId={state.profile.userId}
+        onEntitlementGranted={handleEntitlementGranted}
         onExit={() => setPlayerCourseId(null)}
         onUpdateModuleProgress={handleUpdateModuleProgress}
         onRecordStudyActivity={handleRecordStudyActivity}
@@ -584,6 +701,7 @@ export function ApexAcademyApp() {
   }
 
   const hasOpenSheet = Boolean(detailCourse) || accountOpen;
+  const flagshipCourse = getCourseSummaryById('python-programming-mastery') ?? COURSE_CATALOG[0];
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F1F5F9] text-[#0F172A] overflow-x-clip">
@@ -610,27 +728,50 @@ export function ApexAcademyApp() {
             <>
               <HeroShowcase
                 onExploreCatalog={() => handleNavigate('home', 'catalog')}
-                onLaunchDemoCourse={() => handlePreviewLessonOne(COURSES[0])}
+                onLaunchDemoCourse={() => void handlePreviewLessonOne(flagshipCourse)}
               />
               <TrustAndRoleMatcher
-                onPreviewCourse={handlePreviewLessonOne}
-                onSelectCourse={(course) => setDetailCourse(course)}
+                bookmarkedCourseIds={bookmarkedCourseIds}
+                onToggleBookmark={handleToggleBookmark}
+                onPreviewCourse={(course) => void handlePreviewLessonOne(course)}
+                onSelectCourse={(course) => void handleOpenCourseDetail(course)}
+              />
+              <ResumeAndSavedBanner
+                enrollments={state.enrollments}
+                certificates={state.certificates}
+                bookmarkedCourseIds={bookmarkedCourseIds}
+                isAuthenticated={isAuthenticated}
+                loadingCourseId={loadingCourseId}
+                onResumeCourse={handleEnrollAndOpen}
+                onPreviewCourse={(course) => void handlePreviewLessonOne(course)}
+                onToggleBookmark={handleToggleBookmark}
+                onJumpToSavedCatalog={() => {
+                  setCatalogSavedOnly(true);
+                  handleNavigate('home', 'catalog');
+                }}
               />
               <ScaffoldingSection />
               <CourseCatalog
                 variant="featured"
                 enrollments={state.enrollments}
                 certificates={state.certificates}
+                bookmarkedCourseIds={bookmarkedCourseIds}
+                savedOnly={catalogSavedOnly}
+                loadingCourseId={loadingCourseId}
+                onSavedOnlyChange={setCatalogSavedOnly}
+                onToggleBookmark={handleToggleBookmark}
                 isAuthenticated={isAuthenticated}
-                onSelectCourse={(course) => setDetailCourse(course)}
-                onResumeCourse={(course) => handleEnrollAndOpen(course)}
-                onPreviewCourse={handlePreviewLessonOne}
+                onSelectCourse={(course) => void handleOpenCourseDetail(course)}
+                onResumeCourse={handleEnrollAndOpen}
+                onPreviewCourse={(course) => void handlePreviewLessonOne(course)}
               />
               <CertificationShowcaseSection
-                onPreviewSampleCourse={() => handlePreviewLessonOne(COURSES[0])}
                 onOpenCertificatesView={() => handleNavigate('certificates')}
               />
-              <LearnerOutcomesSection onPreviewCourse={handlePreviewLessonOne} />
+              <GrandSlamOfferSection />
+              <LearnerOutcomesSection
+                onPreviewCourse={(course) => void handlePreviewLessonOne(course)}
+              />
               <FaqAccordionSection />
             </>
           )}
@@ -643,8 +784,11 @@ export function ApexAcademyApp() {
               learnerHeadline={state.profile.headline}
               enrollments={state.enrollments}
               certificates={state.certificates}
+              bookmarkedCourseIds={bookmarkedCourseIds}
               initialVerifyCode={initialVerifyCode}
-              onOpenCourse={(course) => handleEnrollAndOpen(course)}
+              onToggleBookmark={handleToggleBookmark}
+              onOpenCourse={handleEnrollAndOpen}
+              onPreviewCourse={(course) => void handlePreviewLessonOne(course)}
               onBrowseCatalog={() => handleNavigate('home', 'catalog')}
             />
           )}
@@ -668,14 +812,14 @@ export function ApexAcademyApp() {
             <span>Courses</span>
           </button>
 
-          <button
-            type="button"
-            onClick={() => handlePreviewLessonOne(COURSES[0])}
-            className="tactile-press flex-1 min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold whitespace-nowrap cursor-pointer shadow-sm"
+          <Link
+            href="/courses"
+            data-testid="mobile-try-lesson-free"
+            className="tactile-press flex-1 min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold whitespace-nowrap shadow-sm"
           >
             <Play className="w-3.5 h-3.5 fill-[#F2A900] text-[#F2A900]" />
             <span>Try Lesson 1 Free</span>
-          </button>
+          </Link>
         </div>
       )}
 
@@ -685,10 +829,12 @@ export function ApexAcademyApp() {
             key={`detail-${detailCourse.id}`}
             course={detailCourse}
             enrollment={state.enrollments[detailCourse.id]}
+            isBookmarked={bookmarkedCourseIds.includes(detailCourse.id)}
+            onToggleBookmark={() => handleToggleBookmark(detailCourse.id)}
             isAuthenticated={isAuthenticated}
             onClose={() => setDetailCourse(null)}
             onEnrollAndOpen={handleEnrollAndOpen}
-            onPreviewCourse={handlePreviewLessonOne}
+            onPreviewCourse={(course) => void handlePreviewLessonOne(course)}
           />
         )}
       </AnimatePresence>
@@ -708,6 +854,17 @@ export function ApexAcademyApp() {
           />
         )}
       </AnimatePresence>
+
+      {lessonChunkLoading && (
+        <div
+          role="status"
+          aria-label="Loading lesson"
+          data-testid="lesson-chunk-loader"
+          className="fixed inset-0 z-50 apple-glass-overlay flex items-center justify-center p-6"
+        >
+          <BoxLoader />
+        </div>
+      )}
     </div>
   );
 }

@@ -3,12 +3,13 @@
 import React from 'react';
 import Link from 'next/link';
 import { ArrowRight, Play, ShieldCheck } from 'lucide-react';
-import { getCourseById, type Course } from '@/lib/curriculum';
+import { getCourseSummaryById } from '@/lib/catalog-index';
+import type { CourseSummary } from '@/lib/curriculum-types';
 import { LEARNER_OUTCOMES } from '@/lib/career-outcomes';
 import { ScrollReveal } from './FluidPrimitives';
 
 interface LearnerOutcomesSectionProps {
-  onPreviewCourse: (course: Course) => void;
+  onPreviewCourse: (course: CourseSummary) => void;
 }
 
 export function LearnerOutcomesSection({ onPreviewCourse }: LearnerOutcomesSectionProps) {
@@ -41,7 +42,7 @@ export function LearnerOutcomesSection({ onPreviewCourse }: LearnerOutcomesSecti
 
         <div className="grid md:grid-cols-3 gap-6">
           {LEARNER_OUTCOMES.map((story, idx) => {
-            const matchedCourse = getCourseById(story.courseId);
+            const matchedCourse = getCourseSummaryById(story.courseId);
             return (
               <ScrollReveal key={story.id} delay={idx * 0.08}>
                 <article className="h-full rounded-2xl bg-[#F8FAFC] border border-slate-200 p-6 flex flex-col justify-between gap-5 shadow-[0_6px_20px_rgba(15,23,42,0.04)] hover:shadow-[0_12px_28px_rgba(0,86,210,0.08)] transition-shadow">

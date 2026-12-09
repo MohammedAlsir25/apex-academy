@@ -1,7 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { createServiceRoleSupabaseClient } from '@/lib/supabase/server';
 import {
+  APEX_PLUS_TRIAL_DAYS,
   PRICING_PLANS,
+  TRIAL_SOURCE_ORDER_ID,
   type BillingCurrency,
   type EntitlementGrant,
   type GrantType,
@@ -339,6 +341,83 @@ export async function listUserEntitlementsAndOrders(userId: string): Promise<{
   const entitlements = getMemoryEntitlements().filter((e) => e.userId === userId && e.active);
   const orders = getMemoryOrders().filter((o) => o.userId === userId);
   return { entitlements, orders };
+}
+
+export async function grantSevenDayTrialForUser(userId: string): Promise<{
+  alreadyClaimed: boolean;
+  entitlement: EntitlementGrant;
+}> {
+  const expiresAt = new Date(
+    Date.now() + APEX_PLUS_TRIAL_DAYS * 24 * 60 * 60 * 1000
+  ).toISOString();
+
+  const memEnts = getMemoryEntitlements();
+  const existingMem = memEnts.find(
+    (e) => e.userId === userId && e.sourceOrderId === TRIAL_SOURCE_ORDER_ID
+  );
+
+  const serviceClient = createServiceRoleSupabaseClient();
+  if (serviceClient) {
+    try {
+      const { data: existingDb } = await serviceClient
+        .from('user_entitlements')
+        .select('*')
+        .eq('user_id', userId)
+        .eq('source_order_id', TRIAL_SOURCE_ORDER_ID)
+        .maybeSingle();
+
+      if (existingDb) {
+        return {
+          alreadyClaimed: true,
+          entitlement: mapDbEntitlement(existingDb as Record<string, unknown>),
+        };
+      }
+
+      const { data: insertedDb, error: insErr } = await serviceClient
+        .from('user_entitlements')
+        .insert({
+          user_id: userId,
+          grant_type: 'pro_subscription',
+          course_id: null,
+          track_id: null,
+          source_order_id: TRIAL_SOURCE_ORDER_ID,
+          active: true,
+          expires_at: expiresAt,
+          metadata: {
+            planName: 'Apex Plus 7-Day Free Trial',
+            trialDays: APEX_PLUS_TRIAL_DAYS,
+          },
+        })
+        .select('*')
+        .maybeSingle();
+
+      if (!insErr && insertedDb) {
+        const mapped = mapDbEntitlement(insertedDb as Record<string, unknown>);
+        if (!existingMem) memEnts.unshift(mapped);
+        return { alreadyClaimed: false, entitlement: mapped };
+      }
+    } catch {
+      // Fallback gracefully to in-memory entitlement store
+    }
+  }
+
+  if (existingMem) {
+    return { alreadyClaimed: true, entitlement: existingMem };
+  }
+
+  const trialGrant: EntitlementGrant & { userId: string } = {
+    id: randomUUID(),
+    userId,
+    grantType: 'pro_subscription',
+    courseId: null,
+    trackId: null,
+    sourceOrderId: TRIAL_SOURCE_ORDER_ID,
+    active: true,
+    expiresAt,
+    createdAt: new Date().toISOString(),
+  };
+  memEnts.unshift(trialGrant);
+  return { alreadyClaimed: false, entitlement: trialGrant };
 }
 
 export async function saveB2BTeamLead(params: {

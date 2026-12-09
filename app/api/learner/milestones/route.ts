@@ -73,6 +73,10 @@ export async function POST(request: NextRequest) {
 
   const codeDraft =
     typeof record.codeDraft === 'string' ? record.codeDraft.slice(0, 40_000) : undefined;
+  const scratchpadCode =
+    typeof record.scratchpadCode === 'string'
+      ? record.scratchpadCode.slice(0, 20_000)
+      : undefined;
 
   const serializedRecordSize = JSON.stringify(record).length;
   if (serializedRecordSize > 65_000) {
@@ -91,6 +95,7 @@ export async function POST(request: NextRequest) {
   const artifactPayload = {
     curriculumVersion: 2,
     codeDraft,
+    scratchpadCode,
     deliverableValues:
       record.deliverableValues && typeof record.deliverableValues === 'object'
         ? record.deliverableValues

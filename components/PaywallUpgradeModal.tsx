@@ -2,15 +2,28 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Award, CheckCircle2, CreditCard, Lock, ShieldCheck, X } from 'lucide-react';
-import type { Course } from '@/lib/curriculum';
+import { Calendar, CheckCircle2, CreditCard, ShieldCheck, Sparkles, X } from 'lucide-react';
+import type { Course } from '@/lib/curriculum-types';
 import {
+  APEX_PLUS_STANDALONE_VALUE_USD,
+  APEX_PLUS_TRIAL_DAYS,
   PRICING_PLANS,
   formatPlanPrice,
+  hasClaimedSevenDayTrial,
   type BillingCurrency,
+  type EntitlementGrant,
   type PlanSkuId,
 } from '@/lib/pricing';
-import { getLocalPreviewSession, initiateZiinaCheckout } from '@/lib/storage';
+import {
+  CAPSTONE_SHIP_GUARANTEE,
+  TOTAL_BONUS_STACK_VALUE_USD,
+  getActiveCohortWindow,
+} from '@/lib/grand-slam-offer';
+import {
+  activateSevenDayTrial,
+  getLocalPreviewSession,
+  initiateZiinaCheckout,
+} from '@/lib/storage';
 import { FluidSheet } from './FluidPrimitives';
 
 interface PaywallUpgradeModalProps {
@@ -18,6 +31,8 @@ interface PaywallUpgradeModalProps {
   reason: 'lessons' | 'certificate';
   lockedLessonNumber?: string;
   userId?: string | null;
+  entitlementGrants?: EntitlementGrant[];
+  onTrialActivated?: (grant: EntitlementGrant) => void;
   onClose: () => void;
 }
 
@@ -26,16 +41,48 @@ export function PaywallUpgradeModal({
   reason,
   lockedLessonNumber,
   userId,
+  entitlementGrants = [],
+  onTrialActivated,
   onClose,
 }: PaywallUpgradeModalProps) {
-  const [currency, setCurrency] = useState<BillingCurrency>('AED');
+  const [currency, setCurrency] = useState<BillingCurrency>('USD');
+  const [interval, setInterval] = useState<'annual' | 'monthly'>('annual');
   const [loadingSku, setLoadingSku] = useState<PlanSkuId | null>(null);
+  const [startingTrial, setStartingTrial] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const proAnnual = PRICING_PLANS.pro_annual;
   const proMonthly = PRICING_PLANS.pro_monthly;
-  const singleCourse = PRICING_PLANS.single_course;
-  const certOffer = PRICING_PLANS.certificate_offer;
+  const selectedPlan = interval === 'annual' ? proAnnual : proMonthly;
+  const cohortWindow = getActiveCohortWindow();
+  const alreadyClaimedTrial = hasClaimedSevenDayTrial(entitlementGrants);
+
+  const handleStartTrial = async () => {
+    setErrorMsg(null);
+    const previewSession = getLocalPreviewSession();
+    const resolvedUserId = userId ?? previewSession?.userId ?? null;
+    if (!resolvedUserId) {
+      setErrorMsg('Please sign in or create a free account to activate your 7-day trial.');
+      return;
+    }
+
+    setStartingTrial(true);
+    try {
+      const res = await activateSevenDayTrial({
+        previewUserId: resolvedUserId.startsWith('preview_') ? resolvedUserId : null,
+      });
+
+      if (!res.ok || !res.entitlement) {
+        setErrorMsg(res.error || 'Unable to start your 7-day free trial.');
+        return;
+      }
+
+      onTrialActivated?.(res.entitlement);
+      onClose();
+    } finally {
+      setStartingTrial(false);
+    }
+  };
 
   const handleCheckout = async (skuId: PlanSkuId) => {
     setErrorMsg(null);
@@ -47,52 +94,50 @@ export function PaywallUpgradeModal({
         ? userId
         : previewSession?.userId ?? null;
 
-    const result = await initiateZiinaCheckout({
-      skuId,
-      currency,
-      courseId:
-        skuId === 'single_course' || skuId === 'certificate_offer'
-          ? course.id
-          : undefined,
-      trackId: skuId === 'track_bundle' ? course.track : undefined,
-      previewUserId: resolvedPreviewId,
-    });
+    try {
+      const result = await initiateZiinaCheckout({
+        skuId,
+        currency,
+        courseId: course.id,
+        previewUserId: resolvedPreviewId,
+      });
 
-    setLoadingSku(null);
-    if (!result.ok || !result.checkoutUrl) {
-      setErrorMsg(result.error || 'Unable to launch Ziina Checkout.');
-      return;
+      if (!result.ok || !result.checkoutUrl) {
+        setErrorMsg(result.error || 'Unable to launch Ziina Checkout.');
+        return;
+      }
+
+      window.location.assign(result.checkoutUrl);
+    } finally {
+      setLoadingSku(null);
     }
-
-    window.location.assign(result.checkoutUrl);
   };
 
   return (
     <FluidSheet
       onClose={onClose}
       ariaLabelledBy="paywall-modal-title"
-      maxWidthClass="max-w-3xl"
+      maxWidthClass="max-w-2xl"
     >
       <div className="px-6 pt-3 pb-6 sm:px-8 border-b border-slate-200 bg-[#F8FAFC]">
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.05em] text-[#0056D2]">
               {reason === 'certificate'
-                ? 'Verified Credential Minting'
-                : `Unlock Lessons 04–12 · ${course.title}`}
+                ? 'Apex Plus · Verified Credential Minting'
+                : `Apex Plus · Unlock Lessons 04–12 in ${course.title}`}
             </p>
             <h2
               id="paywall-modal-title"
               className="mt-1.5 text-2xl font-extrabold tracking-[-0.02em] text-[#0F172A]"
             >
               {reason === 'certificate'
-                ? 'Claim your employer-verifiable certificate'
-                : `Continue into Lesson ${lockedLessonNumber ?? '04'} and your capstone`}
+                ? `Start your ${APEX_PLUS_TRIAL_DAYS}-day free trial to mint credentials`
+                : `Unlock Lesson ${lockedLessonNumber ?? '04'} & all 14 courses free for ${APEX_PLUS_TRIAL_DAYS} days`}
             </h2>
-            <p className="mt-2 text-sm text-[#475569] leading-relaxed max-w-2xl">
-              {reason === 'certificate'
-                ? 'Lessons 01–03 stay free for every learner. Choose the Paid Certificate Pass or upgrade to Pro / Lifetime Course access via Ziina.'
-                : 'Lessons 01–03 are free. Unlock all remaining interactive sandboxes, rubric grading, and your verified capstone credential via Ziina.'}
+            <p className="mt-2 text-sm text-[#475569] leading-relaxed">
+              Get immediate access to all 14 capstone tracks, ${TOTAL_BONUS_STACK_VALUE_USD} in
+              portfolio templates, and unlimited verified certificates. Cancel anytime before day 7.
             </p>
           </div>
 
@@ -107,26 +152,55 @@ export function PaywallUpgradeModal({
         </div>
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#F1F5F9] border border-slate-200">
-            {(['AED', 'USD'] as const).map((curr) => (
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#F1F5F9] border border-slate-200">
               <button
-                key={curr}
                 type="button"
-                onClick={() => setCurrency(curr)}
+                onClick={() => setInterval('annual')}
                 className={`px-3 py-1 rounded-md text-xs font-bold cursor-pointer transition-colors ${
-                  currency === curr
+                  interval === 'annual'
                     ? 'bg-[#0056D2] text-white shadow-xs'
                     : 'text-[#475569] hover:text-[#0F172A]'
                 }`}
               >
-                {curr}
+                Annual · Save 49%
               </button>
-            ))}
+              <button
+                type="button"
+                onClick={() => setInterval('monthly')}
+                className={`px-3 py-1 rounded-md text-xs font-bold cursor-pointer transition-colors ${
+                  interval === 'monthly'
+                    ? 'bg-[#0056D2] text-white shadow-xs'
+                    : 'text-[#475569] hover:text-[#0F172A]'
+                }`}
+              >
+                Monthly
+              </button>
+            </div>
+
+            <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#F1F5F9] border border-slate-200">
+              {(['USD', 'AED'] as const).map((curr) => (
+                <button
+                  key={curr}
+                  type="button"
+                  onClick={() => setCurrency(curr)}
+                  className={`px-2.5 py-1 rounded-md text-xs font-bold cursor-pointer transition-colors ${
+                    currency === curr
+                      ? 'bg-white text-[#0F172A] shadow-xs'
+                      : 'text-[#475569] hover:text-[#0F172A]'
+                  }`}
+                >
+                  {curr}
+                </button>
+              ))}
+            </div>
           </div>
 
-          <span className="inline-flex items-center gap-1.5 text-xs text-[#64748B]">
-            <CreditCard className="w-3.5 h-3.5 text-[#0056D2]" />
-            <span>Ziina Checkout · Card, Apple Pay &amp; Google Pay</span>
+          <span className="inline-flex items-center gap-1.5 text-xs text-[#64748B] tabular-nums">
+            <Calendar className="w-3.5 h-3.5 text-[#F2A900]" />
+            <span>
+              {cohortWindow.cohortLabel} · closes {cohortWindow.deadlineLabel}
+            </span>
           </span>
         </div>
       </div>
@@ -141,137 +215,98 @@ export function PaywallUpgradeModal({
           </div>
         )}
 
-        <div className="grid md:grid-cols-2 gap-5">
-          {/* Primary Recommended Option: Pro All-Access */}
-          <div className="rounded-2xl bg-[#EFF6FF] border-2 border-[#0056D2] text-[#0F172A] p-6 flex flex-col justify-between shadow-sm">
+        {/* Unified Apex Plus Single-Offer Card */}
+        <div
+          data-testid="paywall-apex-plus"
+          className="rounded-2xl bg-[#EFF6FF] border-2 border-[#0056D2] text-[#0F172A] p-6 space-y-5 shadow-sm"
+        >
+          <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.05em] text-[#0056D2]">
-                {proAnnual.highlightLabel}
+              <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.05em] text-[#0056D2]">
+                <Sparkles className="w-3.5 h-3.5 text-[#F2A900]" />
+                <span>{selectedPlan.highlightLabel}</span>
               </p>
-              <h3 className="mt-1 text-xl font-extrabold text-[#0F172A]">
-                {proAnnual.name}
+              <h3 className="mt-1 text-2xl font-extrabold text-[#0F172A]">
+                {selectedPlan.name}
               </h3>
-              <p className="mt-2 text-2xl font-extrabold text-[#0F172A] tabular-nums">
-                {formatPlanPrice(proAnnual, currency)}
-                <span className="text-xs font-medium text-[#64748B] ml-1.5">
-                  / year
-                </span>
-              </p>
-              <p className="mt-1 text-xs text-[#475569]">
-                Or {formatPlanPrice(proMonthly, currency)} monthly flexible plan
-              </p>
-
-              <ul className="mt-4 space-y-2 text-xs text-[#334155]">
-                {proAnnual.features.slice(0, 3).map((feat) => (
-                  <li key={feat} className="flex items-start gap-2">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[#0056D2] mt-0.5 shrink-0" />
-                    <span>{feat}</span>
-                  </li>
-                ))}
-              </ul>
             </div>
 
-            <div className="mt-6 space-y-2">
-              <button
-                type="button"
-                disabled={loadingSku !== null}
-                onClick={() => handleCheckout('pro_annual')}
-                data-testid="paywall-checkout-pro-annual"
-                className="tactile-press w-full py-2.5 px-4 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold cursor-pointer disabled:opacity-60"
-              >
-                {loadingSku === 'pro_annual'
-                  ? 'Connecting to Ziina...'
-                  : `Unlock All 14 Courses · ${formatPlanPrice(proAnnual, currency)}`}
-              </button>
-              <button
-                type="button"
-                disabled={loadingSku !== null}
-                onClick={() => handleCheckout('pro_monthly')}
-                className="tactile-press w-full py-2 px-4 rounded-full border border-[#0056D2]/30 bg-white hover:bg-slate-50 text-[#0056D2] text-xs font-semibold cursor-pointer disabled:opacity-60"
-              >
-                {loadingSku === 'pro_monthly'
-                  ? 'Connecting...'
-                  : `Start Monthly · ${formatPlanPrice(proMonthly, currency)}/mo`}
-              </button>
+            <div className="text-left sm:text-right">
+              <p className="text-3xl font-extrabold text-[#0F172A] tabular-nums">
+                {formatPlanPrice(selectedPlan, currency)}
+                <span className="text-xs font-medium text-[#64748B] ml-1.5">
+                  {interval === 'annual' ? '/ year' : '/ month'}
+                </span>
+              </p>
+              <p className="text-[11px] font-semibold text-[#0056D2] tabular-nums">
+                $0 today for {APEX_PLUS_TRIAL_DAYS} days · ${APEX_PLUS_STANDALONE_VALUE_USD} standalone value
+              </p>
             </div>
           </div>
 
-          {/* Course Lifetime or Paid Certificate Offer */}
-          <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-6 flex flex-col justify-between">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.05em] text-[#003087]">
-                {reason === 'certificate' ? certOffer.highlightLabel : 'One-Time Course Ownership'}
-              </p>
-              <h3 className="mt-1 text-xl font-extrabold text-[#00205B]">
-                {reason === 'certificate' ? certOffer.name : singleCourse.name}
-              </h3>
-              <p className="mt-2 text-2xl font-extrabold text-[#00205B] tabular-nums">
-                {formatPlanPrice(
-                  reason === 'certificate' ? certOffer : singleCourse,
-                  currency
-                )}
-                <span className="text-xs font-medium text-[#00205B]/70 ml-1.5">
-                  one-time
-                </span>
-              </p>
-              <p className="mt-1 text-xs text-[#00205B]/75">
-                {reason === 'certificate'
-                  ? `Official verified credential for ${course.title}`
-                  : `Lifetime unlock for ${course.title} (Modules 01–12 + Certificate)`}
-              </p>
+          <ul className="space-y-2 text-xs sm:text-sm text-[#334155]">
+            {selectedPlan.features.map((feat) => (
+              <li key={feat} className="flex items-start gap-2">
+                <CheckCircle2 className="w-4 h-4 text-[#0056D2] mt-0.5 shrink-0" />
+                <span>{feat}</span>
+              </li>
+            ))}
+          </ul>
 
-              <ul className="mt-4 space-y-2 text-xs text-[#00205B]/85">
-                {(reason === 'certificate' ? certOffer.features : singleCourse.features)
-                  .slice(0, 3)
-                  .map((feat) => (
-                    <li key={feat} className="flex items-start gap-2">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-[#003087] mt-0.5 shrink-0" />
-                      <span>{feat}</span>
-                    </li>
-                  ))}
-              </ul>
-            </div>
-
-            <div className="mt-6 space-y-2">
+          <div className="space-y-2.5 pt-1">
+            {!alreadyClaimedTrial && (
               <button
                 type="button"
-                disabled={loadingSku !== null}
-                onClick={() =>
-                  handleCheckout(
-                    reason === 'certificate' ? 'certificate_offer' : 'single_course'
-                  )
-                }
-                data-testid="paywall-checkout-single"
-                className="tactile-press w-full py-2.5 px-4 rounded-full bg-[#00205B] hover:bg-[#003087] text-white text-xs font-bold cursor-pointer disabled:opacity-60 inline-flex items-center justify-center gap-1.5"
+                disabled={startingTrial || loadingSku !== null}
+                onClick={() => void handleStartTrial()}
+                data-testid="paywall-start-trial"
+                className="tactile-press w-full min-h-[48px] py-3 px-5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-sm font-bold cursor-pointer disabled:opacity-60 shadow-[0_8px_22px_rgba(0,86,210,0.22)]"
               >
-                {reason === 'certificate' ? (
-                  <Award className="w-3.5 h-3.5 text-[#F2A900]" />
-                ) : (
-                  <Lock className="w-3.5 h-3.5 text-[#F2A900]" />
-                )}
-                <span>
-                  {loadingSku === 'single_course' || loadingSku === 'certificate_offer'
-                    ? 'Connecting to Ziina...'
-                    : reason === 'certificate'
-                      ? `Claim Certificate Pass · ${formatPlanPrice(certOffer, currency)}`
-                      : `Unlock This Course Forever · ${formatPlanPrice(singleCourse, currency)}`}
-                </span>
+                {startingTrial
+                  ? 'Activating 7-Day Free Trial...'
+                  : `Start ${APEX_PLUS_TRIAL_DAYS}-Day Free Trial ($0 Today)`}
               </button>
+            )}
 
-              <Link
-                href={`/pricing?course=${encodeURIComponent(course.id)}`}
-                className="block text-center text-xs font-bold text-[#003087] hover:underline py-1"
-              >
-                Compare Track Bundles &amp; Team Plans →
-              </Link>
-            </div>
+            <button
+              type="button"
+              disabled={loadingSku !== null || startingTrial}
+              onClick={() => handleCheckout(selectedPlan.id)}
+              data-testid="paywall-checkout-pro-annual"
+              className={`tactile-press w-full min-h-[44px] py-2.5 px-5 rounded-full text-xs font-bold cursor-pointer disabled:opacity-60 transition-colors ${
+                alreadyClaimedTrial
+                  ? 'bg-[#0056D2] hover:bg-[#0041A3] text-white shadow-sm'
+                  : 'border border-[#0056D2]/35 bg-white hover:bg-slate-50 text-[#0056D2]'
+              }`}
+            >
+              {loadingSku === selectedPlan.id
+                ? 'Connecting to Ziina...'
+                : `Subscribe Now via Ziina · ${formatPlanPrice(selectedPlan, currency)}${
+                    interval === 'annual' ? '/yr' : '/mo'
+                  }`}
+            </button>
           </div>
         </div>
 
-        <div className="pt-2 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-[#00205B]/70">
+        <div className="rounded-xl bg-[#F8FAFC] border border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#334155]">
+          <span className="inline-flex items-center gap-1.5 font-semibold text-[#0F172A]">
+            <ShieldCheck className="w-4 h-4 text-[#F2A900]" />
+            <span>{CAPSTONE_SHIP_GUARANTEE.headline}</span>
+          </span>
+          <Link
+            href={`/pricing?course=${encodeURIComponent(course.id)}`}
+            className="font-bold text-[#0056D2] hover:underline"
+          >
+            View Full Value Stack &amp; Team Plans →
+          </Link>
+        </div>
+
+        <div className="pt-1 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-[#64748B]">
           <span className="inline-flex items-center gap-1.5">
-            <ShieldCheck className="w-4 h-4 text-[#003087]" />
-            <span>Instant server-verified access immediately after Ziina confirmation.</span>
+            <CreditCard className="w-3.5 h-3.5 text-[#0056D2]" />
+            <span>
+              Ziina Checkout · Instant server-verified access &amp; 30-day conditional guarantee.
+            </span>
           </span>
         </div>
       </div>

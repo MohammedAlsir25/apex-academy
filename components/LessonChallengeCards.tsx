@@ -28,8 +28,8 @@ export function renderInlineFormattedText(
           key={`code-${idx}`}
           className={
             variant === 'dark'
-              ? 'mx-0.5 inline-block rounded-md bg-[#000B24] border border-[#F2A900]/45 px-1.5 py-0.5 font-mono text-[12px] font-semibold text-[#FFE264]'
-              : 'mx-0.5 inline-block rounded-md bg-[#00205B]/[0.07] border border-[#00205B]/15 px-1.5 py-0.5 font-mono text-[12px] font-semibold text-[#003087]'
+              ? 'mx-0.5 inline-block rounded-md bg-white border border-[#0056D2]/30 px-1.5 py-0.5 font-mono text-[12px] font-semibold text-[#0F172A]'
+              : 'mx-0.5 inline-block rounded-md bg-[#FEF3C7] border border-[#F2A900]/55 px-1.5 py-0.5 font-mono text-[12px] font-semibold text-[#0F172A]'
           }
         >
           {code}
@@ -40,7 +40,7 @@ export function renderInlineFormattedText(
       return (
         <strong
           key={`bold-${idx}`}
-          className={variant === 'dark' ? 'font-bold text-white' : 'font-bold text-[#00205B]'}
+          className={variant === 'dark' ? 'font-bold text-[#0F172A]' : 'font-bold text-[#0F172A]'}
         >
           {part.slice(2, -2)}
         </strong>
@@ -97,7 +97,7 @@ export function TheoryCard({
       )}
 
       {codeSnippet && (
-        <pre className="rounded-xl bg-[#000B24] border border-slate-200 text-[#FFE264] p-4 font-mono text-xs overflow-x-auto leading-relaxed">
+        <pre className="rounded-xl bg-[#FFFBEB] border border-[#0056D2]/30 text-[#0F172A] p-4 font-mono text-xs overflow-x-auto leading-relaxed">
           {codeSnippet}
         </pre>
       )}
@@ -173,7 +173,7 @@ export function ActivePracticeCard({
               initial={{ scale: 0.75, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={SPRING_MOMENTUM}
-              className="inline-flex items-center gap-1 rounded-md bg-[#F2A900] text-[#00205B] px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider"
+              className="inline-flex items-center gap-1 rounded-md bg-[#F2A900] text-[#0F172A] px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider"
             >
               <Sparkles className="w-3 h-3" />
               <span>Passed</span>

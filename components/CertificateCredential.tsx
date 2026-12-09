@@ -1,7 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import React, { useState, useSyncExternalStore } from 'react';
+import { motion } from 'motion/react';
+
+const subscribeNoop = () => () => {};
 import {
   Check,
   Copy,
@@ -17,7 +19,7 @@ import {
   resolveTranscriptDetails,
   type CertificateSheetPage,
 } from './CertificateDisplay';
-import { SPRING_CRITICALLY_DAMPED } from './FluidPrimitives';
+import { SPRING_CRITICALLY_DAMPED, useSafeReducedMotion } from './FluidPrimitives';
 
 function drawCanvasRoundedRect(
   ctx: CanvasRenderingContext2D,
@@ -512,9 +514,14 @@ export function CertificateCard({
   fallbackLearnerName,
   isDiploma = false,
 }: CertificateCardProps) {
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = useSafeReducedMotion();
   const [activePage, setActivePage] = useState<CertificateSheetPage>('front');
   const [copied, setCopied] = useState(false);
+  const siteOrigin = useSyncExternalStore(
+    subscribeNoop,
+    () => window.location.origin,
+    () => 'https://apex-academy.vercel.app'
+  );
 
   const handleCopyVerifyLink = async () => {
     if (typeof window === 'undefined') return;
@@ -531,17 +538,10 @@ export function CertificateCard({
   };
 
   const issuedDate = new Date(cert.issuedAt);
-  const issueYear = Number.isNaN(issuedDate.getTime())
-    ? new Date().getFullYear()
-    : issuedDate.getFullYear();
-  const issueMonth = Number.isNaN(issuedDate.getTime())
-    ? new Date().getMonth() + 1
-    : issuedDate.getMonth() + 1;
+  const issueYear = Number.isNaN(issuedDate.getTime()) ? 2026 : issuedDate.getUTCFullYear();
+  const issueMonth = Number.isNaN(issuedDate.getTime()) ? 11 : issuedDate.getUTCMonth() + 1;
 
-  const verifyUrl =
-    typeof window !== 'undefined'
-      ? `${window.location.origin}/?verify=${encodeURIComponent(cert.verificationCode)}`
-      : `https://apex-academy.vercel.app/?verify=${encodeURIComponent(cert.verificationCode)}`;
+  const verifyUrl = `${siteOrigin}/?verify=${encodeURIComponent(cert.verificationCode)}`;
 
   const linkedInAddUrl = `https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name=${encodeURIComponent(
     isDiploma

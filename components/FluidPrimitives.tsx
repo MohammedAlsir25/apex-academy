@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import {
   MotionConfig,
   animate,
@@ -9,6 +9,11 @@ import {
   useReducedMotion,
   useTransform,
 } from 'motion/react';
+import {
+  SSR_COHORT_ANCHOR_DATE,
+  getActiveCohortWindow,
+  type CohortWindowInfo,
+} from '@/lib/grand-slam-offer';
 
 const subscribeNoop = () => () => {};
 
@@ -25,6 +30,39 @@ export function useSafeReducedMotion(): boolean {
     () => false
   );
   return hasMounted ? Boolean(prefersReducedMotion) : false;
+}
+
+/**
+ * Hydration-safe active cohort window: renders deterministically during SSR and
+ * initial hydration, then updates to the visitor's current UTC calendar date.
+ */
+export function useActiveCohortWindow(): CohortWindowInfo {
+  const hasMounted = useSyncExternalStore(
+    subscribeNoop,
+    () => true,
+    () => false
+  );
+
+  return useMemo(
+    () => getActiveCohortWindow(hasMounted ? new Date() : SSR_COHORT_ANCHOR_DATE),
+    [hasMounted]
+  );
+}
+
+/**
+ * Hydration-safe UTC year for footer copyright without SSR/client clock mismatch.
+ */
+export function useCurrentUtcYear(): number {
+  const hasMounted = useSyncExternalStore(
+    subscribeNoop,
+    () => true,
+    () => false
+  );
+
+  return useMemo(
+    () => (hasMounted ? new Date().getUTCFullYear() : SSR_COHORT_ANCHOR_DATE.getUTCFullYear()),
+    [hasMounted]
+  );
 }
 
 /**
@@ -130,7 +168,7 @@ export function FluidSheet({
   ariaLabelledBy,
   maxWidthClass = 'max-w-4xl',
 }: FluidSheetProps) {
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = useSafeReducedMotion();
   const y = useMotionValue(0);
   const scrimOpacity = useTransform(y, [0, 320], [1, 0.15]);
   const sheetScale = useTransform(y, [0, 320], [1, 0.96]);

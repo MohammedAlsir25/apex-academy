@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
 import {
   ArrowRight,
   Award,
@@ -15,7 +15,7 @@ import {
   User,
   X,
 } from 'lucide-react';
-import { COURSES } from '@/lib/curriculum';
+import { COURSE_CATALOG } from '@/lib/catalog-index';
 import {
   LEARNER_RANK_TIERS,
   getLearnerRankSummary,
@@ -27,7 +27,7 @@ import {
   type NotificationPreferences,
 } from '@/lib/email-templates';
 import type { LearnerProfile } from '@/lib/storage';
-import { FluidSheet } from './FluidPrimitives';
+import { FluidSheet, useSafeReducedMotion } from './FluidPrimitives';
 
 interface AccountModalProps {
   profile: LearnerProfile;
@@ -56,7 +56,7 @@ export function AccountModal({
   onViewCertificates,
   onExploreCatalog,
 }: AccountModalProps) {
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = useSafeReducedMotion();
   const [name, setName] = useState(profile.name);
   const [headline, setHeadline] = useState(profile.headline);
   const [prefs, setPrefs] = useState<NotificationPreferences>(
@@ -70,7 +70,7 @@ export function AccountModal({
 
   const isAuthenticated = Boolean(profile.userId);
   const providerLabel = PROVIDER_LABELS[profile.provider ?? 'email'] ?? 'Verified Account';
-  const rankSummary = getLearnerRankSummary(certificateCount, COURSES.length);
+  const rankSummary = getLearnerRankSummary(certificateCount, COURSE_CATALOG.length);
   const inspectedTier =
     (inspectedTierId
       ? LEARNER_RANK_TIERS.find((tier) => tier.id === inspectedTierId)

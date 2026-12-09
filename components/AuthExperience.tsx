@@ -22,7 +22,7 @@ import {
   User,
 } from 'lucide-react';
 import { getSupabaseClient, isSupabaseConfigured } from '@/lib/supabase';
-import { getCourseById } from '@/lib/curriculum';
+import { getCourseSummaryById } from '@/lib/catalog-index';
 import { getCourseThumbnail } from '@/lib/course-assets';
 import {
   mapAuthError,
@@ -53,7 +53,7 @@ export function AuthExperience({ mode }: AuthExperienceProps) {
 
   const enrollCourseId = useMemo(() => sanitizeCourseId(rawEnroll), [rawEnroll]);
   const enrollCourse = useMemo(
-    () => (enrollCourseId ? getCourseById(enrollCourseId) : undefined),
+    () => (enrollCourseId ? getCourseSummaryById(enrollCourseId) : undefined),
     [enrollCourseId]
   );
   const safeNextPath = useMemo(() => sanitizeRedirectPath(rawNext, '/'), [rawNext]);
@@ -477,7 +477,7 @@ export function AuthExperience({ mode }: AuthExperienceProps) {
                       {enrollCourse.title}
                     </p>
                     <p className="mt-0.5 text-xs text-[#64748B] truncate">
-                      {enrollCourse.track} · {enrollCourse.modules.length} Lessons
+                      {enrollCourse.track} · {enrollCourse.moduleCount} Lessons
                     </p>
                   </div>
                 </div>

@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { ArrowRight, CheckCircle2, Loader2, ShieldAlert } from 'lucide-react';
 import { PRICING_PLANS, type EntitlementGrant } from '@/lib/pricing';
-import { getCourseById } from '@/lib/curriculum';
+import { getCourseSummaryById } from '@/lib/catalog-index';
 import { getSupabaseClient, isSupabaseConfigured } from '@/lib/supabase';
 import {
   getLocalPreviewSession,
@@ -19,7 +19,7 @@ export function CheckoutSuccessView() {
   const searchParams = useSearchParams();
   const paymentIntentId = searchParams.get('id') ?? '';
   const courseParam = searchParams.get('course') ?? '';
-  const course = courseParam ? getCourseById(courseParam) : undefined;
+  const course = courseParam ? getCourseSummaryById(courseParam) : undefined;
 
   const [state, setState] = useState<{
     loading: boolean;

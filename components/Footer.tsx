@@ -3,6 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { ApexLogo } from './ApexLogo';
+import { useCurrentUtcYear } from './FluidPrimitives';
 import type { ActiveView } from './Header';
 
 interface FooterProps {
@@ -10,6 +11,7 @@ interface FooterProps {
 }
 
 export function Footer({ onNavigate }: FooterProps) {
+  const currentYear = useCurrentUtcYear();
   return (
     <footer className="bg-[#00153D] border-t border-white/10 py-12 no-print">
       <div className="max-w-[1200px] mx-auto px-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
@@ -66,7 +68,7 @@ export function Footer({ onNavigate }: FooterProps) {
         </div>
 
         <p className="text-xs text-white/55">
-          &copy; {new Date().getUTCFullYear()} Apex Academy. All rights reserved.
+          &copy; {currentYear} Apex Academy. All rights reserved.
         </p>
       </div>
     </footer>

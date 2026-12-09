@@ -1,6 +1,12 @@
 'use client';
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import confetti from 'canvas-confetti';
 import {
@@ -17,10 +23,12 @@ import {
   ClipboardCheck,
   Clock,
   Code2,
+  Copy,
   Database,
   Download,
   FileCode2,
   Flame,
+  FlaskConical,
   HelpCircle,
   Keyboard,
   Lightbulb,
@@ -42,7 +50,7 @@ import {
   Trophy,
   X,
 } from 'lucide-react';
-import type { Course, CourseModule, DeliverableField } from '@/lib/curriculum';
+import type { Course, CourseModule, DeliverableField } from '@/lib/curriculum-types';
 import { LessonDiagram } from './LessonDiagram';
 import {
   ActivePracticeCard,
@@ -54,6 +62,7 @@ import {
   SPRING_CRITICALLY_DAMPED,
   SPRING_MOMENTUM,
   ScrollReveal,
+  useSafeReducedMotion,
 } from './FluidPrimitives';
 import {
   COURSE_SKILLS_VERIFIED,
@@ -75,7 +84,13 @@ import {
   hasCourseFullAccess,
   type EntitlementGrant,
 } from '@/lib/pricing';
+import {
+  buildCapstoneReadmeMarkdown,
+  buildPreflightChecklistMarkdown,
+  downloadMarkdownFile,
+} from '@/lib/grand-slam-offer';
 import { PaywallUpgradeModal } from './PaywallUpgradeModal';
+import { WorkspaceOnboardingModal } from './WorkspaceOnboardingModal';
 import type {
   CertificateRecord,
   EnrollmentRecord,
@@ -107,6 +122,7 @@ interface CoursePlayerProps {
   onUpvoteQaPost: (moduleId: string, post: QaEntry) => void;
   onIssueCertificate: (certificate: CertificateRecord) => void;
   onViewCertificate: () => void;
+  onEntitlementGranted?: (grant: EntitlementGrant) => void;
 }
 
 interface AchievementEvent {
@@ -122,6 +138,43 @@ interface AchievementEvent {
 }
 
 const BRAND_CONFETTI_COLORS = ['#F2A900', '#FFE264', '#FFFFFF', '#307FE2'];
+
+const ONBOARDING_STORAGE_KEY = 'apex_workspace_onboarding_v1';
+const ONBOARDING_CHANGE_EVENT = 'apex-workspace-onboarding-change';
+
+function subscribeOnboardingSeen(onStoreChange: () => void): () => void {
+  if (typeof window === 'undefined') return () => {};
+  const handler = () => onStoreChange();
+  window.addEventListener('storage', handler);
+  window.addEventListener(ONBOARDING_CHANGE_EVENT, handler);
+  return () => {
+    window.removeEventListener('storage', handler);
+    window.removeEventListener(ONBOARDING_CHANGE_EVENT, handler);
+  };
+}
+
+function getOnboardingSeenSnapshot(): boolean {
+  if (typeof window === 'undefined') return true;
+  try {
+    return window.localStorage.getItem(ONBOARDING_STORAGE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function getOnboardingSeenServerSnapshot(): boolean {
+  return true;
+}
+
+function markOnboardingSeen(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(ONBOARDING_STORAGE_KEY, '1');
+    window.dispatchEvent(new Event(ONBOARDING_CHANGE_EVENT));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
 
 function isDeliverableFieldValid(field: DeliverableField, rawValue: string): boolean {
   const val = rawValue.trim();
@@ -298,12 +351,31 @@ function ModuleWorkspace({
   const [sandboxLogs, setSandboxLogs] = useState<string[]>([]);
   const [sandboxResults, setSandboxResults] = useState<SandboxTestResult[] | null>(null);
   const [sandboxError, setSandboxError] = useState<string | null>(null);
+  const [sandboxDurationMs, setSandboxDurationMs] = useState<number | null>(null);
   const [sqlPreview, setSqlPreview] = useState<Pick<SqlExecutionOutput, 'columns' | 'rows'> | null>(
     null
   );
   const [promptPreview, setPromptPreview] = useState<
     Pick<PromptExecutionOutput, 'renderedPrompts' | 'estimatedTokens'> | null
   >(null);
+
+  // Isolated Live Scratchpad & Keyboard Shortcuts Modal State
+  const [scratchpadOpen, setScratchpadOpen] = useState(false);
+  const [scratchpadCode, setScratchpadCode] = useState<string>(
+    savedModule?.scratchpadCode ?? ''
+  );
+  const [isRunningScratchpad, setIsRunningScratchpad] = useState(false);
+  const [scratchpadLogs, setScratchpadLogs] = useState<string[]>([]);
+  const [scratchpadError, setScratchpadError] = useState<string | null>(null);
+  const [scratchpadDurationMs, setScratchpadDurationMs] = useState<number | null>(null);
+  const [scratchpadSqlPreview, setScratchpadSqlPreview] = useState<
+    Pick<SqlExecutionOutput, 'columns' | 'rows'> | null
+  >(null);
+  const [scratchpadPromptPreview, setScratchpadPromptPreview] = useState<
+    Pick<PromptExecutionOutput, 'renderedPrompts' | 'estimatedTokens'> | null
+  >(null);
+  const [scratchCopied, setScratchCopied] = useState(false);
+  const [shortcutsModalOpen, setShortcutsModalOpen] = useState(false);
 
   // Deliverable Form State
   const [deliverableValues, setDeliverableValues] = useState<Record<string, string>>(
@@ -335,6 +407,38 @@ function ModuleWorkspace({
         }
       : null
   );
+  const [checklistCopied, setChecklistCopied] = useState(false);
+
+  const handleCopyPreflightChecklist = async () => {
+    const md = buildPreflightChecklistMarkdown({
+      courseTitle: course.title,
+      capstoneTitle: capstoneTitle.trim() || course.capstoneTitle,
+      rubricCriteria: activeModule.rubricCriteria,
+    });
+    try {
+      await navigator.clipboard.writeText(md);
+      setChecklistCopied(true);
+      window.setTimeout(() => setChecklistCopied(false), 2000);
+    } catch {
+      downloadMarkdownFile(`${course.slug}-preflight-rubric.md`, md);
+    }
+  };
+
+  const handleDownloadCapstoneReadme = () => {
+    const md = buildCapstoneReadmeMarkdown({
+      courseTitle: course.title,
+      track: course.track,
+      capstoneTitle: capstoneTitle.trim() || course.capstoneTitle,
+      capstoneSummary: capstoneSummary.trim(),
+      deliverables: course.capstoneDeliverables,
+      outcomes: course.outcomes,
+      rubricCriteria: activeModule.rubricCriteria,
+      artifactUrl: artifactUrl.trim(),
+      rubricScore: rubricFeedback?.score ?? certificate?.rubricScore,
+      verificationCode: certificate?.verificationCode,
+    });
+    downloadMarkdownFile(`${course.slug}-capstone-readme.md`, md);
+  };
 
   const activeInspectFile = inspectableFiles.find((f) => f.filename === selectedFileTab);
   const handbook = activeModule.handbook;
@@ -402,6 +506,7 @@ function ModuleWorkspace({
       completed: Boolean(savedModule?.completed),
       completedAt: savedModule?.completedAt ?? null,
       codeDraft,
+      scratchpadCode,
       deliverableValues,
       quizPassed: savedModule?.quizPassed,
       revealedHintCount: nextCount,
@@ -428,6 +533,7 @@ function ModuleWorkspace({
           completed: workAlreadyVerified,
           completedAt: savedModule?.completedAt ?? null,
           codeDraft,
+          scratchpadCode,
           deliverableValues,
           quizPassed: true,
           revealedHintCount: revealedHints,
@@ -476,6 +582,7 @@ function ModuleWorkspace({
       completed: Boolean(savedModule?.completed),
       completedAt: savedModule?.completedAt ?? null,
       codeDraft,
+      scratchpadCode,
       deliverableValues,
       quizPassed: savedModule?.quizPassed,
       revealedHintCount: revealedHints,
@@ -490,6 +597,7 @@ function ModuleWorkspace({
       completed: Boolean(savedModule?.completed),
       completedAt: savedModule?.completedAt ?? null,
       codeDraft,
+      scratchpadCode,
       deliverableValues,
       quizPassed: savedModule?.quizPassed,
       revealedHintCount: revealedHints,
@@ -514,23 +622,27 @@ function ModuleWorkspace({
 
     setIsRunningSandbox(true);
     setSandboxError(null);
+    setSandboxDurationMs(null);
     setSqlPreview(null);
     setPromptPreview(null);
 
     let results: SandboxTestResult[] = [];
     let logs: string[] = [];
     let errMsg: string | null = null;
+    let totalDurationMs = 1;
 
     if (activeModule.runtime === 'python') {
       const pyOut = await runPythonSandbox(codeDraft, tests);
       results = pyOut.results;
       logs = pyOut.logs;
       errMsg = pyOut.error ?? null;
+      totalDurationMs = pyOut.durationMs ?? 1;
     } else if (activeModule.runtime === 'sql') {
       const sqlOut = runSqlSandbox(activeModule.sqlTables ?? {}, codeDraft, tests);
       results = sqlOut.results;
       logs = sqlOut.logs;
       errMsg = sqlOut.error ?? null;
+      totalDurationMs = sqlOut.durationMs ?? 1;
       if (!sqlOut.error) {
         setSqlPreview({ columns: sqlOut.columns, rows: sqlOut.rows });
       }
@@ -543,6 +655,7 @@ function ModuleWorkspace({
       results = promptOut.results;
       logs = promptOut.logs;
       errMsg = promptOut.error ?? null;
+      totalDurationMs = promptOut.durationMs ?? 1;
       setPromptPreview({
         renderedPrompts: promptOut.renderedPrompts,
         estimatedTokens: promptOut.estimatedTokens,
@@ -551,12 +664,15 @@ function ModuleWorkspace({
       const jsOut = runJsSandbox(codeDraft, tests);
       results = jsOut.results;
       logs = jsOut.logs;
+      errMsg = jsOut.error ?? null;
+      totalDurationMs = jsOut.durationMs;
     }
 
     setIsRunningSandbox(false);
     setSandboxLogs(logs);
     setSandboxResults(results);
     setSandboxError(errMsg);
+    setSandboxDurationMs(totalDurationMs);
 
     const allPassed = results.every((r) => r.passed);
     onRecordStudyActivity();
@@ -574,6 +690,7 @@ function ModuleWorkspace({
           ? new Date().toISOString()
           : savedModule?.completedAt ?? null,
         codeDraft,
+        scratchpadCode,
         quizPassed: savedModule?.quizPassed,
         revealedHintCount: revealedHints,
         notes,
@@ -607,6 +724,98 @@ function ModuleWorkspace({
           subtitle: 'All automated checks passed! Answer the 1-question quiz to unlock the next lesson.',
         });
       }
+    }
+  };
+
+  // Isolated Live Scratchpad Runner (does not mutate graded codeDraft or module completion)
+  const handleRunScratchpad = async () => {
+    const source = scratchpadCode.trim();
+    if (!source) {
+      setScratchpadLogs([]);
+      setScratchpadError('Enter a snippet in the Scratchpad first to execute.');
+      setScratchpadDurationMs(null);
+      setScratchpadSqlPreview(null);
+      setScratchpadPromptPreview(null);
+      return;
+    }
+
+    setIsRunningScratchpad(true);
+    setScratchpadError(null);
+    setScratchpadSqlPreview(null);
+    setScratchpadPromptPreview(null);
+
+    let logs: string[] = [];
+    let errMsg: string | null = null;
+    let totalDurationMs = 1;
+
+    if (activeModule.runtime === 'python') {
+      const pyOut = await runPythonSandbox(source, []);
+      logs = pyOut.logs;
+      errMsg = pyOut.error ?? null;
+      totalDurationMs = pyOut.durationMs ?? 1;
+    } else if (activeModule.runtime === 'sql') {
+      const sqlOut = runSqlSandbox(activeModule.sqlTables ?? {}, source, []);
+      logs = sqlOut.logs;
+      errMsg = sqlOut.error ?? null;
+      totalDurationMs = sqlOut.durationMs ?? 1;
+      if (!sqlOut.error) {
+        setScratchpadSqlPreview({ columns: sqlOut.columns, rows: sqlOut.rows });
+      }
+    } else if (activeModule.runtime === 'prompt') {
+      const promptOut = runPromptSandbox(
+        source,
+        activeModule.promptFixtures ?? [],
+        []
+      );
+      logs = promptOut.logs;
+      errMsg = promptOut.error ?? null;
+      totalDurationMs = promptOut.durationMs ?? 1;
+      setScratchpadPromptPreview({
+        renderedPrompts: promptOut.renderedPrompts,
+        estimatedTokens: promptOut.estimatedTokens,
+      });
+    } else {
+      const jsOut = runJsSandbox(source, []);
+      logs = jsOut.logs;
+      errMsg = jsOut.error ?? null;
+      totalDurationMs = jsOut.durationMs;
+    }
+
+    setIsRunningScratchpad(false);
+    setScratchpadLogs(logs);
+    setScratchpadError(errMsg);
+    setScratchpadDurationMs(totalDurationMs);
+
+    onUpdateModuleProgress(course.id, activeModule.id, {
+      completed: Boolean(savedModule?.completed),
+      completedAt: savedModule?.completedAt ?? null,
+      codeDraft: activeModule.mode === 'sandbox' ? codeDraft : savedModule?.codeDraft,
+      scratchpadCode,
+      deliverableValues:
+        activeModule.mode === 'deliverable' ? deliverableValues : savedModule?.deliverableValues,
+      quizPassed: savedModule?.quizPassed,
+      revealedHintCount: revealedHints,
+      notes,
+      rubricSubmission: savedModule?.rubricSubmission,
+    });
+  };
+
+  const handleResetStarter = () => {
+    if (activeModule.mode !== 'sandbox') return;
+    const starter = activeModule.starterCode ?? '';
+    setCodeDraft(starter);
+    setSandboxResults(null);
+    setSandboxLogs([]);
+    setSandboxError(null);
+    setSandboxDurationMs(null);
+    setSqlPreview(null);
+    setPromptPreview(null);
+    if (savedModule) {
+      onUpdateModuleProgress(course.id, activeModule.id, {
+        ...savedModule,
+        codeDraft: starter,
+        scratchpadCode,
+      });
     }
   };
 
@@ -668,6 +877,7 @@ function ModuleWorkspace({
           completed: true,
           completedAt: new Date().toISOString(),
           deliverableValues,
+          scratchpadCode,
           quizPassed: savedModule?.quizPassed,
           revealedHintCount: revealedHints,
           notes,
@@ -746,6 +956,7 @@ function ModuleWorkspace({
         completedAt: passed
           ? new Date().toISOString()
           : savedModule?.completedAt ?? null,
+        scratchpadCode,
         quizPassed: savedModule?.quizPassed,
         revealedHintCount: revealedHints,
         notes,
@@ -814,11 +1025,15 @@ function ModuleWorkspace({
 
   // Keep latest handlers in refs for global developer keyboard shortcuts
   const runSandboxRef = useRef(handleRunSandbox);
+  const revealHintRef = useRef(handleRevealHint);
+  const resetStarterRef = useRef(handleResetStarter);
   const prevNavRef = useRef(onPrevious);
   const nextNavRef = useRef(onNext);
 
   useEffect(() => {
     runSandboxRef.current = handleRunSandbox;
+    revealHintRef.current = handleRevealHint;
+    resetStarterRef.current = handleResetStarter;
     prevNavRef.current = onPrevious;
     nextNavRef.current = onNext;
   });
@@ -832,6 +1047,12 @@ function ModuleWorkspace({
   useEffect(() => {
     const handleGlobalKeyDown = (e: KeyboardEvent) => {
       if (e.defaultPrevented) return;
+
+      if (e.key === 'Escape' && shortcutsModalOpen) {
+        e.preventDefault();
+        setShortcutsModalOpen(false);
+        return;
+      }
 
       const target = e.target as HTMLElement | null;
       const tagName = target?.tagName ?? '';
@@ -851,6 +1072,46 @@ function ModuleWorkspace({
       ) {
         e.preventDefault();
         void runSandboxRef.current();
+        return;
+      }
+
+      // Ctrl/Cmd + K opens Keyboard Shortcuts reference dialog
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setShortcutsModalOpen((open) => !open);
+        return;
+      }
+
+      // Ctrl/Cmd + Shift + R resets starter code in sandbox mode
+      if (
+        (e.ctrlKey || e.metaKey) &&
+        e.shiftKey &&
+        e.key.toLowerCase() === 'r' &&
+        activeModule.mode === 'sandbox'
+      ) {
+        e.preventDefault();
+        resetStarterRef.current();
+        return;
+      }
+
+      // Alt + H reveals next progressive hint
+      if (e.altKey && !e.ctrlKey && !e.metaKey && e.key.toLowerCase() === 'h') {
+        e.preventDefault();
+        revealHintRef.current();
+        return;
+      }
+
+      // Alt + S toggles live Scratchpad drawer
+      if (e.altKey && !e.ctrlKey && !e.metaKey && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        setScratchpadOpen((open) => !open);
+        return;
+      }
+
+      // '?' opens Keyboard Shortcuts overlay when not typing inside an editor/input
+      if (!isEditable && e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        setShortcutsModalOpen((open) => !open);
         return;
       }
 
@@ -890,11 +1151,12 @@ function ModuleWorkspace({
     nextPaywallLocked,
     nextUnlocked,
     onOpenPaywall,
+    shortcutsModalOpen,
     workspaceView,
   ]);
 
   return (
-    <main className="flex-1 min-w-0 bg-[#F8FAFC] px-4 sm:px-8 pt-6 sm:pt-8 pb-24 md:pb-8">
+    <main className="flex-1 min-w-0 bg-[#F8FAFC] pl-14 pr-4 sm:px-14 pt-6 sm:pt-8 pb-24 md:pb-8">
       <div className="max-w-[960px] mx-auto w-full space-y-8">
         {/* STAGE 1: LESSON HANDBOOK & STUDY COMPANION (Read Above) */}
         <section
@@ -1093,14 +1355,14 @@ function ModuleWorkspace({
                     ))}
                   </div>
 
-                  {/* Live Runnable Example (Intentionally Dark Terminal Syntax Frame) */}
-                  <div className="rounded-2xl bg-[#00153D] text-white p-5 sm:p-6 space-y-3 border border-slate-200">
+                  {/* Live Runnable Example (Warm Sun Marigold Card + Academic Cobalt Frame) */}
+                  <div className="rounded-2xl bg-[#FEFCE8] text-[#0F172A] p-5 sm:p-6 space-y-3 border-2 border-[#0056D2]/30">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <p className="text-[11px] font-bold uppercase tracking-wider text-[#F2A900]">
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-[#0056D2]">
                           Walkthrough Example
                         </p>
-                        <h3 className="text-sm font-extrabold text-white mt-0.5">
+                        <h3 className="text-sm font-extrabold text-[#0F172A] mt-0.5">
                           {handbook.liveExample.title}
                         </h3>
                       </div>
@@ -1109,7 +1371,7 @@ function ModuleWorkspace({
                         <button
                           type="button"
                           onClick={handleLoadExampleIntoWorkspace}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F2A900] hover:bg-[#FFE264] text-[#00205B] text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F2A900] hover:bg-[#FBBF24] text-[#0F172A] text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer shadow-xs"
                         >
                           {loadedExampleBanner ? (
                             <>
@@ -1126,19 +1388,19 @@ function ModuleWorkspace({
                       )}
                     </div>
 
-                    <p className="text-xs text-white/80 leading-relaxed">
+                    <p className="text-xs text-[#334155] leading-relaxed">
                       {renderInlineFormattedText(handbook.liveExample.description, 'dark')}
                     </p>
 
-                    <pre className="rounded-xl bg-[#000B24] border border-white/10 p-3.5 font-mono text-xs text-[#FFE264] overflow-x-auto leading-relaxed">
+                    <pre className="rounded-xl bg-[#FFFDF7] border border-[#0056D2]/25 p-3.5 font-mono text-xs text-[#0F172A] overflow-x-auto leading-relaxed">
                       {handbook.liveExample.code}
                     </pre>
 
-                    <div className="rounded-xl bg-[#00205B] border border-white/10 p-3 space-y-1">
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-white/60">
+                    <div className="rounded-xl bg-[#FEF3C7] border border-[#F2A900]/60 p-3 space-y-1">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-[#92400E]">
                         Expected Output
                       </p>
-                      <pre className="font-mono text-xs text-white/90 whitespace-pre-wrap">
+                      <pre className="font-mono text-xs text-[#0F172A] whitespace-pre-wrap">
                         {handbook.liveExample.expectedOutput}
                       </pre>
                     </div>
@@ -1300,7 +1562,7 @@ function ModuleWorkspace({
                           initial={{ rotate: -20, scale: 0.5 }}
                           animate={{ rotate: [0, 12, -8, 0], scale: [0.7, 1.18, 1] }}
                           transition={{ duration: 0.45 }}
-                          className="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-[#F2A900] text-[#00205B]"
+                          className="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-[#F2A900] text-[#0F172A]"
                         >
                           <Sparkles className="w-3.5 h-3.5" />
                         </motion.span>
@@ -1442,39 +1704,53 @@ function ModuleWorkspace({
             {/* Top Toolbar & Practice Brief (Daylight Surface) */}
             <div className="p-6 sm:p-8 border-b border-slate-200 bg-white space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200">
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="flex flex-wrap items-center gap-2.5">
                   <button
                     type="button"
                     disabled={revealedHints >= studyPack.hints.length}
                     onClick={handleRevealHint}
+                    title="Reveal Next Hint (Alt+H)"
                     className="tactile-press inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-lg bg-[#EFF6FF] border border-[#0056D2]/25 hover:border-[#0056D2] text-xs font-bold text-[#0056D2] disabled:opacity-45 cursor-pointer whitespace-nowrap"
                   >
                     <Lightbulb className="w-3.5 h-3.5 text-[#F2A900]" />
                     <span>
                       {revealedHints >= studyPack.hints.length
-                        ? `All Hints Revealed (${studyPack.hints.length}/${studyPack.hints.length})`
-                        : `Reveal Hint (${revealedHints}/${studyPack.hints.length})`}
+                        ? `All Hints (${studyPack.hints.length}/${studyPack.hints.length})`
+                        : `Hint (${revealedHints}/${studyPack.hints.length})`}
                     </span>
                   </button>
 
-                  <div className="hidden md:flex items-center gap-2 text-[11px] text-[#64748B]">
+                  <button
+                    type="button"
+                    onClick={() => setScratchpadOpen((open) => !open)}
+                    aria-expanded={scratchpadOpen}
+                    title="Toggle Isolated Scratchpad (Alt+S)"
+                    data-testid="toggle-scratchpad-btn"
+                    className={`tactile-press inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-lg border text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                      scratchpadOpen
+                        ? 'bg-[#0056D2] border-[#0056D2] text-white shadow-xs'
+                        : 'bg-[#F8FAFC] border-slate-200 hover:border-[#0056D2]/45 text-[#0F172A]'
+                    }`}
+                  >
+                    <FlaskConical className="w-3.5 h-3.5 shrink-0" />
+                    <span>Scratchpad</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setShortcutsModalOpen(true)}
+                    aria-haspopup="dialog"
+                    aria-expanded={shortcutsModalOpen}
+                    title="Keyboard Shortcuts (? or Ctrl+K)"
+                    data-testid="open-shortcuts-modal-btn"
+                    className="tactile-press inline-flex items-center gap-1.5 min-h-[40px] px-3 py-2 rounded-lg bg-[#F8FAFC] border border-slate-200 hover:border-[#0056D2]/45 text-xs font-semibold text-[#334155] hover:text-[#0F172A] cursor-pointer whitespace-nowrap"
+                  >
                     <Keyboard className="w-3.5 h-3.5 text-[#0056D2] shrink-0" />
-                    <span className="inline-flex items-center gap-1">
-                      <kbd className="rounded bg-[#F8FAFC] border border-slate-300 px-1.5 py-0.5 font-mono text-[10px] text-[#0F172A]">
-                        Shift/⌘+Enter
-                      </kbd>
-                      <span>Run</span>
-                    </span>
-                    <span aria-hidden="true" className="text-slate-300">
-                      ·
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <kbd className="rounded bg-[#F8FAFC] border border-slate-300 px-1.5 py-0.5 font-mono text-[10px] text-[#0F172A]">
-                        ←/→
-                      </kbd>
-                      <span>Lesson</span>
-                    </span>
-                  </div>
+                    <span className="hidden sm:inline">Shortcuts</span>
+                    <kbd className="rounded bg-white border border-slate-300 px-1.5 py-0.5 font-mono text-[10px] text-[#0F172A]">
+                      ?
+                    </kbd>
+                  </button>
                 </div>
 
                 {savedModule?.completed && (
@@ -1504,6 +1780,201 @@ function ModuleWorkspace({
                   </div>
                 )}
               </div>
+
+              {/* Collapsible Isolated Live Scratchpad Drawer */}
+              {scratchpadOpen && (
+                <div
+                  data-testid="workspace-scratchpad-drawer"
+                  className="rounded-xl bg-[#FFFBEB] border-2 border-[#0056D2]/35 p-4 sm:p-5 text-[#0F172A] space-y-3"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <FlaskConical className="w-4 h-4 text-[#0056D2] shrink-0" />
+                      <div>
+                        <h4 className="text-xs font-extrabold text-[#0F172A]">
+                          Isolated Experiment Scratchpad ({activeModule.runtime?.toUpperCase() ?? 'JS'})
+                        </h4>
+                        <p className="text-[11px] text-[#475569]">
+                          Test ideas freely without modifying your graded solution or test results.
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      {activeModule.mode === 'sandbox' && scratchpadCode.trim().length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setCodeDraft(scratchpadCode);
+                            setWorkspaceView('work');
+                            setScratchCopied(true);
+                            window.setTimeout(() => setScratchCopied(false), 1800);
+                          }}
+                          className="tactile-press inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-lg bg-white border border-[#0056D2]/25 hover:border-[#0056D2] text-xs font-semibold text-[#0F172A] cursor-pointer whitespace-nowrap"
+                        >
+                          <Copy className="w-3.5 h-3.5 text-[#0056D2]" />
+                          <span>{scratchCopied ? 'Copied to Editor' : 'Copy to Editor'}</span>
+                        </button>
+                      )}
+                      {scratchpadCode.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setScratchpadCode('');
+                            setScratchpadLogs([]);
+                            setScratchpadError(null);
+                            setScratchpadDurationMs(null);
+                            setScratchpadSqlPreview(null);
+                            setScratchpadPromptPreview(null);
+                            onUpdateModuleProgress(course.id, activeModule.id, {
+                              completed: Boolean(savedModule?.completed),
+                              completedAt: savedModule?.completedAt ?? null,
+                              codeDraft: activeModule.mode === 'sandbox' ? codeDraft : savedModule?.codeDraft,
+                              scratchpadCode: '',
+                              deliverableValues:
+                                activeModule.mode === 'deliverable'
+                                  ? deliverableValues
+                                  : savedModule?.deliverableValues,
+                              quizPassed: savedModule?.quizPassed,
+                              revealedHintCount: revealedHints,
+                              notes,
+                              rubricSubmission: savedModule?.rubricSubmission,
+                            });
+                          }}
+                          className="tactile-press inline-flex items-center gap-1 min-h-[36px] px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-slate-300 text-xs font-semibold text-[#475569] hover:text-[#0F172A] cursor-pointer whitespace-nowrap"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>Clear</span>
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        disabled={isRunningScratchpad}
+                        onClick={() => void handleRunScratchpad()}
+                        className="tactile-press inline-flex items-center gap-1.5 min-h-[36px] px-3.5 py-1.5 rounded-full bg-[#F2A900] hover:bg-[#FBBF24] text-[#0F172A] text-xs font-bold cursor-pointer whitespace-nowrap disabled:opacity-60 shadow-xs"
+                      >
+                        <Play className="w-3.5 h-3.5 fill-current" />
+                        <span>{isRunningScratchpad ? 'Running...' : 'Run Scratch'}</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <label htmlFor="scratchpad-editor" className="sr-only">
+                    Scratchpad Code Editor
+                  </label>
+                  <textarea
+                    id="scratchpad-editor"
+                    rows={5}
+                    value={scratchpadCode}
+                    onChange={(e) => setScratchpadCode(e.target.value)}
+                    onBlur={() => {
+                      if ((savedModule?.scratchpadCode ?? '') !== scratchpadCode) {
+                        onUpdateModuleProgress(course.id, activeModule.id, {
+                          completed: Boolean(savedModule?.completed),
+                          completedAt: savedModule?.completedAt ?? null,
+                          codeDraft: activeModule.mode === 'sandbox' ? codeDraft : savedModule?.codeDraft,
+                          scratchpadCode,
+                          deliverableValues:
+                            activeModule.mode === 'deliverable'
+                              ? deliverableValues
+                              : savedModule?.deliverableValues,
+                          quizPassed: savedModule?.quizPassed,
+                          revealedHintCount: revealedHints,
+                          notes,
+                          rubricSubmission: savedModule?.rubricSubmission,
+                        });
+                      }
+                    }}
+                    placeholder={
+                      activeModule.runtime === 'sql'
+                        ? 'Try exploratory SELECT queries against the seed tables...'
+                        : activeModule.runtime === 'python'
+                          ? '# Experiment freely with print(...) or helper functions...'
+                          : '// Test snippets safely with console.log(...)...'
+                    }
+                    spellCheck={false}
+                    className="w-full rounded-xl bg-[#FFFDF7] border border-[#0056D2]/25 focus:border-[#0056D2] focus:ring-2 focus:ring-[#F2A900]/35 p-3 font-mono text-xs text-[#0F172A] placeholder:text-[#64748B] focus:outline-none leading-relaxed"
+                  />
+
+                  {scratchpadError && (
+                    <div className="rounded-lg bg-red-50 border border-red-300 px-3 py-2 text-xs font-mono text-red-900">
+                      {scratchpadError}
+                    </div>
+                  )}
+
+                  {scratchpadSqlPreview && (
+                    <div className="rounded-lg bg-white border border-[#0056D2]/25 p-3 overflow-x-auto">
+                      <div className="flex items-center justify-between text-[11px] font-bold text-[#0056D2] mb-1.5">
+                        <span>Scratchpad Query Result</span>
+                        <span className="tabular-nums text-[#64748B]">
+                          {scratchpadSqlPreview.rows.length} rows
+                          {scratchpadDurationMs !== null ? ` · ${scratchpadDurationMs}ms` : ''}
+                        </span>
+                      </div>
+                      {scratchpadSqlPreview.rows.length > 0 && (
+                        <table className="w-full text-left border-collapse font-mono text-xs">
+                          <thead>
+                            <tr className="border-b border-[#0056D2]/20 bg-[#FEF3C7]/60 text-[#0F172A]">
+                              {scratchpadSqlPreview.columns.map((col) => (
+                                <th key={col} className="py-1.5 px-2 font-bold">
+                                  {col}
+                                </th>
+                              ))}
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-slate-200 text-[#0F172A]">
+                            {scratchpadSqlPreview.rows.slice(0, 6).map((row, idx) => (
+                              <tr key={idx}>
+                                {scratchpadSqlPreview.columns.map((col) => (
+                                  <td key={col} className="py-1.5 px-2 tabular-nums">
+                                    {row[col] === null || row[col] === undefined ? 'NULL' : String(row[col])}
+                                  </td>
+                                ))}
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      )}
+                    </div>
+                  )}
+
+                  {scratchpadPromptPreview && (
+                    <div className="rounded-lg bg-white border border-[#0056D2]/25 p-3 space-y-2">
+                      <div className="flex items-center justify-between text-[11px] font-bold text-[#0056D2]">
+                        <span>Scratchpad Prompt Preview</span>
+                        <span className="tabular-nums font-mono text-[#64748B]">
+                          ~{scratchpadPromptPreview.estimatedTokens} tokens
+                          {scratchpadDurationMs !== null ? ` · ${scratchpadDurationMs}ms` : ''}
+                        </span>
+                      </div>
+                      {scratchpadPromptPreview.renderedPrompts.slice(0, 2).map((rp) => (
+                        <div key={rp.label} className="rounded bg-[#FEFCE8] border border-[#F2A900]/45 p-2 text-[11px]">
+                          <p className="font-bold text-[#92400E]">{rp.label}</p>
+                          <p className="font-mono text-[#0F172A] mt-0.5">{rp.simulatedOutput}</p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {scratchpadLogs.length > 0 && (
+                    <div className="rounded-lg bg-white border border-[#0056D2]/25 p-3 space-y-1">
+                      <div className="flex items-center justify-between text-[11px] font-bold text-[#0056D2]">
+                        <span>Scratchpad Stdout</span>
+                        {scratchpadDurationMs !== null && (
+                          <span className="font-mono text-[#64748B] tabular-nums">
+                            {scratchpadDurationMs}ms
+                          </span>
+                        )}
+                      </div>
+                      <div className="font-mono text-xs text-[#0F172A] space-y-0.5 max-h-24 overflow-y-auto">
+                        {scratchpadLogs.map((line, i) => (
+                          <div key={`${i}-${line}`}>&gt; {line}</div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
 
               {/* Revealed Progressive Hints Drawer */}
               {revealedHints > 0 && (
@@ -1535,21 +2006,8 @@ function ModuleWorkspace({
                     {activeModule.mode === 'sandbox' && (
                       <button
                         type="button"
-                        onClick={() => {
-                          const starter = activeModule.starterCode ?? '';
-                          setCodeDraft(starter);
-                          setSandboxResults(null);
-                          setSandboxLogs([]);
-                          setSandboxError(null);
-                          setSqlPreview(null);
-                          setPromptPreview(null);
-                          if (savedModule) {
-                            onUpdateModuleProgress(course.id, activeModule.id, {
-                              ...savedModule,
-                              codeDraft: starter,
-                            });
-                          }
-                        }}
+                        onClick={handleResetStarter}
+                        title="Reset Starter Code (Ctrl+Shift+R)"
                         className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-lg bg-[#F1F5F9] hover:bg-slate-200 border border-slate-200 text-xs font-semibold text-[#0F172A] cursor-pointer whitespace-nowrap"
                       >
                         <RotateCcw className="w-3.5 h-3.5 text-[#0056D2]" />
@@ -1588,30 +2046,30 @@ function ModuleWorkspace({
               )}
             </div>
 
-            {/* Unlocked Staff Reference Solution Walkthrough (Intentionally Dark Code Surface) */}
+            {/* Unlocked Staff Reference Solution Walkthrough (Warm Sun Marigold + Academic Cobalt Frame) */}
             {workspaceView === 'solution' && savedModule?.completed ? (
-              <div className="editor-dark-scroll bg-[#00153D] p-6 sm:p-8 flex flex-col space-y-4 text-white">
+              <div className="bg-[#FEFCE8] border-t-2 border-[#0056D2]/25 p-6 sm:p-8 flex flex-col space-y-4 text-[#0F172A]">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-[#F2A900]">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#0056D2]">
                     Verified Reference Solution
                   </p>
-                  <h3 className="text-base font-bold text-white mt-0.5">
+                  <h3 className="text-base font-extrabold text-[#0F172A] mt-0.5">
                     Staff Exemplar — {activeModule.title}
                   </h3>
-                  <p className="mt-1 text-xs text-white/75 leading-relaxed">
+                  <p className="mt-1 text-xs text-[#475569] leading-relaxed">
                     Compare your verified implementation against the staff reference pattern below.
                   </p>
                 </div>
 
-                <pre className="rounded-xl bg-[#000B24] border border-white/15 p-4 font-mono text-xs sm:text-sm text-[#FFE264] overflow-x-auto whitespace-pre-wrap leading-relaxed">
+                <pre className="rounded-xl bg-[#FFFDF7] border border-[#0056D2]/30 p-4 font-mono text-xs sm:text-sm text-[#0F172A] overflow-x-auto whitespace-pre-wrap leading-relaxed">
                   {studyPack.referenceSolution}
                 </pre>
               </div>
             ) : (
               <>
-                {/* MODE 1: MULTI-RUNTIME CODE SANDBOX (Preserved Dark IDE & Console Surface) */}
+                {/* MODE 1: MULTI-RUNTIME CODE SANDBOX (Sun Marigold Stage + Academic Cobalt Frame) */}
                 {activeModule.mode === 'sandbox' && (
-                  <div className="editor-dark-scroll bg-[#00153D] p-5 sm:p-7 space-y-4 text-white">
+                  <div className="bg-[#FEFCE8] border-t-2 border-[#0056D2]/25 p-5 sm:p-7 space-y-4 text-[#0F172A]">
                     {/* Multi-File Explorer Strip */}
                     <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
                       {inspectableFiles.map((file) => {
@@ -1623,14 +2081,14 @@ function ModuleWorkspace({
                             onClick={() => setSelectedFileTab(file.filename)}
                             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-mono text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                               isSelected
-                                ? 'bg-[#000B24] border border-[#F2A900] text-[#FFE264]'
-                                : 'bg-[#00205B] border border-white/10 text-white/75 hover:text-white'
+                                ? 'bg-[#F2A900] border border-[#0056D2] text-[#0F172A] shadow-2xs'
+                                : 'bg-white border border-[#0056D2]/20 text-[#334155] hover:border-[#0056D2] hover:text-[#0F172A]'
                             }`}
                           >
-                            <FileCode2 className="w-3.5 h-3.5" />
+                            <FileCode2 className="w-3.5 h-3.5 text-[#0056D2]" />
                             <span>{file.filename}</span>
                             {file.readOnly && (
-                              <span className="text-[10px] text-white/45">(read-only)</span>
+                              <span className="text-[10px] text-[#64748B]">(read-only)</span>
                             )}
                           </button>
                         );
@@ -1640,7 +2098,7 @@ function ModuleWorkspace({
                     {/* Active Editor OR Read-Only Fixture Viewer */}
                     <div className="flex flex-col space-y-2.5">
                       {activeInspectFile?.readOnly ? (
-                        <pre className="w-full min-h-[260px] rounded-xl bg-[#000B24] border border-white/15 p-4 font-mono text-xs text-white/85 overflow-auto whitespace-pre-wrap leading-relaxed">
+                        <pre className="w-full min-h-[260px] rounded-xl bg-white border border-[#0056D2]/25 p-4 font-mono text-xs text-[#0F172A] overflow-auto whitespace-pre-wrap leading-relaxed">
                           {activeInspectFile.content}
                         </pre>
                       ) : (
@@ -1690,10 +2148,10 @@ function ModuleWorkspace({
                             }}
                             spellCheck={false}
                             rows={12}
-                            className={`w-full min-h-[260px] rounded-xl bg-[#000B24] border p-4 font-mono text-xs sm:text-sm text-[#FFE264] leading-relaxed focus:outline-none transition-colors ${
+                            className={`w-full min-h-[260px] rounded-xl bg-[#FFFDF7] border-2 p-4 font-mono text-xs sm:text-sm text-[#0F172A] leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#F2A900]/40 transition-colors ${
                               editorAllPassed
-                                ? 'border-[#F2A900] focus:border-[#FFE264]'
-                                : 'border-white/15 focus:border-[#F2A900]'
+                                ? 'border-[#F2A900] focus:border-[#0056D2]'
+                                : 'border-[#0056D2]/30 focus:border-[#0056D2]'
                             }`}
                           />
                         </motion.div>
@@ -1705,14 +2163,14 @@ function ModuleWorkspace({
                           initial={{ opacity: 0, y: 6, scale: 0.96 }}
                           animate={{ opacity: 1, y: 0, scale: 1 }}
                           transition={{ type: 'spring', stiffness: 400, damping: 22 }}
-                          className="rounded-xl bg-[#003087] border border-[#F2A900] px-4 py-2.5 flex items-center justify-between gap-3 text-xs text-white"
+                          className="rounded-xl bg-[#FEF3C7] border-2 border-[#0056D2] px-4 py-2.5 flex items-center justify-between gap-3 text-xs text-[#0F172A]"
                         >
                           <div className="flex items-center gap-2.5 font-bold">
                             <motion.span
                               initial={{ rotate: -20, scale: 0.5 }}
                               animate={{ rotate: [0, 14, -8, 0], scale: [0.7, 1.2, 1] }}
                               transition={{ duration: 0.45 }}
-                              className="w-6 h-6 rounded-lg bg-[#F2A900] text-[#00205B] flex items-center justify-center shrink-0"
+                              className="w-6 h-6 rounded-lg bg-[#F2A900] text-[#0F172A] flex items-center justify-center shrink-0"
                             >
                               <Sparkles className="w-3.5 h-3.5" />
                             </motion.span>
@@ -1727,7 +2185,7 @@ function ModuleWorkspace({
                                 setStudyTab('quiz');
                                 window.scrollTo({ top: 0, behavior: 'smooth' });
                               }}
-                              className="px-3 py-1 rounded-full bg-[#F2A900] text-[#00205B] font-extrabold text-[11px] whitespace-nowrap cursor-pointer"
+                              className="px-3 py-1 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white font-extrabold text-[11px] whitespace-nowrap cursor-pointer"
                             >
                               Take Quiz →
                             </button>
@@ -1737,7 +2195,7 @@ function ModuleWorkspace({
                     </div>
 
                     <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                      <span className="text-xs text-white/70">
+                      <span className="text-xs font-medium text-[#475569]">
                         {savedModule?.completed
                           ? 'Milestone verified — Reference Solution unlocked above'
                           : activeModule.runtime === 'sql'
@@ -1754,13 +2212,13 @@ function ModuleWorkspace({
                         disabled={isRunningSandbox}
                         onClick={() => void handleRunSandbox()}
                         title="Run & Verify Milestone (Shift+Enter or Ctrl/Cmd+Enter)"
-                        className="tactile-press inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-[#F2A900] hover:bg-[#FFE264] text-[#00205B] text-xs font-bold transition-colors disabled:opacity-60 cursor-pointer whitespace-nowrap shadow-sm"
+                        className="tactile-press inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-[#F2A900] hover:bg-[#FBBF24] text-[#0F172A] text-xs font-bold transition-colors disabled:opacity-60 cursor-pointer whitespace-nowrap shadow-sm border border-[#0056D2]/20"
                       >
                         <Play className="w-3.5 h-3.5 fill-current" />
                         <span>
                           {isRunningSandbox ? 'Executing & Verifying...' : 'Run & Verify Milestone'}
                         </span>
-                        <kbd className="hidden sm:inline-block rounded bg-[#00205B]/15 px-1.5 py-0.5 font-mono text-[10px] font-extrabold text-[#00205B]">
+                        <kbd className="hidden sm:inline-block rounded bg-[#0F172A]/10 px-1.5 py-0.5 font-mono text-[10px] font-extrabold text-[#0F172A]">
                           ⇧↵
                         </kbd>
                       </button>
@@ -1768,33 +2226,33 @@ function ModuleWorkspace({
 
                     {/* SQL Live Relational Result Grid */}
                     {sqlPreview && (
-                      <div className="rounded-xl bg-[#000B24] border border-white/15 p-3.5 space-y-2 overflow-x-auto">
-                        <div className="flex items-center justify-between text-[11px] font-bold text-[#FFE264]">
+                      <div className="rounded-xl bg-white border border-[#0056D2]/25 p-3.5 space-y-2 overflow-x-auto">
+                        <div className="flex items-center justify-between text-[11px] font-bold text-[#0056D2]">
                           <span>Query Result Grid</span>
-                          <span className="tabular-nums text-white/65">
+                          <span className="tabular-nums text-[#64748B]">
                             {sqlPreview.rows.length} rows
                           </span>
                         </div>
                         {sqlPreview.rows.length === 0 ? (
-                          <p className="text-xs text-white/60 font-mono">
+                          <p className="text-xs text-[#64748B] font-mono">
                             (0 rows returned)
                           </p>
                         ) : (
                           <table className="w-full text-left border-collapse font-mono text-xs">
                             <thead>
-                              <tr className="border-b border-white/15 text-[#FFE264]">
+                              <tr className="border-b border-[#0056D2]/20 bg-[#FEF3C7]/60 text-[#0F172A]">
                                 {sqlPreview.columns.map((col) => (
-                                  <th key={col} className="py-1.5 pr-4 font-bold">
+                                  <th key={col} className="py-1.5 px-2.5 font-bold">
                                     {col}
                                   </th>
                                 ))}
                               </tr>
                             </thead>
-                            <tbody className="divide-y divide-white/10 text-white/85">
+                            <tbody className="divide-y divide-slate-200 text-[#0F172A]">
                               {sqlPreview.rows.slice(0, 10).map((row, rIdx) => (
                                 <tr key={rIdx}>
                                   {sqlPreview.columns.map((col) => (
-                                    <td key={col} className="py-1.5 pr-4 tabular-nums">
+                                    <td key={col} className="py-1.5 px-2.5 tabular-nums">
                                       {row[col] === null || row[col] === undefined
                                         ? 'NULL'
                                         : String(row[col])}
@@ -1810,10 +2268,10 @@ function ModuleWorkspace({
 
                     {/* Prompt Execution Preview */}
                     {promptPreview && (
-                      <div className="rounded-xl bg-[#000B24] border border-white/15 p-3.5 space-y-2.5">
-                        <div className="flex items-center justify-between text-[11px] font-bold text-[#FFE264]">
+                      <div className="rounded-xl bg-white border border-[#0056D2]/25 p-3.5 space-y-2.5">
+                        <div className="flex items-center justify-between text-[11px] font-bold text-[#0056D2]">
                           <span>Prompt Fixture Evaluation Preview</span>
-                          <span className="tabular-nums font-mono text-white/70">
+                          <span className="tabular-nums font-mono text-[#64748B]">
                             ~{promptPreview.estimatedTokens} tokens
                           </span>
                         </div>
@@ -1821,10 +2279,10 @@ function ModuleWorkspace({
                           {promptPreview.renderedPrompts.map((rp) => (
                             <div
                               key={rp.label}
-                              className="rounded-lg bg-[#00205B]/70 border border-white/10 p-2.5 text-xs space-y-1"
+                              className="rounded-lg bg-[#FFFBEB] border border-[#F2A900]/50 p-2.5 text-xs space-y-1"
                             >
-                              <p className="font-bold text-[#FFE264]">{rp.label}</p>
-                              <pre className="font-mono text-[11px] text-white/85 whitespace-pre-wrap">
+                              <p className="font-bold text-[#92400E]">{rp.label}</p>
+                              <pre className="font-mono text-[11px] text-[#0F172A] whitespace-pre-wrap">
                                 {rp.simulatedOutput}
                               </pre>
                             </div>
@@ -1835,12 +2293,12 @@ function ModuleWorkspace({
 
                     {/* Live Console / Stdout Output */}
                     {sandboxLogs.length > 0 && (
-                      <div className="rounded-xl bg-[#000B24] border border-white/15 p-3.5 space-y-1.5">
-                        <div className="flex items-center gap-2 text-[11px] font-bold text-[#FFE264]">
+                      <div className="rounded-xl bg-white border border-[#0056D2]/25 p-3.5 space-y-1.5">
+                        <div className="flex items-center gap-2 text-[11px] font-bold text-[#0056D2]">
                           <Terminal className="w-3.5 h-3.5" />
                           <span>Live Console Output</span>
                         </div>
-                        <div className="font-mono text-xs text-white/85 space-y-1 max-h-28 overflow-y-auto">
+                        <div className="font-mono text-xs text-[#0F172A] space-y-1 max-h-28 overflow-y-auto">
                           {sandboxLogs.map((line, i) => (
                             <div key={`${i}-${line}`} className="truncate">
                               &gt; {line}
@@ -1851,7 +2309,7 @@ function ModuleWorkspace({
                     )}
 
                     {sandboxError && (
-                      <div className="rounded-xl bg-red-950/60 border border-red-400/40 p-4 text-xs text-red-100">
+                      <div className="rounded-xl bg-red-50 border border-red-300 p-4 text-xs text-red-900">
                         {sandboxError}
                       </div>
                     )}
@@ -1862,16 +2320,23 @@ function ModuleWorkspace({
                         initial={{ opacity: 0, y: 8 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.22 }}
-                        className={`rounded-xl bg-[#00205B] border p-4 space-y-2.5 ${
-                          editorAllPassed ? 'border-[#F2A900]' : 'border-white/15'
+                        className={`rounded-xl bg-white border-2 p-4 space-y-2.5 ${
+                          editorAllPassed ? 'border-[#F2A900]' : 'border-[#0056D2]/30'
                         }`}
                       >
-                        <div className="flex items-center justify-between text-xs font-bold">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-[#0F172A]">
                           <span>Automated Unit Test Results</span>
-                          <span className="tabular-nums text-[#FFE264]">
-                            {sandboxResults.filter((r) => r.passed).length}/
-                            {sandboxResults.length} Passed
-                          </span>
+                          <div className="flex items-center gap-3 tabular-nums">
+                            {sandboxDurationMs !== null && (
+                              <span className="font-mono text-[11px] font-semibold text-[#64748B]">
+                                Executed in {sandboxDurationMs}ms
+                              </span>
+                            )}
+                            <span className="text-[#0056D2]">
+                              {sandboxResults.filter((r) => r.passed).length}/
+                              {sandboxResults.length} Passed
+                            </span>
+                          </div>
                         </div>
 
                         {sandboxResults.map((res, idx) => (
@@ -1880,7 +2345,7 @@ function ModuleWorkspace({
                             initial={{ opacity: 0, x: -6 }}
                             animate={{ opacity: 1, x: 0 }}
                             transition={{ delay: idx * 0.05, duration: 0.18 }}
-                            className="flex items-start gap-2.5 text-xs pt-2 border-t border-white/10"
+                            className="flex items-start gap-2.5 text-xs pt-2 border-t border-slate-200"
                           >
                             {res.passed ? (
                               <motion.span
@@ -1892,16 +2357,33 @@ function ModuleWorkspace({
                                 <CheckCircle2 className="w-4 h-4 text-[#F2A900]" />
                               </motion.span>
                             ) : (
-                              <AlertCircle className="w-4 h-4 text-red-400 mt-0.5 shrink-0" />
+                              <AlertCircle className="w-4 h-4 text-red-600 mt-0.5 shrink-0" />
                             )}
-                            <div>
-                              <p className="font-semibold text-white">
-                                {res.passed ? 'PASS' : 'FAIL'} — {res.label}
-                              </p>
-                              <p className="text-white/65 mt-0.5">
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center justify-between gap-2">
+                                <p className="font-semibold text-[#0F172A]">
+                                  {res.passed ? 'PASS' : 'FAIL'} — {res.label}
+                                </p>
+                                {res.durationMs !== undefined && (
+                                  <span className="font-mono text-[10px] text-[#64748B] tabular-nums shrink-0">
+                                    {res.durationMs}ms
+                                  </span>
+                                )}
+                              </div>
+                              <p className="text-[#475569] mt-0.5">
                                 Expected: {res.expectedDescription}
                                 {res.error ? ` (Error: ${res.error})` : ''}
                               </p>
+                              {!res.passed && res.actualValue !== undefined && (
+                                <div className="mt-1.5 rounded-lg bg-red-50/75 border border-red-300 px-2.5 py-1.5 font-mono text-[11px] space-y-0.5">
+                                  <p className="text-emerald-800">
+                                    <span className="text-[#475569]">Expected:</span> {res.expectedDescription}
+                                  </p>
+                                  <p className="text-red-700 break-all">
+                                    <span className="text-[#475569]">Received:</span> {res.actualValue}
+                                  </p>
+                                </div>
+                              )}
                             </div>
                           </motion.div>
                         ))}
@@ -1924,10 +2406,10 @@ function ModuleWorkspace({
                           return (
                             <div
                               role="status"
-                              className="mt-3 rounded-xl bg-[#00153D] border border-[#F2A900]/45 p-3.5 text-xs space-y-2"
+                              className="mt-3 rounded-xl bg-[#FFFBEB] border border-[#0056D2]/30 p-3.5 text-xs space-y-2 text-[#0F172A]"
                             >
                               <div className="flex flex-wrap items-center justify-between gap-2">
-                                <span className="inline-flex items-center gap-1.5 font-extrabold text-[#FFE264]">
+                                <span className="inline-flex items-center gap-1.5 font-extrabold text-[#0056D2]">
                                   <Lightbulb className="w-4 h-4 text-[#F2A900] shrink-0" />
                                   <span>
                                     Why {failedTests.length} check{failedTests.length === 1 ? '' : 's'} failed &amp; Next Hint
@@ -1937,26 +2419,29 @@ function ModuleWorkspace({
                                   <button
                                     type="button"
                                     onClick={handleRevealHint}
-                                    className="tactile-press min-h-[36px] px-3 py-1.5 rounded-lg bg-[#F2A900] hover:bg-[#FFE264] text-[#00205B] text-[11px] font-extrabold cursor-pointer whitespace-nowrap"
+                                    className="tactile-press min-h-[36px] px-3 py-1.5 rounded-lg bg-[#F2A900] hover:bg-[#FBBF24] text-[#0F172A] text-[11px] font-extrabold cursor-pointer whitespace-nowrap"
                                   >
                                     Reveal Hint #{nextHintIndex + 1}
                                   </button>
                                 )}
                               </div>
-                              <p className="text-white/85 leading-relaxed">
-                                Focus on <strong className="text-white">{firstFailure.label}</strong>: verify your implementation satisfies{' '}
-                                <span className="text-[#FFE264]">{firstFailure.expectedDescription}</span>.
+                              <p className="text-[#334155] leading-relaxed">
+                                Focus on <strong className="text-[#0F172A]">{firstFailure.label}</strong>: verify your implementation satisfies{' '}
+                                <span className="font-semibold text-[#0056D2]">{firstFailure.expectedDescription}</span>.
+                                {firstFailure.actualValue !== undefined
+                                  ? ` Your code currently produced ${firstFailure.actualValue}.`
+                                  : ''}
                                 {firstFailure.error ? ` Runtime reported: ${firstFailure.error}.` : ''}
                               </p>
                               {shownHint && revealedHints > 0 && (
-                                <p className="text-white/80 leading-relaxed pt-1 border-t border-white/10">
-                                  <strong className="text-[#FFE264]">Hint {revealedHints}:</strong>{' '}
+                                <p className="text-[#334155] leading-relaxed pt-1 border-t border-[#F2A900]/30">
+                                  <strong className="text-[#92400E]">Hint {revealedHints}:</strong>{' '}
                                   {renderInlineFormattedText(shownHint, 'dark')}
                                 </p>
                               )}
                               {handbook?.commonMistake && (
-                                <p className="text-[11px] text-white/65">
-                                  Watch out for: <span className="text-white/85 font-semibold">{handbook.commonMistake.title}</span>
+                                <p className="text-[11px] text-[#475569]">
+                                  Watch out for: <span className="text-[#0F172A] font-semibold">{handbook.commonMistake.title}</span>
                                 </p>
                               )}
                             </div>
@@ -2182,6 +2667,47 @@ function ModuleWorkspace({
                         />
                       </div>
 
+                      {/* Included Grand Slam Bonus Kit Actions */}
+                      <div className="rounded-xl bg-[#EFF6FF]/65 border border-[#0056D2]/20 p-4 flex flex-wrap items-center justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="text-xs font-extrabold text-[#0F172A]">
+                            Included Portfolio Accelerator Kit
+                          </p>
+                          <p className="text-[11px] text-[#475569]">
+                            Export your pre-formatted GitHub README or audit criteria before submitting.
+                          </p>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => void handleCopyPreflightChecklist()}
+                            data-testid="copy-preflight-checklist-btn"
+                            className="tactile-press inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-full bg-white border border-slate-200 hover:border-[#0056D2] text-xs font-bold text-[#0F172A] cursor-pointer whitespace-nowrap"
+                          >
+                            {checklistCopied ? (
+                              <>
+                                <Check className="w-3.5 h-3.5 text-emerald-600" />
+                                <span>Checklist Copied</span>
+                              </>
+                            ) : (
+                              <>
+                                <ClipboardCheck className="w-3.5 h-3.5 text-[#0056D2]" />
+                                <span>Copy 100-Pt Pre-Flight Audit</span>
+                              </>
+                            )}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={handleDownloadCapstoneReadme}
+                            data-testid="download-capstone-readme-btn"
+                            className="tactile-press inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-full bg-white border border-slate-200 hover:border-[#0056D2] text-xs font-bold text-[#0F172A] cursor-pointer whitespace-nowrap"
+                          >
+                            <Download className="w-3.5 h-3.5 text-[#0056D2]" />
+                            <span>Download README (.md)</span>
+                          </button>
+                        </div>
+                      </div>
+
                       {/* Live Rubric Criteria Table */}
                       <div className="rounded-xl bg-[#F8FAFC] border border-slate-200 p-4 space-y-2.5">
                         <div className="flex items-center justify-between text-xs font-bold text-[#0F172A]">
@@ -2230,7 +2756,7 @@ function ModuleWorkspace({
                             <button
                               type="button"
                               onClick={() => onOpenPaywall('certificate')}
-                              className="px-4 py-1.5 rounded-full bg-[#F2A900] text-[#00205B] text-xs font-bold cursor-pointer"
+                              className="px-4 py-1.5 rounded-full bg-[#F2A900] hover:bg-[#FBBF24] text-[#0F172A] text-xs font-bold cursor-pointer"
                             >
                               Claim Certificate Pass
                             </button>
@@ -2314,25 +2840,36 @@ function ModuleWorkspace({
                   ))}
               </div>
 
-              {!previewMode && !canMintCert ? (
+              <div className="flex flex-wrap items-center gap-2.5">
                 <button
                   type="button"
-                  onClick={() => onOpenPaywall('certificate')}
-                  className="tactile-press inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold cursor-pointer shadow-sm"
+                  onClick={handleDownloadCapstoneReadme}
+                  className="tactile-press inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2.5 rounded-full border border-slate-300 bg-white hover:border-[#0056D2] text-[#0F172A] text-xs font-bold cursor-pointer whitespace-nowrap"
                 >
-                  <Award className="w-4 h-4" />
-                  <span>Claim Verified Certificate Pass</span>
+                  <Download className="w-4 h-4 text-[#0056D2]" />
+                  <span>Case Study (.md)</span>
                 </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={onViewCertificate}
-                  className="tactile-press inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold cursor-pointer shadow-sm"
-                >
-                  <Award className="w-4 h-4" />
-                  <span>Open Verified Certificate</span>
-                </button>
-              )}
+
+                {!previewMode && !canMintCert ? (
+                  <button
+                    type="button"
+                    onClick={() => onOpenPaywall('certificate')}
+                    className="tactile-press inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold cursor-pointer shadow-sm"
+                  >
+                    <Award className="w-4 h-4" />
+                    <span>Claim Verified Certificate Pass</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={onViewCertificate}
+                    className="tactile-press inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold cursor-pointer shadow-sm"
+                  >
+                    <Award className="w-4 h-4" />
+                    <span>Open Verified Certificate</span>
+                  </button>
+                )}
+              </div>
             </div>
           </motion.section>
         )}
@@ -2502,6 +3039,72 @@ function ModuleWorkspace({
           </button>
         )}
       </div>
+
+      {/* Keyboard Shortcuts Reference Modal */}
+      <AnimatePresence>
+        {shortcutsModalOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.16 }}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Workspace Keyboard Shortcuts"
+            data-testid="keyboard-shortcuts-modal"
+            onClick={() => setShortcutsModalOpen(false)}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/55 backdrop-blur-sm"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 8 }}
+              transition={{ duration: 0.18, ease: AWSMD_EASE }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-md rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden text-[#0F172A]"
+            >
+              <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3 bg-[#F8FAFC]">
+                <div className="flex items-center gap-2">
+                  <Keyboard className="w-4 h-4 text-[#0056D2]" />
+                  <h3 className="text-sm font-extrabold text-[#0F172A]">
+                    Workspace Keyboard Shortcuts
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShortcutsModalOpen(false)}
+                  aria-label="Close keyboard shortcuts"
+                  className="w-8 h-8 rounded-lg text-slate-400 hover:text-[#0F172A] hover:bg-slate-200/60 flex items-center justify-center cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="p-5 space-y-2.5 text-xs">
+                {[
+                  { keys: 'Shift+Enter / Ctrl+Enter', action: 'Run & verify sandbox checks' },
+                  { keys: 'Alt + S', action: 'Toggle isolated Scratchpad' },
+                  { keys: 'Alt + H', action: 'Reveal next progressive hint' },
+                  { keys: 'Ctrl + Shift + R', action: 'Reset starter code' },
+                  { keys: '← / →', action: 'Previous or next unlocked lesson' },
+                  { keys: '? or Ctrl + K', action: 'Toggle this shortcuts guide' },
+                  { keys: 'Esc', action: 'Close dialog or achievement card' },
+                ].map((row) => (
+                  <div
+                    key={row.keys}
+                    className="flex items-center justify-between gap-4 py-2 border-b border-slate-100 last:border-b-0"
+                  >
+                    <span className="text-[#475569] font-medium">{row.action}</span>
+                    <kbd className="rounded-md bg-[#F8FAFC] border border-slate-300 px-2 py-1 font-mono text-[11px] font-bold text-[#0F172A] whitespace-nowrap shrink-0">
+                      {row.keys}
+                    </kbd>
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </main>
   );
 }
@@ -2524,7 +3127,9 @@ export function CoursePlayer({
   onUpvoteQaPost,
   onIssueCertificate,
   onViewCertificate,
+  onEntitlementGranted,
 }: CoursePlayerProps) {
+  const shouldReduceMotion = useSafeReducedMotion();
   const hasFullCourseAccess = useMemo(() => {
     if (previewMode) return false;
     if (entitlementGrants === undefined) return true;
@@ -2557,13 +3162,37 @@ export function CoursePlayer({
     setActiveIndex(nextIdx);
     const nextPhase = Math.min(2, Math.floor(nextIdx / 4));
     setOpenedPhases((prev) => (prev[nextPhase] ? prev : { ...prev, [nextPhase]: true }));
+    setSidebarOpen(false);
   };
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [achievement, setAchievement] = useState<AchievementEvent | null>(null);
   const [paywallState, setPaywallState] = useState<{
     reason: 'lessons' | 'certificate';
     lockedLessonNumber?: string;
   } | null>(null);
+  const onboardingSeen = useSyncExternalStore(
+    subscribeOnboardingSeen,
+    getOnboardingSeenSnapshot,
+    getOnboardingSeenServerSnapshot
+  );
+  const [manualGuideOpen, setManualGuideOpen] = useState(false);
+  const showOnboardingGuide = !onboardingSeen || manualGuideOpen;
+
+  const handleDismissOnboarding = () => {
+    setManualGuideOpen(false);
+    markOnboardingSeen();
+  };
+
+  useEffect(() => {
+    if (!sidebarOpen) return;
+    const onEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSidebarOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onEscape);
+    return () => window.removeEventListener('keydown', onEscape);
+  }, [sidebarOpen]);
 
   useEffect(() => {
     if (!achievement) return;
@@ -2900,7 +3529,7 @@ export function CoursePlayer({
                               {previewMode
                                 ? 'Create free account to unlock'
                                 : paidLocked
-                                  ? 'Pro / Course Unlock'
+                                  ? 'Apex Plus · 7-Day Free Trial'
                                   : idx > 0 &&
                                       enrollment.modules[course.modules[idx - 1].id]
                                         ?.completed
@@ -2945,7 +3574,7 @@ export function CoursePlayer({
                     initial={{ scale: 0.6, rotate: -14 }}
                     animate={{ scale: 1, rotate: 0 }}
                     transition={SPRING_MOMENTUM}
-                    className="w-11 h-11 rounded-xl bg-[#F2A900] text-[#00205B] flex items-center justify-center shrink-0"
+                    className="w-11 h-11 rounded-xl bg-[#F2A900] text-[#0F172A] flex items-center justify-center shrink-0"
                   >
                     {achievement.kind === 'capstone' ? (
                       <Award className="w-6 h-6" />
@@ -3076,24 +3705,6 @@ export function CoursePlayer({
         <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
-            onClick={() => setSidebarOpen((open) => !open)}
-            aria-expanded={sidebarOpen}
-            aria-controls="course-module-sidebar"
-            data-testid="toggle-module-sidebar"
-            className="tactile-press inline-flex items-center gap-2 min-h-[40px] px-3 py-1.5 rounded-lg bg-[#F1F5F9] hover:bg-slate-200 border border-slate-200 text-xs font-bold text-[#0F172A] shrink-0 cursor-pointer"
-          >
-            {sidebarOpen ? (
-              <PanelLeftClose className="w-4 h-4 text-[#0056D2]" />
-            ) : (
-              <PanelLeftOpen className="w-4 h-4 text-[#0056D2]" />
-            )}
-            <span className="hidden sm:inline">
-              {sidebarOpen ? 'Hide Modules' : `Modules (${course.modules.length})`}
-            </span>
-          </button>
-
-          <button
-            type="button"
             onClick={onExit}
             className="tactile-press inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-[#334155] hover:text-[#0F172A] shrink-0 cursor-pointer"
           >
@@ -3163,11 +3774,22 @@ export function CoursePlayer({
             </div>
           </div>
 
+          <button
+            type="button"
+            onClick={() => setManualGuideOpen(true)}
+            data-testid="open-workspace-guide-btn"
+            aria-label="Open workspace guide"
+            className="tactile-press inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 hover:border-[#0056D2] text-xs font-semibold text-[#334155] hover:text-[#0056D2] shrink-0 cursor-pointer whitespace-nowrap"
+          >
+            <HelpCircle className="w-3.5 h-3.5 text-[#0056D2]" />
+            <span>Guide</span>
+          </button>
+
           {previewMode && onSignUpToSave ? (
             <button
               type="button"
               onClick={onSignUpToSave}
-              className="tactile-press inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold cursor-pointer shadow-sm"
+              className="tactile-press inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold cursor-pointer shadow-sm whitespace-nowrap"
             >
               <span>Create Free Account to Save</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -3177,7 +3799,7 @@ export function CoursePlayer({
               <button
                 type="button"
                 onClick={onViewCertificate}
-                className="tactile-press inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 rounded-full bg-[#F2A900] hover:bg-[#FFE264] text-[#00205B] text-xs font-bold transition-colors cursor-pointer shadow-sm"
+                className="tactile-press inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 rounded-full bg-[#F2A900] hover:bg-[#FBBF24] text-[#0F172A] text-xs font-bold transition-colors cursor-pointer shadow-sm whitespace-nowrap"
               >
                 <Award className="w-3.5 h-3.5" />
                 <span>View Certificate</span>
@@ -3210,8 +3832,8 @@ export function CoursePlayer({
         <div className="bg-[#EFF6FF] border-b border-[#0056D2]/20 px-4 sm:px-6 py-2.5">
           <div className="max-w-[1520px] mx-auto flex flex-wrap items-center justify-between gap-3 text-xs">
             <p className="text-[#334155] font-medium">
-              <strong className="text-[#0056D2]">Freemium Tier (Lessons 01–03 Free):</strong>{' '}
-              Unlock Modules 04–12 and Verified Capstone Certificates with Apex Pro or Lifetime Course access.
+              <strong className="text-[#0056D2]">Free Tier (Lessons 01–03 Open):</strong>{' '}
+              Start a 7-day free trial on Apex Plus to unlock Modules 04–12 and Verified Capstone Certificates.
             </p>
             <button
               type="button"
@@ -3219,77 +3841,101 @@ export function CoursePlayer({
               data-testid="banner-upgrade-btn"
               className="tactile-press font-bold text-[#0056D2] hover:underline whitespace-nowrap cursor-pointer"
             >
-              Upgrade via Ziina →
+              Start 7-Day Free Trial →
             </button>
           </div>
         </div>
       ) : null}
 
-      {/* Main Layout: Collapsible Left Module Side Menu + Vertical Lesson-to-Sandbox Flow */}
-      <div className="flex-1 max-w-[1560px] w-full mx-auto flex flex-col lg:flex-row">
-        {/* Mobile Collapsible Module Drawer (< lg) */}
-        <AnimatePresence initial={false}>
-          {sidebarOpen && (
+      {/* Floating Left-Edge Workspace Module Menu Tab */}
+      <AnimatePresence>
+        {!sidebarOpen && (
+          <motion.button
+            key="floating-module-edge-tab"
+            type="button"
+            onClick={() => setSidebarOpen(true)}
+            aria-expanded={sidebarOpen}
+            aria-controls="course-module-sidebar"
+            aria-label={`Open module roadmap (${completedCount} of ${course.modules.length} completed)`}
+            data-testid="toggle-module-sidebar"
+            initial={shouldReduceMotion ? { opacity: 0 } : { x: -24, opacity: 0 }}
+            animate={shouldReduceMotion ? { opacity: 1 } : { x: 0, opacity: 1 }}
+            exit={shouldReduceMotion ? { opacity: 0 } : { x: -24, opacity: 0 }}
+            transition={shouldReduceMotion ? { duration: 0.12 } : SPRING_CRITICALLY_DAMPED}
+            className="fixed left-0 top-1/2 -translate-y-1/2 z-40 tactile-press inline-flex flex-col items-center justify-center gap-1.5 min-w-[44px] min-h-[56px] px-2.5 py-3 rounded-r-2xl bg-white/95 backdrop-blur-md border border-l-0 border-slate-200 hover:border-[#0056D2] hover:bg-[#EFF6FF] shadow-[4px_10px_28px_rgba(15,23,42,0.12)] cursor-pointer transition-colors"
+          >
+            <PanelLeftOpen className="w-4 h-4 text-[#0056D2]" />
+            <span className="text-[10px] font-extrabold tracking-[0.04em] uppercase text-[#0F172A] [writing-mode:vertical-rl] rotate-180">
+              Modules
+            </span>
+            <span className="text-[10px] font-bold text-[#0056D2] tabular-nums">
+              {completedCount}/{course.modules.length}
+            </span>
+          </motion.button>
+        )}
+      </AnimatePresence>
+
+      {/* Slide-Over Module Roadmap Drawer with Subtle Backdrop Blur */}
+      <AnimatePresence>
+        {sidebarOpen && (
+          <div className="fixed inset-0 z-50 flex">
+            <motion.div
+              key="module-drawer-backdrop"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: shouldReduceMotion ? 0.1 : 0.2, ease: AWSMD_EASE }}
+              onClick={() => setSidebarOpen(false)}
+              aria-hidden="true"
+              className="fixed inset-0 bg-slate-900/25 backdrop-blur-xs"
+            />
+
             <motion.aside
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.28, ease: AWSMD_EASE }}
-              className="lg:hidden bg-white border-b border-slate-200 overflow-hidden"
+              key="module-drawer-panel"
+              id="course-module-sidebar"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Course Module Roadmap"
+              initial={shouldReduceMotion ? { opacity: 0 } : { x: '-100%' }}
+              animate={shouldReduceMotion ? { opacity: 1 } : { x: 0 }}
+              exit={shouldReduceMotion ? { opacity: 0 } : { x: '-100%' }}
+              transition={
+                shouldReduceMotion
+                  ? { duration: 0.12 }
+                  : { type: 'spring', stiffness: 360, damping: 34, mass: 0.85 }
+              }
+              className="relative z-10 w-[336px] max-w-[88vw] h-full bg-white border-r border-slate-200 shadow-[18px_0_48px_rgba(15,23,42,0.16)] flex flex-col overflow-hidden"
             >
-              <div className="p-4 space-y-3">
-                <div className="flex items-center justify-between">
-                  <p className="text-xs font-bold uppercase tracking-wider text-[#64748B]">
-                    3-Phase Roadmap ({course.modules.length} Lessons)
+              <div className="px-5 py-4 border-b border-slate-200 bg-[#F8FAFC] flex items-center justify-between gap-2 shrink-0">
+                <div className="min-w-0">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.05em] text-[#0056D2]">
+                    Course Roadmap
                   </p>
-                  <button
-                    type="button"
-                    onClick={() => setSidebarOpen(false)}
-                    className="min-h-[36px] px-2 text-xs font-semibold text-[#0056D2] cursor-pointer"
-                  >
-                    Collapse
-                  </button>
+                  <p className="text-xs font-extrabold text-[#0F172A] tabular-nums">
+                    3 Phases · {course.modules.length} Lessons
+                  </p>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => setSidebarOpen(false)}
+                  className="tactile-press min-w-[40px] min-h-[40px] p-2 rounded-xl bg-white border border-slate-200 text-[#475569] hover:text-[#0F172A] hover:border-[#0056D2] flex items-center justify-center cursor-pointer transition-colors"
+                  aria-label="Close module menu"
+                >
+                  <PanelLeftClose className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="flex-1 overflow-y-auto p-5 space-y-3">
                 {momentumCard}
                 {roadmapItems}
               </div>
             </motion.aside>
-          )}
-        </AnimatePresence>
-
-        {/* Desktop Smoothly Collapsible Left Side Menu (>= lg) */}
-        <motion.aside
-          id="course-module-sidebar"
-          initial={false}
-          animate={{
-            width: sidebarOpen ? 320 : 0,
-            opacity: sidebarOpen ? 1 : 0,
-          }}
-          transition={{ duration: 0.32, ease: AWSMD_EASE }}
-          aria-hidden={!sidebarOpen}
-          className={`hidden lg:block shrink-0 bg-white overflow-hidden ${
-            sidebarOpen ? 'border-r border-slate-200' : 'border-r-0 pointer-events-none'
-          }`}
-        >
-          <div className="w-[320px] p-5 space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-bold uppercase tracking-wider text-[#64748B]">
-                3-Phase Roadmap ({course.modules.length} Lessons)
-              </p>
-              <button
-                type="button"
-                onClick={() => setSidebarOpen(false)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-[#0F172A] hover:bg-slate-100 cursor-pointer"
-                aria-label="Collapse module menu"
-              >
-                <PanelLeftClose className="w-4 h-4" />
-              </button>
-            </div>
-            {momentumCard}
-            {roadmapItems}
           </div>
-        </motion.aside>
+        )}
+      </AnimatePresence>
 
+      {/* Main Layout: Full-Width Vertical Lesson-to-Sandbox Flow */}
+      <div className="flex-1 max-w-[1440px] w-full mx-auto flex flex-col">
         <ModuleWorkspace
           key={activeModule.id}
           course={course}
@@ -3330,12 +3976,28 @@ export function CoursePlayer({
       </div>
 
       <AnimatePresence>
+        {showOnboardingGuide && (
+          <WorkspaceOnboardingModal
+            key="workspace-onboarding"
+            courseTitle={course.title}
+            firstLessonNumber={course.modules[0]?.number ?? '01'}
+            firstLessonTitle={course.modules[0]?.title ?? 'Lesson 01'}
+            totalModules={course.modules.length}
+            previewMode={previewMode}
+            onClose={handleDismissOnboarding}
+          />
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
         {paywallState && (
           <PaywallUpgradeModal
             course={course}
             reason={paywallState.reason}
             lockedLessonNumber={paywallState.lockedLessonNumber}
             userId={userId}
+            entitlementGrants={entitlementGrants}
+            onTrialActivated={onEntitlementGranted}
             onClose={() => setPaywallState(null)}
           />
         )}
