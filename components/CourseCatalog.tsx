@@ -25,6 +25,7 @@ import {
   SPRING_CRITICALLY_DAMPED,
   useSafeReducedMotion,
 } from './FluidPrimitives';
+import TiltedCard, { TiltedCardLayer } from './ui/tilted-card';
 
 const FEATURED_ALL_TRACK_IDS = [
   'python-programming-mastery',
@@ -136,25 +137,24 @@ export function CourseCatalog({
       ? '/courses'
       : `/courses?track=${encodeURIComponent(selectedTrack)}`;
 
-  const gridColumnsClass =
-    variant === 'featured' && !isSearchingOrSaved ? 'lg:grid-cols-4' : 'lg:grid-cols-3';
+  const gridColumnsClass = 'lg:grid-cols-4';
 
   return (
     <section
       id="catalog"
-      className={variant === 'featured' ? 'py-20 bg-[#F8FAFC]' : 'py-14 md:py-16 bg-[#F8FAFC]'}
+      className={variant === 'featured' ? 'py-16 md:py-20 bg-[#F8FAFC]' : 'py-8 md:py-10 bg-[#F8FAFC]'}
     >
-      <div className="max-w-[1200px] mx-auto px-6">
+      <div className="max-w-[1200px] mx-auto px-5 sm:px-6">
         {/* Catalog Header + Search & Saved Filter */}
         <ScrollReveal>
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
+          <div className={`flex flex-col lg:flex-row lg:items-end justify-between gap-4 ${variant === 'featured' ? 'mb-7' : 'mb-5'}`}>
             <div>
               <p className="text-xs font-semibold tracking-[0.06em] uppercase text-[#0056D2]">
                 {variant === 'featured'
                   ? 'Multi-Discipline Curriculum'
                   : `All Academy Tracks (${COURSE_CATALOG.length} Courses)`}
               </p>
-              <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold tracking-[-0.02em] leading-[1.12] text-[#0F172A]">
+              <h2 className="mt-1.5 text-3xl sm:text-4xl font-extrabold tracking-[-0.02em] leading-[1.12] text-[#0F172A]">
                 {variant === 'featured'
                   ? 'Explore Top-Rated Tracks'
                   : 'Explore Every Capstone Course'}
@@ -236,7 +236,11 @@ export function CourseCatalog({
         </ScrollReveal>
 
         {/* Interactive Track Filter Tabs (4 Core Choices = Miller/Hick Sweet Spot) */}
-        <div className="scroll-edge-mask flex items-center gap-2 overflow-x-auto pb-3 pr-8 mb-8 border-b border-slate-200">
+        <div
+          className={`scroll-edge-mask flex items-center gap-2 overflow-x-auto pb-2.5 pr-8 border-b border-slate-200 ${
+            variant === 'featured' ? 'mb-7' : 'mb-5'
+          }`}
+        >
           {TRACK_FILTERS.map((track) => {
             const active = selectedTrack === track;
             return (
@@ -322,9 +326,9 @@ export function CourseCatalog({
             <div
               ref={carouselRef}
               data-testid="course-catalog-list"
-              className={`flex overflow-x-auto snap-x snap-mandatory no-scrollbar -mx-6 px-6 gap-4 pb-2 md:mx-0 md:px-0 md:pb-0 md:grid md:grid-cols-2 ${gridColumnsClass} md:gap-5 md:overflow-visible`}
+              className={`flex overflow-x-auto snap-x snap-mandatory no-scrollbar -mx-5 px-5 gap-3.5 py-2 md:mx-0 md:px-0 md:py-0 md:grid md:grid-cols-2 ${gridColumnsClass} md:gap-3.5 md:overflow-visible`}
             >
-              {displayedCourses.map((course) => {
+              {displayedCourses.map((course, index) => {
                 const enrollment = enrollments[course.id];
                 const certificate = certificates[course.id];
                 const isBookmarked = savedSet.has(course.id);
@@ -339,175 +343,200 @@ export function CourseCatalog({
                 const mobileWidthClass =
                   displayedCourses.length === 1
                     ? 'w-full md:w-auto'
-                    : 'w-[68vw] max-w-[248px] sm:w-[272px] md:w-auto';
+                    : 'w-[72vw] max-w-[264px] sm:w-[272px] md:w-auto md:max-w-none';
 
                 return (
-                  <motion.article
+                  <div
                     key={course.id}
-                    whileHover={{ y: -4 }}
-                    transition={SPRING_CRITICALLY_DAMPED}
-                    className={`group shrink-0 snap-start md:shrink ${mobileWidthClass} bg-white text-[#0F172A] rounded-2xl overflow-hidden border border-slate-200 flex flex-col justify-between shadow-[0_8px_24px_rgba(15,23,42,0.05)] hover:shadow-[0_14px_34px_rgba(0,86,210,0.1)] transition-shadow relative`}
+                    className={`shrink-0 snap-start md:shrink ${mobileWidthClass} min-w-0`}
                   >
-                    <div>
-                      {/* Compact Clickable Course Cover Link + Sibling Bookmark Button */}
-                      <div className="relative h-36 sm:h-40 w-full bg-[#00205B] overflow-hidden">
-                        <Link
-                          href={`/courses/${course.slug}`}
-                          aria-label={`Open ${course.title} course page`}
-                          data-testid={`course-card-image-link-${course.id}`}
-                          className="group/thumb relative block h-full w-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0056D2] focus-visible:ring-inset"
-                        >
-                          <Image
-                            src={thumb}
-                            alt={course.title}
-                            fill
-                            sizes="(max-width: 768px) 272px, 320px"
-                            referrerPolicy="no-referrer"
-                            className="object-cover transition-transform duration-300 group-hover/thumb:scale-[1.04]"
-                          />
-                          <div className="absolute inset-0 bg-gradient-to-t from-[#00153D]/55 via-transparent to-transparent" />
-                        </Link>
-
-                        {onToggleBookmark && (
-                          <button
-                            type="button"
-                            onClick={() => onToggleBookmark(course.id)}
-                            aria-pressed={isBookmarked}
-                            aria-label={
-                              isBookmarked
-                                ? `Remove ${course.title} from saved courses`
-                                : `Save ${course.title} to bookmarks`
-                            }
-                            data-testid={`bookmark-course-${course.id}`}
-                            className={`tactile-press absolute top-2.5 left-2.5 w-10 h-10 rounded-full flex items-center justify-center border shadow-sm cursor-pointer transition-colors ${
-                              isBookmarked
-                                ? 'bg-[#FFFBEB] border-[#F2A900] text-[#92400E]'
-                                : 'bg-white/95 hover:bg-white border-slate-200 text-[#334155]'
-                            }`}
-                          >
-                            <Bookmark
-                              className={`w-4 h-4 ${
-                                isBookmarked ? 'fill-[#F2A900] text-[#F2A900]' : ''
-                              }`}
-                            />
-                          </button>
-                        )}
-
-                        {/* Daylight Frosted Glass Circular Progress Indicator */}
-                        {enrollment && !certificate && (
-                          <div className="pointer-events-none absolute top-2.5 right-2.5 glass-daylight-chip text-[#0F172A] px-2.5 py-1 rounded-full flex items-center gap-2 shadow-sm">
-                            <svg
-                              className="w-4 h-4 -rotate-90"
-                              viewBox="0 0 36 36"
-                              aria-hidden="true"
-                            >
-                              <path
-                                className="text-slate-200"
-                                strokeWidth="4"
-                                stroke="currentColor"
-                                fill="none"
-                                d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                              />
-                              <path
-                                className="text-[#0056D2]"
-                                strokeDasharray={`${percentComplete}, 100`}
-                                strokeWidth="4"
-                                strokeLinecap="round"
-                                stroke="currentColor"
-                                fill="none"
-                                d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                              />
-                            </svg>
-                            <span className="text-[11px] font-extrabold tabular-nums text-[#0F172A]">
-                              {percentComplete}%
-                            </span>
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Zero-Pill Unboxed Metadata & Clean Title */}
-                      <div className="p-3.5 md:p-4">
-                        <p className="text-[11px] font-semibold text-[#64748B] tabular-nums">
-                          <span className="text-[#0056D2]">{course.level}</span>
-                          <span aria-hidden="true"> · </span>
-                          <span>{course.durationHours}h</span>
-                          <span aria-hidden="true"> · </span>
-                          <span>{course.moduleCount} Lessons</span>
-                        </p>
-
-                        <h3 className="mt-1.5 text-sm sm:text-base font-extrabold tracking-[-0.015em] text-[#0F172A] leading-snug line-clamp-2">
+                    <TiltedCard
+                      theme="light"
+                      data-testid={`tilted-course-card-${course.id}`}
+                      captionText={course.track}
+                      showTooltip={true}
+                      containerWidth="100%"
+                      containerHeight="346px"
+                      imageWidth="100%"
+                      imageHeight="100%"
+                      rotateAmplitude={9}
+                      scaleOnHover={1.03}
+                      perspective={950}
+                      radius={16}
+                      smoothness={0.62}
+                      glare={0.44}
+                      glareColor="#3b82f6"
+                      shadow={0.46}
+                      parallax={0.85}
+                      intro={true}
+                      introDelay={Math.min(index, 7) * 45}
+                      className="w-full"
+                    >
+                      <article className="h-full w-full flex flex-col justify-between bg-white text-[#0F172A]">
+                        {/* Top Course Cover Link + Sibling Bookmark Button */}
+                        <div className="relative h-36 shrink-0 w-full bg-[#00205B] overflow-hidden">
                           <Link
                             href={`/courses/${course.slug}`}
-                            className="hover:text-[#0056D2] transition-colors"
+                            aria-label={`Open ${course.title} course page`}
+                            data-testid={`course-card-image-link-${course.id}`}
+                            className="group/thumb relative block h-full w-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0056D2] focus-visible:ring-inset"
                           >
-                            {course.title}
+                            <Image
+                              src={thumb}
+                              alt={course.title}
+                              fill
+                              sizes="(max-width: 768px) 272px, 300px"
+                              referrerPolicy="no-referrer"
+                              className="object-cover transition-transform duration-300 group-hover/thumb:scale-[1.04]"
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-t from-[#00153D]/60 via-transparent to-transparent" />
                           </Link>
-                        </h3>
 
-                        <p className="mt-1.5 text-xs text-[#64748B] truncate">
-                          Capstone:{' '}
-                          <span className="font-semibold text-[#334155]">
-                            {course.capstoneTitle}
-                          </span>
-                        </p>
-                      </div>
-                    </div>
+                          {onToggleBookmark && (
+                            <button
+                              type="button"
+                              onClick={() => onToggleBookmark(course.id)}
+                              aria-pressed={isBookmarked}
+                              aria-label={
+                                isBookmarked
+                                  ? `Remove ${course.title} from saved courses`
+                                  : `Save ${course.title} to bookmarks`
+                              }
+                              data-testid={`bookmark-course-${course.id}`}
+                              className={`tactile-press absolute top-2.5 left-2.5 z-10 w-10 h-10 rounded-full flex items-center justify-center border shadow-sm cursor-pointer transition-colors ${
+                                isBookmarked
+                                  ? 'bg-[#FFFBEB] border-[#F2A900] text-[#92400E]'
+                                  : 'bg-white/95 hover:bg-white border-slate-200 text-[#334155]'
+                              }`}
+                            >
+                              <Bookmark
+                                className={`w-4 h-4 ${
+                                  isBookmarked ? 'fill-[#F2A900] text-[#F2A900]' : ''
+                                }`}
+                              />
+                            </button>
+                          )}
 
-                    {/* Compact Card Footer with Fitts's Law >=40px Primary Action */}
-                    <div className="px-3.5 pb-3.5 pt-2.5 md:px-4 md:pb-4 md:pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1 text-xs text-[#64748B] tabular-nums min-w-0">
-                        <Star className="w-3.5 h-3.5 fill-[#F2A900] text-[#F2A900] shrink-0" />
-                        <span className="font-bold text-[#0F172A]">
-                          {course.rating.toFixed(1)}
-                        </span>
-                        <span className="truncate">
-                          ({course.reviewCount.toLocaleString('en-US')})
-                        </span>
-                      </div>
+                          {/* Daylight Frosted Glass Circular Progress Indicator */}
+                          {enrollment && !certificate && (
+                            <div className="pointer-events-none absolute top-2.5 right-2.5 glass-daylight-chip text-[#0F172A] px-2.5 py-1 rounded-full flex items-center gap-2 shadow-sm">
+                              <svg
+                                className="w-4 h-4 -rotate-90"
+                                viewBox="0 0 36 36"
+                                aria-hidden="true"
+                              >
+                                <path
+                                  className="text-slate-200"
+                                  strokeWidth="4"
+                                  stroke="currentColor"
+                                  fill="none"
+                                  d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                                />
+                                <path
+                                  className="text-[#0056D2]"
+                                  strokeDasharray={`${percentComplete}, 100`}
+                                  strokeWidth="4"
+                                  strokeLinecap="round"
+                                  stroke="currentColor"
+                                  fill="none"
+                                  d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                                />
+                              </svg>
+                              <span className="text-[11px] font-extrabold tabular-nums text-[#0F172A]">
+                                {percentComplete}%
+                              </span>
+                            </div>
+                          )}
+                        </div>
 
-                      {certificate ? (
-                        <button
-                          type="button"
-                          disabled={isLoading}
-                          onClick={() => onResumeCourse(course)}
-                          className="tactile-press min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#00205B] text-white text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer hover:bg-[#003087] disabled:opacity-60"
+                        {/* Floating Parallax Layer for Metadata, Title & Primary CTA */}
+                        <TiltedCardLayer
+                          depth={8}
+                          className="relative inset-auto flex-1 flex flex-col justify-between min-h-0"
                         >
-                          <CheckCircle2 className="w-3.5 h-3.5 text-[#F2A900]" />
-                          <span>{isLoading ? 'Opening...' : 'Certified'}</span>
-                        </button>
-                      ) : enrollment ? (
-                        <button
-                          type="button"
-                          disabled={isLoading}
-                          onClick={() => onResumeCourse(course)}
-                          className="tactile-press min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#F2A900] hover:bg-[#FFE264] text-[#00205B] text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
-                        >
-                          <span>
-                            {isLoading
-                              ? 'Opening...'
-                              : `Resume (${completedCount}/${course.moduleCount})`}
-                          </span>
-                          <ArrowUpRight className="w-3.5 h-3.5" />
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          disabled={isLoading}
-                          onClick={() => onPreviewCourse(course)}
-                          className="tactile-press min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
-                        >
-                          <Play className="w-3 h-3 fill-current" />
-                          <span>
-                            {isLoading
-                              ? 'Opening...'
-                              : isAuthenticated
-                                ? 'Start Lesson 1'
-                                : 'Try Lesson 1'}
-                          </span>
-                        </button>
-                      )}
-                    </div>
-                  </motion.article>
+                          <div className="p-3.5 min-w-0">
+                            <p className="text-[11px] font-semibold text-[#64748B] tabular-nums truncate">
+                              <span className="text-[#0056D2]">{course.level}</span>
+                              <span aria-hidden="true"> · </span>
+                              <span>{course.durationHours}h</span>
+                              <span aria-hidden="true"> · </span>
+                              <span>{course.moduleCount} Lessons</span>
+                            </p>
+
+                            <h3 className="mt-1 text-sm sm:text-[15px] font-extrabold tracking-[-0.015em] text-[#0F172A] leading-snug line-clamp-2">
+                              <Link
+                                href={`/courses/${course.slug}`}
+                                className="hover:text-[#0056D2] transition-colors"
+                              >
+                                {course.title}
+                              </Link>
+                            </h3>
+
+                            <p className="mt-1 text-xs text-[#64748B] truncate">
+                              Capstone:{' '}
+                              <span className="font-semibold text-[#334155]">
+                                {course.capstoneTitle}
+                              </span>
+                            </p>
+                          </div>
+
+                          <div className="px-3.5 pb-3.5 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-1 text-xs text-[#64748B] tabular-nums min-w-0">
+                              <Star className="w-3.5 h-3.5 fill-[#F2A900] text-[#F2A900] shrink-0" />
+                              <span className="font-bold text-[#0F172A]">
+                                {course.rating.toFixed(1)}
+                              </span>
+                              <span className="truncate">
+                                ({course.reviewCount.toLocaleString('en-US')})
+                              </span>
+                            </div>
+
+                            {certificate ? (
+                              <button
+                                type="button"
+                                disabled={isLoading}
+                                onClick={() => onResumeCourse(course)}
+                                className="tactile-press min-h-[40px] inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-[#00205B] text-white text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer hover:bg-[#003087] disabled:opacity-60"
+                              >
+                                <CheckCircle2 className="w-3.5 h-3.5 text-[#F2A900]" />
+                                <span>{isLoading ? 'Opening...' : 'Certified'}</span>
+                              </button>
+                            ) : enrollment ? (
+                              <button
+                                type="button"
+                                disabled={isLoading}
+                                onClick={() => onResumeCourse(course)}
+                                className="tactile-press min-h-[40px] inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-[#F2A900] hover:bg-[#FFE264] text-[#00205B] text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
+                              >
+                                <span>
+                                  {isLoading
+                                    ? 'Opening...'
+                                    : `Resume (${completedCount}/${course.moduleCount})`}
+                                </span>
+                                <ArrowUpRight className="w-3.5 h-3.5" />
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                disabled={isLoading}
+                                onClick={() => onPreviewCourse(course)}
+                                className="tactile-press min-h-[40px] inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
+                              >
+                                <Play className="w-3 h-3 fill-current" />
+                                <span>
+                                  {isLoading
+                                    ? 'Opening...'
+                                    : isAuthenticated
+                                      ? 'Start Lesson 1'
+                                      : 'Try Lesson 1'}
+                                </span>
+                              </button>
+                            )}
+                          </div>
+                        </TiltedCardLayer>
+                      </article>
+                    </TiltedCard>
+                  </div>
                 );
               })}
             </div>

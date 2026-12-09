@@ -3,7 +3,7 @@
 import React, { useId, useMemo, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { useActiveCohortWindow, useSafeReducedMotion } from './FluidPrimitives';
+import { useSafeReducedMotion } from './FluidPrimitives';
 
 export type FaqCategory = 'all' | 'curriculum' | 'grading' | 'certification' | 'guarantee';
 
@@ -39,7 +39,6 @@ export function FaqAccordionSection({
 }: FaqAccordionSectionProps) {
   const baseId = useId();
   const prefersReducedMotion = useSafeReducedMotion();
-  const cohortWindow = useActiveCohortWindow();
   const [activeCategory, setActiveCategory] = useState<FaqCategory>('all');
   const [openIds, setOpenIds] = useState<string[]>(['faq-scaffolding']);
 
@@ -124,12 +123,13 @@ export function FaqAccordionSection({
         id: 'faq-cohort-deadlines',
         number: '09',
         category: 'guarantee',
-        categoryLabel: 'Cohort Cadence',
-        question: 'How do monthly cohort review deadlines work?',
-        answer: `Every calendar month runs an active priority rubric batch (currently ${cohortWindow.cohortLabel}, closing ${cohortWindow.deadlineLabel}). Submitting before the monthly cutoff places your capstone brief in the priority review batch while keeping lifetime self-paced access open anytime.`,
+        categoryLabel: 'Flexibility',
+        question: 'Do I lose access or miss deadlines if work gets busy?',
+        answer:
+          'Never. There are no expiring enrollment countdowns or rigid batch cutoffs. Every course is self-paced with 20–35 minute browser lessons, you can switch across all 14 tracks anytime, and your saved code stays intact whenever you return.',
       },
     ];
-  }, [capstoneTitle, cohortWindow.cohortLabel, cohortWindow.deadlineLabel, courseTitle, moduleCount]);
+  }, [capstoneTitle, courseTitle, moduleCount]);
 
   const filteredItems = useMemo(() => {
     if (activeCategory === 'all') return faqItems;

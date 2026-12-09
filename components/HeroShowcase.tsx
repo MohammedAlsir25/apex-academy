@@ -85,7 +85,7 @@ export function HeroShowcase({
             </div>
             <span className="font-bold tabular-nums text-[#0F172A]">4.9</span>
             <span className="text-slate-600">
-              from 17,300+ capstone reviews · {cohortWindow.cohortLabel} open
+              from 17,300+ capstone reviews · Self-paced · Switch tracks anytime
             </span>
           </div>
         </div>

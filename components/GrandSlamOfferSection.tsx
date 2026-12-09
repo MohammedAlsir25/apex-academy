@@ -4,7 +4,6 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowRight,
-  Calendar,
   Check,
   CheckCircle2,
   ClipboardCheck,
@@ -24,6 +23,8 @@ import {
   type ValueStackBonus,
 } from '@/lib/grand-slam-offer';
 import { ScrollReveal, useActiveCohortWindow } from './FluidPrimitives';
+import { JoltPlanRecommender } from './JoltPlanRecommender';
+import { JoltHesitationCheckIn } from './JoltHesitationCheckIn';
 
 const BONUS_ICON_MAP: Record<ValueStackBonus['id'], React.ComponentType<{ className?: string }>> = {
   readme_template: FileText,
@@ -74,18 +75,23 @@ export function GrandSlamOfferSection() {
               </p>
             </div>
 
-            <div className="rounded-2xl bg-white border border-slate-200 px-5 py-4 shadow-xs max-w-md">
-              <div className="flex items-center gap-2 text-xs font-bold text-[#0056D2] tabular-nums">
-                <Calendar className="w-4 h-4 text-[#F2A900] shrink-0" />
+            <div
+              data-testid="offer-calm-confidence-card"
+              className="rounded-2xl bg-white border border-slate-200 px-5 py-4 shadow-xs max-w-md"
+            >
+              <div className="flex items-center gap-2 text-xs font-bold text-[#0056D2]">
+                <ShieldCheck className="w-4 h-4 text-[#F2A900] shrink-0" />
                 <span>{cohortWindow.urgencySummary}</span>
               </div>
-              <p className="mt-1.5 text-xs text-[#475569] leading-relaxed tabular-nums">
-                {cohortWindow.daysRemaining} day{cohortWindow.daysRemaining === 1 ? '' : 's'} left in
-                this monthly priority grading batch. {cohortWindow.scarcityNote}
+              <p className="mt-1.5 text-xs text-[#475569] leading-relaxed">
+                {cohortWindow.scarcityNote}
               </p>
             </div>
           </div>
         </ScrollReveal>
+
+        {/* JOLT Guided 3-Question Track & Plan Recommender */}
+        <JoltPlanRecommender mode="home" />
 
         {/* 4-Lever Value Equation Matrix */}
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -275,7 +281,7 @@ export function GrandSlamOfferSection() {
               </Link>
 
               <Link
-                href="/pricing"
+                href="/pricing#plan-spotlight"
                 className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3 py-2 text-xs font-bold text-[#0056D2] hover:underline whitespace-nowrap"
               >
                 <span>Start 7-Day Apex Plus Trial</span>
@@ -284,6 +290,9 @@ export function GrandSlamOfferSection() {
             </div>
           </div>
         </div>
+
+        {/* JOLT Interactive Hesitation Check-In & Risk Reversal */}
+        <JoltHesitationCheckIn variant="panel" />
       </div>
     </section>
   );

@@ -20,7 +20,6 @@ import {
   CAPSTONE_SHIP_GUARANTEE,
   TOTAL_BONUS_STACK_VALUE_USD,
   VALUE_STACK_BONUSES,
-  getActiveCohortWindow,
 } from '@/lib/grand-slam-offer';
 import { ApexLogo } from '@/components/ApexLogo';
 import { CourseBookmarkButton } from '@/components/CourseBookmarkButton';
@@ -94,7 +93,6 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
   const outcome = COURSE_CAREER_OUTCOMES[course.id];
   const thumb = getCourseThumbnail(course);
   const testimonials = getCourseTestimonials(course.id);
-  const cohortWindow = getActiveCohortWindow();
   const relatedCourses = COURSE_CATALOG.filter(
     (c) => c.track === course.track && c.id !== course.id
   ).slice(0, 2);
@@ -215,7 +213,7 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
                   <span>({course.reviewCount.toLocaleString('en-US')} reviews)</span>
                 </div>
                 <span className="tabular-nums">
-                  {cohortWindow.cohortLabel} · Priority review closes {cohortWindow.deadlineLabel}
+                  Self-paced lessons · Verify fit free in Lessons 01–03
                 </span>
               </div>
 

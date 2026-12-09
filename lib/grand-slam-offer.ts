@@ -198,12 +198,12 @@ export function getActiveCohortWindow(
   const deadlineLabel = `${shortMonth} ${lastDayOfMonth}, ${year}`;
 
   return {
-    cohortLabel,
-    deadlineLabel,
+    cohortLabel: `${fullMonth} ${year} Self-Paced`,
+    deadlineLabel: 'Start anytime',
     daysRemaining,
-    urgencySummary: `${cohortLabel} · Priority rubric review closes ${deadlineLabel}`,
+    urgencySummary: 'Self-paced access · Verify fit free in Lessons 01–03 first',
     scarcityNote:
-      'Monthly cohort review windows cap priority capstone grading batches so every submitted brief receives timely rubric feedback.',
+      'Take your time—every lesson opens in your browser with zero setup so you can confirm the learning experience before subscribing.',
   };
 }
 

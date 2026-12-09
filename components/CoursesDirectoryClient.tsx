@@ -565,7 +565,7 @@ export function CoursesDirectoryClient({
 
         <main className="flex-1">
           <div className="bg-white border-b border-slate-200">
-            <div className="max-w-[1200px] mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div className="max-w-[1200px] mx-auto px-5 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
               <Link
                 href="/"
                 className="inline-flex items-center gap-1.5 font-semibold text-[#475569] hover:text-[#0F172A]"

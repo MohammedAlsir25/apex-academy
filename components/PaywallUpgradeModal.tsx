@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Calendar, CheckCircle2, CreditCard, ShieldCheck, Sparkles, X } from 'lucide-react';
+import { CheckCircle2, CreditCard, ShieldCheck, Sparkles, X } from 'lucide-react';
 import type { Course } from '@/lib/curriculum-types';
 import {
   APEX_PLUS_STANDALONE_VALUE_USD,
@@ -17,14 +17,18 @@ import {
 import {
   CAPSTONE_SHIP_GUARANTEE,
   TOTAL_BONUS_STACK_VALUE_USD,
-  getActiveCohortWindow,
 } from '@/lib/grand-slam-offer';
+import {
+  computeJoltRecommendation,
+  useJoltProfile,
+} from '@/lib/jolt-conversion';
 import {
   activateSevenDayTrial,
   getLocalPreviewSession,
   initiateZiinaCheckout,
 } from '@/lib/storage';
 import { FluidSheet } from './FluidPrimitives';
+import { JoltHesitationCheckIn } from './JoltHesitationCheckIn';
 
 interface PaywallUpgradeModalProps {
   course: Course;
@@ -45,8 +49,12 @@ export function PaywallUpgradeModal({
   onTrialActivated,
   onClose,
 }: PaywallUpgradeModalProps) {
+  const [joltProfile] = useJoltProfile();
+  const joltRecommendation = computeJoltRecommendation(joltProfile);
   const [currency, setCurrency] = useState<BillingCurrency>('USD');
-  const [interval, setInterval] = useState<'annual' | 'monthly'>('annual');
+  const [interval, setInterval] = useState<'annual' | 'monthly'>(() =>
+    joltRecommendation.recommendedSku === 'pro_monthly' ? 'monthly' : 'annual'
+  );
   const [loadingSku, setLoadingSku] = useState<PlanSkuId | null>(null);
   const [startingTrial, setStartingTrial] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -54,7 +62,6 @@ export function PaywallUpgradeModal({
   const proAnnual = PRICING_PLANS.pro_annual;
   const proMonthly = PRICING_PLANS.pro_monthly;
   const selectedPlan = interval === 'annual' ? proAnnual : proMonthly;
-  const cohortWindow = getActiveCohortWindow();
   const alreadyClaimedTrial = hasClaimedSevenDayTrial(entitlementGrants);
 
   const handleStartTrial = async () => {
@@ -196,11 +203,12 @@ export function PaywallUpgradeModal({
             </div>
           </div>
 
-          <span className="inline-flex items-center gap-1.5 text-xs text-[#64748B] tabular-nums">
-            <Calendar className="w-3.5 h-3.5 text-[#F2A900]" />
-            <span>
-              {cohortWindow.cohortLabel} · closes {cohortWindow.deadlineLabel}
-            </span>
+          <span
+            data-testid="paywall-calm-assurance"
+            className="inline-flex items-center gap-1.5 text-xs text-[#64748B]"
+          >
+            <ShieldCheck className="w-3.5 h-3.5 text-[#F2A900]" />
+            <span>Self-paced · Switch tracks or cancel in 1 click anytime</span>
           </span>
         </div>
       </div>
@@ -285,8 +293,15 @@ export function PaywallUpgradeModal({
                     interval === 'annual' ? '/yr' : '/mo'
                   }`}
             </button>
+
+            <p className="text-[11px] text-[#475569] text-center">
+              $0 charged today · Automated Day-5 reminder before billing · Cancel in 1 click
+            </p>
           </div>
         </div>
+
+        {/* JOLT Compact Hesitation Resolver for FOMU */}
+        <JoltHesitationCheckIn variant="compact" coursePreviewHref="/courses" />
 
         <div className="rounded-xl bg-[#F8FAFC] border border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#334155]">
           <span className="inline-flex items-center gap-1.5 font-semibold text-[#0F172A]">

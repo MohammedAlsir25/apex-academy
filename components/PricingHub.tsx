@@ -7,7 +7,6 @@ import {
   ArrowLeft,
   ArrowRight,
   Building2,
-  Calendar,
   CheckCircle2,
   CreditCard,
   ShieldCheck,
@@ -43,16 +42,31 @@ import {
   VALUE_STACK_BONUSES,
 } from '@/lib/grand-slam-offer';
 import { ApexLogo } from './ApexLogo';
-import { useActiveCohortWindow } from './FluidPrimitives';
 import PixelCard from './ui/pixel-card';
+import { JoltPlanRecommender } from './JoltPlanRecommender';
+import { JoltHesitationCheckIn } from './JoltHesitationCheckIn';
+import {
+  computeJoltRecommendation,
+  useJoltProfile,
+} from '@/lib/jolt-conversion';
 
 export function PricingHub() {
-  const cohortWindow = useActiveCohortWindow();
   const router = useRouter();
   const searchParams = useSearchParams();
   const courseParam = searchParams.get('course') ?? '';
+  const planParam = searchParams.get('plan');
+  const [joltProfile] = useJoltProfile();
+  const joltRecommendation = computeJoltRecommendation(joltProfile);
 
-  const [billingInterval, setBillingInterval] = useState<'monthly' | 'annual'>('annual');
+  const [overrideInterval, setOverrideInterval] = useState<'monthly' | 'annual' | null>(() => {
+    if (planParam === 'pro_monthly') return 'monthly';
+    if (planParam === 'pro_annual') return 'annual';
+    return null;
+  });
+  const billingInterval: 'monthly' | 'annual' =
+    overrideInterval ??
+    (joltRecommendation.recommendedSku === 'pro_monthly' ? 'monthly' : 'annual');
+  const setBillingInterval = (next: 'monthly' | 'annual') => setOverrideInterval(next);
   const [currency, setCurrency] = useState<BillingCurrency>('USD');
 
   const [userId, setUserId] = useState<string | null>(null);
@@ -257,7 +271,7 @@ export function PricingHub() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A]">
+    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A] overflow-x-clip">
       {/* 3-Zone Top Navigation */}
       <header className="sticky top-0 z-40 w-full glass-daylight border-b border-slate-200/90">
         <div className="max-w-[1280px] mx-auto px-6 h-18 flex items-center justify-between gap-8">
@@ -325,13 +339,16 @@ export function PricingHub() {
               .
             </p>
 
-            <div className="mt-5 inline-flex flex-wrap items-center justify-center gap-2 rounded-xl bg-[#F8FAFC] border border-slate-200 px-4 py-2 text-xs text-[#334155] tabular-nums">
-              <Calendar className="w-3.5 h-3.5 text-[#F2A900] shrink-0" />
-              <span className="font-bold text-[#0F172A]">{cohortWindow.urgencySummary}</span>
+            <div
+              data-testid="pricing-calm-confidence-strip"
+              className="mt-5 inline-flex flex-wrap items-center justify-center gap-2 rounded-xl bg-[#F8FAFC] border border-slate-200 px-4 py-2 text-xs text-[#334155]"
+            >
+              <ShieldCheck className="w-3.5 h-3.5 text-[#F2A900] shrink-0" />
+              <span className="font-bold text-[#0F172A]">Zero-pressure 7-day trial ($0 today)</span>
               <span aria-hidden="true" className="text-slate-300">
                 ·
               </span>
-              <span>{cohortWindow.daysRemaining} days left in this cohort window</span>
+              <span>Verify fit in Lessons 01–03 first · Switch tracks or cancel anytime</span>
             </div>
 
             {/* Controls: Billing Interval & Currency */}
@@ -436,52 +453,63 @@ export function PricingHub() {
           </div>
         </section>
 
-        {/* Single Focal Learner Offer: Apex Plus + 7-Day Free Trial + Value Stack */}
+        {/* JOLT Guided 3-Question Recommender + Single Highlighted Plan Spotlight */}
         <section className="py-16 bg-[#F8FAFC] border-b border-slate-200">
-          <div className="max-w-[1200px] mx-auto px-6 grid lg:grid-cols-12 gap-8 items-stretch">
-            {/* Primary Apex Plus Card (7 Columns) */}
-            <PixelCard
-              data-testid="pricing-card-pro"
-              theme="light"
-              colors={['#0056D2', '#307FE2', '#F2A900', '#FFE264']}
-              glowColor="#0056D2"
-              shape="square"
-              origin="pointer"
-              gap={6}
-              pixelSize={2.4}
-              speed={38}
-              revealDuration={620}
-              spotlight={0.55}
-              glow={0.45}
-              opacity={0.38}
-              fade={0.72}
-              trigger="hover"
-              radius={20}
-              clickPulse
-              intro
-              noFocus
-              style={
-                {
-                  '--pixel-card-edge': 'rgba(0, 86, 210, 0.55)',
-                  '--pixel-card-edge-active': 'rgba(0, 86, 210, 0.92)',
-                } as React.CSSProperties
+          <div className="max-w-[1200px] mx-auto px-6 space-y-10">
+            <JoltPlanRecommender
+              mode="pricing"
+              currency={currency}
+              onApplyRecommendation={(sku) =>
+                setOverrideInterval(sku === 'pro_monthly' ? 'monthly' : 'annual')
               }
-              className="lg:col-span-7 w-full h-full flex flex-col items-stretch justify-between gap-6 p-7 sm:p-9 text-[#0F172A]"
-            >
-              <div className="w-full">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-xs font-semibold uppercase tracking-[0.05em] text-[#0056D2]">
-                    {activePlusPlan.highlightLabel}
-                  </p>
-                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F172A]">
-                    <Sparkles className="w-3.5 h-3.5 text-[#F2A900]" />
-                    <span>7 Days Free · $0 Due Today</span>
-                  </span>
-                </div>
+            />
 
-                <h2 className="mt-2 text-3xl font-extrabold text-[#0F172A]">
-                  {activePlusPlan.name}
-                </h2>
+            <div id="plan-spotlight" className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+              {/* Primary Highlighted Apex Plus Card (7 Columns) */}
+              <PixelCard
+                data-testid="pricing-card-pro"
+                theme="light"
+                colors={['#0056D2', '#307FE2', '#F2A900', '#FFE264']}
+                glowColor="#0056D2"
+                shape="square"
+                origin="pointer"
+                gap={6}
+                pixelSize={2.4}
+                speed={38}
+                revealDuration={620}
+                spotlight={0.55}
+                glow={0.45}
+                opacity={0.38}
+                fade={0.72}
+                trigger="hover"
+                radius={20}
+                clickPulse
+                intro
+                noFocus
+                style={
+                  {
+                    '--pixel-card-edge': 'rgba(0, 86, 210, 0.55)',
+                    '--pixel-card-edge-active': 'rgba(0, 86, 210, 0.92)',
+                  } as React.CSSProperties
+                }
+                className="lg:col-span-7 w-full h-full flex flex-col items-stretch justify-between gap-6 p-7 sm:p-9 text-[#0F172A]"
+              >
+                <div className="w-full">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-xs font-semibold uppercase tracking-[0.05em] text-[#0056D2]">
+                      {activePlusPlan.id === joltRecommendation.recommendedSku
+                        ? `Recommended For You · ${activePlusPlan.highlightLabel}`
+                        : activePlusPlan.highlightLabel}
+                    </p>
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F172A]">
+                      <Sparkles className="w-3.5 h-3.5 text-[#F2A900]" />
+                      <span>7 Days Free · $0 Due Today</span>
+                    </span>
+                  </div>
+
+                  <h2 className="mt-2 text-3xl font-extrabold text-[#0F172A]">
+                    {activePlusPlan.name}
+                  </h2>
                 <p className="mt-2 text-sm sm:text-base text-[#475569] leading-relaxed">
                   {activePlusPlan.tagline}
                 </p>
@@ -632,16 +660,28 @@ export function PricingHub() {
                   </p>
                 </div>
 
-                <ul className="space-y-1.5 text-xs text-[#334155]">
-                  {CAPSTONE_SHIP_GUARANTEE.conditions.map((cond) => (
-                    <li key={cond} className="flex items-start gap-2">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-[#0056D2] mt-0.5 shrink-0" />
-                      <span>{cond}</span>
-                    </li>
-                  ))}
-                </ul>
+                  <ul className="space-y-1.5 text-xs text-[#334155]">
+                    {CAPSTONE_SHIP_GUARANTEE.conditions.map((cond) => (
+                      <li key={cond} className="flex items-start gap-2">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-[#0056D2] mt-0.5 shrink-0" />
+                        <span>{cond}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </div>
             </div>
+
+            {/* JOLT Interactive Hesitation Check-In & Tailored Safety Nets */}
+            <JoltHesitationCheckIn
+              variant="panel"
+              coursePreviewHref={
+                courseParam ? `/?preview=${encodeURIComponent(courseParam)}` : '/courses'
+              }
+              onStartTrial={() => void handleStartFreeTrial()}
+              trialLoading={activatingTrial}
+              alreadyClaimedTrial={Boolean(activeTrial || trialClaimedBefore)}
+            />
           </div>
         </section>
 
