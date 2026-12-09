@@ -86,6 +86,39 @@ export function validatePasswordStrength(password: string): PasswordStrengthResu
   };
 }
 
+export function isSupabaseReachabilityError(err: unknown): boolean {
+  const raw =
+    err && typeof err === 'object' && 'message' in err
+      ? String((err as { message: unknown }).message)
+      : typeof err === 'string'
+        ? err
+        : '';
+  const name =
+    err && typeof err === 'object' && 'name' in err
+      ? String((err as { name: unknown }).name)
+      : '';
+  const status =
+    err && typeof err === 'object' && 'status' in err
+      ? Number((err as { status: unknown }).status)
+      : NaN;
+  const lower = `${name} ${raw}`.toLowerCase();
+
+  return (
+    status === 0 ||
+    status === 502 ||
+    status === 503 ||
+    status === 504 ||
+    lower.includes('failed to fetch') ||
+    lower.includes('fetch failed') ||
+    lower.includes('authretryablefetcherror') ||
+    lower.includes('networkerror') ||
+    lower.includes('network request failed') ||
+    lower.includes('err_tunnel_connection_failed') ||
+    lower.includes('econnrefused') ||
+    lower.includes('load failed')
+  );
+}
+
 /**
  * Maps provider & Supabase backend error codes/messages into clear, user-safe guidance
  * without leaking internal server details.
@@ -107,6 +140,11 @@ export function mapAuthError(err: unknown): {
       : '';
   const lower = `${code} ${raw}`.toLowerCase();
 
+  if (isSupabaseReachabilityError(err)) {
+    return {
+      message: 'Cloud authentication server could not be reached right now. Please try email sign-up or sign-in below.',
+    };
+  }
   if (lower.includes('email_not_confirmed') || lower.includes('email not confirmed')) {
     return {
       message: 'Please confirm your email address before signing in. You can resend the confirmation link below.',

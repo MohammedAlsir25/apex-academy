@@ -122,7 +122,7 @@ export interface LocalPreviewSession {
 }
 
 export function getLocalPreviewSession(): LocalPreviewSession | null {
-  if (typeof window === 'undefined' || isSupabaseConfigured) return null;
+  if (typeof window === 'undefined') return null;
   try {
     const raw = window.localStorage.getItem(LOCAL_PREVIEW_SESSION_KEY);
     if (!raw) return null;
@@ -136,6 +136,19 @@ export function getLocalPreviewSession(): LocalPreviewSession | null {
     };
   } catch {
     return null;
+  }
+}
+
+export function saveLocalPreviewSession(session: LocalPreviewSession): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const usersRaw = window.localStorage.getItem(LOCAL_PREVIEW_USERS_KEY);
+    const users = usersRaw ? (JSON.parse(usersRaw) as Record<string, LocalPreviewSession>) : {};
+    users[session.email.trim().toLowerCase()] = session;
+    window.localStorage.setItem(LOCAL_PREVIEW_USERS_KEY, JSON.stringify(users));
+    window.localStorage.setItem(LOCAL_PREVIEW_SESSION_KEY, JSON.stringify(session));
+  } catch {
+    // Ignore storage quota errors
   }
 }
 
@@ -153,7 +166,7 @@ export function createLocalPreviewSession(params: {
     createdAt: new Date().toISOString(),
   };
 
-  if (typeof window !== 'undefined' && !isSupabaseConfigured) {
+  if (typeof window !== 'undefined') {
     try {
       const usersRaw = window.localStorage.getItem(LOCAL_PREVIEW_USERS_KEY);
       const users = usersRaw ? (JSON.parse(usersRaw) as Record<string, LocalPreviewSession>) : {};
@@ -173,7 +186,7 @@ export function createLocalPreviewSession(params: {
 }
 
 export function signInLocalPreviewSession(email: string): LocalPreviewSession | null {
-  if (typeof window === 'undefined' || isSupabaseConfigured) return null;
+  if (typeof window === 'undefined') return null;
   const cleanEmail = email.trim().toLowerCase();
   try {
     const usersRaw = window.localStorage.getItem(LOCAL_PREVIEW_USERS_KEY);
@@ -342,36 +355,68 @@ function resolveUserDisplayName(user: {
   return 'Learner';
 }
 
+async function resolveFallbackSession(): Promise<LocalPreviewSession | null> {
+  const local = getLocalPreviewSession();
+  if (typeof window === 'undefined') return local;
+  try {
+    const res = await fetch('/api/auth/fallback', {
+      method: 'GET',
+      cache: 'no-store',
+    });
+    if (res.ok) {
+      const data = (await res.json()) as {
+        authenticated?: boolean;
+        user?: LocalPreviewSession | null;
+      };
+      if (data.authenticated && data.user?.userId) {
+        saveLocalPreviewSession(data.user);
+        return data.user;
+      }
+    }
+  } catch {
+    // Offline fallback to cached local display session
+  }
+  return local;
+}
+
+function buildFallbackHydratedState(session: LocalPreviewSession): AcademyState {
+  const guestBookmarks = loadGuestBookmarks();
+  const cached = loadLocalState(session.userId);
+  const hydrated: AcademyState = {
+    ...cached,
+    bookmarkedCourseIds: Array.from(
+      new Set([...(cached.bookmarkedCourseIds ?? []), ...guestBookmarks])
+    ),
+    profile: {
+      ...cached.profile,
+      userId: session.userId,
+      email: session.email,
+      name: cached.profile.userId ? cached.profile.name : session.name,
+      provider: 'preview',
+    },
+  };
+  saveLocalState(hydrated);
+  return hydrated;
+}
+
 export async function syncStateFromSupabase(): Promise<AcademyState> {
   const supabase = getSupabaseClient();
   if (!supabase || !isSupabaseConfigured) {
-    const previewSession = getLocalPreviewSession();
-    const guestBookmarks = loadGuestBookmarks();
-    if (!previewSession) {
-      return { ...DEFAULT_STATE, bookmarkedCourseIds: guestBookmarks };
+    const fallbackSession = await resolveFallbackSession();
+    if (!fallbackSession) {
+      return { ...DEFAULT_STATE, bookmarkedCourseIds: loadGuestBookmarks() };
     }
-    const cached = loadLocalState(previewSession.userId);
-    const hydrated: AcademyState = {
-      ...cached,
-      bookmarkedCourseIds: Array.from(
-        new Set([...(cached.bookmarkedCourseIds ?? []), ...guestBookmarks])
-      ),
-      profile: {
-        ...cached.profile,
-        userId: previewSession.userId,
-        email: previewSession.email,
-        name: cached.profile.userId ? cached.profile.name : previewSession.name,
-        provider: 'preview',
-      },
-    };
-    saveLocalState(hydrated);
-    return hydrated;
+    return buildFallbackHydratedState(fallbackSession);
   }
 
   try {
     const { data: userData, error: userErr } = await supabase.auth.getUser();
     const user = userData?.user;
     if (userErr || !user) {
+      const fallbackSession = await resolveFallbackSession();
+      if (fallbackSession) {
+        return buildFallbackHydratedState(fallbackSession);
+      }
       return { ...DEFAULT_STATE, bookmarkedCourseIds: loadGuestBookmarks() };
     }
 
@@ -594,10 +639,9 @@ export async function fetchUserEntitlements(
   userId?: string | null
 ): Promise<EntitlementGrant[]> {
   try {
-    const query =
-      !isSupabaseConfigured && userId?.startsWith('preview_')
-        ? `?previewUserId=${encodeURIComponent(userId)}`
-        : '';
+    const query = userId?.startsWith('preview_')
+      ? `?previewUserId=${encodeURIComponent(userId)}`
+      : '';
     const res = await fetch(`/api/billing/entitlements${query}`, {
       method: 'GET',
       cache: 'no-store',

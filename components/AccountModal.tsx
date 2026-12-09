@@ -134,8 +134,12 @@ export function AccountModal({
     try {
       const supabase = getSupabaseClient();
       if (supabase && isSupabaseConfigured) {
-        await supabase.auth.signOut();
+        await supabase.auth.signOut().catch(() => undefined);
       }
+      await fetch('/api/auth/fallback', {
+        method: 'DELETE',
+        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+      }).catch(() => undefined);
       onSignedOut();
       onClose();
     } catch {

@@ -1,5 +1,4 @@
 import { type NextRequest } from 'next/server';
-import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { guardApiRoute, jsonWithCors } from '@/lib/server/api-guard';
 import { createSafeErrorResponse } from '@/lib/server/error-tracker';
 import {
@@ -7,33 +6,14 @@ import {
   grantEntitlementForOrder,
   markOrderCanceledOrFailed,
 } from '@/lib/server/entitlements';
+import { resolveBillingActor } from '@/lib/server/fallback-auth';
 import {
   fetchZiinaPaymentIntent,
   getZiinaConfigStatus,
   isValidZiinaIntentId,
 } from '@/lib/server/ziina';
 
-function sanitizePreviewUserId(value: unknown): string | null {
-  if (typeof value !== 'string') return null;
-  const trimmed = value.trim();
-  if (/^preview_[a-zA-Z0-9_-]{3,80}$/.test(trimmed)) {
-    return trimmed;
-  }
-  return null;
-}
-
 export async function POST(request: NextRequest) {
-  const supabase = await createServerSupabaseClient();
-  let actorUserId: string | null = null;
-
-  if (supabase) {
-    const { data: userData, error: userErr } = await supabase.auth.getUser();
-    if (userErr || !userData?.user) {
-      return jsonWithCors(request, { error: 'Authentication required.' }, { status: 401 });
-    }
-    actorUserId = userData.user.id;
-  }
-
   let body: unknown;
   try {
     body = await request.json();
@@ -46,12 +26,12 @@ export async function POST(request: NextRequest) {
   }
 
   const raw = body as Record<string, unknown>;
-  if (!supabase) {
-    actorUserId = sanitizePreviewUserId(raw.previewUserId);
-    if (!actorUserId) {
-      return jsonWithCors(request, { error: 'Authentication required.' }, { status: 401 });
-    }
+  const actor = await resolveBillingActor(request, raw.previewUserId);
+  if (!actor) {
+    return jsonWithCors(request, { error: 'Authentication required.' }, { status: 401 });
   }
+
+  const actorUserId = actor.userId;
 
   const { blockedResponse } = await guardApiRoute(request, {
     scope: 'ziina_verify',

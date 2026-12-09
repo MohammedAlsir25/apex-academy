@@ -1,7 +1,7 @@
 import { type NextRequest } from 'next/server';
-import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { guardApiRoute, jsonWithCors } from '@/lib/server/api-guard';
 import { createSafeErrorResponse } from '@/lib/server/error-tracker';
+import { resolveBillingActor } from '@/lib/server/fallback-auth';
 import { recordSpendAndCheckBudget } from '@/lib/server/spend-guard';
 import { saveB2BTeamLead } from '@/lib/server/entitlements';
 
@@ -66,12 +66,8 @@ export async function POST(request: NextRequest) {
   try {
     await recordSpendAndCheckBudget('api_writes', 1);
 
-    let userId: string | null = null;
-    const supabase = await createServerSupabaseClient();
-    if (supabase) {
-      const { data } = await supabase.auth.getUser();
-      userId = data?.user?.id ?? null;
-    }
+    const actor = await resolveBillingActor(request);
+    const userId = actor?.userId ?? null;
 
     const lead = await saveB2BTeamLead({
       userId,

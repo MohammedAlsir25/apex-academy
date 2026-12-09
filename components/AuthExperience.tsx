@@ -25,14 +25,15 @@ import { getSupabaseClient, isSupabaseConfigured } from '@/lib/supabase';
 import { getCourseSummaryById } from '@/lib/catalog-index';
 import { getCourseThumbnail } from '@/lib/course-assets';
 import {
+  isSupabaseReachabilityError,
   mapAuthError,
   sanitizeCourseId,
   sanitizeRedirectPath,
   validatePasswordStrength,
 } from '@/lib/security';
 import {
-  createLocalPreviewSession,
-  signInLocalPreviewSession,
+  saveLocalPreviewSession,
+  type LocalPreviewSession,
 } from '@/lib/storage';
 import { ApexLogo } from './ApexLogo';
 import { SPRING_CRITICALLY_DAMPED } from './FluidPrimitives';
@@ -99,17 +100,48 @@ export function AuthExperience({ mode }: AuthExperienceProps) {
   // If already authenticated on /signin or /signup, route smoothly to destination
   useEffect(() => {
     const supabase = getSupabaseClient();
-    if (!supabase || !isSupabaseConfigured) return;
-
     let active = true;
-    supabase.auth.getSession().then(({ data }) => {
-      if (!active) return;
-      if (mode === 'reset-password') {
-        setHasRecoverySession(Boolean(data.session));
-      } else if (data.session && (mode === 'signin' || mode === 'signup')) {
-        router.replace(postAuthDestination);
+
+    async function checkFallbackAndRedirect() {
+      if (mode !== 'signin' && mode !== 'signup') return;
+      try {
+        const res = await fetch('/api/auth/fallback', { method: 'GET', cache: 'no-store' });
+        if (!active || !res.ok) return;
+        const payload = (await res.json()) as {
+          authenticated?: boolean;
+          user?: LocalPreviewSession | null;
+        };
+        if (payload.authenticated && payload.user?.userId) {
+          saveLocalPreviewSession(payload.user);
+          router.replace(postAuthDestination);
+        }
+      } catch {
+        // Ignore network check failures
       }
-    });
+    }
+
+    if (!supabase || !isSupabaseConfigured) {
+      void checkFallbackAndRedirect();
+      return () => {
+        active = false;
+      };
+    }
+
+    supabase.auth
+      .getSession()
+      .then(({ data }) => {
+        if (!active) return;
+        if (mode === 'reset-password') {
+          setHasRecoverySession(Boolean(data.session));
+        } else if (data.session && (mode === 'signin' || mode === 'signup')) {
+          router.replace(postAuthDestination);
+        } else {
+          void checkFallbackAndRedirect();
+        }
+      })
+      .catch(() => {
+        if (active) void checkFallbackAndRedirect();
+      });
 
     const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
       if (!active) return;
@@ -182,10 +214,43 @@ export function AuthExperience({ mode }: AuthExperienceProps) {
         if (error) throw error;
       }
     } catch (err) {
-      setErrorMsg(mapAuthError(err).message);
+      if (isSupabaseReachabilityError(err)) {
+        setErrorMsg(
+          'Social sign-in is unavailable because the external OAuth host is unreachable here. Use the email form below to create your account instantly.'
+        );
+      } else {
+        setErrorMsg(mapAuthError(err).message);
+      }
     } finally {
       setBusyProvider(null);
     }
+  };
+
+  const submitFallbackAuth = async (params: {
+    action: 'signup' | 'signin';
+    fullName?: string;
+    email: string;
+    password: string;
+  }) => {
+    const res = await fetch('/api/auth/fallback', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Requested-With': 'XMLHttpRequest',
+      },
+      body: JSON.stringify(params),
+    });
+    const payload = (await res.json().catch(() => ({}))) as {
+      ok?: boolean;
+      error?: string;
+      user?: LocalPreviewSession;
+    };
+    if (!res.ok || !payload.user) {
+      setErrorMsg(payload.error || 'Unable to complete authentication.');
+      return;
+    }
+    saveLocalPreviewSession(payload.user);
+    router.replace(postAuthDestination);
   };
 
   const handleEmailSubmit = async (e: React.FormEvent) => {
@@ -215,8 +280,17 @@ export function AuthExperience({ mode }: AuthExperienceProps) {
           setErrorMsg('Passwords do not match.');
           return;
         }
-        createLocalPreviewSession({ name: cleanName, email: cleanEmail });
-        router.replace(postAuthDestination);
+        setBusyProvider('email');
+        try {
+          await submitFallbackAuth({
+            action: 'signup',
+            fullName: cleanName,
+            email: cleanEmail,
+            password,
+          });
+        } finally {
+          setBusyProvider(null);
+        }
         return;
       }
 
@@ -225,12 +299,16 @@ export function AuthExperience({ mode }: AuthExperienceProps) {
           setErrorMsg('Enter both your email address and password.');
           return;
         }
-        const existing = signInLocalPreviewSession(cleanEmail);
-        if (!existing) {
-          setErrorMsg('No local preview account found for that email. Create a free account first.');
-          return;
+        setBusyProvider('email');
+        try {
+          await submitFallbackAuth({
+            action: 'signin',
+            email: cleanEmail,
+            password,
+          });
+        } finally {
+          setBusyProvider(null);
         }
-        router.replace(postAuthDestination);
         return;
       }
 
@@ -292,6 +370,10 @@ export function AuthExperience({ mode }: AuthExperienceProps) {
         setErrorMsg('Enter your full name as you want it printed on verified certificates.');
         return;
       }
+      if (!cleanEmail || !cleanEmail.includes('@')) {
+        setErrorMsg('Enter a valid email address.');
+        return;
+      }
       if (!passwordStrength.isAcceptable) {
         setErrorMsg('Choose a stronger password (8+ characters with mixed letters and numbers).');
         return;
@@ -325,7 +407,16 @@ export function AuthExperience({ mode }: AuthExperienceProps) {
           );
         }
       } catch (err) {
-        setErrorMsg(mapAuthError(err).message);
+        if (isSupabaseReachabilityError(err)) {
+          await submitFallbackAuth({
+            action: 'signup',
+            fullName: cleanName,
+            email: cleanEmail,
+            password,
+          });
+        } else {
+          setErrorMsg(mapAuthError(err).message);
+        }
       } finally {
         setBusyProvider(null);
       }
@@ -350,10 +441,18 @@ export function AuthExperience({ mode }: AuthExperienceProps) {
         router.replace(postAuthDestination);
       }
     } catch (err) {
-      const mapped = mapAuthError(err);
-      setErrorMsg(mapped.message);
-      if (mapped.needsEmailConfirmation) {
-        setNeedsConfirmationEmail(cleanEmail);
+      if (isSupabaseReachabilityError(err)) {
+        await submitFallbackAuth({
+          action: 'signin',
+          email: cleanEmail,
+          password,
+        });
+      } else {
+        const mapped = mapAuthError(err);
+        setErrorMsg(mapped.message);
+        if (mapped.needsEmailConfirmation) {
+          setNeedsConfirmationEmail(cleanEmail);
+        }
       }
     } finally {
       setBusyProvider(null);

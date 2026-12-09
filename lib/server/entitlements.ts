@@ -129,7 +129,8 @@ export async function createPaymentOrder(params: {
     createdAt: new Date().toISOString(),
   };
 
-  const serviceClient = createServiceRoleSupabaseClient();
+  const isPreviewActor = params.userId.startsWith('preview_');
+  const serviceClient = isPreviewActor ? null : createServiceRoleSupabaseClient();
   if (serviceClient) {
     try {
       const { data, error } = await serviceClient
@@ -170,6 +171,12 @@ export async function createPaymentOrder(params: {
 export async function findPaymentOrderByIntentId(
   ziinaPaymentIntentId: string
 ): Promise<StoredPaymentOrder | null> {
+  const memMatch =
+    getMemoryOrders().find((o) => o.ziinaPaymentIntentId === ziinaPaymentIntentId) ?? null;
+  if (memMatch && ziinaPaymentIntentId.startsWith('test_pi_')) {
+    return memMatch;
+  }
+
   const serviceClient = createServiceRoleSupabaseClient();
   if (serviceClient) {
     try {
@@ -187,9 +194,7 @@ export async function findPaymentOrderByIntentId(
     }
   }
 
-  return (
-    getMemoryOrders().find((o) => o.ziinaPaymentIntentId === ziinaPaymentIntentId) ?? null
-  );
+  return memMatch;
 }
 
 export async function markOrderCanceledOrFailed(
@@ -232,7 +237,8 @@ export async function grantEntitlementForOrder(
     (e) => e.userId === order.userId && e.sourceOrderId === order.id && e.active
   );
 
-  const serviceClient = createServiceRoleSupabaseClient();
+  const isPreviewActor = order.userId.startsWith('preview_');
+  const serviceClient = isPreviewActor ? null : createServiceRoleSupabaseClient();
   if (serviceClient) {
     try {
       await serviceClient
@@ -308,7 +314,8 @@ export async function listUserEntitlementsAndOrders(userId: string): Promise<{
   entitlements: EntitlementGrant[];
   orders: PaymentOrderSummary[];
 }> {
-  const serviceClient = createServiceRoleSupabaseClient();
+  const isPreviewActor = userId.startsWith('preview_');
+  const serviceClient = isPreviewActor ? null : createServiceRoleSupabaseClient();
   if (serviceClient) {
     try {
       const [{ data: entRows, error: entErr }, { data: ordRows, error: ordErr }] =
@@ -356,7 +363,8 @@ export async function grantSevenDayTrialForUser(userId: string): Promise<{
     (e) => e.userId === userId && e.sourceOrderId === TRIAL_SOURCE_ORDER_ID
   );
 
-  const serviceClient = createServiceRoleSupabaseClient();
+  const isPreviewActor = userId.startsWith('preview_');
+  const serviceClient = isPreviewActor ? null : createServiceRoleSupabaseClient();
   if (serviceClient) {
     try {
       const { data: existingDb } = await serviceClient
@@ -439,7 +447,8 @@ export async function saveB2BTeamLead(params: {
     createdAt: new Date().toISOString(),
   };
 
-  const serviceClient = createServiceRoleSupabaseClient();
+  const isPreviewActor = Boolean(params.userId?.startsWith('preview_'));
+  const serviceClient = isPreviewActor ? null : createServiceRoleSupabaseClient();
   if (serviceClient) {
     try {
       const { data, error } = await serviceClient

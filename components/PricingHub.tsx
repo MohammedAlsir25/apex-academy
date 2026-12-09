@@ -99,10 +99,18 @@ export function PricingHub() {
       let currentUid: string | null = null;
       if (isSupabaseConfigured) {
         const supabase = getSupabaseClient();
-        const { data } = (await supabase?.auth.getUser()) ?? { data: { user: null } };
-        currentUid = data?.user?.id ?? null;
-      } else {
-        currentUid = getLocalPreviewSession()?.userId ?? null;
+        try {
+          const { data } = (await supabase?.auth.getUser()) ?? { data: { user: null } };
+          currentUid = data?.user?.id ?? null;
+        } catch {
+          currentUid = null;
+        }
+      }
+      if (!currentUid) {
+        const fallbackRes = await fetch('/api/auth/fallback', { method: 'GET', cache: 'no-store' })
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null);
+        currentUid = fallbackRes?.user?.userId ?? getLocalPreviewSession()?.userId ?? null;
       }
 
       if (!active) return;
