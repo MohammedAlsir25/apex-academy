@@ -5,13 +5,15 @@ import Link from 'next/link';
 import { ArrowUpRight, Bookmark, BookmarkCheck, Play, Sparkles } from 'lucide-react';
 import { getCourseSummaryById } from '@/lib/catalog-index';
 import type { CourseSummary } from '@/lib/curriculum-types';
+import { computeAcademyEndowment } from '@/lib/marketing-principles';
 import type { CertificateRecord, EnrollmentRecord } from '@/lib/storage';
-import { ScrollReveal } from './FluidPrimitives';
+import { RollingNumber, ScrollReveal } from './FluidPrimitives';
 
 interface ResumeAndSavedBannerProps {
   enrollments: Record<string, EnrollmentRecord>;
   certificates: Record<string, CertificateRecord>;
   bookmarkedCourseIds: string[];
+  learnerName?: string | null;
   isAuthenticated: boolean;
   loadingCourseId?: string | null;
   onResumeCourse: (course: CourseSummary) => void;
@@ -24,6 +26,7 @@ export function ResumeAndSavedBanner({
   enrollments,
   certificates,
   bookmarkedCourseIds,
+  learnerName,
   isAuthenticated,
   loadingCourseId,
   onResumeCourse,
@@ -31,6 +34,12 @@ export function ResumeAndSavedBanner({
   onToggleBookmark,
   onJumpToSavedCatalog,
 }: ResumeAndSavedBannerProps) {
+  const endowment = computeAcademyEndowment(
+    enrollments,
+    certificates,
+    bookmarkedCourseIds,
+    learnerName
+  );
   const activeEnrolledItems = Object.values(enrollments)
     .map((enr) => {
       const course = getCourseSummaryById(enr.courseId);
@@ -107,7 +116,7 @@ export function ResumeAndSavedBanner({
                       />
                     </svg>
                     <span className="absolute text-xs font-extrabold tabular-nums text-[#0F172A]">
-                      {primaryResume.pct}%
+                      <RollingNumber value={primaryResume.pct} suffix="%" duration={0.5} />
                     </span>
                   </div>
 
@@ -127,6 +136,17 @@ export function ResumeAndSavedBanner({
                         ? ` · Next: ${primaryResume.nextModule.number}. ${primaryResume.nextModule.title}`
                         : ''}
                     </p>
+                    <p
+                      data-testid="banner-endowment-assets"
+                      className="mt-1.5 text-[11px] font-semibold text-[#0056D2] truncate tabular-nums"
+                    >
+                      Your draft assets:{' '}
+                      <RollingNumber value={endowment.completedLessons} duration={0.4} /> verified{' '}
+                      {endowment.completedLessons === 1 ? 'lesson' : 'lessons'} ·{' '}
+                      <RollingNumber value={endowment.savedCodeLines} duration={0.45} /> saved code{' '}
+                      {endowment.savedCodeLines === 1 ? 'line' : 'lines'} · Certificate reserved for{' '}
+                      <span className="text-[#0F172A]">{endowment.recipientName}</span>
+                    </p>
                   </div>
                 </div>
 
@@ -141,7 +161,7 @@ export function ResumeAndSavedBanner({
                     type="button"
                     disabled={loadingCourseId === primaryResume.course.id}
                     onClick={() => onResumeCourse(primaryResume.course)}
-                    className="tactile-press min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold whitespace-nowrap cursor-pointer shadow-[0_8px_22px_rgba(0,86,210,0.22)] disabled:opacity-60"
+                    className="squash-cta min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold whitespace-nowrap cursor-pointer shadow-[0_8px_22px_rgba(0,86,210,0.22)] disabled:opacity-60"
                   >
                     <span>
                       {loadingCourseId === primaryResume.course.id

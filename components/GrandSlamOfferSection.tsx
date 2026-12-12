@@ -22,7 +22,12 @@ import {
   downloadMarkdownFile,
   type ValueStackBonus,
 } from '@/lib/grand-slam-offer';
-import { ScrollReveal, useActiveCohortWindow } from './FluidPrimitives';
+import {
+  BECAUSE_RATIONALES,
+  CREDENTIAL_RIGOR_PILLARS,
+  PRICE_REFERENCE_ANCHORS,
+} from '@/lib/marketing-principles';
+import { RollingNumber, ScrollReveal, useActiveCohortWindow } from './FluidPrimitives';
 import { JoltPlanRecommender } from './JoltPlanRecommender';
 import { JoltHesitationCheckIn } from './JoltHesitationCheckIn';
 
@@ -111,6 +116,69 @@ export function GrandSlamOfferSection() {
               <p className="text-xs text-[#475569] leading-relaxed">{lever.detail}</p>
             </div>
           ))}
+        </div>
+
+        {/* Price Reference Anchor & Price Placebo Credential Rigor Bar */}
+        <div
+          data-testid="offer-price-reference-rigor"
+          className="rounded-2xl bg-white border border-slate-200 p-6 sm:p-7 shadow-xs space-y-6"
+        >
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-slate-200">
+            <div className="max-w-xl">
+              <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#0056D2]">
+                Price Reference &amp; Institutional Credential Standard
+              </p>
+              <h3 className="mt-1.5 text-2xl font-extrabold text-[#0F172A] tracking-[-0.02em]">
+                Bootcamp-grade rubric rigor at{' '}
+                <span className="text-[#0056D2]">
+                  <RollingNumber
+                    value={PRICE_REFERENCE_ANCHORS.savingsVsStandalonePct}
+                    suffix="% below"
+                    duration={0.45}
+                  />
+                </span>{' '}
+                standalone bundle pricing
+              </h3>
+              <p className="mt-1.5 text-xs sm:text-sm text-[#475569]">
+                {BECAUSE_RATIONALES.annualInterval}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-3 gap-4 sm:gap-6 shrink-0 tabular-nums">
+              <div>
+                <p className="text-[11px] font-semibold text-[#64748B]">Bootcamp Anchor</p>
+                <p className="mt-0.5 text-lg font-bold text-[#94A3B8] line-through">
+                  ${PRICE_REFERENCE_ANCHORS.bootcampBenchmarkUsd.toLocaleString('en-US')}+
+                </p>
+              </div>
+              <div>
+                <p className="text-[11px] font-semibold text-[#64748B]">14 Standalone Courses</p>
+                <p className="mt-0.5 text-lg font-bold text-[#94A3B8] line-through">
+                  ${PRICE_REFERENCE_ANCHORS.standaloneBundleUsd.toLocaleString('en-US')}
+                </p>
+              </div>
+              <div>
+                <p className="text-[11px] font-bold text-[#0056D2]">Apex Plus Annual</p>
+                <p className="mt-0.5 text-xl font-extrabold text-[#0F172A]">
+                  $299<span className="text-xs font-medium text-[#64748B]">/yr</span>
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-5">
+            {CREDENTIAL_RIGOR_PILLARS.map((pillar) => (
+              <div key={pillar.id} className="space-y-1.5">
+                <p className="text-xs sm:text-sm font-extrabold text-[#0F172A] flex items-start gap-2">
+                  <ShieldCheck className="w-4 h-4 text-[#F2A900] mt-0.5 shrink-0" />
+                  <span>{pillar.title}</span>
+                </p>
+                <p className="text-xs text-[#475569] leading-relaxed pl-6">
+                  {pillar.detail}
+                </p>
+              </div>
+            ))}
+          </div>
         </div>
 
         {/* Interactive Value Stack + Live Bonus Preview + Guarantee */}
@@ -216,6 +284,9 @@ export function GrandSlamOfferSection() {
                   </li>
                 ))}
               </ul>
+              <p className="text-[11px] font-medium text-[#64748B] pt-1">
+                {BECAUSE_RATIONALES.guaranteeNote}
+              </p>
             </div>
           </div>
 

@@ -46,7 +46,11 @@ import { LearnerOutcomesSection } from './LearnerOutcomesSection';
 import { FaqAccordionSection } from './FaqAccordionSection';
 import { Footer } from './Footer';
 import BoxLoader from './ui/box-loader';
-import { SPRING_CRITICALLY_DAMPED, useSafeReducedMotion } from './FluidPrimitives';
+import {
+  PortfolioSkeleton,
+  SPRING_CRITICALLY_DAMPED,
+  useSafeReducedMotion,
+} from './FluidPrimitives';
 
 const CourseDetailModal = dynamic(
   () => import('./CourseDetailModal').then((m) => m.CourseDetailModal),
@@ -71,11 +75,7 @@ const PortfolioAndCertificates = dynamic(
   () => import('./PortfolioAndCertificates').then((m) => m.PortfolioAndCertificates),
   {
     ssr: false,
-    loading: () => (
-      <div className="max-w-[1200px] mx-auto px-6 py-20 text-sm font-semibold text-[#475569]">
-        Loading verified credentials...
-      </div>
-    ),
+    loading: () => <PortfolioSkeleton />,
   }
 );
 const AccountModal = dynamic(
@@ -740,6 +740,7 @@ export function ApexAcademyApp() {
                 enrollments={state.enrollments}
                 certificates={state.certificates}
                 bookmarkedCourseIds={bookmarkedCourseIds}
+                learnerName={state.profile.name}
                 isAuthenticated={isAuthenticated}
                 loadingCourseId={loadingCourseId}
                 onResumeCourse={handleEnrollAndOpen}

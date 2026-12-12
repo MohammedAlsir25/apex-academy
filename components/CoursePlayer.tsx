@@ -59,10 +59,16 @@ import {
 } from './LessonChallengeCards';
 import {
   AWSMD_EASE,
+  AttentionPulse,
+  LaborIllusionStepper,
+  RollingNumber,
   SPRING_CRITICALLY_DAMPED,
+  SPRING_EXAGGERATION,
   SPRING_MOMENTUM,
+  SPRING_SNAPPY,
   ScrollReveal,
   useSafeReducedMotion,
+  type LaborStep,
 } from './FluidPrimitives';
 import {
   COURSE_SKILLS_VERIFIED,
@@ -273,6 +279,7 @@ function ModuleWorkspace({
   onViewCertificate,
   onMilestoneAchieved,
 }: ModuleWorkspaceProps) {
+  const shouldReduceMotion = useSafeReducedMotion();
   const studyPack = useMemo(
     () => getModuleStudyPack(course.title, activeModule),
     [course.title, activeModule]
@@ -348,6 +355,7 @@ function ModuleWorkspace({
     savedModule?.codeDraft ?? activeModule.starterCode ?? ''
   );
   const [isRunningSandbox, setIsRunningSandbox] = useState(false);
+  const [verifyStage, setVerifyStage] = useState<number | null>(null);
   const [sandboxLogs, setSandboxLogs] = useState<string[]>([]);
   const [sandboxResults, setSandboxResults] = useState<SandboxTestResult[] | null>(null);
   const [sandboxError, setSandboxError] = useState<string | null>(null);
@@ -621,53 +629,72 @@ function ModuleWorkspace({
     if (tests.length === 0) return;
 
     setIsRunningSandbox(true);
+    setVerifyStage(0);
     setSandboxError(null);
     setSandboxDurationMs(null);
     setSqlPreview(null);
     setPromptPreview(null);
+
+    const stepWait = (ms: number) =>
+      new Promise<void>((resolve) => window.setTimeout(resolve, ms));
+
+    const stagePromise = shouldReduceMotion
+      ? Promise.resolve()
+      : (async () => {
+          await stepWait(110);
+          setVerifyStage(1);
+          await stepWait(120);
+          setVerifyStage(2);
+          await stepWait(90);
+        })();
 
     let results: SandboxTestResult[] = [];
     let logs: string[] = [];
     let errMsg: string | null = null;
     let totalDurationMs = 1;
 
-    if (activeModule.runtime === 'python') {
-      const pyOut = await runPythonSandbox(codeDraft, tests);
-      results = pyOut.results;
-      logs = pyOut.logs;
-      errMsg = pyOut.error ?? null;
-      totalDurationMs = pyOut.durationMs ?? 1;
-    } else if (activeModule.runtime === 'sql') {
-      const sqlOut = runSqlSandbox(activeModule.sqlTables ?? {}, codeDraft, tests);
-      results = sqlOut.results;
-      logs = sqlOut.logs;
-      errMsg = sqlOut.error ?? null;
-      totalDurationMs = sqlOut.durationMs ?? 1;
-      if (!sqlOut.error) {
-        setSqlPreview({ columns: sqlOut.columns, rows: sqlOut.rows });
+    const executePromise = (async () => {
+      if (activeModule.runtime === 'python') {
+        const pyOut = await runPythonSandbox(codeDraft, tests);
+        results = pyOut.results;
+        logs = pyOut.logs;
+        errMsg = pyOut.error ?? null;
+        totalDurationMs = pyOut.durationMs ?? 1;
+      } else if (activeModule.runtime === 'sql') {
+        const sqlOut = runSqlSandbox(activeModule.sqlTables ?? {}, codeDraft, tests);
+        results = sqlOut.results;
+        logs = sqlOut.logs;
+        errMsg = sqlOut.error ?? null;
+        totalDurationMs = sqlOut.durationMs ?? 1;
+        if (!sqlOut.error) {
+          setSqlPreview({ columns: sqlOut.columns, rows: sqlOut.rows });
+        }
+      } else if (activeModule.runtime === 'prompt') {
+        const promptOut = runPromptSandbox(
+          codeDraft,
+          activeModule.promptFixtures ?? [],
+          tests
+        );
+        results = promptOut.results;
+        logs = promptOut.logs;
+        errMsg = promptOut.error ?? null;
+        totalDurationMs = promptOut.durationMs ?? 1;
+        setPromptPreview({
+          renderedPrompts: promptOut.renderedPrompts,
+          estimatedTokens: promptOut.estimatedTokens,
+        });
+      } else {
+        const jsOut = runJsSandbox(codeDraft, tests);
+        results = jsOut.results;
+        logs = jsOut.logs;
+        errMsg = jsOut.error ?? null;
+        totalDurationMs = jsOut.durationMs;
       }
-    } else if (activeModule.runtime === 'prompt') {
-      const promptOut = runPromptSandbox(
-        codeDraft,
-        activeModule.promptFixtures ?? [],
-        tests
-      );
-      results = promptOut.results;
-      logs = promptOut.logs;
-      errMsg = promptOut.error ?? null;
-      totalDurationMs = promptOut.durationMs ?? 1;
-      setPromptPreview({
-        renderedPrompts: promptOut.renderedPrompts,
-        estimatedTokens: promptOut.estimatedTokens,
-      });
-    } else {
-      const jsOut = runJsSandbox(codeDraft, tests);
-      results = jsOut.results;
-      logs = jsOut.logs;
-      errMsg = jsOut.error ?? null;
-      totalDurationMs = jsOut.durationMs;
-    }
+    })();
 
+    await Promise.all([executePromise, stagePromise]);
+
+    setVerifyStage(null);
     setIsRunningSandbox(false);
     setSandboxLogs(logs);
     setSandboxResults(results);
@@ -1261,54 +1288,82 @@ function ModuleWorkspace({
             <button
               type="button"
               onClick={() => setStudyTab('handbook')}
-              className={`inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`relative inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 studyTab === 'handbook'
-                  ? 'bg-white text-[#0056D2] shadow-xs'
+                  ? 'text-[#0056D2]'
                   : 'text-[#475569] hover:text-[#0F172A]'
               }`}
             >
-              <BookOpen className="w-3.5 h-3.5" />
-              <span>Handbook</span>
+              {studyTab === 'handbook' && (
+                <motion.span
+                  layoutId="study-companion-tab-pill"
+                  transition={SPRING_CRITICALLY_DAMPED}
+                  className="absolute inset-0 rounded-lg bg-white shadow-xs"
+                />
+              )}
+              <BookOpen className="w-3.5 h-3.5 relative z-10" />
+              <span className="relative z-10">Handbook</span>
             </button>
             <button
               type="button"
               onClick={() => setStudyTab('quiz')}
-              className={`inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`relative inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 studyTab === 'quiz'
-                  ? 'bg-white text-[#0056D2] shadow-xs'
+                  ? 'text-[#0056D2]'
                   : 'text-[#475569] hover:text-[#0F172A]'
               }`}
             >
-              {savedModule?.quizPassed ? (
-                <CheckCircle2 className="w-3.5 h-3.5 text-[#F2A900]" />
-              ) : (
-                <HelpCircle className="w-3.5 h-3.5" />
+              {studyTab === 'quiz' && (
+                <motion.span
+                  layoutId="study-companion-tab-pill"
+                  transition={SPRING_CRITICALLY_DAMPED}
+                  className="absolute inset-0 rounded-lg bg-white shadow-xs"
+                />
               )}
-              <span>Quiz</span>
+              {savedModule?.quizPassed ? (
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#F2A900] relative z-10" />
+              ) : (
+                <HelpCircle className="w-3.5 h-3.5 relative z-10" />
+              )}
+              <span className="relative z-10">Quiz</span>
             </button>
             <button
               type="button"
               onClick={() => setStudyTab('notes')}
-              className={`inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`relative inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 studyTab === 'notes'
-                  ? 'bg-white text-[#0056D2] shadow-xs'
+                  ? 'text-[#0056D2]'
                   : 'text-[#475569] hover:text-[#0F172A]'
               }`}
             >
-              <StickyNote className="w-3.5 h-3.5" />
-              <span>Notes ({notes.length})</span>
+              {studyTab === 'notes' && (
+                <motion.span
+                  layoutId="study-companion-tab-pill"
+                  transition={SPRING_CRITICALLY_DAMPED}
+                  className="absolute inset-0 rounded-lg bg-white shadow-xs"
+                />
+              )}
+              <StickyNote className="w-3.5 h-3.5 relative z-10" />
+              <span className="relative z-10">Notes ({notes.length})</span>
             </button>
             <button
               type="button"
               onClick={() => setStudyTab('qa')}
-              className={`inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`relative inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 studyTab === 'qa'
-                  ? 'bg-white text-[#0056D2] shadow-xs'
+                  ? 'text-[#0056D2]'
                   : 'text-[#475569] hover:text-[#0F172A]'
               }`}
             >
-              <MessageSquare className="w-3.5 h-3.5" />
-              <span>Q&amp;A ({combinedQa.length})</span>
+              {studyTab === 'qa' && (
+                <motion.span
+                  layoutId="study-companion-tab-pill"
+                  transition={SPRING_CRITICALLY_DAMPED}
+                  className="absolute inset-0 rounded-lg bg-white shadow-xs"
+                />
+              )}
+              <MessageSquare className="w-3.5 h-3.5 relative z-10" />
+              <span className="relative z-10">Q&amp;A ({combinedQa.length})</span>
             </button>
           </div>
 
@@ -1478,7 +1533,7 @@ function ModuleWorkspace({
                 <button
                   type="button"
                   onClick={handleJumpToPractice}
-                  className="tactile-press inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold shadow-sm cursor-pointer"
+                  className="tactile-press squash-cta inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold shadow-sm cursor-pointer"
                 >
                   <span>
                     {activeModule.mode === 'sandbox'
@@ -1758,24 +1813,38 @@ function ModuleWorkspace({
                     <button
                       type="button"
                       onClick={() => setWorkspaceView('work')}
-                      className={`px-3 py-1 rounded-md text-xs font-bold transition-colors cursor-pointer ${
+                      className={`relative px-3 py-1 rounded-md text-xs font-bold transition-colors cursor-pointer ${
                         workspaceView === 'work'
-                          ? 'bg-[#0056D2] text-white shadow-xs'
+                          ? 'text-white'
                           : 'text-[#475569] hover:text-[#0F172A]'
                       }`}
                     >
-                      Your Work
+                      {workspaceView === 'work' && (
+                        <motion.span
+                          layoutId="workspace-view-pill"
+                          transition={SPRING_CRITICALLY_DAMPED}
+                          className="absolute inset-0 rounded-md bg-[#0056D2] shadow-xs"
+                        />
+                      )}
+                      <span className="relative z-10">Your Work</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => setWorkspaceView('solution')}
-                      className={`px-3 py-1 rounded-md text-xs font-bold transition-colors cursor-pointer ${
+                      className={`relative px-3 py-1 rounded-md text-xs font-bold transition-colors cursor-pointer ${
                         workspaceView === 'solution'
-                          ? 'bg-[#0056D2] text-white shadow-xs'
+                          ? 'text-white'
                           : 'text-[#475569] hover:text-[#0F172A]'
                       }`}
                     >
-                      Reference Solution
+                      {workspaceView === 'solution' && (
+                        <motion.span
+                          layoutId="workspace-view-pill"
+                          transition={SPRING_CRITICALLY_DAMPED}
+                          className="absolute inset-0 rounded-md bg-[#0056D2] shadow-xs"
+                        />
+                      )}
+                      <span className="relative z-10">Reference Solution</span>
                     </button>
                   </div>
                 )}
@@ -2079,16 +2148,23 @@ function ModuleWorkspace({
                             key={file.filename}
                             type="button"
                             onClick={() => setSelectedFileTab(file.filename)}
-                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-mono text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                            className={`relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-mono text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer border ${
                               isSelected
-                                ? 'bg-[#F2A900] border border-[#0056D2] text-[#0F172A] shadow-2xs'
-                                : 'bg-white border border-[#0056D2]/20 text-[#334155] hover:border-[#0056D2] hover:text-[#0F172A]'
+                                ? 'border-[#0056D2] text-[#0F172A]'
+                                : 'bg-white border-[#0056D2]/20 text-[#334155] hover:border-[#0056D2] hover:text-[#0F172A]'
                             }`}
                           >
-                            <FileCode2 className="w-3.5 h-3.5 text-[#0056D2]" />
-                            <span>{file.filename}</span>
+                            {isSelected && (
+                              <motion.span
+                                layoutId="sandbox-file-explorer-pill"
+                                transition={SPRING_CRITICALLY_DAMPED}
+                                className="absolute inset-0 rounded-lg bg-[#F2A900] shadow-2xs"
+                              />
+                            )}
+                            <FileCode2 className="w-3.5 h-3.5 text-[#0056D2] relative z-10" />
+                            <span className="relative z-10">{file.filename}</span>
                             {file.readOnly && (
-                              <span className="text-[10px] text-[#64748B]">(read-only)</span>
+                              <span className="text-[10px] text-[#64748B] relative z-10">(read-only)</span>
                             )}
                           </button>
                         );
@@ -2212,7 +2288,7 @@ function ModuleWorkspace({
                         disabled={isRunningSandbox}
                         onClick={() => void handleRunSandbox()}
                         title="Run & Verify Milestone (Shift+Enter or Ctrl/Cmd+Enter)"
-                        className="tactile-press inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-[#F2A900] hover:bg-[#FBBF24] text-[#0F172A] text-xs font-bold transition-colors disabled:opacity-60 cursor-pointer whitespace-nowrap shadow-sm border border-[#0056D2]/20"
+                        className="tactile-press squash-cta inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-[#F2A900] hover:bg-[#FBBF24] text-[#0F172A] text-xs font-bold transition-colors disabled:opacity-60 cursor-pointer whitespace-nowrap shadow-sm border border-[#0056D2]/20"
                       >
                         <Play className="w-3.5 h-3.5 fill-current" />
                         <span>
@@ -2223,6 +2299,23 @@ function ModuleWorkspace({
                         </kbd>
                       </button>
                     </div>
+
+                    {/* Labor Illusion Transparent Verification Step Feed */}
+                    <AnimatePresence>
+                      {verifyStage !== null && (
+                        <LaborIllusionStepper
+                          title={`Evaluating ${getRuntimeLabel(activeModule)}`}
+                          activeStep={verifyStage}
+                          steps={
+                            [
+                              { id: 'compile', label: 'Preparing runtime & scoping workspace tests' },
+                              { id: 'execute', label: `Running ${activeModule.sandboxTests?.length ?? 1} automated assertions` },
+                              { id: 'verify', label: 'Recording progress & checking unlock state' },
+                            ] as LaborStep[]
+                          }
+                        />
+                      )}
+                    </AnimatePresence>
 
                     {/* SQL Live Relational Result Grid */}
                     {sqlPreview && (
@@ -2563,7 +2656,7 @@ function ModuleWorkspace({
                         <motion.div
                           initial={{ opacity: 0, scale: 0.96, y: 6 }}
                           animate={{ opacity: 1, scale: 1, y: 0 }}
-                          transition={{ type: 'spring', stiffness: 380, damping: 22 }}
+                          transition={SPRING_SNAPPY}
                           className="rounded-xl bg-[#EFF6FF] border border-[#0056D2]/30 p-4 flex items-center gap-2.5 text-xs font-semibold text-[#0F172A]"
                         >
                           <CheckCircle2 className="w-4 h-4 text-[#0056D2] shrink-0" />
@@ -2581,7 +2674,7 @@ function ModuleWorkspace({
 
                       <button
                         type="submit"
-                        className="tactile-press min-h-[44px] px-5 py-2.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold transition-colors cursor-pointer shadow-sm"
+                        className="tactile-press squash-cta min-h-[44px] px-5 py-2.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold transition-colors cursor-pointer shadow-sm"
                       >
                         Verify Deliverable
                       </button>
@@ -2712,9 +2805,17 @@ function ModuleWorkspace({
                       <div className="rounded-xl bg-[#F8FAFC] border border-slate-200 p-4 space-y-2.5">
                         <div className="flex items-center justify-between text-xs font-bold text-[#0F172A]">
                           <span>Mentor Evaluation Rubric</span>
-                          <span className="text-[#0056D2] tabular-nums">
-                            {rubricFeedback ? `Score: ${rubricFeedback.score}/100` : 'Passing: >= 80/100'}
-                          </span>
+                          <AttentionPulse changeKey={rubricFeedback?.score ?? 'pending'}>
+                            <span className="text-[#0056D2] tabular-nums">
+                              {rubricFeedback ? (
+                                <>
+                                  Score: <RollingNumber value={rubricFeedback.score} />/100
+                                </>
+                              ) : (
+                                'Passing: >= 80/100'
+                              )}
+                            </span>
+                          </AttentionPulse>
                         </div>
 
                         {(activeModule.rubricCriteria ?? []).map((crit, i) => {
@@ -2779,7 +2880,7 @@ function ModuleWorkspace({
                       </span>
                       <button
                         type="submit"
-                        className="tactile-press min-h-[44px] px-5 py-2.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold transition-colors cursor-pointer shadow-sm"
+                        className="tactile-press squash-cta min-h-[44px] px-5 py-2.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold transition-colors cursor-pointer shadow-sm"
                       >
                         Submit Capstone &amp; Grade Rubric
                       </button>
@@ -2804,7 +2905,10 @@ function ModuleWorkspace({
               <div className="space-y-1.5">
                 <p className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#0056D2]">
                   <Award className="w-4 h-4 text-[#F2A900]" />
-                  <span>Capstone Milestone Complete · {completedCount}/{course.modules.length} Lessons ({progressPct}%)</span>
+                  <span>
+                    Capstone Milestone Complete · <RollingNumber value={completedCount} />/{course.modules.length} Lessons (
+                    <RollingNumber value={progressPct} suffix="%" />)
+                  </span>
                 </p>
                 <h3 className="text-xl sm:text-2xl font-extrabold text-[#0F172A]">
                   You graduated from {course.title}
@@ -2818,7 +2922,12 @@ function ModuleWorkspace({
                 <div className="rounded-xl bg-white border border-slate-200 px-4 py-2.5 text-right shrink-0">
                   <p className="text-[11px] font-semibold text-[#64748B]">Rubric Score</p>
                   <p className="text-xl font-extrabold text-[#0056D2] tabular-nums">
-                    {savedModule?.rubricSubmission?.score ?? certificate?.rubricScore}/100
+                    <RollingNumber
+                      value={savedModule?.rubricSubmission?.score ?? certificate?.rubricScore ?? 0}
+                      animateOnMount
+                      fromValue={Math.max(0, (savedModule?.rubricSubmission?.score ?? certificate?.rubricScore ?? 80) - 18)}
+                    />
+                    /100
                   </p>
                 </div>
               )}
@@ -2854,7 +2963,7 @@ function ModuleWorkspace({
                   <button
                     type="button"
                     onClick={() => onOpenPaywall('certificate')}
-                    className="tactile-press inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold cursor-pointer shadow-sm"
+                    className="tactile-press squash-cta inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold cursor-pointer shadow-sm"
                   >
                     <Award className="w-4 h-4" />
                     <span>Claim Verified Certificate Pass</span>
@@ -2863,7 +2972,7 @@ function ModuleWorkspace({
                   <button
                     type="button"
                     onClick={onViewCertificate}
-                    className="tactile-press inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold cursor-pointer shadow-sm"
+                    className="tactile-press squash-cta inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold cursor-pointer shadow-sm"
                   >
                     <Award className="w-4 h-4" />
                     <span>Open Verified Certificate</span>
@@ -2906,17 +3015,22 @@ function ModuleWorkspace({
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               ) : nextPaywallLocked ? (
-                <button
-                  type="button"
-                  onClick={() =>
-                    onOpenPaywall('lessons', course.modules[activeIndex + 1]?.number)
-                  }
-                  data-testid="unlock-paid-lessons-btn"
-                  className="tactile-press inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold cursor-pointer whitespace-nowrap shadow-sm"
-                >
-                  <Lock className="w-3.5 h-3.5" />
-                  <span>Unlock Lessons 04–12</span>
-                </button>
+                <div className="flex flex-wrap items-center justify-end gap-3">
+                  <span className="text-[11px] font-medium text-[#475569]">
+                    Your draft work is saved · Try Lessons 04–12 free for 7 days
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onOpenPaywall('lessons', course.modules[activeIndex + 1]?.number)
+                    }
+                    data-testid="unlock-paid-lessons-btn"
+                    className="tactile-press squash-cta inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold cursor-pointer whitespace-nowrap shadow-sm"
+                  >
+                    <Lock className="w-3.5 h-3.5" />
+                    <span>Unlock Lessons 04–12</span>
+                  </button>
+                </div>
               ) : savedModule?.completed && !savedModule?.quizPassed ? (
                 <button
                   type="button"
@@ -3449,16 +3563,23 @@ export function CoursePlayer({
                   transition={{ duration: 0.22, ease: AWSMD_EASE }}
                   className="overflow-hidden border-t border-slate-200 bg-white p-2 space-y-1.5"
                 >
-                  {phase.items.map(({ mod, idx }) => {
+                  {phase.items.map(({ mod, idx }, rowIdx) => {
                     const paidLocked = isPaidLocked(idx);
                     const unlocked = isModuleUnlocked(idx);
                     const completed = Boolean(enrollment.modules[mod.id]?.completed);
                     const active = idx === activeIndex;
 
                     return (
-                      <button
+                      <motion.button
                         key={mod.id}
                         type="button"
+                        initial={shouldReduceMotion ? false : { opacity: 0, x: -8 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={
+                          shouldReduceMotion
+                            ? { duration: 0 }
+                            : { delay: Math.min(rowIdx, 5) * 0.03, duration: 0.16, ease: AWSMD_EASE }
+                        }
                         onClick={() => {
                           if (unlocked) {
                             selectLessonIndex(idx);
@@ -3538,7 +3659,7 @@ export function CoursePlayer({
                             </p>
                           )}
                         </div>
-                      </button>
+                      </motion.button>
                     );
                   })}
                 </motion.div>
@@ -3571,9 +3692,9 @@ export function CoursePlayer({
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-start gap-3.5 min-w-0">
                   <motion.div
-                    initial={{ scale: 0.6, rotate: -14 }}
+                    initial={{ scale: 0.45, rotate: -22 }}
                     animate={{ scale: 1, rotate: 0 }}
-                    transition={SPRING_MOMENTUM}
+                    transition={SPRING_EXAGGERATION}
                     className="w-11 h-11 rounded-xl bg-[#F2A900] text-[#0F172A] flex items-center justify-center shrink-0"
                   >
                     {achievement.kind === 'capstone' ? (
@@ -3606,7 +3727,7 @@ export function CoursePlayer({
                       {achievement.rubricScore !== undefined && (
                         <span className="font-bold text-[#0056D2] tabular-nums">
                           {' '}
-                          · Rubric {achievement.rubricScore}/100
+                          · Rubric <RollingNumber value={achievement.rubricScore} />/100
                         </span>
                       )}
                     </p>
@@ -3626,12 +3747,18 @@ export function CoursePlayer({
               {/* Goal-Gradient Momentum Summary inside Celebration Card */}
               <div className="mt-3.5 rounded-xl bg-[#F8FAFC] border border-slate-200 px-3 py-2 flex items-center justify-between gap-3 text-[11px]">
                 <span className="font-semibold text-[#334155] tabular-nums">
-                  Progress: <strong className="text-[#0056D2]">{progressPct}%</strong> ({completedCount}/{course.modules.length}) · {momentumHeadline}
+                  Progress:{' '}
+                  <strong className="text-[#0056D2]">
+                    <RollingNumber value={progressPct} suffix="%" />
+                  </strong>{' '}
+                  (<RollingNumber value={completedCount} />/{course.modules.length}) · {momentumHeadline}
                 </span>
                 {studyStreak.currentStreak > 0 && (
                   <span className="inline-flex items-center gap-1 font-bold text-[#0F172A] shrink-0 tabular-nums">
                     <Flame className="w-3.5 h-3.5 text-[#F2A900]" />
-                    <span>{studyStreak.currentStreak}d</span>
+                    <span>
+                      <RollingNumber value={studyStreak.currentStreak} suffix="d" />
+                    </span>
                   </span>
                 )}
               </div>
@@ -3645,7 +3772,7 @@ export function CoursePlayer({
                         setAchievement(null);
                         onSignUpToSave?.();
                       }}
-                      className="tactile-press inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold cursor-pointer"
+                      className="tactile-press squash-cta inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold cursor-pointer"
                     >
                       <span>Save Progress &amp; Unlock Lesson 02</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -3657,7 +3784,7 @@ export function CoursePlayer({
                         setAchievement(null);
                         onViewCertificate();
                       }}
-                      className="tactile-press inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold cursor-pointer"
+                      className="tactile-press squash-cta inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold cursor-pointer"
                     >
                       <Award className="w-3.5 h-3.5" />
                       <span>View Verified Certificate</span>
@@ -3671,7 +3798,7 @@ export function CoursePlayer({
                           setAchievement(null);
                           setPaywallState({ reason: 'lessons', lockedLessonNumber: nextNum });
                         }}
-                        className="tactile-press inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold cursor-pointer"
+                        className="tactile-press squash-cta inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold cursor-pointer"
                       >
                         <Lock className="w-3.5 h-3.5" />
                         <span>Unlock Lessons 04–12</span>
@@ -3684,7 +3811,7 @@ export function CoursePlayer({
                           setAchievement(null);
                           if (nextIdx !== undefined) selectLessonIndex(nextIdx);
                         }}
-                        className="tactile-press inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold cursor-pointer"
+                        className="tactile-press squash-cta inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold cursor-pointer"
                       >
                         <span>
                           Continue to Lesson {course.modules[achievement.nextIndex]?.number}
@@ -3727,7 +3854,9 @@ export function CoursePlayer({
           <div className="hidden md:flex items-center gap-4 text-xs text-[#475569]">
             <span className="inline-flex items-center gap-1.5 font-semibold tabular-nums">
               <Flame className="w-4 h-4 text-[#F2A900]" />
-              <span>{studyStreak.currentStreak}-Day Streak</span>
+              <span>
+                <RollingNumber value={studyStreak.currentStreak} suffix="-Day Streak" />
+              </span>
             </span>
             <span className="inline-flex items-center gap-1.5 font-semibold tabular-nums">
               <Clock className="w-4 h-4 text-[#0056D2]" />
@@ -3735,44 +3864,46 @@ export function CoursePlayer({
             </span>
           </div>
 
-          <div className="hidden sm:flex items-center gap-2.5">
-            <div className="relative w-8 h-8 shrink-0 flex items-center justify-center">
-              <svg viewBox="0 0 36 36" className="w-8 h-8 -rotate-90" aria-hidden="true">
-                <circle
-                  cx="18"
-                  cy="18"
-                  r={ringRadius}
-                  fill="none"
-                  stroke="#E2E8F0"
-                  strokeWidth="3.5"
-                />
-                <motion.circle
-                  cx="18"
-                  cy="18"
-                  r={ringRadius}
-                  fill="none"
-                  stroke="#0056D2"
-                  strokeWidth="3.5"
-                  strokeLinecap="round"
-                  strokeDasharray={ringCircumference}
-                  initial={false}
-                  animate={{ strokeDashoffset: ringDashOffset }}
-                  transition={{ duration: 0.45, ease: AWSMD_EASE }}
-                />
-              </svg>
-              <span className="absolute inset-0 flex items-center justify-center text-[9px] font-extrabold text-[#0F172A] tabular-nums">
-                {progressPct}%
-              </span>
+          <AttentionPulse changeKey={completedCount}>
+            <div className="hidden sm:flex items-center gap-2.5 px-1">
+              <div className="relative w-8 h-8 shrink-0 flex items-center justify-center">
+                <svg viewBox="0 0 36 36" className="w-8 h-8 -rotate-90" aria-hidden="true">
+                  <circle
+                    cx="18"
+                    cy="18"
+                    r={ringRadius}
+                    fill="none"
+                    stroke="#E2E8F0"
+                    strokeWidth="3.5"
+                  />
+                  <motion.circle
+                    cx="18"
+                    cy="18"
+                    r={ringRadius}
+                    fill="none"
+                    stroke="#0056D2"
+                    strokeWidth="3.5"
+                    strokeLinecap="round"
+                    strokeDasharray={ringCircumference}
+                    initial={false}
+                    animate={{ strokeDashoffset: ringDashOffset }}
+                    transition={{ duration: 0.45, ease: AWSMD_EASE }}
+                  />
+                </svg>
+                <span className="absolute inset-0 flex items-center justify-center text-[9px] font-extrabold text-[#0F172A] tabular-nums">
+                  <RollingNumber value={progressPct} suffix="%" />
+                </span>
+              </div>
+              <div className="leading-tight">
+                <span className="block text-xs font-bold tabular-nums text-[#0F172A]">
+                  <RollingNumber value={completedCount} />/{course.modules.length} Lessons
+                </span>
+                <span className="block text-[10px] font-semibold text-[#0056D2]">
+                  {momentumHeadline}
+                </span>
+              </div>
             </div>
-            <div className="leading-tight">
-              <span className="block text-xs font-bold tabular-nums text-[#0F172A]">
-                {completedCount}/{course.modules.length} Lessons
-              </span>
-              <span className="block text-[10px] font-semibold text-[#0056D2]">
-                {momentumHeadline}
-              </span>
-            </div>
-          </div>
+          </AttentionPulse>
 
           <button
             type="button"
@@ -3869,13 +4000,13 @@ export function CoursePlayer({
               Modules
             </span>
             <span className="text-[10px] font-bold text-[#0056D2] tabular-nums">
-              {completedCount}/{course.modules.length}
+              <RollingNumber value={completedCount} />/{course.modules.length}
             </span>
           </motion.button>
         )}
       </AnimatePresence>
 
-      {/* Slide-Over Module Roadmap Drawer with Subtle Backdrop Blur */}
+      {/* Slide-Over Module Roadmap Drawer with Subtle Backdrop Blur & Horizontal Fling Dismissal */}
       <AnimatePresence>
         {sidebarOpen && (
           <div className="fixed inset-0 z-50 flex">
@@ -3896,6 +4027,14 @@ export function CoursePlayer({
               role="dialog"
               aria-modal="true"
               aria-label="Course Module Roadmap"
+              drag={shouldReduceMotion ? false : 'x'}
+              dragConstraints={{ left: -340, right: 0 }}
+              dragElastic={{ left: 0.08, right: 0.16 }}
+              onDragEnd={(_, info) => {
+                if (info.offset.x < -72 || info.velocity.x < -360) {
+                  setSidebarOpen(false);
+                }
+              }}
               initial={shouldReduceMotion ? { opacity: 0 } : { x: '-100%' }}
               animate={shouldReduceMotion ? { opacity: 1 } : { x: 0 }}
               exit={shouldReduceMotion ? { opacity: 0 } : { x: '-100%' }}
@@ -3996,6 +4135,8 @@ export function CoursePlayer({
             reason={paywallState.reason}
             lockedLessonNumber={paywallState.lockedLessonNumber}
             userId={userId}
+            learnerName={learnerName}
+            enrollment={enrollment}
             entitlementGrants={entitlementGrants}
             onTrialActivated={onEntitlementGranted}
             onClose={() => setPaywallState(null)}

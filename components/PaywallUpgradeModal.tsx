@@ -1,11 +1,11 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { CheckCircle2, CreditCard, ShieldCheck, Sparkles, X } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { Award, CheckCircle2, CreditCard, ShieldCheck, Sparkles, X } from 'lucide-react';
 import type { Course } from '@/lib/curriculum-types';
 import {
-  APEX_PLUS_STANDALONE_VALUE_USD,
   APEX_PLUS_TRIAL_DAYS,
   PRICING_PLANS,
   formatPlanPrice,
@@ -26,15 +26,36 @@ import {
   activateSevenDayTrial,
   getLocalPreviewSession,
   initiateZiinaCheckout,
+  type EnrollmentRecord,
 } from '@/lib/storage';
-import { FluidSheet } from './FluidPrimitives';
+import {
+  BECAUSE_RATIONALES,
+  PRICE_REFERENCE_ANCHORS,
+  computeCourseEndowment,
+  formatBenchmarkPrice,
+} from '@/lib/marketing-principles';
+import {
+  AttentionPulse,
+  FluidSheet,
+  LaborIllusionStepper,
+  RollingNumber,
+  SPRING_CRITICALLY_DAMPED,
+} from './FluidPrimitives';
 import { JoltHesitationCheckIn } from './JoltHesitationCheckIn';
+
+const PAYWALL_TRIAL_STEPS = [
+  { id: 'verify', label: 'Verifying learner account status' },
+  { id: 'unlock', label: 'Unlocking Lessons 04–12 & bonus kits' },
+  { id: 'activate', label: 'Activating 7-day free trial ($0 today)' },
+];
 
 interface PaywallUpgradeModalProps {
   course: Course;
   reason: 'lessons' | 'certificate';
   lockedLessonNumber?: string;
   userId?: string | null;
+  learnerName?: string | null;
+  enrollment?: EnrollmentRecord;
   entitlementGrants?: EntitlementGrant[];
   onTrialActivated?: (grant: EntitlementGrant) => void;
   onClose: () => void;
@@ -45,18 +66,22 @@ export function PaywallUpgradeModal({
   reason,
   lockedLessonNumber,
   userId,
+  learnerName,
+  enrollment,
   entitlementGrants = [],
   onTrialActivated,
   onClose,
 }: PaywallUpgradeModalProps) {
   const [joltProfile] = useJoltProfile();
   const joltRecommendation = computeJoltRecommendation(joltProfile);
+  const endowment = computeCourseEndowment(enrollment, course, learnerName);
   const [currency, setCurrency] = useState<BillingCurrency>('USD');
   const [interval, setInterval] = useState<'annual' | 'monthly'>(() =>
     joltRecommendation.recommendedSku === 'pro_monthly' ? 'monthly' : 'annual'
   );
   const [loadingSku, setLoadingSku] = useState<PlanSkuId | null>(null);
   const [startingTrial, setStartingTrial] = useState(false);
+  const [trialStep, setTrialStep] = useState(0);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const proAnnual = PRICING_PLANS.pro_annual;
@@ -73,6 +98,7 @@ export function PaywallUpgradeModal({
       return;
     }
 
+    setTrialStep(0);
     setStartingTrial(true);
     try {
       const res = await activateSevenDayTrial({
@@ -90,6 +116,16 @@ export function PaywallUpgradeModal({
       setStartingTrial(false);
     }
   };
+
+  useEffect(() => {
+    if (!startingTrial) return;
+    const t1 = window.setTimeout(() => setTrialStep(1), 180);
+    const t2 = window.setTimeout(() => setTrialStep(2), 360);
+    return () => {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+    };
+  }, [startingTrial]);
 
   const handleCheckout = async (skuId: PlanSkuId) => {
     setErrorMsg(null);
@@ -125,6 +161,7 @@ export function PaywallUpgradeModal({
       onClose={onClose}
       ariaLabelledBy="paywall-modal-title"
       maxWidthClass="max-w-2xl"
+      transformOrigin="center center"
     >
       <div className="px-6 pt-3 pb-6 sm:px-8 border-b border-slate-200 bg-[#F8FAFC]">
         <div className="flex items-start justify-between gap-4">
@@ -164,24 +201,38 @@ export function PaywallUpgradeModal({
               <button
                 type="button"
                 onClick={() => setInterval('annual')}
-                className={`px-3 py-1 rounded-md text-xs font-bold cursor-pointer transition-colors ${
+                className={`relative px-3 py-1 rounded-md text-xs font-bold cursor-pointer transition-colors ${
                   interval === 'annual'
-                    ? 'bg-[#0056D2] text-white shadow-xs'
+                    ? 'text-white'
                     : 'text-[#475569] hover:text-[#0F172A]'
                 }`}
               >
-                Annual · Save 49%
+                {interval === 'annual' && (
+                  <motion.span
+                    layoutId="paywall-interval-pill"
+                    transition={SPRING_CRITICALLY_DAMPED}
+                    className="absolute inset-0 rounded-md bg-[#0056D2] shadow-xs"
+                  />
+                )}
+                <span className="relative z-10">Annual · Save 49%</span>
               </button>
               <button
                 type="button"
                 onClick={() => setInterval('monthly')}
-                className={`px-3 py-1 rounded-md text-xs font-bold cursor-pointer transition-colors ${
+                className={`relative px-3 py-1 rounded-md text-xs font-bold cursor-pointer transition-colors ${
                   interval === 'monthly'
-                    ? 'bg-[#0056D2] text-white shadow-xs'
+                    ? 'text-white'
                     : 'text-[#475569] hover:text-[#0F172A]'
                 }`}
               >
-                Monthly
+                {interval === 'monthly' && (
+                  <motion.span
+                    layoutId="paywall-interval-pill"
+                    transition={SPRING_CRITICALLY_DAMPED}
+                    className="absolute inset-0 rounded-md bg-[#0056D2] shadow-xs"
+                  />
+                )}
+                <span className="relative z-10">Monthly</span>
               </button>
             </div>
 
@@ -191,13 +242,20 @@ export function PaywallUpgradeModal({
                   key={curr}
                   type="button"
                   onClick={() => setCurrency(curr)}
-                  className={`px-2.5 py-1 rounded-md text-xs font-bold cursor-pointer transition-colors ${
+                  className={`relative px-2.5 py-1 rounded-md text-xs font-bold cursor-pointer transition-colors ${
                     currency === curr
-                      ? 'bg-white text-[#0F172A] shadow-xs'
+                      ? 'text-[#0F172A]'
                       : 'text-[#475569] hover:text-[#0F172A]'
                   }`}
                 >
-                  {curr}
+                  {currency === curr && (
+                    <motion.span
+                      layoutId="paywall-currency-pill"
+                      transition={SPRING_CRITICALLY_DAMPED}
+                      className="absolute inset-0 rounded-md bg-white shadow-xs"
+                    />
+                  )}
+                  <span className="relative z-10">{curr}</span>
                 </button>
               ))}
             </div>
@@ -223,6 +281,44 @@ export function PaywallUpgradeModal({
           </div>
         )}
 
+        {/* Endowment Effect: Learner Draft Ownership + Live Personalized Certificate Preview */}
+        <div
+          data-testid="paywall-endowment-preview"
+          className="rounded-2xl bg-[#F8FAFC] border border-slate-200 p-5 space-y-4"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="font-bold text-[#0F172A]">
+              Your Owned Draft Progress
+            </span>
+            <span className="font-semibold text-[#0056D2] tabular-nums">
+              <RollingNumber value={endowment.completedLessons} duration={0.4} />/{endowment.totalLessons} Lessons ·{' '}
+              <RollingNumber value={endowment.savedCodeLines} duration={0.45} /> Saved Code Lines ·{' '}
+              <RollingNumber value={endowment.progressPct} suffix="%" duration={0.45} /> Complete
+            </span>
+          </div>
+
+          {/* Live Personalized Certificate Draft Card */}
+          <div className="rounded-xl bg-white border border-[#F2A900]/75 p-4 flex items-center justify-between gap-4 shadow-2xs">
+            <div className="min-w-0 space-y-1">
+              <p className="text-[10px] font-bold uppercase tracking-[0.06em] text-[#0056D2]">
+                Reserved Credential Draft · {course.track}
+              </p>
+              <p className="text-base font-extrabold text-[#0F172A] truncate">
+                {endowment.recipientName}
+              </p>
+              <p className="text-xs text-[#475569] truncate">
+                {course.title} — <span className="font-semibold text-[#0F172A]">{course.capstoneTitle}</span>
+              </p>
+              <p className="text-[11px] font-mono text-[#64748B] truncate">
+                Draft ID: {endowment.draftVerificationId} · 100-Pt Rubric (&ge;80/100)
+              </p>
+            </div>
+            <div className="w-12 h-12 rounded-full bg-[#00205B] border-2 border-[#F2A900] text-[#F2A900] flex items-center justify-center shrink-0">
+              <Award className="w-5 h-5" />
+            </div>
+          </div>
+        </div>
+
         {/* Unified Apex Plus Single-Offer Card */}
         <div
           data-testid="paywall-apex-plus"
@@ -240,14 +336,30 @@ export function PaywallUpgradeModal({
             </div>
 
             <div className="text-left sm:text-right">
-              <p className="text-3xl font-extrabold text-[#0F172A] tabular-nums">
-                {formatPlanPrice(selectedPlan, currency)}
-                <span className="text-xs font-medium text-[#64748B] ml-1.5">
-                  {interval === 'annual' ? '/ year' : '/ month'}
+              <div className="flex items-baseline sm:justify-end gap-2">
+                <span className="text-xs font-semibold text-[#64748B] line-through tabular-nums">
+                  {formatBenchmarkPrice(
+                    PRICE_REFERENCE_ANCHORS.standaloneBundleUsd,
+                    PRICE_REFERENCE_ANCHORS.standaloneBundleAed,
+                    currency
+                  )}
                 </span>
-              </p>
+                <p className="text-3xl font-extrabold text-[#0F172A] tabular-nums">
+                  <AttentionPulse changeKey={`${interval}-${currency}`}>
+                    <RollingNumber
+                      value={currency === 'AED' ? selectedPlan.priceAed : selectedPlan.priceUsd}
+                      prefix={currency === 'USD' ? '$' : ''}
+                      suffix={currency === 'AED' ? ' AED' : ''}
+                      duration={0.38}
+                    />
+                  </AttentionPulse>
+                  <span className="text-xs font-medium text-[#64748B] ml-1.5">
+                    {interval === 'annual' ? '/ year' : '/ month'}
+                  </span>
+                </p>
+              </div>
               <p className="text-[11px] font-semibold text-[#0056D2] tabular-nums">
-                $0 today for {APEX_PLUS_TRIAL_DAYS} days · ${APEX_PLUS_STANDALONE_VALUE_USD} standalone value
+                $0 today for {APEX_PLUS_TRIAL_DAYS} days · Save 76% vs. standalone courses
               </p>
             </div>
           </div>
@@ -268,13 +380,23 @@ export function PaywallUpgradeModal({
                 disabled={startingTrial || loadingSku !== null}
                 onClick={() => void handleStartTrial()}
                 data-testid="paywall-start-trial"
-                className="tactile-press w-full min-h-[48px] py-3 px-5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-sm font-bold cursor-pointer disabled:opacity-60 shadow-[0_8px_22px_rgba(0,86,210,0.22)]"
+                className="squash-cta w-full min-h-[48px] py-3 px-5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-sm font-bold cursor-pointer disabled:opacity-60 shadow-[0_8px_22px_rgba(0,86,210,0.22)]"
               >
                 {startingTrial
                   ? 'Activating 7-Day Free Trial...'
                   : `Start ${APEX_PLUS_TRIAL_DAYS}-Day Free Trial ($0 Today)`}
               </button>
             )}
+
+            <AnimatePresence initial={false}>
+              {startingTrial && (
+                <LaborIllusionStepper
+                  steps={PAYWALL_TRIAL_STEPS}
+                  activeStep={trialStep}
+                  title="Activating your 7-day trial"
+                />
+              )}
+            </AnimatePresence>
 
             <button
               type="button"
@@ -294,8 +416,13 @@ export function PaywallUpgradeModal({
                   }`}
             </button>
 
+            <p className="text-[11px] text-[#334155] text-center font-medium">
+              {reason === 'certificate'
+                ? BECAUSE_RATIONALES.paywallCertificateGate
+                : BECAUSE_RATIONALES.paywallLessonsGate}
+            </p>
             <p className="text-[11px] text-[#475569] text-center">
-              $0 charged today · Automated Day-5 reminder before billing · Cancel in 1 click
+              {BECAUSE_RATIONALES.freeTrialCta}
             </p>
           </div>
         </div>

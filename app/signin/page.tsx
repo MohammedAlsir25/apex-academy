@@ -1,12 +1,25 @@
 import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { AuthExperience } from '@/components/AuthExperience';
+import { SITE_OG_IMAGE } from '@/lib/seo';
 import BoxLoader from '@/components/ui/box-loader';
 
+const SIGNIN_DESCRIPTION =
+  'Sign in to Apex Academy to continue your 14 capstone tracks, save sandbox progress, and verify earned credentials.';
+
 export const metadata: Metadata = {
-  title: 'Sign In — Apex Academy',
-  description:
-    'Sign in to Apex Academy with Google, GitHub, or email to enroll in capstone courses and track verified milestones.',
+  title: 'Sign In',
+  description: SIGNIN_DESCRIPTION,
+  alternates: {
+    canonical: '/signin',
+  },
+  openGraph: {
+    title: 'Sign In | Apex Academy',
+    description: SIGNIN_DESCRIPTION,
+    url: '/signin',
+    type: 'website',
+    images: [SITE_OG_IMAGE],
+  },
 };
 
 export default function SignInPage() {

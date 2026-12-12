@@ -1,6 +1,13 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import {
   MotionConfig,
   animate,
@@ -9,6 +16,7 @@ import {
   useReducedMotion,
   useTransform,
 } from 'motion/react';
+import { CheckCircle2, Loader2 } from 'lucide-react';
 import {
   SSR_COHORT_ANCHOR_DATE,
   getActiveCohortWindow,
@@ -79,13 +87,20 @@ export const SPRING_CRITICALLY_DAMPED = {
 export const SPRING_SNAPPY = {
   type: 'spring' as const,
   bounce: 0,
-  duration: 0.26,
+  duration: 0.24,
 };
 
 export const SPRING_MOMENTUM = {
   type: 'spring' as const,
   bounce: 0.18,
   duration: 0.4,
+};
+
+export const SPRING_EXAGGERATION = {
+  type: 'spring' as const,
+  stiffness: 420,
+  damping: 18,
+  mass: 0.9,
 };
 
 /**
@@ -119,6 +134,316 @@ export function FluidMotionProvider({ children }: { children: React.ReactNode })
   return <MotionConfig reducedMotion={hasMounted ? 'user' : 'never'}>{children}</MotionConfig>;
 }
 
+interface RollingNumberProps {
+  value: number;
+  fromValue?: number;
+  decimals?: number;
+  prefix?: string;
+  suffix?: string;
+  useGrouping?: boolean;
+  duration?: number;
+  animateOnMount?: boolean;
+  className?: string;
+}
+
+/**
+ * Rolling odometer number readout with tabular-nums stability.
+ * Renders the target number deterministically during SSR and rolls smoothly
+ * on updates or mount without layout jitter.
+ */
+export function RollingNumber({
+  value,
+  fromValue,
+  decimals = 0,
+  prefix = '',
+  suffix = '',
+  useGrouping = true,
+  duration = 0.55,
+  animateOnMount = false,
+  className = '',
+}: RollingNumberProps) {
+  const prefersReducedMotion = useSafeReducedMotion();
+  const [displayValue, setDisplayValue] = useState<number>(value);
+  const currentRef = useRef<number>(
+    animateOnMount && typeof fromValue === 'number' ? fromValue : value
+  );
+  const mountedRef = useRef(false);
+
+  useEffect(() => {
+    if (prefersReducedMotion) {
+      currentRef.current = value;
+      return;
+    }
+
+    if (!mountedRef.current) {
+      mountedRef.current = true;
+      if (!animateOnMount) {
+        currentRef.current = value;
+        return;
+      }
+    }
+
+    const start = currentRef.current;
+    if (Math.abs(start - value) < 0.0001) {
+      currentRef.current = value;
+      const frame = window.requestAnimationFrame(() => {
+        setDisplayValue(value);
+      });
+      return () => window.cancelAnimationFrame(frame);
+    }
+
+    const controls = animate(start, value, {
+      duration,
+      ease: AWSMD_EASE,
+      onUpdate: (latest) => {
+        currentRef.current = latest;
+        setDisplayValue(latest);
+      },
+      onComplete: () => {
+        currentRef.current = value;
+        setDisplayValue(value);
+      },
+    });
+
+    return () => {
+      controls.stop();
+    };
+  }, [animateOnMount, duration, prefersReducedMotion, value]);
+
+  const effectiveValue = prefersReducedMotion ? value : displayValue;
+
+  const formatted = useMemo(() => {
+    const fixed = Number(effectiveValue.toFixed(decimals));
+    if (!useGrouping) {
+      return fixed.toFixed(decimals);
+    }
+    return fixed.toLocaleString('en-US', {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+    });
+  }, [decimals, effectiveValue, useGrouping]);
+
+  return (
+    <span className={`tabular-nums inline-block ${className}`}>
+      {prefix}
+      {formatted}
+      {suffix}
+    </span>
+  );
+}
+
+interface AttentionPulseProps {
+  changeKey: string | number | boolean;
+  children: React.ReactNode;
+  className?: string;
+}
+
+/**
+ * Change Blindness guard: softly draws visual attention when counters,
+ * prices, or verified status flags mutate dynamically.
+ */
+export function AttentionPulse({
+  changeKey,
+  children,
+  className = '',
+}: AttentionPulseProps) {
+  const prefersReducedMotion = useSafeReducedMotion();
+  const initializedRef = useRef(false);
+  const [pulsing, setPulsing] = useState(false);
+
+  useEffect(() => {
+    if (!initializedRef.current) {
+      initializedRef.current = true;
+      return;
+    }
+    if (prefersReducedMotion) return;
+    const frame = window.requestAnimationFrame(() => setPulsing(true));
+    const timer = window.setTimeout(() => setPulsing(false), 480);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+    };
+  }, [changeKey, prefersReducedMotion]);
+
+  return (
+    <motion.span
+      animate={
+        pulsing && !prefersReducedMotion
+          ? { scale: [1, 1.06, 0.985, 1] }
+          : { scale: 1 }
+      }
+      transition={{ duration: 0.34, ease: AWSMD_EASE }}
+      className={`inline-flex items-center transition-shadow duration-300 ${
+        pulsing ? 'ring-2 ring-[#F2A900]/75 rounded-lg' : ''
+      } ${className}`}
+    >
+      {children}
+    </motion.span>
+  );
+}
+
+export interface LaborStep {
+  id: string;
+  label: string;
+}
+
+interface LaborIllusionStepperProps {
+  steps: LaborStep[];
+  activeStep: number;
+  title?: string;
+  className?: string;
+}
+
+/**
+ * Labor Illusion transparent verification feed: communicates genuine multi-step
+ * evaluation work clearly while keeping total wait snappy.
+ */
+export function LaborIllusionStepper({
+  steps,
+  activeStep,
+  title = 'Running automated verification',
+  className = '',
+}: LaborIllusionStepperProps) {
+  const prefersReducedMotion = useSafeReducedMotion();
+
+  return (
+    <motion.div
+      role="status"
+      aria-live="polite"
+      initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.98 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.98 }}
+      transition={SPRING_SNAPPY}
+      className={`rounded-xl bg-white border border-[#0056D2]/25 p-4 space-y-2.5 shadow-xs ${className}`}
+    >
+      <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#0056D2]">
+        <span className="inline-flex items-center gap-2">
+          <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+          <span>{title}</span>
+        </span>
+        <span className="font-mono text-[11px] tabular-nums text-[#64748B]">
+          {Math.min(activeStep + 1, steps.length)}/{steps.length}
+        </span>
+      </div>
+
+      <div className="space-y-1.5">
+        {steps.map((step, idx) => {
+          const isDone = idx < activeStep;
+          const isCurrent = idx === activeStep;
+          return (
+            <div
+              key={step.id}
+              className={`flex items-center gap-2 text-xs transition-opacity duration-200 ${
+                isDone
+                  ? 'text-emerald-700 font-semibold'
+                  : isCurrent
+                    ? 'text-[#0F172A] font-bold'
+                    : 'text-[#94A3B8]'
+              }`}
+            >
+              {isDone ? (
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+              ) : isCurrent ? (
+                <span className="w-3.5 h-3.5 rounded-full border-2 border-[#0056D2] border-t-transparent animate-spin shrink-0" />
+              ) : (
+                <span className="w-3.5 h-3.5 rounded-full border border-slate-300 shrink-0" />
+              )}
+              <span>{step.label}</span>
+            </div>
+          );
+        })}
+      </div>
+    </motion.div>
+  );
+}
+
+/**
+ * Domain-matched Skeleton Screen for the Interactive Lesson Workspace
+ */
+export function WorkspaceSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-label="Preparing lesson workspace"
+      className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A]"
+    >
+      <div className="border-b border-slate-200 bg-white px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <div className="skeleton-shimmer h-9 w-28 rounded-lg" />
+          <div className="space-y-1.5">
+            <div className="skeleton-shimmer h-3 w-24 rounded" />
+            <div className="skeleton-shimmer h-4 w-48 rounded" />
+          </div>
+        </div>
+        <div className="flex items-center gap-3">
+          <div className="skeleton-shimmer hidden sm:block h-8 w-28 rounded-lg" />
+          <div className="skeleton-shimmer h-9 w-20 rounded-lg" />
+        </div>
+      </div>
+
+      <div className="max-w-[960px] mx-auto w-full px-5 sm:px-8 py-8 space-y-6">
+        <div className="rounded-2xl bg-white border border-slate-200 p-6 sm:p-8 space-y-5">
+          <div className="flex items-center justify-between">
+            <div className="skeleton-shimmer h-4 w-40 rounded" />
+            <div className="skeleton-shimmer h-4 w-16 rounded" />
+          </div>
+          <div className="skeleton-shimmer h-8 w-2/3 rounded-lg" />
+          <div className="grid grid-cols-3 gap-2">
+            <div className="skeleton-shimmer h-11 rounded-xl" />
+            <div className="skeleton-shimmer h-11 rounded-xl" />
+            <div className="skeleton-shimmer h-11 rounded-xl" />
+          </div>
+          <div className="space-y-2.5 pt-2">
+            <div className="skeleton-shimmer h-4 w-full rounded" />
+            <div className="skeleton-shimmer h-4 w-5/6 rounded" />
+            <div className="skeleton-shimmer h-4 w-3/4 rounded" />
+          </div>
+        </div>
+
+        <div className="rounded-2xl bg-white border border-slate-200 p-6 space-y-4">
+          <div className="skeleton-shimmer h-5 w-44 rounded" />
+          <div className="skeleton-shimmer h-52 w-full rounded-xl" />
+          <div className="flex justify-end">
+            <div className="skeleton-shimmer h-11 w-48 rounded-full" />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Domain-matched Skeleton Screen for Portfolio & Credential Lookup
+ */
+export function PortfolioSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-label="Loading verified portfolio and credentials"
+      className="max-w-[1200px] mx-auto px-6 py-12 space-y-8"
+    >
+      <div className="space-y-3">
+        <div className="skeleton-shimmer h-4 w-36 rounded" />
+        <div className="skeleton-shimmer h-9 w-80 max-w-full rounded-lg" />
+        <div className="skeleton-shimmer h-4 w-96 max-w-full rounded" />
+      </div>
+      <div className="grid md:grid-cols-3 gap-5">
+        {[0, 1, 2].map((i) => (
+          <div
+            key={i}
+            className="rounded-2xl bg-white border border-slate-200 p-5 space-y-4"
+          >
+            <div className="skeleton-shimmer h-4 w-24 rounded" />
+            <div className="skeleton-shimmer h-6 w-3/4 rounded" />
+            <div className="skeleton-shimmer h-16 w-full rounded-xl" />
+            <div className="skeleton-shimmer h-9 w-32 rounded-full" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 interface ScrollRevealProps {
   children: React.ReactNode;
   delay?: number;
@@ -142,7 +467,7 @@ export function ScrollReveal({
       initial={{ opacity: 0, y: yOffset }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.12 }}
-      transition={{ duration: 0.56, delay, ease: AWSMD_EASE }}
+      transition={{ duration: 0.52, delay, ease: AWSMD_EASE }}
       className={className}
     >
       {children}
@@ -155,18 +480,20 @@ interface FluidSheetProps {
   onClose: () => void;
   ariaLabelledBy: string;
   maxWidthClass?: string;
+  transformOrigin?: string;
 }
 
 /**
  * Interruptible, swipe-to-dismiss modal sheet with 1:1 pointer tracking,
- * upward rubber-band resistance, exponential momentum projection on release,
- * backdrop scrim dimming, and Escape-key dismissal.
+ * upward rubber-band resistance, origin-aware scale transition, exponential
+ * momentum fling projection on release, backdrop scrim dimming, and Escape dismissal.
  */
 export function FluidSheet({
   children,
   onClose,
   ariaLabelledBy,
   maxWidthClass = 'max-w-4xl',
+  transformOrigin = 'center center',
 }: FluidSheetProps) {
   const prefersReducedMotion = useSafeReducedMotion();
   const y = useMotionValue(0);
@@ -215,7 +542,11 @@ export function FluidSheet({
   }, [dismissSmoothly]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if ((e.target as HTMLElement).closest('button, a, input, textarea, select, label, [data-sheet-body]')) {
+    if (
+      (e.target as HTMLElement).closest(
+        'button, a, input, textarea, select, label, [data-sheet-body]'
+      )
+    ) {
       return;
     }
     if (e.button !== 0 && e.pointerType === 'mouse') return;
@@ -300,7 +631,7 @@ export function FluidSheet({
         initial={
           prefersReducedMotion
             ? { opacity: 0 }
-            : { opacity: 0, y: 36, scale: 0.96 }
+            : { opacity: 0, y: 36, scale: 0.95 }
         }
         animate={
           prefersReducedMotion
@@ -310,10 +641,14 @@ export function FluidSheet({
         exit={
           prefersReducedMotion
             ? { opacity: 0 }
-            : { opacity: 0, y: 28, scale: 0.97 }
+            : { opacity: 0, y: 28, scale: 0.96 }
         }
         transition={SPRING_CRITICALLY_DAMPED}
-        style={prefersReducedMotion ? undefined : { y, scale: sheetScale }}
+        style={
+          prefersReducedMotion
+            ? { transformOrigin }
+            : { y, scale: sheetScale, transformOrigin }
+        }
         className={`relative z-10 w-full ${maxWidthClass} bg-white text-[#0F172A] rounded-t-3xl sm:rounded-3xl shadow-[0_32px_80px_rgba(15,23,42,0.18)] ring-1 ring-slate-200 overflow-hidden my-auto max-h-[92vh] flex flex-col`}
       >
         <div

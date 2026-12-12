@@ -6,8 +6,11 @@ import Link from 'next/link';
 import { motion } from 'motion/react';
 import { ArrowRight, CheckCircle2, Code2, Play, ShieldCheck, Star } from 'lucide-react';
 import { HERO_ASSETS } from '@/lib/course-assets';
+import { BECAUSE_RATIONALES } from '@/lib/marketing-principles';
 import {
+  RollingNumber,
   SPRING_CRITICALLY_DAMPED,
+  SPRING_EXAGGERATION,
   SPRING_SNAPPY,
   useActiveCohortWindow,
 } from './FluidPrimitives';
@@ -59,7 +62,7 @@ export function HeroShowcase({
             <Link
               href="/courses"
               data-testid="hero-try-lesson-free"
-              className="tactile-press inline-flex items-center justify-center gap-2.5 min-h-[48px] px-8 py-3.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white font-bold text-base shadow-[0_14px_34px_rgba(0,86,210,0.28)] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0056D2]"
+              className="squash-cta inline-flex items-center justify-center gap-2.5 min-h-[48px] px-8 py-3.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white font-bold text-base shadow-[0_14px_34px_rgba(0,86,210,0.28)] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0056D2]"
             >
               <Play className="w-4 h-4 fill-[#F2A900] text-[#F2A900]" />
               <span>Try Lesson 1 Free</span>
@@ -83,11 +86,33 @@ export function HeroShowcase({
               <Star className="w-4 h-4 fill-[#F2A900]" />
               <Star className="w-4 h-4 fill-[#F2A900]" />
             </div>
-            <span className="font-bold tabular-nums text-[#0F172A]">4.9</span>
+            <RollingNumber
+              value={4.9}
+              fromValue={4.2}
+              decimals={1}
+              animateOnMount={true}
+              duration={0.65}
+              className="font-bold text-[#0F172A]"
+            />
             <span className="text-slate-600">
-              from 17,300+ capstone reviews · Self-paced · Switch tracks anytime
+              from{' '}
+              <RollingNumber
+                value={17300}
+                fromValue={16800}
+                suffix="+"
+                animateOnMount={true}
+                duration={0.75}
+                className="font-semibold text-[#0F172A]"
+              />{' '}
+              capstone reviews · <span className="line-through text-slate-400 tabular-nums">$1,253</span> standalone value · $0 to start
             </span>
           </div>
+          <p
+            data-testid="hero-because-rationale"
+            className="text-xs text-slate-500 max-w-xl mx-auto"
+          >
+            {BECAUSE_RATIONALES.heroFreeStart}
+          </p>
         </div>
 
         {/* Overlapping 3-Card Editorial Visual Stage with Responsive Crisp Lifts */}
@@ -134,7 +159,7 @@ export function HeroShowcase({
               <div className="flex items-center justify-between text-xs text-slate-500 font-medium">
                 <span className="tabular-nums">{cohortWindow.cohortLabel}</span>
                 <span className="tabular-nums font-semibold text-[#0056D2]">
-                  67% Complete
+                  <RollingNumber value={67} fromValue={42} suffix="% Complete" animateOnMount={true} duration={0.7} />
                 </span>
               </div>
               <h2 className="mt-1 text-lg font-extrabold tracking-[-0.015em] text-[#0F172A]">
@@ -146,11 +171,12 @@ export function HeroShowcase({
                 <div>
                   <p className="text-[11px] tracking-[0.01em] text-white/80">Capstone Readiness</p>
                   <p className="text-2xl font-extrabold tabular-nums mt-0.5 tracking-tight">
-                    8 / 12 <span className="text-sm font-medium text-[#FFE264]">Lessons</span>
+                    <RollingNumber value={8} fromValue={5} animateOnMount={true} duration={0.65} /> / 12{' '}
+                    <span className="text-sm font-medium text-[#FFE264]">Lessons</span>
                   </p>
                 </div>
                 <div className="w-11 h-11 rounded-full border-4 border-[#F2A900] flex items-center justify-center text-xs font-bold tabular-nums">
-                  67%
+                  <RollingNumber value={67} fromValue={42} suffix="%" animateOnMount={true} duration={0.7} />
                 </div>
               </div>
 
@@ -209,9 +235,10 @@ export function HeroShowcase({
 
           {/* Floating Sun Highlight Seal */}
           <motion.div
-            whileHover={{ scale: 1.05, rotate: 8 }}
-            transition={SPRING_SNAPPY}
-            className="hidden sm:flex flex-col items-center justify-center absolute right-4 md:right-44 top-8 md:top-6 z-20 w-24 h-24 rounded-full bg-[#F2A900] text-[#0F172A] shadow-[0_12px_32px_rgba(242,169,0,0.35)] rotate-12 font-extrabold leading-tight border-2 border-white"
+            whileHover={{ scale: 1.09, rotate: 6 }}
+            whileTap={{ scale: 0.94, rotate: 14 }}
+            transition={SPRING_EXAGGERATION}
+            className="hidden sm:flex flex-col items-center justify-center absolute right-4 md:right-44 top-8 md:top-6 z-20 w-24 h-24 rounded-full bg-[#F2A900] text-[#0F172A] shadow-[0_12px_32px_rgba(242,169,0,0.35)] rotate-12 font-extrabold leading-tight border-2 border-white cursor-default"
           >
             <span className="text-sm">Capstone</span>
             <span className="text-sm">Verified!</span>

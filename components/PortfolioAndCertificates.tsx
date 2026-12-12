@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { motion } from 'motion/react';
 import {
   ArrowRight,
   Award,
@@ -27,6 +28,12 @@ import {
 import { isSafeHttpUrl, isValidVerificationCode } from '@/lib/security';
 import type { CertificateRecord, EnrollmentRecord } from '@/lib/storage';
 import { CertificateCard } from './CertificateCredential';
+import {
+  AWSMD_EASE,
+  RollingNumber,
+  SPRING_CRITICALLY_DAMPED,
+  useSafeReducedMotion,
+} from './FluidPrimitives';
 
 interface PortfolioAndCertificatesProps {
   mode: 'portfolio' | 'certificates';
@@ -57,6 +64,7 @@ export function PortfolioAndCertificates({
   onPreviewCourse,
   onBrowseCatalog,
 }: PortfolioAndCertificatesProps) {
+  const prefersReducedMotion = useSafeReducedMotion();
   const certificateList = Object.values(certificates);
   const [selectedCertId, setSelectedCertId] = useState<string>(
     certificateList[0]?.courseId ?? ''
@@ -342,13 +350,19 @@ export function PortfolioAndCertificates({
           {verifyQuery.trim().length > 0 && (
             <div className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm no-print">
               {verifiedLookupResult === 'LOADING' ? (
-                <p className="text-sm text-[#475569]">
-                  Verifying credential{' '}
-                  <span className="font-mono font-bold text-[#0056D2]">
-                    {verifyQuery.trim()}
-                  </span>{' '}
-                  against the public registry...
-                </p>
+                <div className="space-y-3" role="status" aria-label="Checking credential registry">
+                  <p className="text-xs font-semibold text-[#475569]">
+                    Verifying credential{' '}
+                    <span className="font-mono font-bold text-[#0056D2]">
+                      {verifyQuery.trim()}
+                    </span>{' '}
+                    against the public registry...
+                  </p>
+                  <div className="space-y-2">
+                    <div className="skeleton-shimmer h-5 w-64 max-w-full rounded" />
+                    <div className="skeleton-shimmer h-3.5 w-48 max-w-full rounded" />
+                  </div>
+                </div>
               ) : verifiedLookupResult === 'NOT_FOUND' ? (
                 <p className="text-sm text-[#475569]">
                   No issued credential matching{' '}
@@ -373,7 +387,12 @@ export function PortfolioAndCertificates({
                         </p>
                         <p className="mt-0.5 text-xs text-[#64748B]">
                           {verifiedLookupResult.record.track} · Rubric{' '}
-                          {verifiedLookupResult.record.rubricScore}/100 · Issued{' '}
+                          <RollingNumber
+                            value={verifiedLookupResult.record.rubricScore}
+                            duration={0.45}
+                            suffix="/100"
+                          />{' '}
+                          · Issued{' '}
                           {new Date(
                             verifiedLookupResult.record.issuedAt
                           ).toLocaleDateString()}
@@ -417,23 +436,33 @@ export function PortfolioAndCertificates({
             <div className="space-y-6">
               {certificateList.length > 1 && (
                 <div className="flex flex-wrap gap-2 no-print">
-                  {certificateList.map((cert) => (
-                    <button
-                      key={cert.courseId}
-                      type="button"
-                      onClick={() => {
-                        setActiveDiplomaTrack(null);
-                        setSelectedCertId(cert.courseId);
-                      }}
-                      className={`tactile-press px-4 py-2 rounded-xl text-xs font-bold cursor-pointer ${
-                        !activeDiplomaTrack && activeCert?.courseId === cert.courseId
-                          ? 'bg-[#0056D2] text-white shadow-xs'
-                          : 'bg-white text-[#475569] border border-slate-200 hover:text-[#0F172A]'
-                      }`}
-                    >
-                      {cert.courseTitle}
-                    </button>
-                  ))}
+                  {certificateList.map((cert) => {
+                    const isSelected = !activeDiplomaTrack && activeCert?.courseId === cert.courseId;
+                    return (
+                      <button
+                        key={cert.courseId}
+                        type="button"
+                        onClick={() => {
+                          setActiveDiplomaTrack(null);
+                          setSelectedCertId(cert.courseId);
+                        }}
+                        className={`relative tactile-press px-4 py-2 rounded-xl text-xs font-bold cursor-pointer border transition-colors ${
+                          isSelected
+                            ? 'text-white border-[#0056D2]'
+                            : 'bg-white text-[#475569] border-slate-200 hover:text-[#0F172A]'
+                        }`}
+                      >
+                        {isSelected && (
+                          <motion.span
+                            layoutId="cert-selector-pill"
+                            transition={SPRING_CRITICALLY_DAMPED}
+                            className="absolute inset-0 rounded-[11px] bg-[#0056D2] shadow-xs"
+                          />
+                        )}
+                        <span className="relative z-10">{cert.courseTitle}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               )}
 
@@ -476,9 +505,10 @@ export function PortfolioAndCertificates({
                   <div>
                     <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#0056D2] tabular-nums">
                       <span>
-                        {item.earnedCount} / {item.totalCourses} Courses Certified
+                        <RollingNumber value={item.earnedCount} duration={0.4} /> /{' '}
+                        {item.totalCourses} Courses Certified
                       </span>
-                      <span>{item.readinessPct}%</span>
+                      <RollingNumber value={item.readinessPct} duration={0.45} suffix="%" />
                     </div>
                     <h3 className="mt-1.5 text-sm font-extrabold text-[#0F172A] leading-snug">
                       {item.track}
@@ -528,8 +558,14 @@ export function PortfolioAndCertificates({
             <p className="mt-1 text-sm text-[#475569]">
               {learnerHeadline} ·{' '}
               <span className="tabular-nums">
-                {certificateList.length} Verified Capstones · {enrolledList.length} Active Courses
-                {bookmarkedCourses.length > 0 ? ` · ${bookmarkedCourses.length} Saved` : ''}
+                <RollingNumber value={certificateList.length} duration={0.45} /> Verified Capstones ·{' '}
+                <RollingNumber value={enrolledList.length} duration={0.45} /> Active Courses
+                {bookmarkedCourses.length > 0 ? (
+                  <>
+                    {' '}
+                    · <RollingNumber value={bookmarkedCourses.length} duration={0.4} /> Saved
+                  </>
+                ) : null}
               </span>
             </p>
           </div>
@@ -537,7 +573,7 @@ export function PortfolioAndCertificates({
           <button
             type="button"
             onClick={onBrowseCatalog}
-            className="tactile-press inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-sm font-bold cursor-pointer self-start sm:self-auto"
+            className="squash-cta inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-sm font-bold cursor-pointer self-start sm:self-auto"
           >
             <span>Explore More Courses</span>
             <ArrowRight className="w-4 h-4" />
@@ -650,28 +686,45 @@ export function PortfolioAndCertificates({
               <button
                 type="button"
                 onClick={() => setPortfolioTrackFilter('ALL')}
-                className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer border ${
+                className={`relative min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer border transition-colors ${
                   portfolioTrackFilter === 'ALL'
-                    ? 'bg-[#0056D2] border-[#0056D2] text-white'
+                    ? 'border-[#0056D2] text-white'
                     : 'bg-[#F8FAFC] border-slate-200 text-[#475569] hover:text-[#0F172A]'
                 }`}
               >
-                All Tracks
+                {portfolioTrackFilter === 'ALL' && (
+                  <motion.span
+                    layoutId="portfolio-track-filter-pill"
+                    transition={SPRING_CRITICALLY_DAMPED}
+                    className="absolute inset-0 rounded-[7px] bg-[#0056D2]"
+                  />
+                )}
+                <span className="relative z-10">All Tracks</span>
               </button>
-              {trackProgress.map((tp) => (
-                <button
-                  key={tp.track}
-                  type="button"
-                  onClick={() => setPortfolioTrackFilter(tp.track)}
-                  className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer border ${
-                    portfolioTrackFilter === tp.track
-                      ? 'bg-[#0056D2] border-[#0056D2] text-white'
-                      : 'bg-[#F8FAFC] border-slate-200 text-[#475569] hover:text-[#0F172A]'
-                  }`}
-                >
-                  {tp.track}
-                </button>
-              ))}
+              {trackProgress.map((tp) => {
+                const isSelected = portfolioTrackFilter === tp.track;
+                return (
+                  <button
+                    key={tp.track}
+                    type="button"
+                    onClick={() => setPortfolioTrackFilter(tp.track)}
+                    className={`relative min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer border transition-colors ${
+                      isSelected
+                        ? 'border-[#0056D2] text-white'
+                        : 'bg-[#F8FAFC] border-slate-200 text-[#475569] hover:text-[#0F172A]'
+                    }`}
+                  >
+                    {isSelected && (
+                      <motion.span
+                        layoutId="portfolio-track-filter-pill"
+                        transition={SPRING_CRITICALLY_DAMPED}
+                        className="absolute inset-0 rounded-[7px] bg-[#0056D2]"
+                      />
+                    )}
+                    <span className="relative z-10">{tp.track}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
         )}
@@ -738,18 +791,25 @@ export function PortfolioAndCertificates({
             </div>
           ) : (
             <div className="grid md:grid-cols-2 gap-6">
-              {filteredEnrolledList.map(({ course, completedCount }) => {
+              {filteredEnrolledList.map(({ course, completedCount }, idx) => {
                 const pct = Math.round((completedCount / Math.max(1, course.moduleCount)) * 100);
                 return (
-                  <div
+                  <motion.div
                     key={course.id}
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                      duration: 0.28,
+                      delay: prefersReducedMotion ? 0 : Math.min(idx * 0.04, 0.24),
+                      ease: AWSMD_EASE,
+                    }}
                     className="rounded-2xl bg-white border border-slate-200 p-6 flex flex-col justify-between gap-4 shadow-xs"
                   >
                     <div>
                       <div className="flex items-center justify-between text-xs text-[#64748B]">
                         <span>{course.track}</span>
                         <span className="tabular-nums font-bold text-[#0056D2]">
-                          {completedCount}/{course.moduleCount} Lessons
+                          <RollingNumber value={completedCount} duration={0.4} />/{course.moduleCount} Lessons
                         </span>
                       </div>
                       <h3 className="mt-2 text-lg font-extrabold text-[#0F172A]">
@@ -757,7 +817,7 @@ export function PortfolioAndCertificates({
                       </h3>
                       <div className="mt-3 w-full h-2 rounded-full bg-slate-100 overflow-hidden">
                         <div
-                          className="h-full bg-[#0056D2]"
+                          className="h-full bg-[#0056D2] transition-all duration-300"
                           style={{ width: `${pct}%` }}
                         />
                       </div>
@@ -770,12 +830,12 @@ export function PortfolioAndCertificates({
                       <button
                         type="button"
                         onClick={() => onOpenCourse(course)}
-                        className="tactile-press px-4 py-2 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold shrink-0 cursor-pointer"
+                        className="squash-cta px-4 py-2 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold shrink-0 cursor-pointer"
                       >
                         Resume Lab
                       </button>
                     </div>
-                  </div>
+                  </motion.div>
                 );
               })}
             </div>
@@ -840,15 +900,29 @@ export function PortfolioAndCertificates({
             </div>
           ) : (
             <div className="grid md:grid-cols-2 gap-6">
-              {filteredCertificates.map((cert) => (
-                <div
+              {filteredCertificates.map((cert, idx) => (
+                <motion.div
                   key={cert.verificationCode}
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{
+                    duration: 0.28,
+                    delay: prefersReducedMotion ? 0 : Math.min(idx * 0.04, 0.24),
+                    ease: AWSMD_EASE,
+                  }}
                   className="rounded-2xl bg-white border border-slate-200 text-[#0F172A] p-6 flex flex-col justify-between gap-5 shadow-xs"
                 >
                   <div>
                     <div className="flex items-center justify-between text-xs font-bold text-[#0056D2]">
                       <span>{cert.track}</span>
-                      <span className="tabular-nums">Rubric: {cert.rubricScore}/100</span>
+                      <span className="tabular-nums">
+                        Rubric:{' '}
+                        <RollingNumber
+                          value={cert.rubricScore}
+                          duration={0.45}
+                          suffix="/100"
+                        />
+                      </span>
                     </div>
                     <h3 className="mt-2 text-xl font-extrabold text-[#0F172A]">
                       {cert.capstoneTitle}
@@ -907,7 +981,7 @@ export function PortfolioAndCertificates({
                       )}
                     </div>
                   </div>
-                </div>
+                </motion.div>
               ))}
             </div>
           )}

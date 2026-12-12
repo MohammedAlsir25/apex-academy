@@ -1,12 +1,9 @@
 import type { MetadataRoute } from 'next';
 import { COURSES } from '@/lib/curriculum';
+import { getSiteBaseUrl } from '@/lib/seo';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl =
-    process.env.APP_URL ||
-    process.env.NEXT_PUBLIC_SITE_URL ||
-    'https://apex-academy.vercel.app';
-  const normalizedBase = baseUrl.replace(/\/$/, '');
+  const normalizedBase = getSiteBaseUrl();
   const now = new Date();
 
   const staticRoutes: MetadataRoute.Sitemap = [
@@ -17,16 +14,28 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1,
     },
     {
-      url: `${normalizedBase}/signin`,
+      url: `${normalizedBase}/courses`,
       lastModified: now,
-      changeFrequency: 'monthly',
-      priority: 0.5,
+      changeFrequency: 'weekly',
+      priority: 0.95,
+    },
+    {
+      url: `${normalizedBase}/pricing`,
+      lastModified: now,
+      changeFrequency: 'weekly',
+      priority: 0.85,
     },
     {
       url: `${normalizedBase}/signup`,
       lastModified: now,
       changeFrequency: 'monthly',
       priority: 0.6,
+    },
+    {
+      url: `${normalizedBase}/signin`,
+      lastModified: now,
+      changeFrequency: 'monthly',
+      priority: 0.5,
     },
   ];
 

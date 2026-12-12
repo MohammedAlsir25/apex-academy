@@ -22,7 +22,7 @@ import type { Course, ScaffoldingMode } from '@/lib/curriculum-types';
 import { COURSE_CAREER_OUTCOMES } from '@/lib/career-outcomes';
 import { getCourseThumbnail } from '@/lib/course-assets';
 import type { EnrollmentRecord } from '@/lib/storage';
-import { FluidSheet, SPRING_SNAPPY } from './FluidPrimitives';
+import { FluidSheet, RollingNumber, SPRING_SNAPPY } from './FluidPrimitives';
 
 interface CourseDetailModalProps {
   course: Course;
@@ -394,7 +394,7 @@ export function CourseDetailModal({
         <div className="text-xs text-[#475569]">
           {enrollment ? (
             <span className="tabular-nums">
-              Enrolled · <strong className="text-[#0F172A]">{completedCount} of {course.modules.length}</strong> lessons verified
+              Enrolled · <strong className="text-[#0F172A]"><RollingNumber value={completedCount} /> of {course.modules.length}</strong> lessons verified
             </span>
           ) : !isAuthenticated ? (
             <span>
@@ -420,7 +420,7 @@ export function CourseDetailModal({
               <button
                 type="button"
                 onClick={() => onPreviewCourse(course)}
-                className="tactile-press w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-2.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white font-bold text-sm whitespace-nowrap shrink-0 cursor-pointer shadow-[0_8px_22px_rgba(0,86,210,0.24)]"
+                className="tactile-press squash-cta w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-2.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white font-bold text-sm whitespace-nowrap shrink-0 cursor-pointer shadow-[0_8px_22px_rgba(0,86,210,0.24)]"
               >
                 <Play className="w-4 h-4 fill-current" />
                 <span>Try Lesson 1 Free</span>
@@ -430,7 +430,7 @@ export function CourseDetailModal({
             <button
               type="button"
               onClick={() => onEnrollAndOpen(course)}
-              className="tactile-press w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-2.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white font-bold text-sm whitespace-nowrap shrink-0 cursor-pointer shadow-[0_8px_22px_rgba(0,86,210,0.24)]"
+              className="tactile-press squash-cta w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-2.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white font-bold text-sm whitespace-nowrap shrink-0 cursor-pointer shadow-[0_8px_22px_rgba(0,86,210,0.24)]"
             >
               <span>
                 {enrollment ? 'Open Course Workspace' : 'Enroll & Launch Workspace'}

@@ -1,12 +1,25 @@
 import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { AuthExperience } from '@/components/AuthExperience';
+import { SITE_OG_IMAGE } from '@/lib/seo';
 import BoxLoader from '@/components/ui/box-loader';
 
+const SIGNUP_DESCRIPTION =
+  'Create your free Apex Academy account to unlock Lessons 01–03, save code drafts across devices, and earn verified credentials.';
+
 export const metadata: Metadata = {
-  title: 'Create Account — Apex Academy',
-  description:
-    'Create your free Apex Academy learner account with Google, GitHub, or email to enroll in courses and build your verified portfolio.',
+  title: 'Create Account',
+  description: SIGNUP_DESCRIPTION,
+  alternates: {
+    canonical: '/signup',
+  },
+  openGraph: {
+    title: 'Create Account | Apex Academy',
+    description: SIGNUP_DESCRIPTION,
+    url: '/signup',
+    type: 'website',
+    images: [SITE_OG_IMAGE],
+  },
 };
 
 export default function SignUpPage() {

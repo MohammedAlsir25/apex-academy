@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import {
   AWSMD_EASE,
+  SPRING_CRITICALLY_DAMPED,
   useSafeReducedMotion,
 } from './FluidPrimitives';
 
@@ -146,14 +147,15 @@ export function WorkspaceOnboardingModal({
         aria-modal="true"
         aria-labelledby="workspace-onboarding-title"
         data-testid="workspace-onboarding-modal"
-        initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.98 }}
+        initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -10, scale: 0.92 }}
         animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
-        exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.98 }}
+        exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.94 }}
         transition={
           shouldReduceMotion
             ? { duration: 0.08 }
-            : { duration: 0.14, ease: AWSMD_EASE }
+            : SPRING_CRITICALLY_DAMPED
         }
+        style={{ transformOrigin: 'top right' }}
         className="relative z-10 w-full max-w-[660px] max-h-[92vh] flex flex-col rounded-2xl bg-white border border-slate-200 shadow-[0_28px_72px_rgba(15,23,42,0.22)] overflow-hidden"
       >
         {/* Top Modal Utility Header */}
@@ -198,6 +200,16 @@ export function WorkspaceOnboardingModal({
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={currentSlide.id}
+              drag={shouldReduceMotion ? false : 'x'}
+              dragConstraints={{ left: 0, right: 0 }}
+              dragElastic={0.2}
+              onDragEnd={(_, info) => {
+                if (info.offset.x < -55 || info.velocity.x < -320) {
+                  if (!isLast) handleNext();
+                } else if (info.offset.x > 55 || info.velocity.x > 320) {
+                  if (!isFirst) handlePrev();
+                }
+              }}
               initial={
                 shouldReduceMotion
                   ? { opacity: 0 }
@@ -212,9 +224,9 @@ export function WorkspaceOnboardingModal({
               transition={
                 shouldReduceMotion
                   ? { duration: 0.08 }
-                  : { duration: 0.13, ease: AWSMD_EASE }
+                  : { duration: 0.14, ease: AWSMD_EASE }
               }
-              className="space-y-5"
+              className="space-y-5 cursor-grab active:cursor-grabbing"
             >
               {/* Slide Schematic Card */}
               <div className="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-4 sm:p-5">
@@ -397,12 +409,18 @@ export function WorkspaceOnboardingModal({
                   aria-selected={active}
                   aria-label={`Go to step ${idx + 1} of ${TOTAL_SLIDES}`}
                   onClick={() => goToStep(idx)}
-                  className={`h-2.5 rounded-full transition-all cursor-pointer ${
-                    active
-                      ? 'w-7 bg-[#0056D2]'
-                      : 'w-2.5 bg-slate-300 hover:bg-slate-400'
+                  className={`relative h-2.5 rounded-full cursor-pointer transition-colors ${
+                    active ? 'w-7 bg-slate-200' : 'w-2.5 bg-slate-300 hover:bg-slate-400'
                   }`}
-                />
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="onboarding-active-pill"
+                      transition={SPRING_CRITICALLY_DAMPED}
+                      className="absolute inset-0 rounded-full bg-[#0056D2]"
+                    />
+                  )}
+                </button>
               );
             })}
           </div>
@@ -426,7 +444,7 @@ export function WorkspaceOnboardingModal({
                 type="button"
                 onClick={handleNext}
                 data-testid="onboarding-finish-btn"
-                className="tactile-press inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold whitespace-nowrap cursor-pointer shadow-sm"
+                className="tactile-press squash-cta inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold whitespace-nowrap cursor-pointer shadow-sm"
               >
                 <Play className="w-3.5 h-3.5 fill-[#F2A900] text-[#F2A900]" />
                 <span>Start Building</span>
@@ -436,7 +454,7 @@ export function WorkspaceOnboardingModal({
                 type="button"
                 onClick={handleNext}
                 data-testid="onboarding-next-btn"
-                className="tactile-press inline-flex items-center justify-center gap-1.5 min-h-[44px] px-5 py-2.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold whitespace-nowrap cursor-pointer shadow-sm"
+                className="tactile-press squash-cta inline-flex items-center justify-center gap-1.5 min-h-[44px] px-5 py-2.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold whitespace-nowrap cursor-pointer shadow-sm"
               >
                 <span>Next Step</span>
                 <ArrowRight className="w-3.5 h-3.5" />

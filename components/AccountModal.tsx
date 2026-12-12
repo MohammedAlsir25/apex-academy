@@ -27,7 +27,12 @@ import {
   type NotificationPreferences,
 } from '@/lib/email-templates';
 import type { LearnerProfile } from '@/lib/storage';
-import { FluidSheet, useSafeReducedMotion } from './FluidPrimitives';
+import {
+  FluidSheet,
+  RollingNumber,
+  SPRING_CRITICALLY_DAMPED,
+  useSafeReducedMotion,
+} from './FluidPrimitives';
 
 interface AccountModalProps {
   profile: LearnerProfile;
@@ -154,6 +159,7 @@ export function AccountModal({
       onClose={onClose}
       ariaLabelledBy="account-modal-title"
       maxWidthClass="max-w-xl"
+      transformOrigin="top right"
     >
       <div className="px-6 pb-5 pt-2 flex items-center justify-between border-b border-slate-200 bg-[#F8FAFC]">
         <div className="flex items-center gap-2.5">
@@ -242,8 +248,10 @@ export function AccountModal({
                 </div>
 
                 <p className="text-xs font-semibold text-[#00205B]/75 tabular-nums whitespace-nowrap shrink-0">
-                  Tier {rankSummary.currentTier.tierNumber} of {LEARNER_RANK_TIERS.length} ·{' '}
-                  {rankSummary.certificateCount} / {rankSummary.totalCourses} Certified
+                  Tier <RollingNumber value={rankSummary.currentTier.tierNumber} duration={0.4} /> of{' '}
+                  {LEARNER_RANK_TIERS.length} ·{' '}
+                  <RollingNumber value={rankSummary.certificateCount} duration={0.45} /> /{' '}
+                  {rankSummary.totalCourses} Certified
                 </p>
               </div>
 
@@ -256,9 +264,17 @@ export function AccountModal({
                       : 'Top Tier Reached'}
                   </span>
                   <span className="font-bold text-[#003087] tabular-nums">
-                    {rankSummary.nextTier
-                      ? `${rankSummary.certificateCount} / ${rankSummary.nextTier.minCertificates} certificates`
-                      : `${rankSummary.certificateCount} / ${rankSummary.totalCourses} courses`}
+                    {rankSummary.nextTier ? (
+                      <>
+                        <RollingNumber value={rankSummary.certificateCount} duration={0.45} /> /{' '}
+                        {rankSummary.nextTier.minCertificates} certificates
+                      </>
+                    ) : (
+                      <>
+                        <RollingNumber value={rankSummary.certificateCount} duration={0.45} /> /{' '}
+                        {rankSummary.totalCourses} courses
+                      </>
+                    )}
                   </span>
                 </div>
 
@@ -314,23 +330,30 @@ export function AccountModal({
                         role="tab"
                         aria-selected={selected}
                         onClick={() => setInspectedTierId(tier.id)}
-                        className={`tactile-press min-h-[40px] px-2.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 sm:flex-1 flex items-center justify-center gap-1.5 cursor-pointer ${
+                        className={`relative min-h-[40px] px-2.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 sm:flex-1 flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
                           selected
-                            ? 'bg-[#00205B] text-white shadow-sm'
+                            ? 'text-white'
                             : unlocked
                             ? 'text-[#00205B] hover:bg-white/75'
                             : 'text-[#00205B]/55 hover:bg-white/50'
                         }`}
                       >
-                        <span>{tier.name}</span>
+                        {selected && (
+                          <motion.span
+                            layoutId="account-rank-tier-pill"
+                            transition={SPRING_CRITICALLY_DAMPED}
+                            className="absolute inset-0 rounded-lg bg-[#00205B] shadow-sm"
+                          />
+                        )}
+                        <span className="relative z-10">{tier.name}</span>
                         {unlocked ? (
                           <CheckCircle2
-                            className={`w-3.5 h-3.5 shrink-0 ${
+                            className={`relative z-10 w-3.5 h-3.5 shrink-0 ${
                               selected ? 'text-[#F2A900]' : 'text-[#003087]'
                             }`}
                           />
                         ) : (
-                          <Lock className="w-3 h-3 shrink-0 opacity-65" />
+                          <Lock className="relative z-10 w-3 h-3 shrink-0 opacity-65" />
                         )}
                       </button>
                     );
@@ -427,7 +450,7 @@ export function AccountModal({
               <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                 <button
                   type="submit"
-                  className="tactile-press px-5 py-2.5 rounded-full bg-[#F2A900] hover:bg-[#FFE264] text-[#00205B] text-xs font-bold cursor-pointer"
+                  className="squash-cta px-5 py-2.5 rounded-full bg-[#F2A900] hover:bg-[#FFE264] text-[#00205B] text-xs font-bold cursor-pointer"
                 >
                   Save Profile
                 </button>

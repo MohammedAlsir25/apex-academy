@@ -50,19 +50,23 @@ export async function generateMetadata({ params }: CoursePageProps): Promise<Met
   const outcome = COURSE_CAREER_OUTCOMES[course.id];
   const thumb = getCourseThumbnail(course);
   const thumbUrl = typeof thumb === 'string' ? thumb : thumb.src;
-  const title = `${course.title} Course | Apex Academy`;
+  const title = `${course.title} Course`;
   const rawDescription = `${course.subtitle} Build "${course.capstoneTitle}" across ${course.modules.length} scaffolded lessons${
-    outcome ? ` for ${outcome.roleTitle} roles (${outcome.salaryBand}).` : '.'
+    outcome ? ` for ${outcome.roleTitle} roles.` : '.'
   }`;
   const description =
-    rawDescription.length > 158 ? `${rawDescription.slice(0, 155)}...` : rawDescription;
+    rawDescription.length > 148 ? `${rawDescription.slice(0, 145)}...` : rawDescription;
 
   return {
     title,
     description,
+    alternates: {
+      canonical: `/courses/${course.slug}`,
+    },
     openGraph: {
-      title,
+      title: `${title} | Apex Academy`,
       description,
+      url: `/courses/${course.slug}`,
       type: 'website',
       images: [
         {
@@ -75,7 +79,7 @@ export async function generateMetadata({ params }: CoursePageProps): Promise<Met
     },
     twitter: {
       card: 'summary_large_image',
-      title,
+      title: `${title} | Apex Academy`,
       description,
       images: [thumbUrl],
     },

@@ -1,11 +1,11 @@
 import type { MetadataRoute } from 'next';
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE_DEFAULT } from '@/lib/seo';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Apex Academy — Project-Based Capstone Learning',
-    short_name: 'Apex Academy',
-    description:
-      'Master software engineering, AI, data science, cloud security, and product design through Project-Based Incremental Scaffolding and verified capstone portfolios.',
+    name: SITE_TITLE_DEFAULT,
+    short_name: SITE_NAME,
+    description: SITE_DESCRIPTION,
     start_url: '/',
     display: 'standalone',
     background_color: '#00205B',
