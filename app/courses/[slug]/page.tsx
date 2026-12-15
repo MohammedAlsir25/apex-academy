@@ -216,10 +216,10 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
 
               <p className="mt-3 text-sm font-semibold text-[#0F172A] max-w-2xl leading-relaxed">
                 What you build: <span className="text-[#0056D2]">&ldquo;{course.capstoneTitle}&rdquo;</span>
-                {outcome ? ` — most learners pace this over about ${outcome.completionWeeks}` : ''}. It is
+                {outcome ? ` — a suggested pace is about ${outcome.completionWeeks}` : ''}. It is
                 graded against a published 100-point scoring checklist (80 or more to pass),
                 with case-study templates included and our conditional 30-day
-                final-project guarantee.
+                final-project coaching promise (conditions apply).
               </p>
 
               <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-[#475569]">
@@ -391,7 +391,7 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
               </div>
             </div>
 
-            {/* Included templates & guarantee */}
+            {/* Included templates & coaching promise */}
             <div className="max-w-[1200px] mx-auto px-6 mt-8 grid lg:grid-cols-12 gap-8">
               <div className="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-6 sm:p-7 shadow-xs">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -441,7 +441,7 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
                     href={`/pricing?course=${encodeURIComponent(course.id)}`}
                     className="font-semibold text-[#475569] hover:text-[#0F172A]"
                   >
-                    View Plans &amp; Guarantee Terms
+                    View Plans &amp; Coaching Promise
                   </Link>
                 </div>
               </div>

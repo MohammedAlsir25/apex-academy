@@ -50,18 +50,18 @@ export const CREDENTIAL_RIGOR_PILLARS: Array<{
 }> = [
   {
     id: 'mentor-rubric',
-    title: 'Final project graded out of 100 (80 or more to pass)',
+    title: 'Final project scored out of 100 (80 or more to pass)',
     detail:
-      'In Lesson 12 your final project is scored against a published checklist covering how it is built, how it handles edge cases, and how clearly you explain it.',
+      'In Lesson 12 your submitted final-project summary is scored automatically against a published checklist — there is no human examiner. The checklist and a sample scoresheet are published before you pay.',
   },
   {
     id: 'browser-assertions',
     title: 'Automatic checks while you build',
     detail:
-      '104 of the 168 lessons run automatic checks in your browser as you work; the rest are guided worksheets or the graded final project. You build the work yourself instead of watching lectures.',
+      'Many of the 168 lessons run automatic checks in your browser as you work; the rest are guided worksheets or the scored final project. You build the work yourself instead of watching lectures.',
   },
   {
-    id: 'cryptographic-registry',
+    id: 'certificate-lookup',
     title: 'Certificate anyone can check',
     detail:
       'Every certificate has a unique ID. Anyone with that ID or your share link can look it up on this site and see your name, course, score and issue date.',
@@ -84,7 +84,7 @@ export const BECAUSE_RATIONALES = {
   paywallCertificateGate:
     'Certificates are part of the paid plans. The free lessons (Lesson 1 with no sign-up, Lessons 2–3 with a free account) let you check the course before paying.',
   guaranteeNote:
-    'Covered by our conditional 30-day final-project guarantee: finish within 30 days of paying, or get priority coaching until you pass, or a refund — conditions apply.',
+    'Covered by our 30-day final-project coaching promise: submit within 30 days of paying and score below 80/100, and we reply by email with feedback on what to fix. Coaching only — no refund is included.',
 } as const;
 
 export interface CourseEndowmentSummary {

@@ -435,7 +435,7 @@ export function PaywallUpgradeModal({
           <span className="inline-flex items-center gap-1.5">
             <CreditCard className="w-3.5 h-3.5 text-[#0056D2]" />
             <span>
-              Payment is taken on Ziina&rsquo;s hosted checkout — Apex Academy never sees or stores your card details. Conditional 30-day final-project guarantee; questions: hello.apexacademyofficial@gmail.com.
+              Payment is taken on Ziina&rsquo;s hosted checkout — Apex Academy never sees or stores your card details. 30-day final-project coaching promise; questions: hello.apexacademyofficial@gmail.com.
             </span>
           </span>
         </div>

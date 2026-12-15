@@ -10,11 +10,11 @@ export const INSTAGRAM_URL = 'https://www.instagram.com/apex.academy.official';
 export const INSTAGRAM_HANDLE = '@apex.academy.official';
 
 /**
- * Canonical guarantee wording (APEX-25): every short mention of the guarantee
- * must carry the "conditional" qualifier; the full conditions live in
+ * Canonical coaching-promise wording: every short mention must say
+ * "coaching" (it is not a refund guarantee); the full conditions live in
  * CAPSTONE_SHIP_GUARANTEE (lib/included-templates.ts) and the FAQ.
  */
-export const GUARANTEE_SHORT_LABEL = 'conditional 30-day final-project guarantee';
+export const GUARANTEE_SHORT_LABEL = '30-day final-project coaching promise (conditions apply)';
 
 export const SITE_OG_IMAGE = {
   url: '/og-preview.png',

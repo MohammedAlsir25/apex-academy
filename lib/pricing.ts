@@ -121,7 +121,7 @@ export const PRICING_PLANS: Record<PlanSkuId, PricingPlanSpec> = {
       '7-day free trial unlocks Lessons 4–12 in all 14 courses',
       'Python, SQL, prompt and TypeScript exercises run in your browser — nothing to install',
       'Case-study templates, pre-submission checklist and certificate share kit included',
-      'Unlimited verified certificates + Conditional 30-Day Final-Project Guarantee',
+      'Unlimited certificates with checkable IDs + 30-day coaching promise',
     ],
   },
   pro_annual: {
@@ -141,7 +141,7 @@ export const PRICING_PLANS: Record<PlanSkuId, PricingPlanSpec> = {
       '7-day free trial with full access to all 14 courses, then billed once a year',
       'Case-study templates, pre-submission checklist and certificate share kit included',
       'Unlimited verified certificates + Pathway Diplomas',
-      'Backed by our Conditional 30-Day Final-Project Guarantee',
+      '30-day final-project coaching promise (conditions apply)',
     ],
   },
   single_course: {
@@ -161,7 +161,7 @@ export const PRICING_PLANS: Record<PlanSkuId, PricingPlanSpec> = {
       'Lifetime access to all 12 lessons of one course you choose',
       'Case-study template, pre-submission checklist and certificate share kit included',
       'Lesson 12 final project graded out of 100 + verified certificate with a checkable ID',
-      'Backed by our Conditional 30-Day Final-Project Guarantee',
+      '30-day final-project coaching promise (conditions apply)',
     ],
   },
   track_bundle: {
@@ -182,7 +182,7 @@ export const PRICING_PLANS: Record<PlanSkuId, PricingPlanSpec> = {
       'Lifetime unlock for every course (4–5) inside your chosen career pathway',
       'Case-study templates, pre-submission checklist and certificate share kit included',
       'Verified certificates per course + Pathway Diploma',
-      'Backed by our Conditional 30-Day Final-Project Guarantee',
+      '30-day final-project coaching promise (conditions apply)',
     ],
   },
   certificate_offer: {
@@ -229,7 +229,7 @@ export const PRICING_PLANS: Record<PlanSkuId, PricingPlanSpec> = {
   employer_verify: {
     id: 'employer_verify',
     name: 'Employer Talent Verification Pass',
-    tagline: 'Check graduate final-project scores, verification IDs, and skill lists.',
+    tagline: 'Help checking certificate records by email. Looking up an ID yourself is free.',
     audience: 'business',
     billingMode: 'one_time',
     intervalLabel: 'per year · hiring teams',
@@ -240,10 +240,10 @@ export const PRICING_PLANS: Record<PlanSkuId, PricingPlanSpec> = {
     grantType: 'employer_verify',
     highlightLabel: 'For Hiring Teams',
     features: [
-      'Priority badge on certificate lookup results',
-      'See final-project summaries, scores and skill lists for verified graduates',
-      'A direct channel to ask about verified graduates',
-      'Annual access for technical recruiting & engineering leads',
+      'Certificate ID lookup is free for anyone at /verify — no pass needed to check an ID',
+      'Email us a candidate\'s certificate ID and we will confirm what the record shows',
+      'A direct email channel for certificate questions: hello.apexacademyofficial@gmail.com',
+      'For hiring teams who want help checking certificate records by email',
     ],
   },
 };

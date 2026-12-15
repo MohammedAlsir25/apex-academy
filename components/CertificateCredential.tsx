@@ -209,7 +209,7 @@ export function downloadCertificatePng(
     ctx.fillStyle = '#003087';
     ctx.font = '700 18px sans-serif';
     ctx.fillText(
-      isDiploma ? 'PATHWAY DIPLOMA' : 'VERIFIED FINAL PROJECT CREDENTIAL',
+      isDiploma ? 'PATHWAY DIPLOMA' : 'FINAL PROJECT CERTIFICATE',
       contentRight,
       106
     );
@@ -272,7 +272,7 @@ export function downloadCertificatePng(
       ctx.fillStyle = '#475569';
       ctx.font = '600 17px sans-serif';
       ctx.fillText(
-        `VERIFIED SKILLS:  ${details.skills.slice(0, 4).join('  ·  ')}`,
+        `SKILLS COVERED:  ${details.skills.slice(0, 4).join('  ·  ')}`,
         contentX,
         702,
         contentW
@@ -287,15 +287,15 @@ export function downloadCertificatePng(
     ctx.lineTo(contentRight, 785);
     ctx.stroke();
 
-    // Footer Left: Official Apex Academic Board Title
+    // Footer Left: Issuer
     ctx.fillStyle = '#00205B';
     ctx.font = '800 24px sans-serif';
-    ctx.fillText('Apex Academic Board', contentX, 896);
+    ctx.fillText('Apex Academy', contentX, 896);
     ctx.fillStyle = '#475569';
     ctx.font = '600 17px sans-serif';
-    ctx.fillText('Curriculum Review Council · Apex Academy', contentX, 928);
+    ctx.fillText('Certificate issuer', contentX, 928);
 
-    // Footer Right: Cryptographic Registry Stamp + Engraved Board Seal (No QR)
+    // Footer Right: Certificate ID mark (No QR)
     const sealCenterX = contentRight - 64;
     const stampWidth = 370;
     const stampX = sealCenterX - 78 - stampWidth;
@@ -309,7 +309,7 @@ export function downloadCertificatePng(
 
     ctx.fillStyle = '#003087';
     ctx.font = '700 14px sans-serif';
-    ctx.fillText('APEX VERIFIED REGISTRY', stampX + 24, 882);
+    ctx.fillText('CERTIFICATE ID LOOKUP', stampX + 24, 882);
     ctx.fillStyle = '#00205B';
     ctx.font = '700 17px monospace';
     ctx.fillText(`ID: ${cert.verificationCode}`, stampX + 24, 912);
@@ -322,11 +322,11 @@ export function downloadCertificatePng(
       sealCenterX,
       903,
       62,
-      'ACADEMIC BOARD',
-      isDiploma ? 'DIPLOMA SEAL' : 'OFFICIAL SEAL'
+      'APEX ACADEMY',
+      isDiploma ? 'PATHWAY RECORD' : 'CHECKABLE ID'
     );
   } else {
-    // PAGE 2: ALL-WHITE OFFICIAL RUBRIC & SYLLABUS TRANSCRIPT PNG
+    // PAGE 2: score & syllabus transcript PNG
     const dialCx = ribbonX + ribbonW / 2;
     const dialCy = 290;
     ctx.beginPath();
@@ -363,7 +363,7 @@ export function downloadCertificatePng(
 
     ctx.fillStyle = '#003087';
     ctx.font = '700 16px sans-serif';
-    ctx.fillText('OFFICIAL ACADEMIC & SCORING TRANSCRIPT', contentX, 96);
+    ctx.fillText('SCORE & SYLLABUS TRANSCRIPT', contentX, 96);
     ctx.fillStyle = '#00205B';
     ctx.font = '800 34px sans-serif';
     ctx.fillText(`${cert.learnerName} · ${cert.courseTitle}`, contentX, 140, 880);
@@ -420,7 +420,7 @@ export function downloadCertificatePng(
       ry += 64;
     });
 
-    // Right Column: Syllabus & Verified Competencies
+    // Right Column: Syllabus & skills covered
     const rightColX = contentX + 640;
     const rightColW = contentRight - rightColX;
     ctx.fillStyle = '#003087';
@@ -441,13 +441,13 @@ export function downloadCertificatePng(
     if (details.skills.length > 0) {
       ctx.fillStyle = '#003087';
       ctx.font = '700 16px sans-serif';
-      ctx.fillText('VERIFIED COMPETENCIES', rightColX, 550);
+      ctx.fillText('SKILLS COVERED', rightColX, 550);
       ctx.fillStyle = '#00205B';
       ctx.font = '600 18px sans-serif';
       ctx.fillText(details.skills.slice(0, 4).join('  ·  '), rightColX, 588, rightColW);
     }
 
-    // Footer with Cryptographic Stamp + Engraved Board Seal (No QR)
+    // Footer with certificate ID mark (no QR)
     ctx.strokeStyle = 'rgba(0,32,91,0.14)';
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -457,7 +457,7 @@ export function downloadCertificatePng(
 
     ctx.fillStyle = '#00205B';
     ctx.font = '700 19px sans-serif';
-    ctx.fillText('Apex Academic Board · Curriculum Review Council', contentX, 922);
+    ctx.fillText('Apex Academy', contentX, 922);
     ctx.fillStyle = '#475569';
     ctx.font = '500 17px sans-serif';
     ctx.fillText(
@@ -479,7 +479,7 @@ export function downloadCertificatePng(
 
     ctx.fillStyle = '#003087';
     ctx.font = '700 13px sans-serif';
-    ctx.fillText('VERIFIED TRANSCRIPT', tStampX + 20, 920);
+    ctx.fillText('SCORE TRANSCRIPT', tStampX + 20, 920);
     ctx.fillStyle = '#00205B';
     ctx.font = '700 16px monospace';
     ctx.fillText(cert.verificationCode, tStampX + 20, 952);
@@ -489,8 +489,8 @@ export function downloadCertificatePng(
       tSealX,
       932,
       54,
-      'ACADEMIC BOARD',
-      'VERIFIED RECORD'
+      'APEX ACADEMY',
+      'CHECKABLE ID'
     );
   }
 

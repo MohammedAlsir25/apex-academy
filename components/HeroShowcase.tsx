@@ -30,7 +30,7 @@ export function HeroShowcase({
       <div className="relative apex-container text-center">
         {/* Clean unboxed editorial kicker (Zero-Pill discipline) */}
         <p className="text-xs font-semibold tracking-[0.03em] text-[#0041A3] dark:text-[#0041A3] sm:text-[#0056D2] mb-4 sm:mb-5 leading-relaxed">
-          14 project-based courses · Nothing to install · Conditional 30-day final-project guarantee
+          14 project-based courses · Nothing to install · 30-day final-project coaching promise
         </p>
 
         {/* Main Display Headline */}

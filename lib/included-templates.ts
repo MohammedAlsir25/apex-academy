@@ -37,9 +37,9 @@ export const HOW_IT_WORKS_POINTS: HowItWorksPoint[] = [
   {
     id: 'likelihood',
     label: 'How grading works',
-    headline: 'Automatic checks + a final project graded out of 100',
+    headline: 'Automatic checks + a final project scored out of 100',
     detail:
-      'Many lessons check your work automatically in the browser. In Lesson 12, your final project is graded against a published 100-point checklist; 80 or more passes.',
+      'Many lessons check your work automatically in the browser. In Lesson 12, your submitted final-project summary is scored automatically against a published 100-point checklist; 80 or more passes. There is no human examiner marking it.',
   },
   {
     id: 'time-delay',
@@ -119,14 +119,14 @@ https://apexacademy-app.vercel.app/verify?code=APEX-2026-PYTH-...`,
 ];
 
 export const CAPSTONE_SHIP_GUARANTEE = {
-  badgeLabel: 'Conditional 30-Day Guarantee',
-  headline: 'Conditional 30-Day Final-Project Guarantee',
+  badgeLabel: '30-Day Coaching Promise',
+  headline: '30-Day Final-Project Coaching Promise',
   shortPromise:
-    'Lesson 1 is free with no sign-up, Lessons 2–3 are free with a free account, and Lessons 4–12 are paid. Finish your 12-lesson final project within 30 days of paying—or get priority coaching until you pass, or a 100% refund.',
+    'If you pay, complete all 12 lessons and submit your Lesson 12 final project within 30 days of paying, but score below the 80/100 pass mark, email us and we will reply with specific feedback on the checklist criteria you missed and what to change before you resubmit. This is a coaching promise, not a money-back guarantee — it does not include a refund.',
   conditions: [
     'Try the free lessons first (Lesson 1 with no sign-up, Lessons 2–3 with a free account) so you can check the course fits you before paying.',
     'Complete all 12 lessons and submit your Lesson 12 final-project summary within 30 days of purchase.',
-    'If priority coaching still leaves you without a passing final project (80/100 or more), email hello.apexacademyofficial@gmail.com to request a full 100% refund.',
+    'If your score is below 80/100, email hello.apexacademyofficial@gmail.com with your course name and score; we reply by email with feedback on the missed criteria so you can revise and resubmit. No refund is included in this promise.',
   ],
 };
 

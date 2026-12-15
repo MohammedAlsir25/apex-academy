@@ -323,7 +323,7 @@ export function PricingHub() {
         setInquiryError(data.error || 'Please check your inquiry details.');
       } else {
         setInquiryMessage(
-          data.message || 'Thank you! Our partnerships team has recorded your inquiry.'
+          data.message || 'Thank you! We have recorded your inquiry and will reply by email.'
         );
         setCompanyName('');
         setNotes('');
@@ -676,8 +676,8 @@ export function PricingHub() {
                   {BECAUSE_RATIONALES.freeTrialCta}
                 </p>
                 <p className="text-xs text-[#475569]">
-                  Questions before you subscribe, or need a refund under the
-                  guarantee? Email{' '}
+                  Questions before you subscribe, or claiming the coaching
+                  promise? Email{' '}
                   <a
                     href={`mailto:${SUPPORT_EMAIL}`}
                     className="font-semibold text-[#0056D2] hover:underline break-all"
@@ -694,7 +694,7 @@ export function PricingHub() {
               </div>
             </PixelCard>
 
-            {/* Right: what's included + guarantee */}
+            {/* Right: what's included + coaching promise */}
             <div className="lg:col-span-5 flex flex-col gap-6">
               <div className="rounded-2xl bg-white border border-slate-200 p-6 sm:p-7 shadow-xs space-y-4">
                 <div className="flex items-center justify-between gap-2">
@@ -774,17 +774,17 @@ export function PricingHub() {
               </div>
             </div>
 
-            {/* Price Placebo Effect: Institutional Credential Rigor Proof */}
+            {/* How grading / certificate lookup actually work */}
             <div
               data-testid="pricing-rigor-standard"
               className="rounded-2xl bg-white border border-slate-200 p-6 sm:p-7 shadow-xs space-y-4"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#0056D2]">
-                  Institutional Quality Standard · Why Employers Trust Apex Credentials
+                  How grading and certificate checks work
                 </p>
                 <span className="text-xs font-bold text-[#0F172A]">
-                  Server-Verified Assessment
+                  Automatic checklist scoring · Free ID lookup
                 </span>
               </div>
               <div className="grid md:grid-cols-3 gap-5">

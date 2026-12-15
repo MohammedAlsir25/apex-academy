@@ -192,11 +192,11 @@ export const JOLT_HESITATIONS: JoltHesitationSpec[] = [
     shortLabel: 'Busy schedule',
     question: '"What if work gets busy and I fall behind?"',
     rootFear: 'Fear of paying for another course you run out of time to finish.',
-    safetyHeadline: 'Short lessons · No rigid deadlines · Priority coaching',
+    safetyHeadline: 'Short lessons · No rigid deadlines · Coaching by email',
     protections: [
       'Every module runs straight in your browser in 20–50 minute steps—zero setup friction.',
       'No cohort expiration timers: pause during busy weeks and resume exactly where you left off.',
-      'Backed by our Conditional 30-Day Final-Project Guarantee with priority scoring checklist guidance.',
+      'Covered by our 30-day final-project coaching promise: submit in time, score below 80/100, and we email feedback on the missed checklist criteria.',
     ],
     recommendedActionLabel: 'Start 7-Day Free Trial',
     recommendedActionMode: 'trial',
@@ -206,11 +206,11 @@ export const JOLT_HESITATIONS: JoltHesitationSpec[] = [
     shortLabel: 'Worth the cost',
     question: '"How do I know it is worth paying before committing?"',
     rootFear: 'Valuation uncertainty before seeing tangible proof and value.',
-    safetyHeadline: 'Nothing due today · Day-5 reminder · Full refund protection',
+    safetyHeadline: 'Nothing due today · Free lessons first · Coaching promise',
     protections: [
       'Check the lesson quality in the free lessons first — Lesson 1 with no sign-up, Lessons 2–3 with a free account — before entering any payment method.',
       'Start a 7-day Apex Plus trial with nothing due today and one-click cancellation before day 7.',
-      'If you build through Module 12 in 30 days and still lack a passing final project (>=80/100), get a 100% refund.',
+      'If you complete all 12 lessons and submit your final project within 30 days of paying but score below 80/100, email us for feedback on what to fix before resubmitting. This coaching promise does not include a refund.',
     ],
     recommendedActionLabel: 'Start 7-Day Free Trial',
     recommendedActionMode: 'trial',
@@ -235,7 +235,7 @@ export const JOLT_CALM_CONFIDENCE_PILLARS = [
   'Lesson 1 free with no sign-up, Lessons 2–3 free with an account — try before paying',
   '7-day free trial with 1-click self-serve cancellation',
   'Switch between all 14 courses anytime—never locked in',
-  'Backed by our Conditional 30-Day Final-Project Guarantee',
+  '30-day final-project coaching promise (conditions apply; no refund included)',
 ];
 
 const JOLT_PROFILE_KEY = 'apex_jolt_profile_v1';

@@ -75,7 +75,7 @@ export function resolveTranscriptDetails(
             passed: true,
           },
           {
-            criterion: 'Verified Finished work & Automated Test Quality',
+            criterion: 'Finished work & automated test quality',
             earned: partB,
             max: 35,
             passed: true,
@@ -119,8 +119,8 @@ export function resolveTranscriptDetails(
   } else {
     syllabusOutcomes = [
       'Completed all 12 lessons and passed the checks in each one',
-      'Built and documented the final verified final project finished work independently',
-      'Passed institutional scoring checklist grading threshold for public registry issuance',
+      'Built and documented the final project independently',
+      'Scored 80/100 or more on the published final-project scoring checklist',
     ];
   }
 
@@ -221,8 +221,8 @@ export function ApexRibbonMedalSvg({
 
 export function ApexAcademicSealSvg({
   size = 68,
-  topText = 'APEX ACADEMIC BOARD',
-  bottomText = 'OFFICIAL SEAL',
+  topText = 'APEX ACADEMY',
+  bottomText = 'CHECKABLE ID',
 }: SealSvgProps) {
   const uid = useId().replace(/:/g, '');
   const topArcId = `seal-top-${uid}`;
@@ -234,7 +234,7 @@ export function ApexAcademicSealSvg({
       height={size}
       viewBox="0 0 120 120"
       role="img"
-      aria-label="Official Apex Academic Board Seal"
+      aria-label="Apex Academy certificate mark"
       className="shrink-0"
     >
       <defs>
@@ -510,7 +510,7 @@ export function CertificateDisplay({
                   {details.skills.length > 0 && (
                     <p className="text-[11px] text-[#00205B]/75 pt-0.5">
                       <span className="font-bold uppercase tracking-[0.08em] text-[#003087] mr-2">
-                        Verified Skills:
+                        Skills covered:
                       </span>
                       {details.skills.slice(0, 4).join('  ·  ')}
                     </p>
@@ -592,7 +592,7 @@ export function CertificateDisplay({
                   {!compact && details.skills.length > 0 && (
                     <p className="text-xs text-[#00205B]/75 pt-1">
                       <span className="font-bold uppercase tracking-[0.08em] text-[#003087] mr-2">
-                        Verified Skills:
+                        Skills covered:
                       </span>
                       {details.skills.slice(0, 4).join('  ·  ')}
                     </p>
@@ -601,7 +601,7 @@ export function CertificateDisplay({
               )}
             </div>
 
-            {/* Page 1 Footer: Board Title on Left · Cryptographic Stamp + Engraved Seal at Bottom-Right */}
+            {/* Page 1 Footer: Board Title on Left · Certificate ID mark at Bottom-Right */}
             <div
               className={`border-t border-[#00205B]/12 flex flex-wrap items-center justify-between gap-4 ${
                 compact ? 'pt-3' : 'pt-5'
@@ -619,14 +619,14 @@ export function CertificateDisplay({
                       compact ? 'text-xs' : 'text-sm'
                     } font-extrabold text-[#00205B] truncate`}
                   >
-                    Apex Academic Board
+                    Apex Academy
                   </p>
                   <p
                     className={`${
                       compact ? 'text-[10px]' : 'text-xs'
                     } text-[#00205B]/70 truncate`}
                   >
-                    Curriculum Review Council · Apex Academy
+                    Certificate issuer · Apex Academy
                   </p>
                 </div>
               </div>
@@ -640,7 +640,7 @@ export function CertificateDisplay({
                 >
                   <div className="flex items-center gap-1 text-[9px] font-bold uppercase tracking-[0.08em] text-[#003087]">
                     <ShieldCheck className="w-3 h-3 text-[#F2A900]" />
-                    <span>{promotional ? 'Sample Preview ID' : 'Apex Verified Registry'}</span>
+                    <span>{promotional ? 'Sample Preview ID' : 'Certificate ID lookup'}</span>
                   </div>
                   <p
                     className={`${
@@ -660,15 +660,15 @@ export function CertificateDisplay({
 
                 <ApexAcademicSealSvg
                   size={compact ? 52 : 68}
-                  topText="APEX ACADEMIC BOARD"
-                  bottomText={isDiploma ? 'DIPLOMA SEAL' : 'OFFICIAL SEAL'}
+                  topText="APEX ACADEMY"
+                  bottomText={isDiploma ? 'PATHWAY RECORD' : 'CHECKABLE ID'}
                 />
               </div>
             </div>
           </>
         ) : (
           <>
-            {/* PAGE 2: ALL-WHITE ATTACHED OFFICIAL RUBRIC & SYLLABUS TRANSCRIPT */}
+            {/* Page 2: score & syllabus transcript */}
             <div
               className={`flex flex-wrap items-start justify-between gap-4 border-b border-[#00205B]/12 ${
                 compact ? 'pb-3' : 'pb-5'
@@ -691,7 +691,7 @@ export function CertificateDisplay({
                   >
                     {promotional
                       ? 'Sample Scoring checklist & Syllabus Transcript'
-                      : 'Official Academic & Score Transcript'}
+                      : 'Score & syllabus transcript'}
                   </p>
                 </div>
                 <h3
@@ -795,7 +795,7 @@ export function CertificateDisplay({
                 {details.skills.length > 0 && (
                   <div>
                     <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#003087] mb-1">
-                      Verified Competencies
+                      Skills covered
                     </p>
                     <p
                       className={`${
@@ -811,7 +811,7 @@ export function CertificateDisplay({
               </div>
             </div>
 
-            {/* Page 2 Transcript Footer: Institutional Credit + Stamp & Board Seal (No QR) */}
+            {/* Page 2 transcript footer */}
             <div
               className={`border-t border-[#00205B]/12 flex flex-wrap items-center justify-between gap-4 ${
                 compact ? 'pt-2.5' : 'pt-4'
@@ -819,13 +819,13 @@ export function CertificateDisplay({
             >
               <div className="text-[11px] text-[#00205B]/75 space-y-0.5">
                 <p>
-                  <span className="font-bold text-[#00205B]">Apex Academic Board</span>
+                  <span className="font-bold text-[#00205B]">Apex Academy</span>
                   <span aria-hidden="true"> · </span>
                   <span>Issued {formattedIssueDate}</span>
                 </p>
                 {!compact && (
                   <p className="font-mono text-[#003087]">
-                    Registry Lookup: /verify?code={cert.verificationCode}
+                    Check this ID: /verify?code={cert.verificationCode}
                   </p>
                 )}
                 {cert.artifactUrl && isSafeHttpUrl(cert.artifactUrl) && (
@@ -849,7 +849,7 @@ export function CertificateDisplay({
                 >
                   <div className="flex items-center gap-1 text-[9px] font-bold uppercase tracking-[0.08em] text-[#003087]">
                     <ShieldCheck className="w-3 h-3 text-[#F2A900]" />
-                    <span>{promotional ? 'Sample Transcript' : 'Verified Transcript'}</span>
+                    <span>{promotional ? 'Sample Transcript' : 'Score transcript'}</span>
                   </div>
                   <p
                     className={`${
@@ -862,8 +862,8 @@ export function CertificateDisplay({
 
                 <ApexAcademicSealSvg
                   size={compact ? 44 : 56}
-                  topText="APEX ACADEMIC BOARD"
-                  bottomText="VERIFIED RECORD"
+                  topText="APEX ACADEMY"
+                  bottomText="CHECKABLE ID"
                 />
               </div>
             </div>

@@ -165,8 +165,8 @@ export function PortfolioAndCertificates({
                 trackCourses.flatMap((c) => COURSE_SKILLS_VERIFIED[c.id] ?? [])
               )
             ).slice(0, 8),
-            instructorName: 'Apex Academic Board',
-            instructorRole: 'Pathway Curriculum Chair',
+            instructorName: 'Apex Academy',
+            instructorRole: 'Apex Academy',
             instructorOrg: 'Apex Academy',
             issuedAt: earnedCerts[earnedCerts.length - 1]?.issuedAt ?? new Date().toISOString(),
           }
@@ -343,8 +343,10 @@ export function PortfolioAndCertificates({
                 Verified Certificates
               </h1>
               <p className="mt-2 text-sm text-[#475569] max-w-xl">
-                Every certificate has a unique ID anyone can look up on this site,
-                plus a score transcript and PNG/PDF export.
+                Every certificate has a unique ID anyone can look up free on this
+                site, plus a score transcript and PNG/PDF export. A lookup
+                confirms the record exists in our system; sample IDs are
+                labelled as samples and are not issued certificates.
               </p>
             </div>
 
@@ -367,10 +369,11 @@ export function PortfolioAndCertificates({
                 />
               </div>
               <p className="mt-2 text-[11px] text-[#5B6B82]">
-                Checking a certificate?{' '}
-                <Link href="/pricing#business" className="font-semibold text-[#0056D2] hover:underline">
-                  Unlock Employer Talent Verification Pass →
-                </Link>
+                Checking a certificate is free — no account or pass needed.
+                Questions? Email{' '}
+                <a href="mailto:hello.apexacademyofficial@gmail.com" className="font-semibold text-[#0056D2] hover:underline">
+                  hello.apexacademyofficial@gmail.com
+                </a>
               </p>
             </div>
           </div>
@@ -379,13 +382,13 @@ export function PortfolioAndCertificates({
           {verifyQuery.trim().length > 0 && (
             <div className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm no-print">
               {verifiedLookupResult === 'LOADING' ? (
-                <div className="space-y-3" role="status" aria-label="Checking credential registry">
+                <div className="space-y-3" role="status" aria-label="Checking certificate lookup">
                   <p className="text-xs font-semibold text-[#475569]">
                     Verifying credential{' '}
                     <span className="font-mono font-bold text-[#0056D2]">
                       {verifyQuery.trim()}
                     </span>{' '}
-                    against the public registry...
+                    in the certificate lookup...
                   </p>
                   <div className="space-y-2">
                     <div className="skeleton-shimmer h-5 w-64 max-w-full rounded" />
@@ -398,7 +401,7 @@ export function PortfolioAndCertificates({
                   <span className="font-mono font-bold text-[#0056D2]">
                     {verifyQuery.trim()}
                   </span>{' '}
-                  was found in the verified registry. Complete the final project (Lesson 12)
+                  was found. Complete the final project (Lesson 12)
                   of a course to issue a verifiable credential ID.
                 </p>
               ) : (
@@ -442,7 +445,7 @@ export function PortfolioAndCertificates({
                         <ShieldCheck className="w-6 h-6 text-[#0056D2] shrink-0 mt-0.5" />
                         <div>
                           <p className="text-xs font-bold uppercase tracking-wider text-[#0056D2]">
-                            Authentic Credential Confirmed
+                            Certificate record found
                           </p>
                           <p className="mt-1 text-base font-extrabold text-[#0F172A]">
                             {verifiedLookupResult.record.learnerName} —{' '}
@@ -486,8 +489,8 @@ export function PortfolioAndCertificates({
                 </h2>
                 <p className="mt-2 text-sm text-[#475569] max-w-lg mx-auto leading-relaxed">
                   Once a learner completes all 12 lessons and scores &ge; 80/100 on the
-                  final project scoring checklist, Apex Academy issues a verifiable record with a unique
-                  registry ID, official Academic Board seal, score transcript, and PNG/PDF
+                  final project scoring checklist, Apex Academy issues a certificate with a unique
+                  ID anyone can look up free on this site, a score transcript, and PNG/PDF
                   export.
                 </p>
                 <div className="mt-6 flex flex-wrap items-center justify-center gap-3">

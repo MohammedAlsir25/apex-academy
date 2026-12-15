@@ -30,7 +30,7 @@ const CATEGORY_TABS: Array<{ id: FaqCategory; label: string }> = [
   { id: 'curriculum', label: 'Curriculum' },
   { id: 'grading', label: 'Grading' },
   { id: 'certification', label: 'Certification' },
-  { id: 'guarantee', label: 'Guarantee & Templates' },
+  { id: 'guarantee', label: 'Coaching Promise & Templates' },
 ];
 
 export function FaqAccordionSection({
@@ -82,7 +82,7 @@ export function FaqAccordionSection({
         category: 'grading',
         categoryLabel: 'Grading',
         question: 'How is the final project (Lesson 12) graded?',
-        answer: `Lesson ${moduleCount} grades ${capstonePhrase} against a published 100-point scoring checklist — a list of criteria covering whether it works, how it handles edge cases, how it is structured, and how clearly you explain it. You need 80/100 or more to pass and earn the certificate. Each course page publishes that course's own checklist with a clearly labelled sample scoresheet, and the homepage shows a sample final project, so you can see the standard before you pay.`,
+        answer: `Lesson ${moduleCount} scores your submitted final-project summary automatically against a published 100-point scoring checklist — criteria covering whether it works, how it handles edge cases, how it is structured, and how clearly you explain it. There is no human examiner marking it. You need 80/100 or more to pass and earn the certificate. Each course page publishes that course's own checklist with a clearly labelled sample scoresheet, and the homepage shows a sample final project, so you can see the standard before you pay.`,
       },
       {
         id: 'faq-cert-minting',
@@ -91,7 +91,7 @@ export function FaqAccordionSection({
         categoryLabel: 'Certification',
         question: 'What is included on an Apex Academy verified certificate?',
         answer:
-          'Passing the final project earns a certificate with your name, the course and pathway, your final-project title, your score, the skills covered, and a unique verification ID (for example, APEX-2026-PYTH-...). Certificates are printable and stored in your Portfolio & Certificates tab.',
+          'Passing the final project earns a certificate with your name, the course and pathway, your final-project title, your score, the skills covered, and a unique ID (for example, APEX-2026-PYTH-...) that anyone can look up on this site. Certificates are printable and stored in your Portfolio & Certificates tab. It records that you passed our final-project checklist; it is not a university degree or a government-accredited qualification.',
       },
       {
         id: 'faq-cert-verification',
@@ -100,16 +100,16 @@ export function FaqAccordionSection({
         categoryLabel: 'Certification',
         question: 'How can someone check my certificate is real?',
         answer:
-          'Every certificate has a unique ID and a shareable check link. Anyone with the ID or link can look it up on this site and see your name, course, score and issue date — without seeing your private email address.',
+          'Every certificate has a unique ID and a shareable check link. Anyone with the ID or link can look it up free on this site (no account or pass needed) and see your name, course, score and issue date — without seeing your private email address. The lookup confirms the record exists in our system; sample IDs are labelled as samples and are not issued certificates.',
       },
       {
         id: 'faq-ship-guarantee',
         number: '07',
         category: 'guarantee',
-        categoryLabel: 'Guarantee',
-        question: 'How do the 7-day free trial and the conditional 30-day guarantee work?',
+        categoryLabel: 'Coaching promise',
+        question: 'How do the 7-day free trial and the 30-day coaching promise work?',
         answer:
-          'Apex Plus starts with a 7-day free trial (nothing due today) covering Lessons 4–12 in all 14 courses; cancel anytime. The conditional 30-day final-project guarantee: if you pay, complete all 12 lessons and submit your Lesson 12 final project within 30 days of purchase, and still have not passed after priority coaching, email hello.apexacademyofficial@gmail.com for a full refund. Either way, Lesson 1 stays free with no sign-up and Lessons 2–3 stay free with a free account. Prices are shown on every course page and on the pricing page.',
+          'Apex Plus starts with a 7-day free trial (nothing due today) covering Lessons 4–12 in all 14 courses; cancel anytime. The 30-day final-project coaching promise: if you pay, complete all 12 lessons and submit your Lesson 12 final project within 30 days of paying, but score below the 80/100 pass mark, email hello.apexacademyofficial@gmail.com and we reply by email with specific feedback on the checklist criteria you missed, so you can revise and resubmit. It is coaching only — it does not include a refund. Either way, Lesson 1 stays free with no sign-up and Lessons 2–3 stay free with a free account. Prices are shown on every course page and on the pricing page.',
       },
       {
         id: 'faq-bonus-stack',
@@ -205,7 +205,7 @@ export function FaqAccordionSection({
           </h2>
           <p className="mt-3 text-sm sm:text-base text-[#475569] leading-relaxed">
             Clear answers on what you will build, how grading works, how employers verify your
-            certificate, and how the trial and guarantee work. Still stuck? Email{' '}
+            certificate, and how the trial and coaching promise work. Still stuck? Email{' '}
             <a
               href="mailto:hello.apexacademyofficial@gmail.com"
               className="font-semibold text-[#0056D2] hover:underline break-all"

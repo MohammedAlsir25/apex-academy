@@ -32,8 +32,8 @@ export const SAMPLE_COURSE_CERT: CertificateRecord = {
     },
   ],
   skillsVerified: ['Python 3', 'Automated Testing', 'CLI Architecture', 'Data Validation'],
-  instructorName: 'Apex Academic Board',
-  instructorRole: 'Curriculum Review Council',
+  instructorName: 'Apex Academy',
+  instructorRole: 'Apex Academy',
   instructorOrg: 'Apex Academy',
   issuedAt: '2026-11-30T00:00:00.000Z',
 };
@@ -51,8 +51,8 @@ export const SAMPLE_DIPLOMA_CERT: CertificateRecord = {
   rubricScore: 95,
   rubricBreakdown: [],
   skillsVerified: ['Python', 'Prompt Systems', 'Machine Learning', 'Full-Stack TS'],
-  instructorName: 'Apex Academic Board',
-  instructorRole: 'Curriculum Review Council',
+  instructorName: 'Apex Academy',
+  instructorRole: 'Apex Academy',
   instructorOrg: 'Apex Academy',
   issuedAt: '2026-11-30T00:00:00.000Z',
 };

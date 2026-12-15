@@ -110,7 +110,7 @@ export function CertificationShowcaseSection({
         <ScrollReveal className="lg:col-span-5 space-y-6">
           <div>
             <p className="text-xs font-semibold tracking-[0.06em] uppercase text-[#0056D2]">
-              Apex Plus &amp; Verified Credentials
+              Apex Plus &amp; Certificates
             </p>
             <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold tracking-[-0.02em] leading-[1.12] text-[#0F172A] text-balance">
               Turn every finished project into a certificate anyone can check.
@@ -119,7 +119,7 @@ export function CertificationShowcaseSection({
               Lesson 1 is free with no sign-up and Lessons 2–3 are free with a free
               account. Apex Plus (7-day free trial) unlocks Lessons 4–12 in all 14
               courses, the templates and checklists, and unlimited verified
-              certificates, covered by our conditional 30-day final-project guarantee.
+              certificates, covered by our 30-day final-project coaching promise.
             </p>
           </div>
 
@@ -158,7 +158,7 @@ export function CertificationShowcaseSection({
             </div>
 
             <p className="text-xs text-[#5B6B82] tabular-nums">
-              Apex Plus: 7 days free, then monthly or annual billing · conditional 30-day final-project guarantee · see pricing
+              Apex Plus: 7 days free, then monthly or annual billing · 30-day final-project coaching promise · see pricing
             </p>
           </div>
         </ScrollReveal>
@@ -352,7 +352,7 @@ export function CertificationShowcaseSection({
               onClick={onOpenCertificatesView}
               className="tactile-press inline-flex items-center gap-1.5 min-h-[44px] px-2 text-xs font-bold text-[#0056D2] hover:text-[#0041A3] shrink-0 cursor-pointer"
             >
-              <span>Open Verification Registry</span>
+              <span>Check a certificate ID</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>

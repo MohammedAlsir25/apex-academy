@@ -71,7 +71,7 @@ export function WhatsIncludedSection() {
                 What Apex Plus includes
               </p>
               <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold tracking-[-0.02em] leading-[1.12] text-[#0F172A] text-balance">
-                Everything included to help you finish — templates, checklists and a guarantee
+                Everything included to help you finish — templates, checklists and coaching
               </h2>
               <p className="mt-3 text-base text-[#475569] leading-relaxed">
                 You build a real final project piece by piece, check it against a clear
@@ -117,7 +117,7 @@ export function WhatsIncludedSection() {
           ))}
         </div>
 
-        {/* Included templates + guarantee + Live Bonus Preview + Guarantee */}
+        {/* Included templates + coaching promise + template preview */}
         <div className="grid lg:grid-cols-12 gap-8 items-start">
           {/* Left 6 Cols: Core System + Selectable 3-Bonus Stack */}
           <div className="lg:col-span-6 space-y-4">
@@ -183,7 +183,7 @@ export function WhatsIncludedSection() {
               </div>
             </div>
 
-            {/* Conditional 30-Day Final-Project Guarantee Card */}
+            {/* 30-Day Final-Project Coaching Promise Card */}
             <div
               id="guarantee"
               data-testid="capstone-ship-guarantee-card"
@@ -194,7 +194,7 @@ export function WhatsIncludedSection() {
                   <ShieldCheck className="w-5 h-5 text-[#F2A900] shrink-0" />
                   <span>{CAPSTONE_SHIP_GUARANTEE.badgeLabel}</span>
                 </div>
-                <span className="text-xs font-bold text-[#0056D2]">Full refund terms below</span>
+                <span className="text-xs font-bold text-[#0056D2]">Conditions below</span>
               </div>
 
               <h3 className="text-lg font-extrabold text-[#0F172A]">
