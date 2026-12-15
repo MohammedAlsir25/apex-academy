@@ -166,7 +166,7 @@ export function computeJoltRecommendation(
     headline: `Recommended: Apex Plus Annual + ${recommendedCourse.title}`,
     honestRationale:
       profile.weeklyHours === 'steady_2_4'
-        ? 'At a steady 2–4 hrs/week alongside work, completing multiple final projects takes 4+ months—Annual costs about 49% less than 12 Monthly payments, with no rush. Neither auto-renews.'
+        ? 'At a steady 2–4 hrs/week alongside work, completing multiple final projects takes 4+ months—Annual costs about 57% less than 12 Monthly payments, with no rush. Neither auto-renews.'
         : 'For role switches and multi-course upskilling, Annual unlocks all 14 courses and Pathway Diplomas at nearly half the cost of 12 Monthly payments. Neither auto-renews.',
     scopeSummary: `Start with ${recommendedCourse.title} (~${estimatedWeeks} weeks), then stack verified final projects across all 14 courses.`,
   };

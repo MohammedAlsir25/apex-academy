@@ -241,8 +241,8 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
                 <ul className="mt-2.5 space-y-1.5 text-sm text-[#334155] leading-relaxed">
                   <li>
                     <strong className="text-[#0F172A]">
-                      {formatPlanPrice(singleCoursePlan, 'USD')} (
-                      {formatPlanPrice(singleCoursePlan, 'AED')})
+                      {formatPlanPrice(singleCoursePlan, 'AED')} (
+                      {formatPlanPrice(singleCoursePlan, 'USD')})
                     </strong>{' '}
                     one payment for this course for life, including its templates
                     and verified certificate. Nothing to renew.
@@ -250,13 +250,13 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
                   <li>
                     Or Apex Plus for all 14 courses:{' '}
                     <strong className="text-[#0F172A]">
-                      {formatPlanPrice(plusMonthlyPlan, 'USD')} for 31 days (
-                      {formatPlanPrice(plusMonthlyPlan, 'AED')} for 31 days)
+                      {formatPlanPrice(plusMonthlyPlan, 'AED')} for 31 days (
+                      {formatPlanPrice(plusMonthlyPlan, 'USD')} for 31 days)
                     </strong>{' '}
                     or{' '}
                     <strong className="text-[#0F172A]">
-                      {formatPlanPrice(plusAnnualPlan, 'USD')} for 366 days (
-                      {formatPlanPrice(plusAnnualPlan, 'AED')} for 366 days)
+                      {formatPlanPrice(plusAnnualPlan, 'AED')} for 366 days (
+                      {formatPlanPrice(plusAnnualPlan, 'USD')} for 366 days)
                     </strong>
                     . Start with a 7-day free trial (free account, no card
                     upfront); it simply expires with no charge, and paid access
@@ -642,7 +642,7 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
                         {rel.title}
                       </h3>
                       <p className="mt-1 text-xs font-semibold text-[#0F172A] tabular-nums">
-                        {formatPlanPrice(singleCoursePlan, 'USD')} one-time · Lesson 1 free
+                        {formatPlanPrice(singleCoursePlan, 'AED')} one-time · Lesson 1 free
                       </p>
                       <p className="mt-1 text-xs text-[#5B6B82] leading-relaxed">
                         Final project: <InlineMarkdown text={rel.capstoneTitle} />

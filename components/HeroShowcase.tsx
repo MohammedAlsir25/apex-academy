@@ -48,7 +48,7 @@ export function HeroShowcase({
           install — with Lesson 1 free and no sign-up, Lessons 2–3 free with a free
           account, and Lessons 4–12 plus a verified certificate paid. Apex Plus starts
           with a 7-day free trial (free account, no card upfront; it expires with no
-          charge), then one payment of $49 (179 AED) for 31 days if you choose to pay —
+          charge), then one Founding Cohort payment of 109 AED ($29) for 31 days if you choose to pay —
           nothing auto-renews.
         </p>
 

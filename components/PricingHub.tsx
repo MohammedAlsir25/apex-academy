@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useCurrency } from '@/lib/use-currency';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { AnimatePresence, motion } from 'motion/react';
 import {
@@ -27,6 +28,7 @@ import {
   annualEffectiveMonthly,
   annualSavings,
   formatPlanPrice,
+  foundingTerms,
   getActiveTrialGrant,
   getTrialDaysRemaining,
   hasClaimedSevenDayTrial,
@@ -92,7 +94,7 @@ export function PricingHub() {
     overrideInterval ??
     (joltRecommendation.recommendedSku === 'pro_monthly' ? 'monthly' : 'annual');
   const setBillingInterval = (next: 'monthly' | 'annual') => setOverrideInterval(next);
-  const [currency, setCurrency] = useState<BillingCurrency>('USD');
+  const [currency, setCurrency] = useCurrency();
 
   const [userId, setUserId] = useState<string | null>(null);
   const [entitlements, setEntitlements] = useState<EntitlementGrant[]>([]);
@@ -112,7 +114,6 @@ export function PricingHub() {
     planParam === 'single_course' ||
     planParam === 'track_bundle' ||
     planParam === 'team_5_seats' ||
-    planParam === 'employer_verify' ||
     (Boolean(courseParam) && !planParam);
   const [showSecondaryPlans, setShowSecondaryPlans] =
     useState(deepLinkOpensSecondary);
@@ -146,7 +147,7 @@ export function PricingHub() {
     const frame = window.requestAnimationFrame(() => {
       document
         .getElementById(
-          planParam === 'team_5_seats' || planParam === 'employer_verify'
+          planParam === 'team_5_seats'
             ? 'business'
             : 'single-course-plan'
         )
@@ -157,11 +158,11 @@ export function PricingHub() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // B2B Team & Employer Inquiry Form State
+  // B2B Team Inquiry Form State
   const [companyName, setCompanyName] = useState('');
   const [contactEmail, setContactEmail] = useState('');
   const [planInterest, setPlanInterest] = useState<
-    'team_seats' | 'employer_verification' | 'enterprise_bundle'
+    'team_seats' | 'enterprise_bundle'
   >('team_seats');
   const [teamSize, setTeamSize] = useState<number>(10);
   const [notes, setNotes] = useState('');
@@ -231,7 +232,6 @@ export function PricingHub() {
   const singleCoursePlan = PRICING_PLANS.single_course;
   const trackBundlePlan = PRICING_PLANS.track_bundle;
   const teamPlan = PRICING_PLANS.team_5_seats;
-  const employerPlan = PRICING_PLANS.employer_verify;
 
   const isPlusActive = hasProOrTeamAccess(entitlements);
   const activeTrial = getActiveTrialGrant(entitlements);
@@ -395,7 +395,7 @@ export function PricingHub() {
               <strong className="text-[#0F172A] tabular-nums">
                 {formatPlanPrice(annualPlan, currency)} for 366 days
               </strong>{' '}
-              (49% less than 12 Monthly payments). Nothing auto-renews.
+              Nothing auto-renews.
             </p>
 
             <div
@@ -409,6 +409,14 @@ export function PricingHub() {
               </span>
               <span>Lesson 1 free, no sign-up · Lessons 2–3 free with an account · Lessons 4–12 paid</span>
             </div>
+
+            <p
+              data-testid="founding-terms"
+              className="mt-4 mx-auto max-w-2xl rounded-xl bg-[#FFFBEB] border border-[#F2A900]/40 px-4 py-2.5 text-xs leading-relaxed text-[#334155]"
+            >
+              <strong className="text-[#0F172A]">Founding Cohort pricing.</strong>{' '}
+              {foundingTerms(currency)}
+            </p>
 
             {/* Controls: Billing Interval & Currency */}
             <div className="mt-7 flex flex-wrap items-center justify-center gap-4">
@@ -466,7 +474,7 @@ export function PricingHub() {
                 aria-label="Checkout display currency"
                 className="inline-flex items-center p-1 rounded-xl bg-[#F1F5F9] border border-slate-200"
               >
-                {(['USD', 'AED'] as const).map((curr) => (
+                {(['AED', 'USD'] as const).map((curr) => (
                   <button
                     key={curr}
                     type="button"
@@ -821,7 +829,7 @@ export function PricingHub() {
                   Compare every plan
                 </p>
                 <h2 className="mt-1.5 text-xl sm:text-2xl font-extrabold text-[#0F172A]">
-                  Individuals first, then teams and employers
+                  Individuals first, then teams
                 </h2>
                 <p className="mt-1.5 text-xs sm:text-sm text-[#475569] leading-relaxed">
                   Every paid plan is one Ziina payment and nothing auto-renews.
@@ -834,12 +842,12 @@ export function PricingHub() {
                   {
                     heading: 'For individuals',
                     testId: 'pricing-group-individuals',
-                    plans: [monthlyPlan, annualPlan, singleCoursePlan, trackBundlePlan],
+                    plans: [monthlyPlan, annualPlan, singleCoursePlan, trackBundlePlan, PRICING_PLANS.certificate_offer],
                   },
                   {
-                    heading: 'For teams & employers',
+                    heading: 'For teams',
                     testId: 'pricing-group-teams',
-                    plans: [teamPlan, employerPlan],
+                    plans: [teamPlan],
                   },
                 ] as const
               ).map((group) => (
@@ -899,6 +907,7 @@ export function PricingHub() {
                 <p>{TRIAL_TERMS}</p>
                 <p>{PAID_TERMS}</p>
                 <p>{CHECKOUT_TAX_TERMS}</p>
+                <p>{foundingTerms(currency)}</p>
                 <p>{REFUND_TERMS}</p>
               </div>
             </div>
@@ -946,19 +955,19 @@ export function PricingHub() {
           </div>
         </section>
 
-        {/* The Jam Effect: Secondary SKUs (Single Course, Track Bundle, B2B Team & Employer) Collapsed by Default */}
+        {/* Secondary SKUs (Single Course, Track Bundle, Team) collapsed by default */}
         <section id="business" className="py-12 sm:py-16 bg-white">
           <div className="max-w-[1200px] mx-auto px-6">
             <div className="rounded-2xl bg-[#F8FAFC] border border-slate-200 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="max-w-2xl">
                 <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#0056D2]">
-                  Other ways to pay · Single course, pathway, teams &amp; employers
+                  Other ways to pay · Single course, pathway &amp; teams
                 </p>
                 <h2 className="mt-1 text-xl sm:text-2xl font-extrabold tracking-[-0.02em] text-[#0F172A] text-balance">
-                  Prefer one course for life, a pathway, team seats, or employer email help?
+                  Prefer one course for life, a pathway, or team seats?
                 </h2>
                 <p className="mt-1 text-xs sm:text-sm text-[#475569]">
-                  Secondary options, kept below the main trial so the choice stays clear. Certificate ID lookup is free for anyone — no employer pass needed to check an ID.
+                  Secondary options, kept below the main trial so the choice stays clear. Certificate ID lookup is free for anyone at /verify.
                 </p>
               </div>
 
@@ -1187,80 +1196,6 @@ export function PricingHub() {
                   </button>
                 </PixelCard>
 
-                {/* Employer Talent Verification Pass */}
-                <PixelCard
-                  data-testid="pricing-card-employer"
-                  theme="light"
-                  colors={['#0056D2', '#F2A900', '#FFE264']}
-                  glowColor="#F2A900"
-                  shape="square"
-                  origin="pointer"
-                  gap={7}
-                  pixelSize={2.2}
-                  speed={32}
-                  revealDuration={580}
-                  spotlight={0.5}
-                  glow={0.38}
-                  opacity={0.34}
-                  fade={0.74}
-                  trigger="hover"
-                  radius={18}
-                  clickPulse
-                  intro
-                  introDelay={180}
-                  noFocus
-                  className="w-full h-full flex flex-col items-stretch justify-between gap-4 p-6"
-                >
-                  <div className="w-full">
-                    <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.04em] text-[#0056D2]">
-                      <ShieldCheck className="w-4 h-4 text-[#F2A900]" />
-                      <span>{employerPlan.highlightLabel}</span>
-                    </div>
-                    <h3 className="mt-2 text-xl font-extrabold text-[#0F172A]">
-                      {employerPlan.name}
-                    </h3>
-                    <p className="mt-2 text-2xl font-extrabold text-[#0F172A] tabular-nums">
-                      <AttentionPulse changeKey={`employer-${currency}`}>
-                        <RollingNumber
-                          value={currency === 'AED' ? employerPlan.priceAed : employerPlan.priceUsd}
-                          prefix={currency === 'USD' ? '$' : ''}
-                          suffix={currency === 'AED' ? ' AED' : ''}
-                          duration={0.38}
-                        />
-                      </AttentionPulse>
-                      <span className="text-xs font-normal text-[#5B6B82] ml-1.5">
-                        one payment · 366 days
-                      </span>
-                    </p>
-                    <p className="mt-1.5 text-xs text-[#475569]">{employerPlan.whoFor}</p>
-                    <p className="mt-2 text-xs font-semibold text-emerald-700">
-                      Checking an ID yourself is free —{' '}
-                      <Link href="/verify" className="underline hover:text-[#0056D2]">
-                        look up a certificate ID free
-                      </Link>
-                      . This pass only adds email help.
-                    </p>
-                    <ul className="mt-4 space-y-2 text-xs text-[#334155]">
-                      {employerPlan.features.map((f) => (
-                        <li key={f} className="flex items-start gap-2">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-[#0056D2] mt-0.5 shrink-0" />
-                          <span>{f}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                  <button
-                    type="button"
-                    disabled={loadingSku !== null}
-                    onClick={() => void handleCheckout('employer_verify')}
-                    data-testid="checkout-btn-employer"
-                    className="tactile-press mt-2 w-full min-h-[44px] py-2.5 px-4 rounded-full border border-slate-300 bg-white hover:border-[#0056D2] hover:text-[#0056D2] text-[#475569] text-xs font-semibold cursor-pointer disabled:opacity-60 transition-colors"
-                  >
-                    {loadingSku === 'employer_verify'
-                      ? 'Redirecting...'
-                      : `Optional email help · pay once · ${formatPlanPrice(employerPlan, currency)} · 366 days`}
-                  </button>
-                </PixelCard>
               </div>
 
               {/* Custom B2B Team / Hiring Partner Form */}
@@ -1274,7 +1209,7 @@ export function PricingHub() {
                   <span>Custom Cohort or Hiring Partnership</span>
                 </div>
                 <h3 className="text-lg font-extrabold text-[#0F172A]">
-                  Need 10+ seats or help checking certificates?
+                  Need 10+ seats for your team?
                 </h3>
 
                 <div>
@@ -1319,14 +1254,12 @@ export function PricingHub() {
                         setPlanInterest(
                           e.target.value as
                             | 'team_seats'
-                            | 'employer_verification'
                             | 'enterprise_bundle'
                         )
                       }
                       className="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-300 text-xs font-semibold text-[#0F172A]"
                     >
                       <option value="team_seats">Team Upskilling Seats</option>
-                      <option value="employer_verification">Employer Verification</option>
                       <option value="enterprise_bundle">Team + Hiring Bundle</option>
                     </select>
                   </div>

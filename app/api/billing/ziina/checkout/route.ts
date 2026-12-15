@@ -54,6 +54,9 @@ export async function POST(request: NextRequest) {
   }
 
   const plan = PRICING_PLANS[raw.skuId];
+  if (plan.publiclyAvailable === false) {
+    return jsonWithCors(request, { error: 'This plan is not currently available.' }, { status: 404 });
+  }
   const currency: BillingCurrency = raw.currency === 'USD' ? 'USD' : 'AED';
 
   let courseId: string | null = null;

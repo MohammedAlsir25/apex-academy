@@ -38,6 +38,8 @@ export interface PricingPlanSpec {
   requiresCourse?: boolean;
   requiresTrack?: boolean;
   highlightLabel?: string;
+  /** Parked SKUs stay in code for existing grants but are not sold publicly. */
+  publiclyAvailable?: boolean;
   features: string[];
 }
 
@@ -75,6 +77,24 @@ export const FREE_SIGNED_IN_LESSON_COUNT = 3;
 export const APEX_PLUS_TRIAL_DAYS = 7;
 
 /**
+ * Founder-approved Founding Cohort pricing (Option B, approved 2026-12-15).
+ * Founding prices apply to the first 100 paying students or until
+ * 31 March 2027, whichever comes first. Founding students keep their
+ * founding price on renewal for 12 months. After the founding period the
+ * standard Apex Plus price is $49 / 179 AED Monthly and $299 / 1,099 AED
+ * Annual — stated plainly, never as a fake strikethrough value stack.
+ */
+export function foundingTerms(currency: BillingCurrency): string {
+  const standard =
+    currency === 'AED'
+      ? '179 AED for 31 days or 1,099 AED for 366 days'
+      : '$49 for 31 days or $299 for 366 days';
+  return `Founding Cohort price: applies to the first 100 paying students or until 31 March 2027, whichever comes first. Founding students keep their founding price on renewal for 12 months. After the founding period, Apex Plus rises to the standard price of ${standard}.`;
+}
+export const FOUNDING_SHORT =
+  'Founding Cohort price — first 100 paying students or until 31 March 2027, whichever comes first. Founding renewal price honoured for 12 months.';
+
+/**
  * Canonical free-tier wording (clarity pass): use verbatim wherever the free
  * lessons are mentioned, so the offer never reads as "3 lessons free, no
  * sign-up" or "everything after Lesson 3 needs Apex Plus" (a single-course
@@ -91,7 +111,7 @@ export const FREE_TIER_SHORT =
  * - trial: 7 days, free account required, NO card upfront, NO auto-charge;
  *   it simply expires (there is nothing to cancel).
  * - paid: ONE Ziina hosted payment per plan; nothing auto-renews.
- *   Monthly = 31 days, Annual/Team/Employer = 366 days,
+ *   Monthly = 31 days, Annual/Team = 366 days,
  *   Single Course/Pathway = lifetime.
  * - checkout adds no tax or fee; VAT treatment is not stated.
  * - no refund policy is published; the coaching promise is not a refund.
@@ -99,7 +119,7 @@ export const FREE_TIER_SHORT =
 export const TRIAL_TERMS =
   'The 7-day free trial needs a free account but no card upfront. It simply expires after 7 days — you are not charged automatically and there is nothing to cancel.';
 export const PAID_TERMS =
-  'Each paid plan is a single payment on Ziina’s hosted checkout and nothing auto-renews: Monthly lasts 31 days, Annual, Team and Employer last 366 days, and Single Course and Pathway last for life. When time-limited access ends it expires unless you choose to pay again.';
+  'Each paid plan is a single payment on Ziina’s hosted checkout and nothing auto-renews: Monthly lasts 31 days, Annual and Team last 366 days, and Single Course and Pathway last for life. When time-limited access ends it expires unless you choose to pay again.';
 export const CHECKOUT_TAX_TERMS =
   'No tax or fee is added in our checkout, so the total is the price shown. We do not state whether VAT is included in that price.';
 export const REFUND_TERMS =
@@ -137,12 +157,12 @@ export const PRICING_PLANS: Record<PlanSkuId, PricingPlanSpec> = {
     intervalLabel: 'one payment · 31 days of access',
     whoFor: 'One learner who wants all 14 courses for a short, focused stretch.',
     durationLabel: '31 days',
-    priceUsd: 49,
-    priceAed: 179,
-    amountCents: 4900,
-    amountFils: 17900,
+    priceUsd: 29,
+    priceAed: 109,
+    amountCents: 2900,
+    amountFils: 10900,
     grantType: 'pro_subscription',
-    highlightLabel: '7-day free trial · no card upfront',
+    highlightLabel: 'Founding price · 7-day free trial · no card upfront',
     features: [
       'Start with a 7-day free trial (free account, no card upfront); it expires with no charge',
       'Python, SQL, prompt and TypeScript exercises run in your browser — nothing to install',
@@ -161,12 +181,12 @@ export const PRICING_PLANS: Record<PlanSkuId, PricingPlanSpec> = {
     intervalLabel: 'one payment · 366 days of access',
     whoFor: 'One learner working steadily through several courses over the year.',
     durationLabel: '366 days',
-    priceUsd: 299,
-    priceAed: 1099,
-    amountCents: 29900,
-    amountFils: 109900,
+    priceUsd: 149,
+    priceAed: 549,
+    amountCents: 14900,
+    amountFils: 54900,
     grantType: 'pro_subscription',
-    highlightLabel: 'Save 49% vs 12 Monthly payments · 7-day free trial',
+    highlightLabel: 'Founding price · 7-day free trial · no card upfront',
     features: [
       'Start with a 7-day free trial (free account, no card upfront); it expires with no charge',
       'Case-study templates, pre-submission checklist and certificate share kit included',
@@ -184,10 +204,10 @@ export const PRICING_PLANS: Record<PlanSkuId, PricingPlanSpec> = {
     intervalLabel: 'one payment · lifetime access',
     whoFor: 'One learner who only wants one course, to keep for good.',
     durationLabel: 'Lifetime',
-    priceUsd: 79,
-    priceAed: 289,
-    amountCents: 7900,
-    amountFils: 28900,
+    priceUsd: 49,
+    priceAed: 179,
+    amountCents: 4900,
+    amountFils: 17900,
     grantType: 'course_unlock',
     requiresCourse: true,
     features: [
@@ -207,10 +227,10 @@ export const PRICING_PLANS: Record<PlanSkuId, PricingPlanSpec> = {
     intervalLabel: 'one payment · lifetime access',
     whoFor: 'One learner committed to one career pathway (4–5 courses).',
     durationLabel: 'Lifetime',
-    priceUsd: 189,
-    priceAed: 699,
-    amountCents: 18900,
-    amountFils: 69900,
+    priceUsd: 129,
+    priceAed: 479,
+    amountCents: 12900,
+    amountFils: 47900,
     grantType: 'bundle_unlock',
     requiresTrack: true,
     highlightLabel: 'One pathway, one payment',
@@ -224,20 +244,20 @@ export const PRICING_PLANS: Record<PlanSkuId, PricingPlanSpec> = {
   },
   certificate_offer: {
     id: 'certificate_offer',
-    name: 'Paid Verified Certificate Pass',
+    name: 'Certificate Pass',
     tagline: 'Try the free lessons first (Lesson 1 with no sign-up, Lessons 2–3 with a free account), then pay once for your verified certificate, score transcript, and share kit.',
     audience: 'offer',
     billingMode: 'one_time',
     intervalLabel: 'one payment · certificate fee',
     whoFor: 'A learner ready to claim one verified certificate.',
     durationLabel: 'One certificate',
-    priceUsd: 29,
-    priceAed: 109,
-    amountCents: 2900,
-    amountFils: 10900,
+    priceUsd: 19,
+    priceAed: 69,
+    amountCents: 1900,
+    amountFils: 6900,
     grantType: 'certificate_offer',
     requiresCourse: true,
-    highlightLabel: 'Introductory Offer',
+    highlightLabel: 'Founding price',
     features: [
       'Unique verification ID anyone can look up on this site',
       '2-page certificate with your score transcript, as a PDF',
@@ -254,10 +274,10 @@ export const PRICING_PLANS: Record<PlanSkuId, PricingPlanSpec> = {
     intervalLabel: 'one payment · 366 days · 5 team seats',
     whoFor: 'A team lead upskilling up to 5 people across all 14 courses.',
     durationLabel: '366 days',
-    priceUsd: 490,
-    priceAed: 1800,
-    amountCents: 49000,
-    amountFils: 180000,
+    priceUsd: 390,
+    priceAed: 1449,
+    amountCents: 39000,
+    amountFils: 144900,
     grantType: 'team_seat',
     highlightLabel: 'Team Plan',
     features: [
@@ -281,6 +301,7 @@ export const PRICING_PLANS: Record<PlanSkuId, PricingPlanSpec> = {
     amountCents: 29000,
     amountFils: 106500,
     grantType: 'employer_verify',
+    publiclyAvailable: false,
     highlightLabel: 'For Hiring Teams',
     features: [
       'Certificate ID lookup is free for anyone at /verify — no pass needed to check an ID',

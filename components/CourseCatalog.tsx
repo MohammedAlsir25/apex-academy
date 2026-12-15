@@ -576,11 +576,11 @@ export function CourseCatalog({
                               ))}
                             </p>
                             <p className="mt-2 text-xs font-bold text-[#0F172A] tabular-nums">
-                              {formatPlanPrice(PRICING_PLANS.single_course, 'USD')} (
-                              {formatPlanPrice(PRICING_PLANS.single_course, 'AED')}) lifetime
+                              {formatPlanPrice(PRICING_PLANS.single_course, 'AED')} (
+                              {formatPlanPrice(PRICING_PLANS.single_course, 'USD')}) lifetime
                               <span className="font-semibold text-[#5B6B82]">
-                                {' '}· or Apex Plus {formatPlanPrice(PRICING_PLANS.pro_monthly, 'USD')} (
-                                {formatPlanPrice(PRICING_PLANS.pro_monthly, 'AED')}) / 31 days · Lesson 1 free
+                                {' '}· or Apex Plus {formatPlanPrice(PRICING_PLANS.pro_monthly, 'AED')} (
+                                {formatPlanPrice(PRICING_PLANS.pro_monthly, 'USD')}) / 31 days · Lesson 1 free
                               </span>
                             </p>
                           </div>

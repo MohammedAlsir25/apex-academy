@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
   if (blockedResponse) return blockedResponse;
 
   return jsonWithCors(request, {
-    plans: Object.values(PRICING_PLANS),
+    plans: Object.values(PRICING_PLANS).filter((plan) => plan.publiclyAvailable !== false),
     trackBundles: TRACK_BUNDLES,
     ziina: getZiinaConfigStatus(),
   });

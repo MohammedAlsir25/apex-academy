@@ -19,8 +19,8 @@ export const JAM_CURATION_NOTE =
  * Derived price figures (annual effective monthly / per-course), computed from plan prices.
  */
 export const PRICE_REFERENCE_ANCHORS = {
-  annualEffectiveMonthlyUsd: 24.92,
-  annualEffectiveMonthlyAed: 91.58,
+  annualEffectiveMonthlyUsd: 12.42,
+  annualEffectiveMonthlyAed: 45.75,
   perCourseAnnualUsd: 21.36,
   perCourseAnnualAed: 78.5,
 } as const;
@@ -76,7 +76,7 @@ export const BECAUSE_RATIONALES = {
   heroFreeStart:
     'No signup and no payment to start—trying a live browser lesson tells you more than any sales page.',
   annualInterval:
-    'One Annual payment (366 days) costs about 49% less than 12 Monthly payments (31 days each). Neither auto-renews.',
+    'One Annual payment (366 days) costs about 57% less than 12 Monthly payments (31 days each). Neither auto-renews.',
   freeTrialCta:
     'No card upfront and nothing is charged today. The trial simply expires after 7 days — there is nothing to cancel.',
   paywallLessonsGate:

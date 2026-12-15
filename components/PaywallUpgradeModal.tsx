@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useCurrency } from '@/lib/use-currency';
 import { AnimatePresence, motion } from 'motion/react';
 import { Award, CheckCircle2, CreditCard, ShieldCheck, Sparkles, X } from 'lucide-react';
 import type { Course } from '@/lib/curriculum-types';
@@ -70,7 +71,7 @@ export function PaywallUpgradeModal({
   const [joltProfile] = useJoltProfile();
   const joltRecommendation = computeJoltRecommendation(joltProfile);
   const endowment = computeCourseEndowment(enrollment, course, learnerName);
-  const [currency, setCurrency] = useState<BillingCurrency>('USD');
+  const [currency, setCurrency] = useCurrency();
   const [interval, setInterval] = useState<'annual' | 'monthly'>(() =>
     joltRecommendation.recommendedSku === 'pro_monthly' ? 'monthly' : 'annual'
   );
@@ -210,7 +211,7 @@ export function PaywallUpgradeModal({
                     className="absolute inset-0 rounded-md bg-[#0056D2] shadow-xs"
                   />
                 )}
-                <span className="relative z-10">Annual · Save 49%</span>
+                <span className="relative z-10">Annual · Founding price</span>
               </button>
               <button
                 type="button"

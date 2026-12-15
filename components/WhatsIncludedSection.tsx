@@ -301,11 +301,11 @@ export function WhatsIncludedSection() {
                 What it costs
               </p>
               <h3 className="mt-1.5 text-2xl font-extrabold text-[#0F172A] tracking-[-0.02em]">
-                Apex Plus Annual is {formatPlanPrice(PRICING_PLANS.pro_annual, 'USD')} (
-                {formatPlanPrice(PRICING_PLANS.pro_annual, 'AED')}) for 366 days
+                Apex Plus Annual is {formatPlanPrice(PRICING_PLANS.pro_annual, 'AED')} (
+                {formatPlanPrice(PRICING_PLANS.pro_annual, 'USD')}) for 366 days
               </h3>
               <p className="mt-1.5 text-xs sm:text-sm text-[#475569]">
-                That is {annualSavings('USD')} ({annualSavings('AED')}) less than 12 Monthly
+                That is {annualSavings('AED')} ({annualSavings('USD')}) less than 12 Monthly
                 payments. Start with a 7-day free trial — free account, no card upfront;
                 it simply expires with no charge. {BECAUSE_RATIONALES.annualInterval}
               </p>
@@ -315,18 +315,18 @@ export function WhatsIncludedSection() {
               <div>
                 <p className="text-[11px] font-semibold text-[#5B6B82]">Monthly</p>
                 <p className="mt-0.5 text-lg font-bold text-[#0F172A]">
-                  {formatPlanPrice(PRICING_PLANS.pro_monthly, 'USD')}{' '}
+                  {formatPlanPrice(PRICING_PLANS.pro_monthly, 'AED')}{' '}
                   <span className="text-xs font-medium text-[#5B6B82]">
-                    ({formatPlanPrice(PRICING_PLANS.pro_monthly, 'AED')}) / 31 days
+                    ({formatPlanPrice(PRICING_PLANS.pro_monthly, 'USD')}) / 31 days
                   </span>
                 </p>
               </div>
               <div>
                 <p className="text-[11px] font-bold text-[#0056D2]">Annual</p>
                 <p className="mt-0.5 text-xl font-extrabold text-[#0F172A]">
-                  {formatPlanPrice(PRICING_PLANS.pro_annual, 'USD')}{' '}
+                  {formatPlanPrice(PRICING_PLANS.pro_annual, 'AED')}{' '}
                   <span className="text-xs font-medium text-[#5B6B82]">
-                    ({formatPlanPrice(PRICING_PLANS.pro_annual, 'AED')}) / 366 days
+                    ({formatPlanPrice(PRICING_PLANS.pro_annual, 'USD')}) / 366 days
                   </span>
                 </p>
               </div>
