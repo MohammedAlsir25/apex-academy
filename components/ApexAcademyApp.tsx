@@ -38,6 +38,8 @@ import {
   syncStateFromSupabase,
 } from '@/lib/storage';
 import { Header, type ActiveView } from './Header';
+import { Breadcrumbs } from './Breadcrumbs';
+import { coursePath, lessonOnePath, verifyPath } from '@/lib/routes';
 import { HeroShowcase } from './HeroShowcase';
 import { TrustAndRoleMatcher } from './TrustAndRoleMatcher';
 import { ResumeAndSavedBanner } from './ResumeAndSavedBanner';
@@ -94,7 +96,6 @@ export function ApexAcademyApp() {
   const [state, setState] = useState<AcademyState>(DEFAULT_STATE);
   const [authReady, setAuthReady] = useState(false);
   const [activeView, setActiveView] = useState<ActiveView>('home');
-  const [initialVerifyCode, setInitialVerifyCode] = useState<string | null>(null);
   const [detailCourse, setDetailCourse] = useState<Course | null>(null);
   const [playerCourseId, setPlayerCourseId] = useState<string | null>(null);
   const [previewCourseId, setPreviewCourseId] = useState<string | null>(null);
@@ -281,9 +282,14 @@ export function ApexAcademyApp() {
       }
 
       if (verifyParam) {
-        setInitialVerifyCode(verifyParam);
-        setActiveView('certificates');
-      } else if (viewParam === 'portfolio' || viewParam === 'certificates') {
+        router.replace(verifyPath(verifyParam));
+        return;
+      }
+      if (viewParam === 'certificates') {
+        router.replace(verifyPath());
+        return;
+      }
+      if (viewParam === 'portfolio') {
         setActiveView(viewParam);
       }
 
@@ -340,29 +346,8 @@ export function ApexAcademyApp() {
       } else if (pendingPreviewId) {
         const targetSummary = getCourseSummaryById(pendingPreviewId);
         if (targetSummary) {
-          setLessonChunkLoading(true);
-          void loadFullCourseById(pendingPreviewId)
-            .then((targetCourse) => {
-              if (!active || !targetCourse) return;
-              setLoadedCourses((prev) => ({ ...prev, [targetCourse.id]: targetCourse }));
-              if (synced.profile.userId) {
-                setPlayerCourseId(targetCourse.id);
-              } else {
-                setPreviewEnrollment(
-                  loadGuestPreviewProgress(targetCourse.id) ?? {
-                    courseId: targetCourse.id,
-                    enrolledAt: new Date().toISOString(),
-                    currentModuleIndex: 0,
-                    modules: {},
-                  }
-                );
-                setPreviewCourseId(targetCourse.id);
-              }
-            })
-            .finally(() => {
-              if (active) setLessonChunkLoading(false);
-            });
-          router.replace('/');
+          router.replace(lessonOnePath(targetSummary.slug));
+          return;
         }
       }
     });
@@ -416,6 +401,10 @@ export function ApexAcademyApp() {
   }, [router]);
 
   const handleNavigate = (view: ActiveView, sectionId?: string) => {
+    if (view === 'certificates') {
+      router.push(verifyPath());
+      return;
+    }
     setPlayerCourseId(null);
     setPreviewCourseId(null);
     setActiveView(view);
@@ -447,47 +436,15 @@ export function ApexAcademyApp() {
   );
 
   /**
-   * Direct lesson launch: opens Lesson 01 directly after loading workspace chunks over Apple Glass cubes.
+   * Free Lesson 1 lives at a real, bookmarkable route; guest progress
+   * persistence and signed-in enrollment are handled there.
    */
   const handlePreviewLessonOne = useCallback(
-    async (course: CourseSummary | Course) => {
+    (course: CourseSummary | Course) => {
       setDetailCourse(null);
-      if (state.profile.userId) {
-        await enrollCourseImmediately(course);
-        return;
-      }
-      const needsChunkFetch = !loadedCourses[course.id];
-      if (needsChunkFetch) {
-        setLessonChunkLoading(true);
-      }
-      let full: Course | undefined;
-      try {
-        full = await ensureFullCourseLoaded(course.id);
-      } finally {
-        if (needsChunkFetch) {
-          setLessonChunkLoading(false);
-        }
-      }
-      if (!full) return;
-
-      setPreviewEnrollment(
-        loadGuestPreviewProgress(full.id) ?? {
-          courseId: full.id,
-          enrolledAt: new Date().toISOString(),
-          currentModuleIndex: 0,
-          modules: {},
-        }
-      );
-      setPreviewCourseId(full.id);
-      window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+      router.push(lessonOnePath(course.slug));
     },
-    [
-      state.profile.userId,
-      enrollCourseImmediately,
-      ensureFullCourseLoaded,
-      loadedCourses,
-      prefersReducedMotion,
-    ]
+    [router]
   );
 
   const handleUpdatePreviewProgress = useCallback(
@@ -691,6 +648,23 @@ export function ApexAcademyApp() {
     };
 
     return (
+      <div className="min-h-screen flex flex-col bg-[#F8FAFC] overflow-x-clip">
+        <Header
+          activeView={activeView}
+          onNavigate={handleNavigate}
+          onOpenAccount={() => setAccountOpen(true)}
+          enrolledCount={Object.keys(state.enrollments).length}
+          isAuthenticated={isAuthenticated}
+        />
+        <Breadcrumbs
+          items={[
+            { label: 'Home', href: '/' },
+            { label: 'Courses', href: '/courses' },
+            { label: activePlayerCourse.title, href: coursePath(activePlayerCourse.slug) },
+            { label: `Lesson ${(enrollment.currentModuleIndex ?? 0) + 1}` },
+          ]}
+        />
+        <main id="main-content" className="flex-1">
       <CoursePlayer
         course={activePlayerCourse}
         enrollment={enrollment}
@@ -707,11 +681,11 @@ export function ApexAcademyApp() {
         onAddQaPost={handleAddQaPost}
         onUpvoteQaPost={handleUpvoteQaPost}
         onIssueCertificate={handleIssueCertificate}
-        onViewCertificate={() => {
-          setPlayerCourseId(null);
-          setActiveView('certificates');
-        }}
+        onViewCertificate={() => router.push(verifyPath())}
       />
+        </main>
+        <Footer onNavigate={handleNavigate} />
+      </div>
     );
   }
 
@@ -848,7 +822,6 @@ export function ApexAcademyApp() {
               enrollments={state.enrollments}
               certificates={state.certificates}
               bookmarkedCourseIds={bookmarkedCourseIds}
-              initialVerifyCode={initialVerifyCode}
               onToggleBookmark={handleToggleBookmark}
               onOpenCourse={handleEnrollAndOpen}
               onPreviewCourse={(course) => void handlePreviewLessonOne(course)}

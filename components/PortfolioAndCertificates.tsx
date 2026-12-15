@@ -97,7 +97,7 @@ export function PortfolioAndCertificates({
       capstoneTitle: cert.capstoneTitle,
       rubricScore: cert.rubricScore,
       verificationCode: cert.verificationCode,
-      verifyUrl: `${origin}/?verify=${encodeURIComponent(cert.verificationCode)}`,
+      verifyUrl: `${origin}/verify?code=${encodeURIComponent(cert.verificationCode)}`,
     });
     try {
       await navigator.clipboard.writeText(post);

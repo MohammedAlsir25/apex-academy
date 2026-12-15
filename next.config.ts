@@ -23,6 +23,26 @@ const nextConfig: NextConfig = {
   experimental: {
     optimizePackageImports: ['lucide-react', 'motion'],
   },
+  async redirects() {
+    return [
+      // Certificate registry moved from the homepage SPA view to /verify.
+      { source: '/registry', destination: '/verify', permanent: true },
+      { source: '/certificates', destination: '/verify', permanent: true },
+      { source: '/verify/:code', destination: '/verify?code=:code', permanent: false },
+      {
+        source: '/',
+        has: [{ type: 'query', key: 'verify', value: '(?<code>.+)' }],
+        destination: '/verify?code=:code',
+        permanent: false,
+      },
+      {
+        source: '/',
+        has: [{ type: 'query', key: 'view', value: 'certificates' }],
+        destination: '/verify',
+        permanent: false,
+      },
+    ];
+  },
   async headers() {
     return [
       {

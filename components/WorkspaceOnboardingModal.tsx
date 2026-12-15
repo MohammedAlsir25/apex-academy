@@ -58,7 +58,7 @@ export function WorkspaceOnboardingModal({
     {
       id: 'loop',
       eyebrow: `Inside ${courseTitle}`,
-      title: `Welcome to Lesson ${firstLessonNumber}: Read · Practice · Verify`,
+      title: `Welcome to Lesson ${firstLessonNumber}: Handbook · Quiz · Practice`,
       description: previewMode
         ? `Explore "${firstLessonTitle}" step by step—read the illustrated guide, test your solution in the workspace below, and pass the quick concept check freely.`
         : `Every lesson in this ${totalModules}-lesson course follows a focused loop: study the visual guide, pass the live workspace checks, and complete the concept quiz to unlock the next lesson.`,
@@ -75,7 +75,7 @@ export function WorkspaceOnboardingModal({
       eyebrow: 'Workspace Navigation & Speed',
       title: 'Jump Across Modules & Iterate With Keyboard Shortcuts',
       description:
-        'Open the floating left-edge Modules tab anytime to inspect all 3 curriculum phases, check your progress percentage, and use built-in shortcuts to run code without leaving the editor.',
+        'Open the Modules button in the lesson bar anytime to inspect all 3 curriculum phases, check your progress percentage, and use built-in shortcuts to run code without leaving the editor.',
     },
   ];
 
@@ -240,7 +240,7 @@ export function WorkspaceOnboardingModal({
                         <BookOpen className="w-4 h-4 text-[#0056D2]" />
                       </div>
                       <p className="mt-2.5 text-xs font-extrabold text-[#0F172A]">
-                        Read Guide
+                        Handbook
                       </p>
                       <p className="mt-1 text-[11px] text-[#475569] leading-relaxed">
                         Clear visual diagrams &amp; real-world pitfalls.
@@ -255,7 +255,7 @@ export function WorkspaceOnboardingModal({
                         <Terminal className="w-4 h-4 text-[#F2A900]" />
                       </div>
                       <p className="mt-2.5 text-xs font-extrabold text-[#0F172A]">
-                        Verify Code
+                        Practice
                       </p>
                       <p className="mt-1 text-[11px] text-[#475569] leading-relaxed">
                         Run live workspace tests with instant feedback.
@@ -334,7 +334,7 @@ export function WorkspaceOnboardingModal({
                         </span>
                         <div>
                           <p className="text-xs font-extrabold text-[#0F172A]">
-                            Modules Tab
+                            Modules Button
                           </p>
                           <p className="font-mono text-[10px] font-bold text-[#0056D2] tabular-nums">
                             0/{totalModules} Unlocked

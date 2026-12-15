@@ -4,7 +4,8 @@ import React from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { ArrowLeft, ArrowRight, RotateCcw } from 'lucide-react';
-import { ApexLogo } from './ApexLogo';
+import { Header } from './Header';
+import { Footer } from './Footer';
 
 export function CheckoutCancelView() {
   const searchParams = useSearchParams();
@@ -15,19 +16,7 @@ export function CheckoutCancelView() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F8FAFC] bg-architectural-grid text-[#0F172A]">
-      <header className="sticky top-0 z-40 w-full glass-daylight border-b border-slate-200">
-        <div className="max-w-[1200px] mx-auto px-6 h-18 flex items-center justify-between">
-          <Link href="/" aria-label="Apex Academy Home">
-            <ApexLogo variant="light" size="sm" />
-          </Link>
-          <Link
-            href={retryHref}
-            className="text-xs font-semibold text-[#475569] hover:text-[#0056D2] transition-colors"
-          >
-            Pricing &amp; Plans
-          </Link>
-        </div>
-      </header>
+      <Header />
 
       <main id="main-content" className="flex-1 flex items-center justify-center px-6 py-16">
         <div className="w-full max-w-lg rounded-3xl bg-white border border-slate-200 text-[#0F172A] p-8 shadow-xl space-y-5">
@@ -60,6 +49,7 @@ export function CheckoutCancelView() {
           </div>
         </div>
       </main>
+      <Footer />
     </div>
   );
 }

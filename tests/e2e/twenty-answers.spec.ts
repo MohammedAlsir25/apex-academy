@@ -134,7 +134,7 @@ test.describe('20 Answers exercise (APEX-27/28/29)', () => {
 
     // Primary CTA opens the recommended course's free Lesson 1 (guest flow).
     await page.getByTestId('twenty-answers-lesson1-cta').click();
-    await expect(page).toHaveURL(/preview=data-analyst-bi-track/);
+    await expect(page).toHaveURL(/\/courses\/data-analyst-bi-track\/lesson\/1/);
     await expect(
       page.getByText('Lesson 1 free preview:', { exact: false })
     ).toBeVisible({ timeout: 20_000 });

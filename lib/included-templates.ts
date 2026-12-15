@@ -114,7 +114,7 @@ Instead of passive multiple-choice quizzes, I built the project lesson by
 lesson and it was graded against a published 100-point checklist.
 
 See the finished work and check the certificate here:
-https://apexacademy-app.vercel.app/?verify=APEX-2026-PYTH-...`,
+https://apexacademy-app.vercel.app/verify?code=APEX-2026-PYTH-...`,
   },
 ];
 
@@ -312,7 +312,7 @@ export function buildEmployerSharePost(input: {
   verifyUrl?: string;
 }): string {
   const verifyTarget =
-    input.verifyUrl || `https://apexacademy-app.vercel.app/?verify=${encodeURIComponent(input.verificationCode)}`;
+    input.verifyUrl || `https://apexacademy-app.vercel.app/verify?code=${encodeURIComponent(input.verificationCode)}`;
 
   return `I just finished my verified ${input.track} final project through Apex Academy:
 

@@ -35,7 +35,8 @@ import {
   saveLocalPreviewSession,
   type LocalPreviewSession,
 } from '@/lib/storage';
-import { ApexLogo } from './ApexLogo';
+import { Header } from './Header';
+import { Footer } from './Footer';
 import { SPRING_CRITICALLY_DAMPED } from './FluidPrimitives';
 
 export type AuthMode = 'signin' | 'signup' | 'forgot-password' | 'reset-password';
@@ -510,24 +511,7 @@ export function AuthExperience({ mode }: AuthExperienceProps) {
 
   return (
     <div className="min-h-screen overflow-x-clip bg-[#F8FAFC] bg-architectural-grid text-[#0F172A] flex flex-col">
-      {/* Top minimal navigation */}
-      <div className="w-full max-w-[1200px] mx-auto px-6 py-5 flex items-center justify-between gap-4">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0056D2] rounded-sm"
-          aria-label="Apex Academy Home"
-        >
-          <ApexLogo variant="light" size="sm" />
-        </Link>
-
-        <Link
-          href="/"
-          className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-[#475569] hover:text-[#0056D2] transition-colors whitespace-nowrap"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Back to courses</span>
-        </Link>
-      </div>
+      <Header />
 
       {/* Main 2-column balanced auth split */}
       <main id="main-content" className="flex-1 w-full max-w-[1200px] mx-auto px-6 py-6 md:py-10 flex items-center">
@@ -974,6 +958,7 @@ export function AuthExperience({ mode }: AuthExperienceProps) {
           </motion.div>
         </div>
       </main>
+      <Footer />
     </div>
   );
 }

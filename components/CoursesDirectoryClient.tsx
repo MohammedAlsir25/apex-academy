@@ -35,6 +35,8 @@ import {
   type ModuleProgressRecord,
 } from '@/lib/storage';
 import { Header, type ActiveView } from './Header';
+import { Breadcrumbs } from './Breadcrumbs';
+import { coursePath, lessonOnePath, verifyPath } from '@/lib/routes';
 import { ResumeAndSavedBanner } from './ResumeAndSavedBanner';
 import { CourseCatalog } from './CourseCatalog';
 import { TwentyAnswersPromoSection } from './TwentyAnswersPromoSection';
@@ -273,43 +275,10 @@ export function CoursesDirectoryClient({
   };
 
   const handlePreviewLessonOne = useCallback(
-    async (course: CourseSummary) => {
-      if (state.profile.userId) {
-        await enrollCourseImmediately(course);
-        return;
-      }
-      const needsChunkFetch = !loadedCourses[course.id];
-      if (needsChunkFetch) {
-        setLessonChunkLoading(true);
-      }
-      let full: Course | undefined;
-      try {
-        full = await ensureFullCourseLoaded(course.id);
-      } finally {
-        if (needsChunkFetch) {
-          setLessonChunkLoading(false);
-        }
-      }
-      if (!full) return;
-
-      setPreviewEnrollment(
-        loadGuestPreviewProgress(full.id) ?? {
-          courseId: full.id,
-          enrolledAt: new Date().toISOString(),
-          currentModuleIndex: 0,
-          modules: {},
-        }
-      );
-      setPreviewCourseId(full.id);
-      window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+    (course: CourseSummary) => {
+      router.push(lessonOnePath(course.slug));
     },
-    [
-      state.profile.userId,
-      enrollCourseImmediately,
-      ensureFullCourseLoaded,
-      loadedCourses,
-      prefersReducedMotion,
-    ]
+    [router]
   );
 
   const handleUpdatePreviewProgress = useCallback(
@@ -480,8 +449,12 @@ export function CoursesDirectoryClient({
   };
 
   const handleNavigate = (view: ActiveView, sectionId?: string) => {
-    if (view === 'portfolio' || view === 'certificates') {
-      router.push(`/?view=${view}`);
+    if (view === 'certificates') {
+      router.push(verifyPath());
+      return;
+    }
+    if (view === 'portfolio') {
+      router.push('/?view=portfolio');
       return;
     }
     if (sectionId) {
@@ -510,6 +483,22 @@ export function CoursesDirectoryClient({
     };
 
     return (
+      <div className="min-h-screen flex flex-col bg-[#F8FAFC] overflow-x-clip">
+        <Header
+          onNavigate={handleNavigate}
+          onOpenAccount={() => setAccountOpen(true)}
+          enrolledCount={Object.keys(state.enrollments).length}
+          isAuthenticated={isAuthenticated}
+        />
+        <Breadcrumbs
+          items={[
+            { label: 'Home', href: '/' },
+            { label: 'Courses', href: '/courses' },
+            { label: activePlayerCourse.title, href: coursePath(activePlayerCourse.slug) },
+            { label: `Lesson ${(enrollment.currentModuleIndex ?? 0) + 1}` },
+          ]}
+        />
+        <main id="main-content" className="flex-1">
       <CoursePlayer
         course={activePlayerCourse}
         enrollment={enrollment}
@@ -526,9 +515,12 @@ export function CoursesDirectoryClient({
         onUpvoteQaPost={handleUpvoteQaPost}
         onIssueCertificate={handleIssueCertificate}
         onViewCertificate={() => {
-          router.push('/?view=certificates');
+          router.push(verifyPath());
         }}
       />
+        </main>
+        <Footer onNavigate={handleNavigate} />
+      </div>
     );
   }
 

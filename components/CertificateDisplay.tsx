@@ -825,7 +825,7 @@ export function CertificateDisplay({
                 </p>
                 {!compact && (
                   <p className="font-mono text-[#003087]">
-                    Registry Lookup: /?verify={cert.verificationCode}
+                    Registry Lookup: /verify?code={cert.verificationCode}
                   </p>
                 )}
                 {cert.artifactUrl && isSafeHttpUrl(cert.artifactUrl) && (

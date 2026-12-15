@@ -9,9 +9,8 @@ import { INSTAGRAM_HANDLE, INSTAGRAM_URL, SUPPORT_EMAIL } from '@/lib/seo';
 
 interface FooterProps {
   /**
-   * SPA view switcher on pages that host the portfolio/registry views
-   * (homepage, catalogue). On standalone pages (course, pricing,
-   * 20-answers) omit it and the footer links to `/?view=…` instead.
+   * SPA view switcher for the homepage FAQ section. The certificate
+   * registry is a real route (/verify) from every page.
    */
   onNavigate?: (view: ActiveView, sectionId?: string) => void;
 }
@@ -59,19 +58,9 @@ export function Footer({ onNavigate }: FooterProps) {
             <Link href="/20-answers" className={linkClass}>
               20 Answers Exercise
             </Link>
-            {onNavigate ? (
-              <button
-                type="button"
-                onClick={() => onNavigate('certificates')}
-                className={`${linkClass} cursor-pointer`}
-              >
-                Certificate Registry
-              </button>
-            ) : (
-              <Link href="/?view=certificates" className={linkClass}>
-                Certificate Registry
-              </Link>
-            )}
+            <Link href="/verify" className={linkClass}>
+              Certificate Registry
+            </Link>
             <Link href="/#sample-capstone" className={linkClass}>
               Sample final project
             </Link>

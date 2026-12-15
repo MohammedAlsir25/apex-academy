@@ -26,6 +26,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.7,
     },
     {
+      url: `${normalizedBase}/verify`,
+      lastModified: now,
+      changeFrequency: 'monthly',
+      priority: 0.7,
+    },
+    {
       url: `${normalizedBase}/pricing`,
       lastModified: now,
       changeFrequency: 'weekly',
@@ -40,5 +46,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.9,
   }));
 
-  return [...staticRoutes, ...courseRoutes];
+  const lessonOneRoutes: MetadataRoute.Sitemap = COURSES.map((course) => ({
+    url: `${normalizedBase}/courses/${course.slug}/lesson/1`,
+    lastModified: now,
+    changeFrequency: 'weekly',
+    priority: 0.8,
+  }));
+
+  return [...staticRoutes, ...courseRoutes, ...lessonOneRoutes];
 }

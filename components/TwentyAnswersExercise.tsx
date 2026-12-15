@@ -45,7 +45,7 @@ import {
  * the visitor's own words — hints are categories only, nothing is
  * auto-written. Draft persists in localStorage; results recommend the real
  * course matched to the chosen target role and link into its free Lesson 1
- * via the existing guest preview flow (`/?preview=<courseId>`).
+ * via the free Lesson 1 route (`/courses/<slug>/lesson/1`).
  */
 
 interface TwentyAnswersExerciseProps {
@@ -362,7 +362,7 @@ export function TwentyAnswersExercise({
 
       {draft.stage === 'write' && course && draft.timeframeMonths && (
         <section aria-labelledby="twenty-answers-question">
-          <div className="sticky top-0 z-20 -mx-5 border-b border-slate-200 bg-[#F8FAFC]/95 px-5 py-3 backdrop-blur sm:-mx-6 sm:px-6">
+          <div className="sticky top-16 md:top-[72px] z-20 -mx-5 border-b border-slate-200 bg-[#F8FAFC]/95 px-5 py-3 backdrop-blur sm:-mx-6 sm:px-6">
             <div className="flex items-center justify-between gap-3">
               <p
                 className="text-sm font-extrabold text-[#0F172A]"
@@ -640,7 +640,7 @@ export function TwentyAnswersExercise({
               </div>
               <div className="mt-6 flex flex-col gap-3 sm:flex-row">
                 <Link
-                  href={`/?preview=${encodeURIComponent(course.id)}`}
+                  href={`/courses/${course.slug}/lesson/1`}
                   onClick={() =>
                     trackTwentyAnswersEvent('twenty_answers_lesson1_started', {
                       courseId: course.id,

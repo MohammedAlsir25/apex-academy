@@ -3,7 +3,6 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import {
-  ArrowLeft,
   ArrowRight,
   Award,
   CheckCircle2,
@@ -25,7 +24,9 @@ import {
   CAPSTONE_SHIP_GUARANTEE,
   INCLUDED_TEMPLATES,
 } from '@/lib/included-templates';
-import { ApexLogo } from '@/components/ApexLogo';
+import { Header } from '@/components/Header';
+import { Breadcrumbs } from '@/components/Breadcrumbs';
+import { lessonOnePath } from '@/lib/routes';
 import { CourseBookmarkButton } from '@/components/CourseBookmarkButton';
 import { CourseHeroImagePreview } from '@/components/CourseHeroImagePreview';
 import { CourseSyllabusExplorer } from '@/components/CourseSyllabusExplorer';
@@ -134,7 +135,7 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A]">
+    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A] overflow-x-clip">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -142,39 +143,14 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
         }}
       />
 
-      {/* Top Navigation */}
-      <header className="sticky top-0 z-40 w-full glass-daylight border-b border-slate-200">
-        <div className="max-w-[1200px] mx-auto px-6 h-18 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-5 min-w-0">
-            <Link href="/" aria-label="Apex Academy Home" className="shrink-0">
-              <ApexLogo variant="light" size="sm" />
-            </Link>
-            <Link
-              href="/courses"
-              className="hidden sm:inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-[#475569] hover:text-[#0056D2] transition-colors"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>All Courses</span>
-            </Link>
-          </div>
-
-          <div className="flex items-center gap-3 shrink-0">
-            <Link
-              href="/signin"
-              className="inline-flex min-h-[44px] items-center text-xs font-semibold text-[#334155] hover:text-[#0056D2] px-3 py-2 transition-colors"
-            >
-              Sign In
-            </Link>
-            <Link
-              href={`/?preview=${encodeURIComponent(course.id)}`}
-              className="tactile-press inline-flex min-h-[44px] items-center gap-1.5 px-4 py-2 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold whitespace-nowrap shadow-sm"
-            >
-              <Play className="w-3.5 h-3.5 fill-current" />
-              <span>Try Lesson 1 Free</span>
-            </Link>
-          </div>
-        </div>
-      </header>
+      <Header />
+      <Breadcrumbs
+        items={[
+          { label: 'Home', href: '/' },
+          { label: 'Courses', href: '/courses' },
+          { label: course.title },
+        ]}
+      />
 
       <main id="main-content" className="flex-1 pb-28 md:pb-0">
         {/* Hero Overview Band */}
@@ -229,7 +205,7 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
 
               <div className="mt-8 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
                 <Link
-                  href={`/?preview=${encodeURIComponent(course.id)}`}
+                  href={lessonOnePath(course.slug)}
                   className="tactile-press inline-flex items-center justify-center gap-2 min-h-[44px] px-7 py-3.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white font-bold text-sm shadow-[0_10px_28px_rgba(0,86,210,0.22)] text-center"
                 >
                   <Play className="w-4 h-4 fill-current" />
@@ -254,7 +230,7 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
                 courseTitle={course.title}
                 courseTrack={course.track}
                 courseLevel={course.level}
-                previewHref={`/?preview=${encodeURIComponent(course.id)}`}
+                previewHref={lessonOnePath(course.slug)}
                 outcome={
                   outcome
                     ? { roleTitle: outcome.roleTitle, completionWeeks: outcome.completionWeeks }
@@ -373,7 +349,7 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
 
                 <div className="pt-2 flex flex-wrap items-center gap-4 text-xs">
                   <Link
-                    href={`/?preview=${encodeURIComponent(course.id)}`}
+                    href={lessonOnePath(course.slug)}
                     className="font-bold text-[#0056D2] hover:underline"
                   >
                     Try Lesson 1 Free →
@@ -404,7 +380,7 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
                   </h2>
                 </div>
                 <Link
-                  href={`/?preview=${encodeURIComponent(course.id)}`}
+                  href={lessonOnePath(course.slug)}
                   className="tactile-press inline-flex items-center gap-1.5 text-xs font-bold text-[#0056D2] hover:underline"
                 >
                   <Play className="w-3.5 h-3.5 fill-current" />
@@ -447,7 +423,7 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
                   <Link
                     key={rel.id}
                     href={`/courses/${rel.slug}`}
-                    className="tactile-press rounded-2xl bg-white border border-slate-200 p-6 flex items-center justify-between gap-4 hover:border-[#0056D2]/40 hover:shadow-md transition-all"
+                    className="tactile-press min-w-0 rounded-2xl bg-white border border-slate-200 p-6 flex items-center justify-between gap-4 hover:border-[#0056D2]/40 hover:shadow-md transition-all"
                   >
                     <div className="min-w-0">
                       <p className="text-xs font-semibold text-[#0056D2]">
@@ -482,7 +458,7 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
           variant="compact"
         />
         <Link
-          href={`/?preview=${encodeURIComponent(course.id)}`}
+          href={lessonOnePath(course.slug)}
           className="tactile-press flex-1 min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold whitespace-nowrap shadow-sm"
         >
           <Play className="w-3.5 h-3.5 fill-current" />

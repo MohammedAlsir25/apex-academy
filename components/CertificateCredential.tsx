@@ -461,7 +461,7 @@ export function downloadCertificatePng(
     ctx.fillStyle = '#475569';
     ctx.font = '500 17px sans-serif';
     ctx.fillText(
-      `Issued ${formattedDate} · Public Lookup: /?verify=${cert.verificationCode}`,
+      `Issued ${formattedDate} · Public Lookup: /verify?code=${cert.verificationCode}`,
       contentX,
       954
     );
@@ -525,7 +525,7 @@ export function CertificateCard({
 
   const handleCopyVerifyLink = async () => {
     if (typeof window === 'undefined') return;
-    const url = `${window.location.origin}/?verify=${encodeURIComponent(
+    const url = `${window.location.origin}/verify?code=${encodeURIComponent(
       cert.verificationCode
     )}`;
     try {
@@ -541,7 +541,7 @@ export function CertificateCard({
   const issueYear = Number.isNaN(issuedDate.getTime()) ? 2026 : issuedDate.getUTCFullYear();
   const issueMonth = Number.isNaN(issuedDate.getTime()) ? 11 : issuedDate.getUTCMonth() + 1;
 
-  const verifyUrl = `${siteOrigin}/?verify=${encodeURIComponent(cert.verificationCode)}`;
+  const verifyUrl = `${siteOrigin}/verify?code=${encodeURIComponent(cert.verificationCode)}`;
 
   const linkedInAddUrl = `https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name=${encodeURIComponent(
     isDiploma

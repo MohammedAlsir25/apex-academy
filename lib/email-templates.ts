@@ -166,7 +166,7 @@ export function renderCompletionEmail(ctx: CompletionEmailContext): RenderedEmai
   const safeCapstone = escapeHtml(ctx.capstoneTitle);
   const safeCode = escapeHtml(ctx.verificationCode);
   const score = Math.max(0, Math.min(100, Math.round(ctx.rubricScore)));
-  const verifyUrl = `${baseUrl}/?verify=${encodeURIComponent(ctx.verificationCode)}`;
+  const verifyUrl = `${baseUrl}/verify?code=${encodeURIComponent(ctx.verificationCode)}`;
 
   const subject = `Certificate Issued: ${ctx.courseTitle} (${score}/100)`;
 

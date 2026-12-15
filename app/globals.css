@@ -98,6 +98,13 @@
     display: none;
   }
 
+  /* Anchor targets clear the sticky site header; page bottom clears
+     the mobile sticky action bars so they never cover the last content. */
+  html {
+    scroll-padding-top: 5.5rem;
+    scroll-padding-bottom: 5rem;
+  }
+
   .skip-link:focus-visible {
     top: 1rem;
     outline-color: #f2a900;

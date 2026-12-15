@@ -89,7 +89,7 @@ test.describe('Full Learner E2E Journey: Sign Up -> 12 Lessons -> Capstone -> Ce
     await expect(
       page.getByRole('heading', { name: PYTHON_COURSE.title, exact: true })
     ).toBeVisible({ timeout: 20_000 });
-    await expect(page.getByText('0/12 Lessons')).toBeVisible();
+    await expect(page.getByText('0/12 Lessons', { exact: true })).toBeVisible();
 
     // Next Lesson stays disabled until Lesson 1 is completed
     await expect(
@@ -144,9 +144,18 @@ test.describe('Full Learner E2E Journey: Sign Up -> 12 Lessons -> Capstone -> Ce
         page.getByText('Quiz Passed — Great Understanding!')
       ).toBeVisible();
 
-      // Advance to the next unlocked lesson
+      // Advance to the next unlocked lesson. Lessons 4-12 are paid:
+      // start the 7-day free trial at the paywall, as a learner would.
       if (await dismissBtn.isVisible()) {
         await dismissBtn.click();
+      }
+      const unlockBtn = page.getByTestId('unlock-paid-lessons-btn');
+      if (await unlockBtn.isVisible().catch(() => false)) {
+        await unlockBtn.click();
+        await page.getByTestId('paywall-start-trial').click();
+        await expect(page.getByTestId('paywall-apex-plus')).toBeHidden({
+          timeout: 15_000,
+        });
       }
       const nextBtn = page.getByRole('button', { name: /Next Lesson/i });
       await expect(nextBtn).toBeEnabled();
@@ -158,7 +167,7 @@ test.describe('Full Learner E2E Journey: Sign Up -> 12 Lessons -> Capstone -> Ce
     }
 
     // Confirm 11/12 lessons completed upon reaching Capstone Lesson 12
-    await expect(page.getByText('11/12 Lessons')).toBeVisible();
+    await expect(page.getByText('11/12 Lessons', { exact: true })).toBeVisible();
 
     // 6. Complete Lesson 12 Capstone Rubric & Mint Verified Certificate
     const capstoneMod = PYTHON_COURSE.modules[PYTHON_COURSE.modules.length - 1];
@@ -185,7 +194,7 @@ test.describe('Full Learner E2E Journey: Sign Up -> 12 Lessons -> Capstone -> Ce
     await expect(
       page.getByText(/Final project passed \(100\/100\) — Certificate Issued/i)
     ).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByText('12/12 Lessons')).toBeVisible();
+    await expect(page.getByText('12/12 Lessons', { exact: true })).toBeVisible();
 
     // Also pass Lesson 12 concept quiz for 100% completion parity
     const dismissToast = page.getByRole('button', {
@@ -227,27 +236,34 @@ test.describe('Full Learner E2E Journey: Sign Up -> 12 Lessons -> Capstone -> Ce
     // Check Portfolio tab reflects 1 Verified Capstone & 1 Active Course
     await page
       .getByRole('navigation', { name: 'Primary Navigation' })
-      .getByRole('button', { name: 'Portfolio' })
+      .getByRole('link', { name: 'Portfolio' })
       .click();
     await expect(
       page.getByText('1 Verified certificates · 1 Active Courses')
     ).toBeVisible();
     await expect(page.getByText(mintedCode)).toBeVisible();
 
-    // Reload page directly at /?verify=<code> to verify persistence across reloads
+    // Old /?verify=<code> links redirect to the /verify registry route
     await page.goto(`/?verify=${encodeURIComponent(mintedCode)}`);
+    await expect(page).toHaveURL(/\/verify\?.*code=/);
     await expect(page.getByText('Authentic Credential Confirmed')).toBeVisible({
       timeout: 15_000,
     });
     await expect(page.getByText(userAName).first()).toBeVisible();
 
     // 8. Sign Out & Cross-User Isolation Check (User B must NEVER see User A's data)
-    await page
-      .getByRole('button', { name: /My Learning \(1\)|Account/i })
-      .click();
-    await expect(
-      page.locator('#account-modal-title')
-    ).toBeVisible();
+    await page.goto('/');
+    await expect(async () => {
+      if (!(await page.locator('#account-modal-title').isVisible().catch(() => false))) {
+        await page
+          .getByRole('banner')
+          .getByRole('button', { name: 'My Learning (1)', exact: true })
+          .click();
+      }
+      await expect(page.locator('#account-modal-title')).toBeVisible({
+        timeout: 3000,
+      });
+    }).toPass({ timeout: 30000 });
     await page.getByRole('button', { name: 'Sign Out' }).click();
 
     await expect(page.getByRole('link', { name: 'Sign In' })).toBeVisible();
@@ -269,7 +285,7 @@ test.describe('Full Learner E2E Journey: Sign Up -> 12 Lessons -> Capstone -> Ce
     // Assert User B has 0 enrollments and 0 certificates
     await page
       .getByRole('navigation', { name: 'Primary Navigation' })
-      .getByRole('button', { name: 'Portfolio' })
+      .getByRole('link', { name: 'Portfolio' })
       .click();
     await expect(
       page.getByText('0 Verified certificates · 0 Active Courses')

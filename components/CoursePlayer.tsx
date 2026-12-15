@@ -113,6 +113,8 @@ interface CoursePlayerProps {
   studyStreak: StudyStreak;
   qaPosts: Record<string, QaEntry[]>;
   previewMode?: boolean;
+  /** Lesson to open first (0-based); defaults to saved progress. */
+  initialLessonIndex?: number;
   entitlementGrants?: EntitlementGrant[];
   userId?: string | null;
   onSignUpToSave?: () => void;
@@ -1183,7 +1185,7 @@ function ModuleWorkspace({
   ]);
 
   return (
-    <main className="flex-1 min-w-0 bg-[#F8FAFC] pl-14 pr-4 sm:px-14 pt-6 sm:pt-8 pb-28 md:pb-8">
+    <main className="flex-1 min-w-0 bg-[#F8FAFC] px-4 sm:px-6 pt-6 sm:pt-8 pb-28 md:pb-8">
       <div className="max-w-[960px] mx-auto w-full space-y-8">
         {/* STAGE 1: LESSON HANDBOOK & STUDY COMPANION (Read Above) */}
         <section
@@ -1232,10 +1234,7 @@ function ModuleWorkspace({
               <span className="w-5 h-5 rounded-full bg-[#0056D2] text-white text-[11px] font-bold flex items-center justify-center shrink-0 tabular-nums">
                 1
               </span>
-              <span className="text-xs font-bold whitespace-nowrap">
-                <span className="sm:hidden">Read</span>
-                <span className="hidden sm:inline">Read Guide</span>
-              </span>
+              <span className="text-xs font-bold whitespace-nowrap">Handbook</span>
             </button>
 
             <button
@@ -1257,10 +1256,7 @@ function ModuleWorkspace({
                 </span>
               )}
               <span className="text-xs font-bold whitespace-nowrap">
-                <span className="sm:hidden">{savedModule?.quizPassed ? 'Passed' : 'Quiz'}</span>
-                <span className="hidden sm:inline">
-                  {savedModule?.quizPassed ? 'Quiz Passed' : 'Pass Quiz'}
-                </span>
+                {savedModule?.quizPassed ? 'Quiz Passed' : 'Quiz'}
               </span>
             </button>
 
@@ -1281,20 +1277,7 @@ function ModuleWorkspace({
                 </span>
               )}
               <span className="text-xs font-bold whitespace-nowrap">
-                <span className="sm:hidden">
-                  {savedModule?.completed
-                    ? 'Done'
-                    : activeModule.mode === 'sandbox'
-                      ? 'Verify'
-                      : 'Lab'}
-                </span>
-                <span className="hidden sm:inline">
-                  {savedModule?.completed
-                    ? 'Verified'
-                    : activeModule.mode === 'sandbox'
-                      ? 'Verify Code'
-                      : 'Complete Lab'}
-                </span>
+                {savedModule?.completed ? 'Practice Done' : 'Practice'}
               </span>
             </button>
           </div>
@@ -3247,6 +3230,7 @@ export function CoursePlayer({
   studyStreak,
   qaPosts,
   previewMode = false,
+  initialLessonIndex,
   entitlementGrants,
   userId,
   onSignUpToSave,
@@ -3273,14 +3257,17 @@ export function CoursePlayer({
   }, [previewMode, entitlementGrants, course.id, course.track]);
 
   const [activeIndex, setActiveIndex] = useState<number>(() => {
-    const raw = Math.min(enrollment.currentModuleIndex ?? 0, course.modules.length - 1);
+    const raw = Math.min(
+      initialLessonIndex ?? enrollment.currentModuleIndex ?? 0,
+      course.modules.length - 1
+    );
     if (!previewMode && !hasFullCourseAccess && raw >= FREE_SIGNED_IN_LESSON_COUNT) {
       return FREE_SIGNED_IN_LESSON_COUNT - 1;
     }
     return raw;
   });
   const [openedPhases, setOpenedPhases] = useState<Record<number, boolean>>(() => {
-    const initialIdx = Math.min(enrollment.currentModuleIndex ?? 0, course.modules.length - 1);
+    const initialIdx = Math.min(initialLessonIndex ?? enrollment.currentModuleIndex ?? 0, course.modules.length - 1);
     const activePhase = Math.min(2, Math.floor(initialIdx / 4));
     return {
       0: activePhase === 0,
@@ -3891,7 +3878,7 @@ export function CoursePlayer({
       </AnimatePresence>
 
       {/* Frosted Daylight Classroom Header */}
-      <div className="sticky top-0 z-30 glass-daylight border-b border-slate-200 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-4">
+      <div className="sticky top-16 md:top-[72px] z-30 glass-daylight border-b border-slate-200 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
@@ -3970,6 +3957,24 @@ export function CoursePlayer({
 
           <button
             type="button"
+            onClick={() => setSidebarOpen(true)}
+            aria-expanded={sidebarOpen}
+            aria-controls="course-module-sidebar"
+            aria-label={`Open module roadmap (${completedCount} of ${course.modules.length} completed)`}
+            data-testid="toggle-module-sidebar"
+            className="tactile-press inline-flex items-center gap-1.5 min-h-[44px] px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 hover:border-[#0056D2] text-xs font-semibold text-[#334155] hover:text-[#0F172A] shrink-0 cursor-pointer whitespace-nowrap"
+          >
+            <PanelLeftOpen className="w-4 h-4 text-[#0056D2]" />
+            <span>
+              Modules{' '}
+              <span className="text-[#0056D2] tabular-nums">
+                {completedCount}/{course.modules.length}
+              </span>
+            </span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setManualGuideOpen(true)}
             data-testid="open-workspace-guide-btn"
             aria-label="Open workspace guide"
@@ -4040,34 +4045,6 @@ export function CoursePlayer({
           </div>
         </div>
       ) : null}
-
-      {/* Floating Left-Edge Workspace Module Menu Tab */}
-      <AnimatePresence>
-        {!sidebarOpen && (
-          <motion.button
-            key="floating-module-edge-tab"
-            type="button"
-            onClick={() => setSidebarOpen(true)}
-            aria-expanded={sidebarOpen}
-            aria-controls="course-module-sidebar"
-            aria-label={`Open module roadmap (${completedCount} of ${course.modules.length} completed)`}
-            data-testid="toggle-module-sidebar"
-            initial={shouldReduceMotion ? { opacity: 0 } : { x: -24, opacity: 0 }}
-            animate={shouldReduceMotion ? { opacity: 1 } : { x: 0, opacity: 1 }}
-            exit={shouldReduceMotion ? { opacity: 0 } : { x: -24, opacity: 0 }}
-            transition={shouldReduceMotion ? { duration: 0.12 } : SPRING_CRITICALLY_DAMPED}
-            className="fixed left-0 top-1/2 -translate-y-1/2 z-40 tactile-press inline-flex flex-col items-center justify-center gap-1.5 min-w-[44px] min-h-[56px] px-2.5 py-3 rounded-r-2xl bg-white/95 backdrop-blur-md border border-l-0 border-slate-200 hover:border-[#0056D2] hover:bg-[#EFF6FF] shadow-[4px_10px_28px_rgba(15,23,42,0.12)] cursor-pointer transition-colors"
-          >
-            <PanelLeftOpen className="w-4 h-4 text-[#0056D2]" />
-            <span className="text-[10px] font-extrabold tracking-[0.04em] uppercase text-[#0F172A] [writing-mode:vertical-rl] rotate-180">
-              Modules
-            </span>
-            <span className="text-[10px] font-bold text-[#0056D2] tabular-nums">
-              <RollingNumber value={completedCount} />/{course.modules.length}
-            </span>
-          </motion.button>
-        )}
-      </AnimatePresence>
 
       {/* Slide-Over Module Roadmap Drawer with Subtle Backdrop Blur & Horizontal Fling Dismissal */}
       <AnimatePresence>

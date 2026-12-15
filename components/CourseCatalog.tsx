@@ -420,9 +420,6 @@ export function CourseCatalog({
                 return (
                   <div key={course.id} className="min-w-0 h-full">
                     <article
-                      tabIndex={0}
-                      role="link"
-                      aria-label={`Open ${course.title} course`}
                       data-testid={`tilted-course-card-${course.id}`}
                       onPointerDown={(e) => {
                         cardDragOriginRef.current = { x: e.clientX, y: e.clientY };
@@ -439,13 +436,6 @@ export function CourseCatalog({
                           return;
                         }
                         router.push(`/courses/${course.slug}`);
-                      }}
-                      onKeyDown={(e) => {
-                        if (e.target !== e.currentTarget) return;
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault();
-                          router.push(`/courses/${course.slug}`);
-                        }
                       }}
                       className="h-full w-full flex flex-col justify-between rounded-2xl bg-white text-[#0F172A] border border-slate-200 overflow-hidden shadow-[0_8px_24px_rgba(15,23,42,0.05)] hover:-translate-y-1 hover:shadow-[0_14px_32px_rgba(0,86,210,0.12)] hover:border-[#0056D2]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0056D2] transition-all cursor-pointer"
                     >

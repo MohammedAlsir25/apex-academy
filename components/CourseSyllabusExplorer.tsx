@@ -3,6 +3,8 @@
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Clock, Code2, Play, Puzzle } from 'lucide-react';
+import { getCourseSummaryById } from '@/lib/catalog-index';
+import { lessonOnePath } from '@/lib/routes';
 
 export interface SyllabusModuleSummary {
   id: string;
@@ -86,7 +88,7 @@ export function CourseSyllabusExplorer({
           )}
           <div className="pt-1">
             <Link
-              href={`/?preview=${encodeURIComponent(courseId)}`}
+              href={lessonOnePath(getCourseSummaryById(courseId)?.slug ?? courseId)}
               className="tactile-press inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold whitespace-nowrap shadow-xs"
             >
               <Play className="w-3.5 h-3.5 fill-current" />
@@ -174,7 +176,7 @@ export function CourseSyllabusExplorer({
               </p>
               {idx === 0 && (
                 <Link
-                  href={`/?preview=${encodeURIComponent(courseId)}`}
+                  href={lessonOnePath(getCourseSummaryById(courseId)?.slug ?? courseId)}
                   className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-[#0056D2] hover:underline"
                 >
                   <Play className="w-3 h-3 fill-[#F2A900] text-[#F2A900]" />

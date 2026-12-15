@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { AnimatePresence, motion } from 'motion/react';
 import {
-  ArrowLeft,
   ArrowRight,
   Building2,
   CheckCircle2,
@@ -15,7 +14,7 @@ import {
   Sparkles,
   Users,
 } from 'lucide-react';
-import { COURSE_CATALOG } from '@/lib/catalog-index';
+import { COURSE_CATALOG, getCourseSummaryById } from '@/lib/catalog-index';
 import type { DisciplineTrack } from '@/lib/curriculum-types';
 import {
   APEX_PLUS_TRIAL_DAYS,
@@ -45,7 +44,7 @@ import {
   CAPSTONE_SHIP_GUARANTEE,
   INCLUDED_TEMPLATES,
 } from '@/lib/included-templates';
-import { ApexLogo } from './ApexLogo';
+import { Header } from './Header';
 import { Footer } from './Footer';
 import { SUPPORT_EMAIL } from '@/lib/seo';
 import PixelCard from './ui/pixel-card';
@@ -338,52 +337,7 @@ export function PricingHub() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A] overflow-x-clip">
-      {/* 3-Zone Top Navigation */}
-      <header className="sticky top-0 z-40 w-full glass-daylight border-b border-slate-200/90">
-        <div className="max-w-[1280px] mx-auto px-6 h-18 flex items-center justify-between gap-8">
-          <Link href="/" aria-label="Apex Academy Home" className="shrink-0">
-            <ApexLogo variant="light" size="sm" />
-          </Link>
-
-          <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-[#334155]">
-            <Link href="/#catalog" className="hover:text-[#0056D2] whitespace-nowrap shrink-0">
-              Courses
-            </Link>
-            <Link href="/#how-it-works" className="hover:text-[#0056D2] whitespace-nowrap shrink-0">
-              How it works
-            </Link>
-            <Link href="/#faq" className="hover:text-[#0056D2] whitespace-nowrap shrink-0">
-              FAQ
-            </Link>
-            <a
-              href="#business"
-              onClick={() => setShowSecondaryPlans(true)}
-              className="hover:text-[#0056D2] whitespace-nowrap shrink-0"
-            >
-              Teams &amp; Hiring
-            </a>
-          </nav>
-
-          <div className="flex items-center gap-3 shrink-0">
-            {userId ? (
-              <Link
-                href="/"
-                className="tactile-press inline-flex items-center gap-1.5 min-h-[44px] px-5 py-2 rounded-full border border-slate-300 bg-white hover:border-[#0056D2] hover:text-[#0056D2] text-[#0F172A] text-sm font-bold whitespace-nowrap shrink-0 transition-colors"
-              >
-                <ArrowLeft className="w-4 h-4" />
-                <span>Back to Academy</span>
-              </Link>
-            ) : (
-              <Link
-                href="/signin?next=/pricing"
-                className="tactile-press inline-flex items-center justify-center min-h-[44px] px-5 py-2 rounded-full border border-slate-300 bg-white hover:border-[#0056D2] hover:text-[#0056D2] text-[#0F172A] text-sm font-bold whitespace-nowrap shrink-0 transition-colors"
-              >
-                Sign In
-              </Link>
-            )}
-          </div>
-        </div>
-      </header>
+      <Header />
 
       <main id="main-content" className="flex-1">
         {/* Hero Header + Controls */}
@@ -852,7 +806,9 @@ export function PricingHub() {
             <JoltHesitationCheckIn
               variant="panel"
               coursePreviewHref={
-                courseParam ? `/?preview=${encodeURIComponent(courseParam)}` : '/courses'
+                courseParam
+                  ? `/courses/${getCourseSummaryById(courseParam)?.slug ?? courseParam}/lesson/1`
+                  : '/courses'
               }
               onStartTrial={() => void handleStartFreeTrial()}
               trialLoading={activatingTrial}

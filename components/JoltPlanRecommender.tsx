@@ -274,7 +274,7 @@ export function JoltPlanRecommender({
                     </button>
                   ) : (
                     <Link
-                      href={`/?preview=${encodeURIComponent(recommendation.recommendedCourse.id)}`}
+                      href={`/courses/${recommendation.recommendedCourse.slug}/lesson/1`}
                       className="tactile-press w-full min-h-[44px] py-2 px-4 rounded-full border border-slate-300 bg-white hover:border-[#0056D2] text-[#0F172A] text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
                     >
                       <Play className="w-3 h-3 fill-[#F2A900] text-[#F2A900] shrink-0" />
@@ -300,7 +300,7 @@ export function JoltPlanRecommender({
                     <ArrowRight className="w-3.5 h-3.5 shrink-0" />
                   </a>
                   <Link
-                    href={`/?preview=${encodeURIComponent(recommendation.recommendedCourse.id)}`}
+                    href={`/courses/${recommendation.recommendedCourse.slug}/lesson/1`}
                     className="tactile-press w-full min-h-[44px] py-2 px-4 rounded-full border border-slate-300 bg-white hover:border-[#0056D2] text-[#0F172A] text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
                   >
                     <Play className="w-3 h-3 fill-[#F2A900] text-[#F2A900] shrink-0" />
