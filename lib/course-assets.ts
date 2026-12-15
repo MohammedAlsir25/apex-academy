@@ -13,8 +13,7 @@ import thumbSqlDb from '@/src/assets/images/course-sql-2026.jpg';
 import thumbDataAnalyst from '@/src/assets/images/course-data-analyst-2026.jpg';
 import thumbFullstackWeb from '@/src/assets/images/course-fullstack-typescript-2026.jpg';
 import thumbCybersecurity from '@/src/assets/images/course-cybersecurity-2026.jpg';
-// Excel: new image held — its title text wrongly says "Cyber Security Analyst" (2026-12-15)
-import thumbExcelFinancial from '@/src/assets/images/cover_excel_financial_1795868820219.jpg';
+import thumbExcelFinancial from '@/src/assets/images/course-excel-financial-2026.jpg';
 import thumbAiBusiness from '@/src/assets/images/course-ai-business-2026.jpg';
 import thumbItSupport from '@/src/assets/images/course-it-support-2026.jpg';
 import thumbUiUx from '@/src/assets/images/course-ui-ux-2026.jpg';
