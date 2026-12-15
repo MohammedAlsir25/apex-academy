@@ -41,7 +41,7 @@ import { ResumeAndSavedBanner } from './ResumeAndSavedBanner';
 import { ScaffoldingSection } from './ScaffoldingSection';
 import { CourseCatalog } from './CourseCatalog';
 import { CertificationShowcaseSection } from './CertificationShowcaseSection';
-import { GrandSlamOfferSection } from './GrandSlamOfferSection';
+import { WhatsIncludedSection } from './WhatsIncludedSection';
 import { LearnerOutcomesSection } from './LearnerOutcomesSection';
 import { FaqAccordionSection } from './FaqAccordionSection';
 import { Footer } from './Footer';
@@ -769,7 +769,7 @@ export function ApexAcademyApp() {
               <CertificationShowcaseSection
                 onOpenCertificatesView={() => handleNavigate('certificates')}
               />
-              <GrandSlamOfferSection />
+              <WhatsIncludedSection />
               <LearnerOutcomesSection
                 onPreviewCourse={(course) => void handlePreviewLessonOne(course)}
               />
@@ -813,14 +813,15 @@ export function ApexAcademyApp() {
             <span>Courses</span>
           </button>
 
-          <Link
-            href="/courses"
+          <button
+            type="button"
+            onClick={() => void handlePreviewLessonOne(flagshipCourse)}
             data-testid="mobile-try-lesson-free"
             className="tactile-press flex-1 min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold whitespace-nowrap shadow-sm"
           >
             <Play className="w-3.5 h-3.5 fill-[#F2A900] text-[#F2A900]" />
-            <span>Try Lesson 1 Free</span>
-          </Link>
+            <span>Try Lesson 1 free — no signup</span>
+          </button>
         </div>
       )}
 

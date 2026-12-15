@@ -24,7 +24,7 @@ import {
   buildCapstoneReadmeMarkdown,
   buildEmployerSharePost,
   downloadMarkdownFile,
-} from '@/lib/grand-slam-offer';
+} from '@/lib/included-templates';
 import { isSafeHttpUrl, isValidVerificationCode } from '@/lib/security';
 import type { CertificateRecord, EnrollmentRecord } from '@/lib/storage';
 import {

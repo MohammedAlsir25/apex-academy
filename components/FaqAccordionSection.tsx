@@ -28,7 +28,7 @@ const CATEGORY_TABS: Array<{ id: FaqCategory; label: string }> = [
   { id: 'curriculum', label: 'Curriculum' },
   { id: 'grading', label: 'Grading' },
   { id: 'certification', label: 'Certification' },
-  { id: 'guarantee', label: 'Guarantee & Bonuses' },
+  { id: 'guarantee', label: 'Guarantee & Templates' },
 ];
 
 export function FaqAccordionSection({
@@ -108,16 +108,16 @@ export function FaqAccordionSection({
         categoryLabel: 'Guarantee',
         question: 'How do the 7-day free trial and 30-day Capstone Ship Guarantee work?',
         answer:
-          'Start with a 7-day free Apex Plus trial ($0 due today) to explore all 14 courses and sandboxes. When you continue on Apex Plus ($49/mo or $299/yr), complete all 12 progressive milestones, and submit your Module 12 capstone brief within 30 days, you receive priority rubric coaching until you pass—or a full 100% refund.',
+          'Start with a 7-day free Apex Plus trial (nothing due today) to explore all 14 courses and sandboxes. When you continue on Apex Plus, complete all 12 progressive milestones, and submit your Module 12 capstone brief within 30 days, you receive priority rubric coaching until you pass—or a full 100% refund. Current prices are on the pricing page.',
       },
       {
         id: 'faq-bonus-stack',
         number: '08',
         category: 'guarantee',
-        categoryLabel: 'Bonuses',
-        question: 'What bonus templates and checklists come included with Apex Plus?',
+        categoryLabel: 'Templates',
+        question: 'What templates and checklists come included with Apex Plus?',
         answer:
-          'Every Apex Plus membership or 7-day free trial includes three working accelerators directly inside your workspace and portfolio ($147 standalone value): a downloadable Capstone Case Study README Template (.md), the 100-Point Pre-Flight Rubric Self-Audit Checklist, and an Employer Verification & LinkedIn Share Kit.',
+          'Every Apex Plus membership or 7-day free trial includes three templates inside your workspace and portfolio: a downloadable Capstone Case Study README Template (.md), the 100-Point Pre-Flight Rubric Self-Audit Checklist, and an Employer Verification & LinkedIn Share Kit.',
       },
       {
         id: 'faq-cohort-deadlines',

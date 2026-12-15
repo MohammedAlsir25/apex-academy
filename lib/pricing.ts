@@ -69,7 +69,6 @@ export interface PaymentOrderSummary {
 export const FREE_SIGNED_IN_LESSON_COUNT = 3;
 
 export const APEX_PLUS_TRIAL_DAYS = 7;
-export const APEX_PLUS_STANDALONE_VALUE_USD = 1253;
 
 export const TRACK_BUNDLES: Array<{
   track: DisciplineTrack;
@@ -110,17 +109,17 @@ export const PRICING_PLANS: Record<PlanSkuId, PricingPlanSpec> = {
     features: [
       '7 days completely free to build inside Modules 04–12 across all 14 courses',
       'Unlimited interactive Python, SQL, Prompt & TypeScript sandboxes',
-      'Includes Case Study README Templates, Pre-Flight Audit & Share Kit ($147 value)',
+      'Includes case study README templates, rubric audit checklist and share kit',
       'Unlimited verified certificates + Conditional 30-Day Capstone Ship Guarantee',
     ],
   },
   pro_annual: {
     id: 'pro_annual',
     name: 'Apex Plus Annual',
-    tagline: 'Save $289/year compared to monthly—our complete Grand Slam system across every career pathway.',
+    tagline: 'All 14 capstone courses across every career pathway, billed once a year.',
     audience: 'learner',
     billingMode: 'subscription',
-    intervalLabel: 'per year (Save $289 vs monthly)',
+    intervalLabel: 'per year',
     priceUsd: 299,
     priceAed: 1099,
     amountCents: 29900,
@@ -129,7 +128,7 @@ export const PRICING_PLANS: Record<PlanSkuId, PricingPlanSpec> = {
     highlightLabel: 'Best Value · Save 49% · 7-Day Free Trial',
     features: [
       'Start with a risk-free 7-day full-access trial across all 14 capstone courses',
-      'All 3 Value Stack Bonuses included free (Templates, Rubric Audit & Share Kit)',
+      'Case study templates, rubric audit checklist and share kit included',
       'Unlimited verified certificates + Pathway Diplomas',
       'Backed by our Conditional 30-Day Capstone Ship Guarantee',
     ],
@@ -137,7 +136,7 @@ export const PRICING_PLANS: Record<PlanSkuId, PricingPlanSpec> = {
   single_course: {
     id: 'single_course',
     name: 'Single Course Lifetime',
-    tagline: 'Own one complete 12-lesson capstone system, bonus templates, and verified credential forever.',
+    tagline: 'Own one complete 12-lesson capstone course, templates, and verified credential forever.',
     audience: 'learner',
     billingMode: 'one_time',
     intervalLabel: 'one-time lifetime access',
@@ -192,7 +191,7 @@ export const PRICING_PLANS: Record<PlanSkuId, PricingPlanSpec> = {
     features: [
       'Generates official cryptographic verification ID & public employer lookup',
       'Includes 2-page executive certificate + Rubric Transcript PDF export',
-      'Includes Employer Verification & LinkedIn Share Kit ($59 value)',
+      'Includes employer verification and LinkedIn share kit',
       'One-time fee when you are ready to publish your credential',
     ],
   },
@@ -242,11 +241,39 @@ export function isPlanSkuId(value: unknown): value is PlanSkuId {
   return typeof value === 'string' && value in PRICING_PLANS;
 }
 
+export function formatMoney(
+  usd: number,
+  aed: number,
+  currency: BillingCurrency,
+  decimals = 0
+): string {
+  const value = currency === 'AED' ? aed : usd;
+  const formatted = value.toLocaleString('en-US', {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  });
+  return currency === 'AED' ? `${formatted} AED` : `$${formatted}`;
+}
+
 export function formatPlanPrice(plan: PricingPlanSpec, currency: BillingCurrency): string {
-  if (currency === 'AED') {
-    return `${plan.priceAed.toLocaleString('en-US')} AED`;
-  }
-  return `$${plan.priceUsd.toLocaleString('en-US')}`;
+  return formatMoney(plan.priceUsd, plan.priceAed, currency);
+}
+
+/** Annual savings vs paying monthly for 12 months, from the plan prices themselves. */
+export function annualSavings(currency: BillingCurrency): string {
+  const monthly = PRICING_PLANS.pro_monthly;
+  const annual = PRICING_PLANS.pro_annual;
+  return formatMoney(
+    monthly.priceUsd * 12 - annual.priceUsd,
+    monthly.priceAed * 12 - annual.priceAed,
+    currency
+  );
+}
+
+/** Annual plan expressed per month, from the plan prices themselves. */
+export function annualEffectiveMonthly(currency: BillingCurrency): string {
+  const annual = PRICING_PLANS.pro_annual;
+  return formatMoney(annual.priceUsd / 12, annual.priceAed / 12, currency, 2);
 }
 
 export function getPlanSubunits(plan: PricingPlanSpec, currency: BillingCurrency): number {

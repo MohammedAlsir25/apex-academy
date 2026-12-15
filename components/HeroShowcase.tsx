@@ -2,7 +2,6 @@
 
 import React from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
 import { motion } from 'motion/react';
 import { ArrowRight, CheckCircle2, Code2, Play, ShieldCheck } from 'lucide-react';
 import { HERO_ASSETS } from '@/lib/course-assets';
@@ -52,14 +51,15 @@ export function HeroShowcase({
         {/* Von Restorff Focal Anchor: One Standout Primary CTA + Quiet Secondary Link */}
         <div className="mt-7 sm:mt-8 flex flex-col items-center justify-center gap-4">
           <div className="w-full sm:w-auto flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4">
-            <Link
-              href="/courses"
+            <button
+              type="button"
+              onClick={onLaunchDemoCourse}
               data-testid="hero-try-lesson-free"
               className="squash-cta inline-flex items-center justify-center gap-2.5 min-h-[48px] px-7 sm:px-8 py-3.5 rounded-full bg-[#0056D2] dark:bg-[#0056D2] hover:bg-[#0041A3] text-white dark:text-white font-bold text-base shadow-[0_14px_34px_rgba(0,86,210,0.28)] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0056D2]"
             >
               <Play className="w-4 h-4 fill-[#F2A900] text-[#F2A900]" />
-              <span>Try Lesson 1 Free</span>
-            </Link>
+              <span>Try Lesson 1 free — no signup</span>
+            </button>
 
             <button
               type="button"
@@ -72,7 +72,7 @@ export function HeroShowcase({
           </div>
 
           <p className="text-sm text-[#1E293B] dark:text-[#1E293B] sm:text-[#334155] leading-relaxed">
-            Lesson 01 opens live in your browser · <strong className="font-semibold text-[#0F172A] dark:text-[#0F172A]">14 interactive courses across 3 career pathways</strong> · $0 to start
+            Lesson 01 opens live in your browser · <strong className="font-semibold text-[#0F172A] dark:text-[#0F172A]">14 interactive courses across 3 career pathways</strong> · free to start
           </p>
           <p
             data-testid="hero-because-rationale"

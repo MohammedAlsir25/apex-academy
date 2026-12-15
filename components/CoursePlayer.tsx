@@ -94,7 +94,7 @@ import {
   buildCapstoneReadmeMarkdown,
   buildPreflightChecklistMarkdown,
   downloadMarkdownFile,
-} from '@/lib/grand-slam-offer';
+} from '@/lib/included-templates';
 import { PaywallUpgradeModal } from './PaywallUpgradeModal';
 import { WorkspaceOnboardingModal } from './WorkspaceOnboardingModal';
 import type {
@@ -2776,7 +2776,7 @@ function ModuleWorkspace({
                         />
                       </div>
 
-                      {/* Included Grand Slam Bonus Kit Actions */}
+                      {/* Included template actions */}
                       <div className="rounded-xl bg-[#EFF6FF]/65 border border-[#0056D2]/20 p-4 flex flex-wrap items-center justify-between gap-3">
                         <div className="min-w-0">
                           <p className="text-xs font-extrabold text-[#0F172A]">

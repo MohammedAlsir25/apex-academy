@@ -14,10 +14,7 @@ import {
   type EntitlementGrant,
   type PlanSkuId,
 } from '@/lib/pricing';
-import {
-  CAPSTONE_SHIP_GUARANTEE,
-  TOTAL_BONUS_STACK_VALUE_USD,
-} from '@/lib/grand-slam-offer';
+import { CAPSTONE_SHIP_GUARANTEE } from '@/lib/included-templates';
 import {
   computeJoltRecommendation,
   useJoltProfile,
@@ -30,9 +27,7 @@ import {
 } from '@/lib/storage';
 import {
   BECAUSE_RATIONALES,
-  PRICE_REFERENCE_ANCHORS,
   computeCourseEndowment,
-  formatBenchmarkPrice,
 } from '@/lib/marketing-principles';
 import {
   AttentionPulse,
@@ -45,8 +40,8 @@ import { JoltHesitationCheckIn } from './JoltHesitationCheckIn';
 
 const PAYWALL_TRIAL_STEPS = [
   { id: 'verify', label: 'Verifying learner account status' },
-  { id: 'unlock', label: 'Unlocking Lessons 04–12 & bonus kits' },
-  { id: 'activate', label: 'Activating 7-day free trial ($0 today)' },
+  { id: 'unlock', label: 'Unlocking Lessons 04–12 and templates' },
+  { id: 'activate', label: 'Activating 7-day free trial (nothing due today)' },
 ];
 
 interface PaywallUpgradeModalProps {
@@ -180,8 +175,8 @@ export function PaywallUpgradeModal({
                 : `Unlock Lesson ${lockedLessonNumber ?? '04'} & all 14 courses free for ${APEX_PLUS_TRIAL_DAYS} days`}
             </h2>
             <p className="mt-2 text-sm text-[#475569] leading-relaxed">
-              Get immediate access to all 14 capstone courses, ${TOTAL_BONUS_STACK_VALUE_USD} in
-              portfolio templates, and unlimited verified certificates. Cancel anytime before day 7.
+              Get immediate access to all 14 capstone courses, the portfolio templates and
+              checklists, and unlimited verified certificates. Cancel anytime before day 7.
             </p>
           </div>
 
@@ -337,13 +332,6 @@ export function PaywallUpgradeModal({
 
             <div className="text-left sm:text-right">
               <div className="flex items-baseline sm:justify-end gap-2">
-                <span className="text-xs font-semibold text-[#64748B] line-through tabular-nums">
-                  {formatBenchmarkPrice(
-                    PRICE_REFERENCE_ANCHORS.standaloneBundleUsd,
-                    PRICE_REFERENCE_ANCHORS.standaloneBundleAed,
-                    currency
-                  )}
-                </span>
                 <p className="text-3xl font-extrabold text-[#0F172A] tabular-nums">
                   <AttentionPulse changeKey={`${interval}-${currency}`}>
                     <RollingNumber
@@ -359,7 +347,7 @@ export function PaywallUpgradeModal({
                 </p>
               </div>
               <p className="text-[11px] font-semibold text-[#0056D2] tabular-nums">
-                $0 today for {APEX_PLUS_TRIAL_DAYS} days · Save 76% vs. standalone courses
+                Nothing due today · {APEX_PLUS_TRIAL_DAYS} days free, then your chosen plan
               </p>
             </div>
           </div>
@@ -384,7 +372,7 @@ export function PaywallUpgradeModal({
               >
                 {startingTrial
                   ? 'Activating 7-Day Free Trial...'
-                  : `Start ${APEX_PLUS_TRIAL_DAYS}-Day Free Trial ($0 Today)`}
+                  : `Start ${APEX_PLUS_TRIAL_DAYS}-Day Free Trial`}
               </button>
             )}
 
@@ -439,7 +427,7 @@ export function PaywallUpgradeModal({
             href={`/pricing?course=${encodeURIComponent(course.id)}`}
             className="font-bold text-[#0056D2] hover:underline"
           >
-            View Full Value Stack &amp; Team Plans →
+            View all plans and team options →
           </Link>
         </div>
 

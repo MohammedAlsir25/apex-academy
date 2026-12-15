@@ -23,9 +23,8 @@ import {
 } from '@/lib/course-metrics';
 import {
   CAPSTONE_SHIP_GUARANTEE,
-  TOTAL_BONUS_STACK_VALUE_USD,
-  VALUE_STACK_BONUSES,
-} from '@/lib/grand-slam-offer';
+  INCLUDED_TEMPLATES,
+} from '@/lib/included-templates';
 import { ApexLogo } from '@/components/ApexLogo';
 import { CourseBookmarkButton } from '@/components/CourseBookmarkButton';
 import { CourseHeroImagePreview } from '@/components/CourseHeroImagePreview';
@@ -207,7 +206,7 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
               </p>
 
               <p className="mt-3 text-sm font-semibold text-[#0F172A] max-w-2xl leading-relaxed">
-                Dream Outcome: Ship <span className="text-[#0056D2]">&ldquo;{course.capstoneTitle}&rdquo;</span>
+                What you build: ship <span className="text-[#0056D2]">&ldquo;{course.capstoneTitle}&rdquo;</span>
                 {outcome ? ` in ${outcome.completionWeeks}` : ' fast'}—with ready case study templates, a
                 100-point rubric checklist, and our 30-day ship guarantee.
               </p>
@@ -316,28 +315,25 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
               </div>
             </div>
 
-            {/* Included Value Stack Bonuses & 30-Day Guarantee */}
+            {/* Included templates & guarantee */}
             <div className="max-w-[1200px] mx-auto px-6 mt-8 grid lg:grid-cols-12 gap-8">
               <div className="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-6 sm:p-7 shadow-xs">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-bold uppercase tracking-[0.04em] text-[#0056D2]">
-                    Included Bonus Kit · ${TOTAL_BONUS_STACK_VALUE_USD} Standalone Value
+                    Included templates and checklists
                   </span>
                   <span className="text-xs font-semibold text-[#64748B]">
                     Unlocked inside Module 12 &amp; Portfolio
                   </span>
                 </div>
                 <ul className="mt-4 space-y-2.5 text-sm text-[#334155]">
-                  {VALUE_STACK_BONUSES.map((bonus) => (
+                  {INCLUDED_TEMPLATES.map((bonus) => (
                     <li key={bonus.id} className="flex items-start justify-between gap-3">
                       <span className="flex items-start gap-2">
                         <CheckCircle2 className="w-4 h-4 text-[#0056D2] mt-0.5 shrink-0" />
                         <span>
                           <strong className="text-[#0F172A]">{bonus.title}</strong> — {bonus.subtitle}
                         </span>
-                      </span>
-                      <span className="text-xs font-bold text-[#0056D2] tabular-nums whitespace-nowrap shrink-0">
-                        ${bonus.standaloneValueUsd} value
                       </span>
                     </li>
                   ))}

@@ -18,10 +18,11 @@ import {
 import { COURSE_CATALOG } from '@/lib/catalog-index';
 import type { DisciplineTrack } from '@/lib/curriculum-types';
 import {
-  APEX_PLUS_STANDALONE_VALUE_USD,
   APEX_PLUS_TRIAL_DAYS,
   PRICING_PLANS,
   TRACK_BUNDLES,
+  annualEffectiveMonthly,
+  annualSavings,
   formatPlanPrice,
   getActiveTrialGrant,
   getTrialDaysRemaining,
@@ -42,9 +43,8 @@ import {
 } from '@/lib/storage';
 import {
   CAPSTONE_SHIP_GUARANTEE,
-  TOTAL_BONUS_STACK_VALUE_USD,
-  VALUE_STACK_BONUSES,
-} from '@/lib/grand-slam-offer';
+  INCLUDED_TEMPLATES,
+} from '@/lib/included-templates';
 import { ApexLogo } from './ApexLogo';
 import PixelCard from './ui/pixel-card';
 import {
@@ -56,8 +56,6 @@ import {
 import {
   BECAUSE_RATIONALES,
   CREDENTIAL_RIGOR_PILLARS,
-  PRICE_REFERENCE_ANCHORS,
-  formatBenchmarkPrice,
 } from '@/lib/marketing-principles';
 import { JoltPlanRecommender } from './JoltPlanRecommender';
 import { JoltHesitationCheckIn } from './JoltHesitationCheckIn';
@@ -69,7 +67,7 @@ import {
 const TRIAL_ACTIVATION_STEPS = [
   { id: 'verify', label: 'Verifying account & trial eligibility' },
   { id: 'provision', label: 'Unlocking all 14 course sandboxes' },
-  { id: 'grant', label: 'Issuing 7-day Apex Plus access ($0 today)' },
+  { id: 'grant', label: 'Issuing 7-day Apex Plus access (nothing due today)' },
 ];
 
 export function PricingHub() {
@@ -246,7 +244,7 @@ export function PricingHub() {
       setTrialMessage(
         res.alreadyClaimed
           ? 'Your 7-day Apex Plus trial is already on file for this account.'
-          : '7-day Apex Plus Free Trial activated! All 14 courses, bonus kits, and sandboxes are now unlocked.'
+          : '7-day Apex Plus Free Trial activated! All 14 courses, templates, checklists and sandboxes are now unlocked.'
       );
     } finally {
       setActivatingTrial(false);
@@ -397,7 +395,7 @@ export function PricingHub() {
             </h1>
             <p className="mt-4 text-base text-[#475569] max-w-2xl mx-auto leading-relaxed">
               Start your {APEX_PLUS_TRIAL_DAYS}-day free trial to build across every interactive
-              sandbox, unlock ${TOTAL_BONUS_STACK_VALUE_USD} in portfolio templates, and earn unlimited
+              sandbox, use the portfolio templates and checklists, and earn unlimited
               verified certificates—then stay on Apex Plus for{' '}
               <strong className="text-[#0F172A] tabular-nums">
                 {formatPlanPrice(monthlyPlan, currency)}/mo
@@ -414,7 +412,7 @@ export function PricingHub() {
               className="mt-5 inline-flex flex-wrap items-center justify-center gap-2 rounded-xl bg-[#F8FAFC] border border-slate-200 px-4 py-2 text-xs text-[#334155]"
             >
               <ShieldCheck className="w-3.5 h-3.5 text-[#F2A900] shrink-0" />
-              <span className="font-bold text-[#0F172A]">Zero-pressure 7-day trial ($0 today)</span>
+              <span className="font-bold text-[#0F172A]">7-day free trial · nothing due today</span>
               <span aria-hidden="true" className="text-slate-300">
                 ·
               </span>
@@ -605,7 +603,7 @@ export function PricingHub() {
                     </p>
                     <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F172A]">
                       <Sparkles className="w-3.5 h-3.5 text-[#F2A900]" />
-                      <span>7 Days Free · $0 Due Today</span>
+                      <span>7 days free · nothing due today</span>
                     </span>
                   </div>
 
@@ -619,13 +617,6 @@ export function PricingHub() {
                 <div className="mt-6 pb-6 border-b border-slate-200 flex flex-wrap items-baseline justify-between gap-4">
                   <div>
                     <div className="flex items-baseline gap-2.5">
-                      <span className="text-base font-bold text-[#94A3B8] line-through tabular-nums">
-                        {formatBenchmarkPrice(
-                          PRICE_REFERENCE_ANCHORS.standaloneBundleUsd,
-                          PRICE_REFERENCE_ANCHORS.standaloneBundleAed,
-                          currency
-                        )}
-                      </span>
                       <AttentionPulse changeKey={`${billingInterval}-${currency}`}>
                         <span className="text-4xl sm:text-5xl font-extrabold text-[#0F172A] tabular-nums">
                           <RollingNumber
@@ -641,39 +632,15 @@ export function PricingHub() {
                       </span>
                     </div>
                     <p className="mt-1.5 text-[11px] text-[#64748B] tabular-nums">
-                      vs.{' '}
-                      <span className="line-through">
-                        {formatBenchmarkPrice(
-                          PRICE_REFERENCE_ANCHORS.bootcampBenchmarkUsd,
-                          PRICE_REFERENCE_ANCHORS.bootcampBenchmarkAed,
-                          currency
-                        )}
-                        +
-                      </span>{' '}
-                      mentor bootcamp benchmark ·{' '}
                       <strong className="text-[#0F172A]">
                         {billingInterval === 'annual'
-                          ? `${formatBenchmarkPrice(
-                              PRICE_REFERENCE_ANCHORS.annualEffectiveMonthlyUsd,
-                              PRICE_REFERENCE_ANCHORS.annualEffectiveMonthlyAed,
-                              currency,
-                              2
-                            )}/mo effective (${formatBenchmarkPrice(
-                              PRICE_REFERENCE_ANCHORS.perCourseAnnualUsd,
-                              PRICE_REFERENCE_ANCHORS.perCourseAnnualAed,
-                              currency,
-                              2
-                            )}/course)`
-                          : 'Switch to Annual anytime to save 49%'}
+                          ? `${annualEffectiveMonthly(currency)}/mo effective · saves ${annualSavings(currency)} vs monthly`
+                          : `Switch to Annual anytime to save ${annualSavings(currency)} a year`}
                       </strong>
                     </p>
                   </div>
                   <p className="text-xs font-semibold text-[#0056D2] tabular-nums">
-                    Save{' '}
-                    {billingInterval === 'annual'
-                      ? `${PRICE_REFERENCE_ANCHORS.savingsVsStandalonePct}%`
-                      : 'on all 14 courses'}{' '}
-                    vs. individual purchases
+                    All 14 courses included
                   </p>
                 </div>
 
@@ -701,7 +668,7 @@ export function PricingHub() {
                         {activatingTrial
                           ? 'Activating 7-Day Trial...'
                           : userId
-                            ? 'Start 7-Day Free Trial ($0 Today)'
+                            ? 'Start 7-Day Free Trial'
                             : 'Sign Up & Start 7-Day Free Trial'}
                       </span>
                       <ArrowRight className="w-4 h-4" />
@@ -750,25 +717,22 @@ export function PricingHub() {
                 </p>
                 <p className="text-xs text-[#64748B]">
                   {billingInterval === 'annual'
-                    ? `7 days free across all 14 courses, then ${formatPlanPrice(annualPlan, currency)} billed annually ($24.92/mo effective). Cancel anytime.`
-                    : `7 days free across all 14 courses, then ${formatPlanPrice(monthlyPlan, currency)}/mo. Switch to Annual anytime to save $289/year.`}
+                    ? `7 days free across all 14 courses, then ${formatPlanPrice(annualPlan, currency)} billed annually (${annualEffectiveMonthly(currency)}/mo effective). Cancel anytime.`
+                    : `7 days free across all 14 courses, then ${formatPlanPrice(monthlyPlan, currency)}/mo. Switch to Annual anytime to save ${annualSavings(currency)}/year.`}
                 </p>
               </div>
             </PixelCard>
 
-            {/* Right 5 Columns: $100M Offers Value Stack + Conditional 30-Day Guarantee */}
+            {/* Right: what's included + guarantee */}
             <div className="lg:col-span-5 flex flex-col gap-6">
               <div className="rounded-2xl bg-white border border-slate-200 p-6 sm:p-7 shadow-xs space-y-4">
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#0056D2]">
-                    $100M Offers Value Stack
+                    What Apex Plus includes
                   </p>
-                  <span className="text-xs font-extrabold text-[#0056D2] tabular-nums">
-                    ${APEX_PLUS_STANDALONE_VALUE_USD} Value
-                  </span>
                 </div>
                 <h3 className="text-lg font-extrabold text-[#0F172A]">
-                  Why Apex Plus replaces individual course purchases
+                  Everything included in one membership
                 </h3>
 
                 <ul className="space-y-2.5 text-xs sm:text-sm text-[#334155]">
@@ -777,9 +741,8 @@ export function PricingHub() {
                       <CheckCircle2 className="w-4 h-4 text-[#0056D2] mt-0.5 shrink-0" />
                       <span>All 14 Capstone Courses &amp; Pathway Diplomas</span>
                     </span>
-                    <span className="font-bold text-[#0F172A] tabular-nums shrink-0">$1,106</span>
                   </li>
-                  {VALUE_STACK_BONUSES.map((bonus) => (
+                  {INCLUDED_TEMPLATES.map((bonus) => (
                     <li
                       key={bonus.id}
                       className="flex items-start justify-between gap-3 pb-2.5 border-b border-slate-100 last:border-b-0 last:pb-0"
@@ -787,9 +750,6 @@ export function PricingHub() {
                       <span className="flex items-start gap-2">
                         <CheckCircle2 className="w-4 h-4 text-[#F2A900] mt-0.5 shrink-0" />
                         <span>{bonus.title}</span>
-                      </span>
-                      <span className="font-bold text-[#0F172A] tabular-nums shrink-0">
-                        ${bonus.standaloneValueUsd}
                       </span>
                     </li>
                   ))}

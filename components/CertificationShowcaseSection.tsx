@@ -166,7 +166,7 @@ export function CertificationShowcaseSection({
             </div>
 
             <p className="text-xs text-[#64748B] tabular-nums">
-              Apex Plus: 7 days free · then $49/mo or $299/yr (save $289) · 30-Day Guarantee
+              Apex Plus: 7 days free, then monthly or annual billing · 30-day guarantee · see pricing
             </p>
           </div>
         </ScrollReveal>

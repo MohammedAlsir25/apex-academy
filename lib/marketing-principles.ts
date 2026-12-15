@@ -16,18 +16,13 @@ export const JAM_CURATION_NOTE =
   '3 curated starting paths—chosen so you can launch a working sandbox in 30 seconds without choice overload.';
 
 /**
- * Price Reference Effect: Transparent market & standalone value benchmarks.
+ * Derived price figures (annual effective monthly / per-course), computed from plan prices.
  */
 export const PRICE_REFERENCE_ANCHORS = {
-  standaloneBundleUsd: 1253,
-  standaloneBundleAed: 4600,
-  bootcampBenchmarkUsd: 2400,
-  bootcampBenchmarkAed: 8800,
   annualEffectiveMonthlyUsd: 24.92,
   annualEffectiveMonthlyAed: 91.58,
   perCourseAnnualUsd: 21.36,
   perCourseAnnualAed: 78.5,
-  savingsVsStandalonePct: 76,
 } as const;
 
 export function formatBenchmarkPrice(
@@ -79,13 +74,13 @@ export const CREDENTIAL_RIGOR_PILLARS: Array<{
  */
 export const BECAUSE_RATIONALES = {
   heroFreeStart:
-    'Start in 30 seconds with $0 required—because testing a live browser sandbox proves more than a sales pitch.',
+    'No signup and no payment to start—trying a live browser lesson tells you more than any sales page.',
   annualInterval:
-    'Recommended because learners average 3.5 months to ship 3 verified course capstones—annual saves 49% over monthly.',
+    'Annual billing costs about 49% less than paying monthly for a year.',
   freeTrialCta:
-    '$0 charged today because you should build through Lessons 04–12 inside your browser before paying anything.',
+    'Nothing is charged today, so you can build through the lessons before paying anything.',
   paywallLessonsGate:
-    'Lessons 04–12 require Apex Plus because multi-milestone sandboxes, pre-flight rubric audits, and bonus kits unlock across all 14 courses.',
+    'Lessons 04–12 are part of Apex Plus, which unlocks the sandboxes, rubric checklists and templates across all 14 courses.',
   paywallCertificateGate:
     'Minting requires Apex Plus because server-signed verification IDs, PDF rubric transcripts, and permanent employer lookup hosting run continuously.',
   guaranteeNote:

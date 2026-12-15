@@ -55,6 +55,14 @@ export function Footer({ onNavigate }: FooterProps) {
           <Link href="/pricing#business" className="tactile-press hover:text-white">
             Teams &amp; Hiring
           </Link>
+          <a
+            href="https://www.instagram.com/apex.academy.official"
+            target="_blank"
+            rel="noreferrer"
+            className="tactile-press hover:text-white"
+          >
+            Instagram
+          </a>
           <button
             type="button"
             onClick={() => onNavigate('home', 'faq')}

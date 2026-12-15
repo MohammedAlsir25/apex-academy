@@ -166,7 +166,7 @@ export function computeJoltRecommendation(
     headline: `Recommended: Apex Plus Annual + ${recommendedCourse.title}`,
     honestRationale:
       profile.weeklyHours === 'steady_2_4'
-        ? 'At a steady 2–4 hrs/week alongside work, completing multiple capstones takes 4+ months—Annual cuts your effective rate by 49% ($24.92/mo) with zero rush.'
+        ? 'At a steady 2–4 hrs/week alongside work, completing multiple capstones takes 4+ months—Annual costs about 49% less than paying monthly, with no rush.'
         : 'For role switches and multi-course upskilling, Annual unlocks all 14 courses and Pathway Diplomas at nearly half the cost of Monthly billing.',
     scopeSummary: `Start with ${recommendedCourse.title} (~${estimatedWeeks} weeks), then stack verified capstones across all 14 courses.`,
   };
@@ -198,7 +198,7 @@ export const JOLT_HESITATIONS: JoltHesitationSpec[] = [
       'No cohort expiration timers: pause during busy weeks and resume at your exact milestone.',
       'Backed by our Conditional 30-Day Capstone Ship Guarantee with priority rubric guidance.',
     ],
-    recommendedActionLabel: 'Start $0 7-Day Trial',
+    recommendedActionLabel: 'Start 7-Day Free Trial',
     recommendedActionMode: 'trial',
   },
   {
@@ -206,13 +206,13 @@ export const JOLT_HESITATIONS: JoltHesitationSpec[] = [
     shortLabel: 'Worth the cost',
     question: '"How do I know it is worth paying before committing?"',
     rootFear: 'Valuation uncertainty before seeing tangible proof and value.',
-    safetyHeadline: '$0 due today · Day-5 reminder pledge · Full refund protection',
+    safetyHeadline: 'Nothing due today · Day-5 reminder · Full refund protection',
     protections: [
       'Confirm the sandbox quality in Lessons 01–03 free before entering any payment method.',
-      'Start a 7-day Apex Plus trial at $0 today with one-click cancellation before day 7.',
+      'Start a 7-day Apex Plus trial with nothing due today and one-click cancellation before day 7.',
       'If you build through Module 12 in 30 days and still lack a passing capstone (>=80/100), get a 100% refund.',
     ],
-    recommendedActionLabel: 'Start $0 7-Day Trial',
+    recommendedActionLabel: 'Start 7-Day Free Trial',
     recommendedActionMode: 'trial',
   },
   {
@@ -232,8 +232,8 @@ export const JOLT_HESITATIONS: JoltHesitationSpec[] = [
 ];
 
 export const JOLT_CALM_CONFIDENCE_PILLARS = [
-  'Test Lessons 01–03 free in-browser before paying a dollar',
-  '7-day trial at $0 today with 1-click self-serve cancellation',
+  'Test Lessons 01–03 free in your browser before paying anything',
+  '7-day free trial with 1-click self-serve cancellation',
   'Switch between all 14 courses anytime—never locked in',
   'Backed by our Conditional 30-Day Capstone Ship Guarantee',
 ];

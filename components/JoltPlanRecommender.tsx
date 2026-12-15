@@ -243,7 +243,7 @@ export function JoltPlanRecommender({
               <div className="flex items-start gap-2 text-[#334155]">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 mt-0.5 shrink-0" />
                 <span>
-                  Lesson 01–03 open free first · 7-day $0 trial · Switch courses anytime
+                  Lessons 01–03 open free first · 7-day free trial · Switch courses anytime
                 </span>
               </div>
             </div>
@@ -257,7 +257,7 @@ export function JoltPlanRecommender({
                     className="tactile-press w-full min-h-[44px] py-2.5 px-4 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold inline-flex items-center justify-center gap-2 whitespace-nowrap shadow-sm"
                   >
                     <Sparkles className="w-3.5 h-3.5 text-[#FFE264] shrink-0" />
-                    <span className="truncate">See Recommended Plan ($0 Trial)</span>
+                    <span className="truncate">See recommended plan</span>
                     <ArrowRight className="w-3.5 h-3.5 shrink-0" />
                   </Link>
 

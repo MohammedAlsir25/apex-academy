@@ -21,7 +21,7 @@ import {
   SSR_COHORT_ANCHOR_DATE,
   getActiveCohortWindow,
   type CohortWindowInfo,
-} from '@/lib/grand-slam-offer';
+} from '@/lib/included-templates';
 
 const subscribeNoop = () => () => {};
 
