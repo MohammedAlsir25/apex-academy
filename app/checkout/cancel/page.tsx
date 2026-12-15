@@ -4,6 +4,7 @@ import { CheckoutCancelView } from '@/components/CheckoutCancelView';
 import BoxLoader from '@/components/ui/box-loader';
 
 export const metadata: Metadata = {
+  robots: { index: false, follow: false },
   title: 'Checkout Canceled | Apex Academy',
   description: 'Your Ziina checkout was canceled. Return to plans or continue learning Lessons 01–03 free.',
 };

@@ -158,7 +158,7 @@ export function AdminApiVolumeChart({ spend }: AdminApiVolumeChartProps) {
             <span className="text-slate-300" aria-hidden="true">
               ·
             </span>
-            <span className="font-mono text-[#64748B] normal-case">
+            <span className="font-mono text-[#5B6B82] normal-case">
               DAILY_API_CALL_CAP={spend.envDailyApiCap.toLocaleString()}
             </span>
           </div>

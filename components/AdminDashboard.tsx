@@ -533,7 +533,7 @@ export function AdminDashboard() {
             {activeTab === 'overview' && overview && (
               <div className="grid sm:grid-cols-3 gap-5">
                 <div className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-[#64748B]">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-[#5B6B82]">
                     <BookOpen className="w-4 h-4 text-[#0056D2]" />
                     <span>Published Courses</span>
                   </div>
@@ -543,7 +543,7 @@ export function AdminDashboard() {
                 </div>
 
                 <div className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-[#64748B]">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-[#5B6B82]">
                     <Layers className="w-4 h-4 text-[#0056D2]" />
                     <span>Total Progressive Lessons</span>
                   </div>
@@ -553,7 +553,7 @@ export function AdminDashboard() {
                 </div>
 
                 <div className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-[#64748B]">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-[#5B6B82]">
                     <Mail className="w-4 h-4 text-[#F2A900]" />
                     <span>Email Adapter Mode</span>
                   </div>

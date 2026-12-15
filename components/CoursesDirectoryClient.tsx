@@ -585,19 +585,19 @@ export function CoursesDirectoryClient({
           isAuthenticated={isAuthenticated}
         />
 
-        <main className="flex-1">
+        <main id="main-content" className="flex-1">
           <div className="bg-white border-b border-slate-200">
             <div className="max-w-[1200px] mx-auto px-5 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
               <Link
                 href="/"
-                className="inline-flex items-center gap-1.5 font-semibold text-[#475569] hover:text-[#0F172A]"
+                className="inline-flex min-h-[44px] items-center gap-1.5 font-semibold text-[#475569] hover:text-[#0F172A]"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>Back to Home</span>
               </Link>
               <Link
                 href="/pricing"
-                className="font-bold text-[#0056D2] hover:text-[#0041A3]"
+                className="inline-flex min-h-[44px] items-center font-bold text-[#0056D2] hover:text-[#0041A3]"
               >
                 Start 7-day free trial on Apex Plus →
               </Link>

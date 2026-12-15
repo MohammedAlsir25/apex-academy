@@ -108,7 +108,7 @@ export function FaqAccordionSection({
         categoryLabel: 'Guarantee',
         question: 'How do the 7-day free trial and 30-day Capstone Ship Guarantee work?',
         answer:
-          'Start with a 7-day free Apex Plus trial (nothing due today) to explore all 14 courses and sandboxes, and cancel anytime. If you continue on Apex Plus, complete all 12 milestones, and submit your Lesson 12 capstone brief within 30 days of purchase, you receive priority rubric coaching until you pass at 80/100 or above—or a full 100% refund. If it is not for you, Lesson 1 stays free with no signup, and Lessons 2–3 stay free with a free account. Current prices are on the pricing page.',
+          'Start with a 7-day free Apex Plus trial (nothing due today) to explore all 14 courses and sandboxes, and cancel anytime. If you continue on Apex Plus, complete all 12 milestones, and submit your Lesson 12 capstone brief within 30 days of purchase, you receive priority rubric coaching until you pass at 80/100 or above—or a full 100% refund — email hello.apexacademyofficial@gmail.com to claim it. If it is not for you, Lesson 1 stays free with no signup, and Lessons 2–3 stay free with a free account. Current prices are on the pricing page.',
       },
       {
         id: 'faq-bonus-stack',
@@ -228,7 +228,7 @@ export function FaqAccordionSection({
                   role="tab"
                   aria-selected={selected}
                   onClick={() => setActiveCategory(tab.id)}
-                  className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     selected
                       ? 'bg-[#0056D2] text-white shadow-xs'
                       : 'text-[#475569] hover:text-[#0F172A]'
@@ -261,7 +261,7 @@ export function FaqAccordionSection({
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 text-xs text-[#0056D2] font-semibold">
-                        <span className="font-mono tabular-nums text-[#64748B]">
+                        <span className="font-mono tabular-nums text-[#5B6B82]">
                           {item.number}
                         </span>
                         <span aria-hidden="true" className="text-slate-300">

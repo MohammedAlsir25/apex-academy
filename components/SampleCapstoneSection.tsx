@@ -161,7 +161,7 @@ export function SampleCapstoneSection({ onPreviewCourse }: SampleCapstoneSection
                     </p>
                     <p className="text-sm font-extrabold text-[#0056D2] tabular-nums shrink-0">
                       {row.earned}
-                      <span className="text-[#64748B] font-semibold">/{row.max}</span>
+                      <span className="text-[#5B6B82] font-semibold">/{row.max}</span>
                     </p>
                   </div>
                   <p className="mt-1 text-xs sm:text-sm text-[#475569] leading-relaxed">
@@ -208,7 +208,7 @@ export function SampleCapstoneSection({ onPreviewCourse }: SampleCapstoneSection
                 <ArrowRight className="w-4 h-4 text-[#0056D2]" />
               </Link>
             </div>
-            <p className="mt-3 text-xs text-[#64748B] leading-relaxed">
+            <p className="mt-3 text-xs text-[#5B6B82] leading-relaxed">
               Lesson 1 opens in your browser with no signup, so you can check the teaching quality
               yourself before paying anything.
             </p>

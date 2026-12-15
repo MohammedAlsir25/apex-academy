@@ -5,6 +5,7 @@ import { ArrowLeft } from 'lucide-react';
 import { SITE_OG_IMAGE } from '@/lib/seo';
 import { ApexLogo } from '@/components/ApexLogo';
 import { TwentyAnswersExercise } from '@/components/TwentyAnswersExercise';
+import { Footer } from '@/components/Footer';
 
 const DESCRIPTION =
   'A free goal-setting exercise: pick a target role and timeframe, answer one question 20 different ways, choose your strongest answer, and download your plan. No signup — your answers stay private in your browser.';
@@ -49,7 +50,7 @@ export default async function TwentyAnswersPage({
             </Link>
             <Link
               href="/courses"
-              className="hidden items-center gap-1.5 text-xs font-semibold text-[#475569] transition-colors hover:text-[#0056D2] sm:inline-flex"
+              className="hidden min-h-[44px] items-center gap-1.5 text-xs font-semibold text-[#475569] transition-colors hover:text-[#0056D2] sm:inline-flex"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>All Courses</span>
@@ -57,14 +58,14 @@ export default async function TwentyAnswersPage({
           </div>
           <Link
             href="/signin"
-            className="shrink-0 px-3 py-2 text-xs font-semibold text-[#334155] transition-colors hover:text-[#0056D2]"
+            className="inline-flex min-h-[44px] shrink-0 items-center px-3 py-2 text-xs font-semibold text-[#334155] transition-colors hover:text-[#0056D2]"
           >
             Sign In
           </Link>
         </div>
       </header>
 
-      <main className="flex-1">
+      <main id="main-content" className="flex-1">
         <div className="mx-auto max-w-[820px] px-5 py-10 sm:px-6 sm:py-14">
           <TwentyAnswersExercise
             initialCourseId={course ?? null}
@@ -73,36 +74,7 @@ export default async function TwentyAnswersPage({
         </div>
       </main>
 
-      <footer className="border-t border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-[1200px] flex-col items-start justify-between gap-4 px-5 py-8 text-xs text-[#475569] sm:flex-row sm:items-center sm:px-6">
-          <p>
-            Apex Academy — 14 capstone courses across 3 pathways. Lesson 1 of
-            every course is free, no signup.
-          </p>
-          <div className="flex flex-wrap gap-x-5 gap-y-2 font-semibold">
-            <Link href="/courses" className="hover:text-[#0056D2]">
-              Courses
-            </Link>
-            <Link href="/pricing" className="hover:text-[#0056D2]">
-              Pricing
-            </Link>
-            <a
-              href="https://www.instagram.com/apex.academy.official"
-              target="_blank"
-              rel="noreferrer"
-              className="hover:text-[#0056D2]"
-            >
-              @apex.academy.official
-            </a>
-            <a
-              href="mailto:hello.apexacademyofficial@gmail.com"
-              className="hover:text-[#0056D2]"
-            >
-              hello.apexacademyofficial@gmail.com
-            </a>
-          </div>
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 }

@@ -258,7 +258,7 @@ export function PaywallUpgradeModal({
 
           <span
             data-testid="paywall-calm-assurance"
-            className="inline-flex items-center gap-1.5 text-xs text-[#64748B]"
+            className="inline-flex items-center gap-1.5 text-xs text-[#5B6B82]"
           >
             <ShieldCheck className="w-3.5 h-3.5 text-[#F2A900]" />
             <span>Self-paced · Switch courses or cancel in 1 click anytime</span>
@@ -304,7 +304,7 @@ export function PaywallUpgradeModal({
               <p className="text-xs text-[#475569] truncate">
                 {course.title} — <span className="font-semibold text-[#0F172A]">{course.capstoneTitle}</span>
               </p>
-              <p className="text-[11px] font-mono text-[#64748B] truncate">
+              <p className="text-[11px] font-mono text-[#5B6B82] truncate">
                 Draft ID: {endowment.draftVerificationId} · 100-Pt Rubric (&ge;80/100)
               </p>
             </div>
@@ -341,7 +341,7 @@ export function PaywallUpgradeModal({
                       duration={0.38}
                     />
                   </AttentionPulse>
-                  <span className="text-xs font-medium text-[#64748B] ml-1.5">
+                  <span className="text-xs font-medium text-[#5B6B82] ml-1.5">
                     {interval === 'annual' ? '/ year' : '/ month'}
                   </span>
                 </p>
@@ -431,11 +431,11 @@ export function PaywallUpgradeModal({
           </Link>
         </div>
 
-        <div className="pt-1 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-[#64748B]">
+        <div className="pt-1 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-[#5B6B82]">
           <span className="inline-flex items-center gap-1.5">
             <CreditCard className="w-3.5 h-3.5 text-[#0056D2]" />
             <span>
-              Ziina Checkout · Instant server-verified access &amp; 30-day conditional guarantee.
+              Payment is taken on Ziina&rsquo;s hosted checkout — Apex Academy never sees or stores your card details. Conditional 30-day capstone guarantee; questions: hello.apexacademyofficial@gmail.com.
             </span>
           </span>
         </div>

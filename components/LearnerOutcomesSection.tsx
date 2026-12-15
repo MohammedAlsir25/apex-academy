@@ -95,7 +95,7 @@ export function LearnerOutcomesSection({ onPreviewCourse }: LearnerOutcomesSecti
                     <button
                       type="button"
                       onClick={() => onPreviewCourse(course)}
-                      className="tactile-press inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-full bg-white hover:bg-[#0056D2] text-[#0F172A] hover:text-white border border-slate-200 hover:border-[#0056D2] font-bold shrink-0 cursor-pointer transition-colors"
+                      className="tactile-press inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-full bg-white hover:bg-[#0056D2] text-[#0F172A] hover:text-white border border-slate-200 hover:border-[#0056D2] font-bold shrink-0 cursor-pointer transition-colors"
                     >
                       <Play className="w-3 h-3 fill-current" />
                       <span>Try Lesson 1</span>

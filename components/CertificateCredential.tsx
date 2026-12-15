@@ -520,7 +520,7 @@ export function CertificateCard({
   const siteOrigin = useSyncExternalStore(
     subscribeNoop,
     () => window.location.origin,
-    () => 'https://apex-academy.vercel.app'
+    () => 'https://apexacademy-app.vercel.app'
   );
 
   const handleCopyVerifyLink = async () => {

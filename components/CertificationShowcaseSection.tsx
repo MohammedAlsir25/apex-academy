@@ -119,7 +119,7 @@ export function CertificationShowcaseSection({
             <p className="mt-4 text-base text-[#475569] leading-relaxed">
               Try Lesson 1 free on any course, or start a 7-day free trial on Apex Plus to unlock
               all 14 courses, graded capstone rubrics, downloadable case study templates, and
-              unlimited verified credentials covered by our 30-day guarantee.
+              unlimited verified credentials covered by our conditional 30-day capstone guarantee.
             </p>
           </div>
 
@@ -165,8 +165,8 @@ export function CertificationShowcaseSection({
               </Link>
             </div>
 
-            <p className="text-xs text-[#64748B] tabular-nums">
-              Apex Plus: 7 days free, then monthly or annual billing · 30-day guarantee · see pricing
+            <p className="text-xs text-[#5B6B82] tabular-nums">
+              Apex Plus: 7 days free, then monthly or annual billing · conditional 30-day capstone guarantee · see pricing
             </p>
           </div>
         </ScrollReveal>
@@ -192,7 +192,7 @@ export function CertificationShowcaseSection({
                         goToIndex(idx, idx > activeIndex ? 1 : -1);
                       }
                     }}
-                    className={`tactile-press relative min-h-[40px] px-3.5 py-2 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
+                    className={`tactile-press relative min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
                       active ? 'text-white' : 'text-[#475569] hover:text-[#0F172A]'
                     }`}
                   >
@@ -297,7 +297,7 @@ export function CertificationShowcaseSection({
 
             {/* Subtle Swipe Controls & Slide Indicator */}
             <div className="mt-2.5 flex items-center justify-between gap-3 px-1">
-              <p className="text-[11px] font-medium text-[#64748B]">
+              <p className="text-[11px] font-medium text-[#5B6B82]">
                 Swipe or drag card to switch credentials
               </p>
 
@@ -325,7 +325,7 @@ export function CertificationShowcaseSection({
                         }}
                         aria-label={`Show ${tab.label}`}
                         aria-current={isCurrent ? 'true' : undefined}
-                        className="min-w-[28px] min-h-[40px] flex items-center justify-center cursor-pointer"
+                        className="min-w-[28px] min-h-[44px] flex items-center justify-center cursor-pointer"
                       >
                         <span
                           className={`h-1.5 rounded-full transition-all ${
@@ -352,13 +352,13 @@ export function CertificationShowcaseSection({
           </div>
 
           <div className="mt-4 flex flex-wrap items-center justify-between gap-4 px-1">
-            <p className="text-xs text-[#64748B]">
+            <p className="text-xs text-[#5B6B82]">
               High-resolution PNG, 2-Page Landscape PDF &amp; LinkedIn sharing included
             </p>
             <button
               type="button"
               onClick={onOpenCertificatesView}
-              className="tactile-press inline-flex items-center gap-1.5 min-h-[40px] px-2 text-xs font-bold text-[#0056D2] hover:text-[#0041A3] shrink-0 cursor-pointer"
+              className="tactile-press inline-flex items-center gap-1.5 min-h-[44px] px-2 text-xs font-bold text-[#0056D2] hover:text-[#0041A3] shrink-0 cursor-pointer"
             >
               <span>Open Verification Registry</span>
               <ArrowRight className="w-3.5 h-3.5" />

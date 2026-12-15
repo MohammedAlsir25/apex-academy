@@ -321,7 +321,7 @@ export function LaborIllusionStepper({
           <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
           <span>{title}</span>
         </span>
-        <span className="font-mono text-[11px] tabular-nums text-[#64748B]">
+        <span className="font-mono text-[11px] tabular-nums text-[#5B6B82]">
           {Math.min(activeStep + 1, steps.length)}/{steps.length}
         </span>
       </div>

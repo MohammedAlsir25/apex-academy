@@ -70,6 +70,38 @@
   h3 {
     font-optical-sizing: auto;
   }
+
+  /* APEX-20: every interactive element gets a visible keyboard focus ring.
+     Components that set their own focus-visible ring keep theirs (utility
+     layer wins over base); this covers everything else. */
+  :focus-visible {
+    outline: 2px solid #0056d2;
+    outline-offset: 2px;
+  }
+
+  /* Skip link (APEX-20): visually hidden until keyboard-focused */
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -100px;
+    z-index: 100;
+    padding: 0.75rem 1.25rem;
+    border-radius: 9999px;
+    background: #0056d2;
+    color: #ffffff;
+    font-size: 0.875rem;
+    font-weight: 700;
+    transition: top 150ms ease;
+  }
+  /* Custom clear button replaces the native one (avoid double ×) */
+  input[type='search']::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  .skip-link:focus-visible {
+    top: 1rem;
+    outline-color: #f2a900;
+  }
 }
 
 /* Soft daylight paper grid */
@@ -766,4 +798,14 @@
     break-inside: avoid;
     page-break-inside: avoid;
   }
+}
+
+/* APEX-20: form controls that opt out of the base focus outline with
+   focus:outline-none still need a visible keyboard focus indicator.
+   Unlayered so it wins over the utility layer. */
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #0056d2;
+  outline-offset: 1px;
 }

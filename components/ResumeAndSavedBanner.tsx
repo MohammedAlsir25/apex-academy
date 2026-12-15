@@ -224,7 +224,7 @@ export function ResumeAndSavedBanner({
                           >
                             {course.title}
                           </Link>
-                          <p className="text-[11px] text-[#64748B] truncate tabular-nums">
+                          <p className="text-[11px] text-[#5B6B82] truncate tabular-nums">
                             {course.level} · {formatDuration(courseDurationMinutes(course))} · {course.moduleCount} Lessons
                           </p>
                         </div>

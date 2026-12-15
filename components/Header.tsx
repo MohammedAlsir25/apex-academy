@@ -50,7 +50,7 @@ export function Header({
         <button
           type="button"
           onClick={() => handleLink('home')}
-          className="tactile-press min-h-[40px] flex items-center whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0056D2] rounded-sm cursor-pointer"
+          className="tactile-press min-h-[44px] flex items-center whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0056D2] rounded-sm cursor-pointer"
           aria-label="Apex Academy Home"
         >
           <ApexLogo variant="light" size="sm" />
@@ -64,7 +64,7 @@ export function Header({
           <Link
             href="/courses"
             onClick={() => setMobileMenuOpen(false)}
-            className={`tactile-press relative whitespace-nowrap shrink-0 py-1.5 hover:text-[#0056D2] ${
+            className={`tactile-press relative whitespace-nowrap shrink-0 py-2.5 hover:text-[#0056D2] ${
               currentRoute === 'courses' ? 'text-[#0056D2] font-semibold' : ''
             }`}
           >
@@ -80,14 +80,14 @@ export function Header({
           <button
             type="button"
             onClick={() => handleLink('home', 'scaffolding')}
-            className="tactile-press relative whitespace-nowrap shrink-0 py-1.5 cursor-pointer hover:text-[#0056D2]"
+            className="tactile-press relative whitespace-nowrap shrink-0 py-2.5 cursor-pointer hover:text-[#0056D2]"
           >
             Scaffolding
           </button>
           <button
             type="button"
             onClick={() => handleLink('portfolio')}
-            className={`tactile-press relative whitespace-nowrap shrink-0 py-1.5 cursor-pointer hover:text-[#0056D2] ${
+            className={`tactile-press relative whitespace-nowrap shrink-0 py-2.5 cursor-pointer hover:text-[#0056D2] ${
               activeView === 'portfolio' ? 'text-[#0056D2] font-semibold' : ''
             }`}
           >
@@ -103,7 +103,7 @@ export function Header({
           <button
             type="button"
             onClick={() => handleLink('certificates')}
-            className={`tactile-press relative whitespace-nowrap shrink-0 py-1.5 cursor-pointer hover:text-[#0056D2] ${
+            className={`tactile-press relative whitespace-nowrap shrink-0 py-2.5 cursor-pointer hover:text-[#0056D2] ${
               activeView === 'certificates' ? 'text-[#0056D2] font-semibold' : ''
             }`}
           >
@@ -118,7 +118,7 @@ export function Header({
           </button>
           <Link
             href="/pricing"
-            className="tactile-press relative whitespace-nowrap shrink-0 py-1.5 hover:text-[#0056D2]"
+            className="tactile-press relative whitespace-nowrap shrink-0 py-2.5 hover:text-[#0056D2]"
           >
             Pricing
           </Link>
@@ -130,14 +130,14 @@ export function Header({
             <button
               type="button"
               onClick={onOpenAccount}
-              className="tactile-press hidden sm:inline-flex items-center justify-center min-h-[40px] px-5 py-2 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-sm font-bold whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0056D2] shadow-[0_6px_18px_rgba(0,86,210,0.22)]"
+              className="tactile-press hidden sm:inline-flex items-center justify-center min-h-[44px] px-5 py-2 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-sm font-bold whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0056D2] shadow-[0_6px_18px_rgba(0,86,210,0.22)]"
             >
               {enrolledCount > 0 ? `My Learning (${enrolledCount})` : 'Account'}
             </button>
           ) : (
             <Link
               href="/signin"
-              className="tactile-press hidden sm:inline-flex items-center justify-center min-h-[40px] px-5 py-2 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-sm font-bold whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0056D2] shadow-[0_6px_18px_rgba(0,86,210,0.22)]"
+              className="tactile-press hidden sm:inline-flex items-center justify-center min-h-[44px] px-5 py-2 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-sm font-bold whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0056D2] shadow-[0_6px_18px_rgba(0,86,210,0.22)]"
             >
               Sign In
             </Link>
@@ -149,6 +149,7 @@ export function Header({
             className="tactile-press md:hidden w-11 h-11 inline-flex items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 cursor-pointer"
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-navigation"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -163,13 +164,14 @@ export function Header({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={SPRING_SNAPPY}
+            id="mobile-navigation"
             className="md:hidden border-t border-slate-200 bg-white px-6 py-4 space-y-3 shadow-lg"
           >
             <div className="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
               <Link
                 href="/courses"
                 onClick={() => setMobileMenuOpen(false)}
-                className={`tactile-press text-left py-2.5 px-2.5 rounded-lg hover:bg-slate-100 hover:text-[#0056D2] ${
+                className={`tactile-press text-left min-h-[44px] flex items-center py-2.5 px-2.5 rounded-lg hover:bg-slate-100 hover:text-[#0056D2] ${
                   currentRoute === 'courses' ? 'text-[#0056D2] font-bold bg-blue-50/60' : ''
                 }`}
               >
@@ -178,14 +180,14 @@ export function Header({
               <button
                 type="button"
                 onClick={() => handleLink('home', 'scaffolding')}
-                className="tactile-press text-left py-2.5 px-2.5 rounded-lg hover:bg-slate-100 hover:text-[#0056D2] cursor-pointer"
+                className="tactile-press text-left min-h-[44px] flex items-center py-2.5 px-2.5 rounded-lg hover:bg-slate-100 hover:text-[#0056D2] cursor-pointer"
               >
                 Scaffolding
               </button>
               <button
                 type="button"
                 onClick={() => handleLink('portfolio')}
-                className={`tactile-press text-left py-2.5 px-2.5 rounded-lg hover:bg-slate-100 hover:text-[#0056D2] cursor-pointer ${
+                className={`tactile-press text-left min-h-[44px] flex items-center py-2.5 px-2.5 rounded-lg hover:bg-slate-100 hover:text-[#0056D2] cursor-pointer ${
                   activeView === 'portfolio' ? 'text-[#0056D2] font-bold bg-blue-50/60' : ''
                 }`}
               >
@@ -194,7 +196,7 @@ export function Header({
               <button
                 type="button"
                 onClick={() => handleLink('certificates')}
-                className={`tactile-press text-left py-2.5 px-2.5 rounded-lg hover:bg-slate-100 hover:text-[#0056D2] cursor-pointer ${
+                className={`tactile-press text-left min-h-[44px] flex items-center py-2.5 px-2.5 rounded-lg hover:bg-slate-100 hover:text-[#0056D2] cursor-pointer ${
                   activeView === 'certificates' ? 'text-[#0056D2] font-bold bg-blue-50/60' : ''
                 }`}
               >
@@ -203,7 +205,7 @@ export function Header({
               <Link
                 href="/pricing"
                 onClick={() => setMobileMenuOpen(false)}
-                className="tactile-press text-left py-2.5 px-2.5 rounded-lg hover:bg-slate-100 hover:text-[#0056D2]"
+                className="tactile-press text-left min-h-[44px] flex items-center py-2.5 px-2.5 rounded-lg hover:bg-slate-100 hover:text-[#0056D2]"
               >
                 Pricing
               </Link>
@@ -215,7 +217,7 @@ export function Header({
                   setMobileMenuOpen(false);
                   onOpenAccount();
                 }}
-                className="tactile-press w-full py-2.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-sm font-bold cursor-pointer"
+                className="tactile-press w-full min-h-[44px] py-2.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-sm font-bold cursor-pointer"
               >
                 {enrolledCount > 0 ? `My Learning (${enrolledCount})` : 'Account'}
               </button>
@@ -223,7 +225,7 @@ export function Header({
               <Link
                 href="/signin"
                 onClick={() => setMobileMenuOpen(false)}
-                className="tactile-press block w-full py-2.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-sm font-bold text-center"
+                className="tactile-press flex min-h-[44px] items-center justify-center w-full py-2.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-sm font-bold text-center"
               >
                 Sign In
               </Link>

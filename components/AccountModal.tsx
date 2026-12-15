@@ -330,7 +330,7 @@ export function AccountModal({
                         role="tab"
                         aria-selected={selected}
                         onClick={() => setInspectedTierId(tier.id)}
-                        className={`relative min-h-[40px] px-2.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 sm:flex-1 flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
+                        className={`relative min-h-[44px] px-2.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 sm:flex-1 flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
                           selected
                             ? 'text-white'
                             : unlocked

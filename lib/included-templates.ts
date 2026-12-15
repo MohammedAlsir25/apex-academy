@@ -119,14 +119,14 @@ https://apexacademy.dev/?verify=APEX-2026-PYTH-...`,
 ];
 
 export const CAPSTONE_SHIP_GUARANTEE = {
-  badgeLabel: '30-Day Guarantee',
+  badgeLabel: 'Conditional 30-Day Guarantee',
   headline: 'Conditional 30-Day Capstone Ship Guarantee',
   shortPromise:
     'Try Lessons 01–03 free. Ship your 12-lesson capstone within 30 days—or get priority rubric coaching until you pass, or a 100% refund.',
   conditions: [
     'Test Lessons 01–03 free in your browser before upgrading so you verify the sandbox fit first.',
     'Complete the 12 progressive milestones and submit your Module 12 capstone brief within 30 days of purchase.',
-    'If priority rubric coaching still leaves you without a verified passing capstone artifact (>= 80/100), request a full 100% refund.',
+    'If priority rubric coaching still leaves you without a verified passing capstone artifact (>= 80/100), email hello.apexacademyofficial@gmail.com to request a full 100% refund.',
   ],
 };
 

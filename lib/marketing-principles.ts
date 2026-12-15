@@ -84,7 +84,7 @@ export const BECAUSE_RATIONALES = {
   paywallCertificateGate:
     'Minting requires Apex Plus because server-signed verification IDs, PDF rubric transcripts, and permanent employer lookup hosting run continuously.',
   guaranteeNote:
-    'Protected by our 30-day guarantee because structured milestones and rubric pre-flight remove blank-page failure.',
+    'Protected by our conditional 30-day capstone guarantee because structured milestones and rubric pre-flight remove blank-page failure.',
 } as const;
 
 export interface CourseEndowmentSummary {

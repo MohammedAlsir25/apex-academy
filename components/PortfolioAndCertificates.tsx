@@ -356,17 +356,17 @@ export function PortfolioAndCertificates({
                 Verify Credential ID
               </label>
               <div className="relative">
-                <Search className="w-4 h-4 text-[#64748B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="w-4 h-4 text-[#5B6B82] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   id="verify-lookup"
                   type="search"
                   value={verifyQuery}
                   onChange={(e) => setVerifyQuery(e.target.value)}
                   placeholder="Enter ID (e.g. APEX-2026-...)"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#0056D2] transition-colors shadow-xs"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm text-[#0F172A] placeholder:text-[#5B6B82] focus:outline-none focus:border-[#0056D2] transition-colors shadow-xs"
                 />
               </div>
-              <p className="mt-2 text-[11px] text-[#64748B]">
+              <p className="mt-2 text-[11px] text-[#5B6B82]">
                 Hiring team?{' '}
                 <Link href="/pricing#business" className="font-semibold text-[#0056D2] hover:underline">
                   Unlock Employer Talent Verification Pass →
@@ -448,7 +448,7 @@ export function PortfolioAndCertificates({
                             {verifiedLookupResult.record.learnerName} —{' '}
                             {verifiedLookupResult.record.capstoneTitle}
                           </p>
-                          <p className="mt-0.5 text-xs text-[#64748B]">
+                          <p className="mt-0.5 text-xs text-[#5B6B82]">
                             {verifiedLookupResult.record.track} · Rubric{' '}
                             <RollingNumber
                               value={verifiedLookupResult.record.rubricScore}
@@ -633,7 +633,7 @@ export function PortfolioAndCertificates({
                         View Pathway Diploma
                       </button>
                     ) : (
-                      <span className="text-[11px] text-[#64748B]">
+                      <span className="text-[11px] text-[#5B6B82]">
                         Complete all courses in this pathway to unlock its diploma
                       </span>
                     )}
@@ -736,7 +736,7 @@ export function PortfolioAndCertificates({
                       <h3 className="mt-1 text-base font-extrabold text-[#0F172A] leading-snug">
                         {course.title}
                       </h3>
-                      <p className="mt-1 text-xs text-[#64748B] line-clamp-1">
+                      <p className="mt-1 text-xs text-[#5B6B82] line-clamp-1">
                         Capstone: {course.capstoneTitle}
                       </p>
                     </div>
@@ -780,7 +780,7 @@ export function PortfolioAndCertificates({
         {(enrolledList.length > 0 || certificateList.length > 0) && (
           <div className="rounded-2xl bg-white border border-slate-200 p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-xs">
             <div className="relative flex-1 max-w-md">
-              <Search className="w-4 h-4 text-[#64748B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-4 h-4 text-[#5B6B82] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="search"
                 value={portfolioQuery}
@@ -788,7 +788,7 @@ export function PortfolioAndCertificates({
                 placeholder="Search workspaces, capstones, or verification ID..."
                 aria-label="Filter portfolio workspaces and capstones"
                 data-testid="portfolio-search-input"
-                className="w-full min-h-[42px] pl-10 pr-4 py-2 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs sm:text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#0056D2]"
+                className="w-full min-h-[44px] pl-10 pr-4 py-2 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs sm:text-sm text-[#0F172A] placeholder:text-[#5B6B82] focus:outline-none focus:border-[#0056D2]"
               />
             </div>
 
@@ -916,7 +916,7 @@ export function PortfolioAndCertificates({
                     className="rounded-2xl bg-white border border-slate-200 p-6 flex flex-col justify-between gap-4 shadow-xs"
                   >
                     <div>
-                      <div className="flex items-center justify-between text-xs text-[#64748B]">
+                      <div className="flex items-center justify-between text-xs text-[#5B6B82]">
                         <span>{course.track}</span>
                         <span className="tabular-nums font-bold text-[#0056D2]">
                           <RollingNumber value={completedCount} duration={0.4} />/{course.moduleCount} Lessons
@@ -934,7 +934,7 @@ export function PortfolioAndCertificates({
                     </div>
 
                     <div className="flex items-center justify-between pt-2">
-                      <span className="text-xs text-[#64748B]">
+                      <span className="text-xs text-[#5B6B82]">
                         Capstone: {course.capstoneTitle}
                       </span>
                       <button
@@ -983,7 +983,7 @@ export function PortfolioAndCertificates({
                       style={{ width: `${item.readinessPct}%` }}
                     />
                   </div>
-                  <p className="text-[11px] text-[#64748B] tabular-nums">
+                  <p className="text-[11px] text-[#5B6B82] tabular-nums">
                     {item.completed
                       ? 'Specialization diploma unlocked'
                       : `${item.enrolledCount} active · ${item.totalCourses - item.earnedCount} capstone${

@@ -4,6 +4,7 @@ import { AuthExperience } from '@/components/AuthExperience';
 import BoxLoader from '@/components/ui/box-loader';
 
 export const metadata: Metadata = {
+  robots: { index: false, follow: false },
   title: 'Set New Password — Apex Academy',
   description: 'Set a strong new password for your Apex Academy learner account.',
 };

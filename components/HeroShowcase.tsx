@@ -30,7 +30,7 @@ export function HeroShowcase({
       <div className="relative max-w-[1200px] mx-auto px-5 sm:px-6 text-center">
         {/* Clean unboxed editorial kicker (Zero-Pill discipline) */}
         <p className="text-xs font-semibold tracking-[0.03em] text-[#0041A3] dark:text-[#0041A3] sm:text-[#0056D2] mb-4 sm:mb-5 leading-relaxed">
-          Ship a Job-Ready Capstone Portfolio Fast · Zero Setup · 30-Day Ship Guarantee
+          Ship a Job-Ready Capstone Portfolio Fast · Zero Setup · Conditional 30-Day Capstone Guarantee
         </p>
 
         {/* Main Display Headline */}
@@ -45,7 +45,7 @@ export function HeroShowcase({
         <p className="mt-5 sm:mt-6 max-w-2xl mx-auto text-base sm:text-lg text-[#1E293B] dark:text-[#1E293B] sm:text-[#334155] leading-relaxed">
           Skip passive videos and setup delays. Build piece-by-piece in live browser
           sandboxes, audit your work with ready-made case study templates, and graduate
-          with employer-verifiable capstones backed by a 30-day guarantee.
+          with employer-verifiable capstones backed by a conditional 30-day capstone guarantee.
         </p>
 
         {/* Von Restorff Focal Anchor: One Standout Primary CTA + Quiet Secondary Link */}
@@ -174,7 +174,7 @@ export function HeroShowcase({
                   <button
                     type="button"
                     onClick={onLaunchDemoCourse}
-                    className="tactile-press min-h-[40px] px-3.5 py-1.5 rounded-full bg-[#F2A900] hover:bg-[#FFE264] text-[#0F172A] font-bold shrink-0 cursor-pointer"
+                    className="tactile-press min-h-[44px] px-3.5 py-1.5 rounded-full bg-[#F2A900] hover:bg-[#FFE264] text-[#0F172A] font-bold shrink-0 cursor-pointer"
                   >
                     Open Lab
                   </button>

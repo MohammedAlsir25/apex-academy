@@ -66,16 +66,16 @@ export function JoltPlanRecommender({
           <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#0056D2]">
             Skip Guesswork · Narrow Your Choice in 3 Clicks
           </p>
-          <h3 className="mt-1.5 text-2xl sm:text-3xl font-extrabold tracking-[-0.02em] text-[#0F172A] text-balance">
+          <h2 className="mt-1.5 text-2xl sm:text-3xl font-extrabold tracking-[-0.02em] text-[#0F172A] text-balance">
             Get one clear course and subscription recommendation
-          </h3>
+          </h2>
           <p className="mt-2 text-sm text-[#475569] leading-relaxed">
             Instead of comparing 14 courses and multiple plans on your own, answer three quick
             questions below. We will recommend the lowest-cost plan that matches your actual pace.
           </p>
         </div>
 
-        <p className="text-xs font-semibold text-[#64748B] font-mono tabular-nums shrink-0">
+        <p className="text-xs font-semibold text-[#5B6B82] font-mono tabular-nums shrink-0">
           3-Step Guide · Instant Match
         </p>
       </div>
@@ -111,7 +111,7 @@ export function JoltPlanRecommender({
                     }`}
                   >
                     <p className="text-xs font-extrabold leading-snug">{opt.label}</p>
-                    <p className="mt-1 text-[11px] text-[#64748B] leading-relaxed">
+                    <p className="mt-1 text-[11px] text-[#5B6B82] leading-relaxed">
                       {opt.detail}
                     </p>
                   </button>
@@ -148,7 +148,7 @@ export function JoltPlanRecommender({
                     }`}
                   >
                     <p className="text-xs font-extrabold leading-snug">{opt.label}</p>
-                    <p className="mt-1 text-[11px] text-[#64748B] leading-relaxed">
+                    <p className="mt-1 text-[11px] text-[#5B6B82] leading-relaxed">
                       {opt.detail}
                     </p>
                   </button>
@@ -185,7 +185,7 @@ export function JoltPlanRecommender({
                     }`}
                   >
                     <p className="text-xs font-extrabold leading-snug">{opt.label}</p>
-                    <p className="mt-1 text-[11px] text-[#64748B] leading-relaxed">
+                    <p className="mt-1 text-[11px] text-[#5B6B82] leading-relaxed">
                       {opt.detail}
                     </p>
                   </button>
@@ -217,13 +217,13 @@ export function JoltPlanRecommender({
             </div>
 
             <div>
-              <p className="text-xs font-semibold text-[#64748B]">
+              <p className="text-xs font-semibold text-[#5B6B82]">
                 Best-Fit Membership · {formatPlanPrice(prescribedPlan, currency)}{' '}
                 {recommendation.recommendedSku === 'pro_annual' ? '/ year' : '/ month'}
               </p>
-              <h4 className="mt-1 text-xl font-extrabold text-[#0F172A] leading-snug">
+              <h3 className="mt-1 text-xl font-extrabold text-[#0F172A] leading-snug">
                 {prescribedPlan.name}
-              </h4>
+              </h3>
               <p className="mt-2 text-xs text-[#475569] leading-relaxed">
                 {recommendation.honestRationale}
               </p>
@@ -231,7 +231,7 @@ export function JoltPlanRecommender({
 
             <div className="pt-3 border-t border-slate-200 space-y-2 text-xs">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[#64748B] font-medium">Recommended Course</span>
+                <span className="text-[#5B6B82] font-medium">Recommended Course</span>
                 <span className="font-extrabold text-[#0F172A] text-right">
                   {recommendation.recommendedCourse.title}
                 </span>
@@ -265,7 +265,7 @@ export function JoltPlanRecommender({
                     <button
                       type="button"
                       onClick={() => onPreviewCourse(recommendation.recommendedCourse)}
-                      className="tactile-press w-full min-h-[40px] py-2 px-4 rounded-full border border-slate-300 bg-white hover:border-[#0056D2] text-[#0F172A] text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
+                      className="tactile-press w-full min-h-[44px] py-2 px-4 rounded-full border border-slate-300 bg-white hover:border-[#0056D2] text-[#0F172A] text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
                     >
                       <Play className="w-3 h-3 fill-[#F2A900] text-[#F2A900] shrink-0" />
                       <span className="truncate">
@@ -275,7 +275,7 @@ export function JoltPlanRecommender({
                   ) : (
                     <Link
                       href={`/?preview=${encodeURIComponent(recommendation.recommendedCourse.id)}`}
-                      className="tactile-press w-full min-h-[40px] py-2 px-4 rounded-full border border-slate-300 bg-white hover:border-[#0056D2] text-[#0F172A] text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
+                      className="tactile-press w-full min-h-[44px] py-2 px-4 rounded-full border border-slate-300 bg-white hover:border-[#0056D2] text-[#0F172A] text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
                     >
                       <Play className="w-3 h-3 fill-[#F2A900] text-[#F2A900] shrink-0" />
                       <span className="truncate">
@@ -301,7 +301,7 @@ export function JoltPlanRecommender({
                   </a>
                   <Link
                     href={`/?preview=${encodeURIComponent(recommendation.recommendedCourse.id)}`}
-                    className="tactile-press w-full min-h-[40px] py-2 px-4 rounded-full border border-slate-300 bg-white hover:border-[#0056D2] text-[#0F172A] text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
+                    className="tactile-press w-full min-h-[44px] py-2 px-4 rounded-full border border-slate-300 bg-white hover:border-[#0056D2] text-[#0F172A] text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
                   >
                     <Play className="w-3 h-3 fill-[#F2A900] text-[#F2A900] shrink-0" />
                     <span className="truncate">

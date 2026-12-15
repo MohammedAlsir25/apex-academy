@@ -164,7 +164,7 @@ export function JoltHesitationCheckIn({
               <ShieldCheck className="w-4 h-4 text-[#F2A900]" />
               <span>Your Safety Net</span>
             </span>
-            <span className="text-[11px] font-medium text-[#64748B]">
+            <span className="text-[11px] font-medium text-[#5B6B82]">
               {activeSpec.rootFear}
             </span>
           </div>

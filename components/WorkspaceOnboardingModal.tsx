@@ -165,10 +165,10 @@ export function WorkspaceOnboardingModal({
               <HelpCircle className="w-4 h-4" />
             </span>
             <div className="min-w-0">
-              <p className="text-xs font-extrabold text-[#0F172A] truncate">
+              <p className="text-xs font-extrabold text-[#0F172A]">
                 Apex Classroom Guide
               </p>
-              <p className="text-[11px] font-semibold text-[#64748B] font-mono tabular-nums">
+              <p className="text-[11px] font-semibold text-[#5B6B82] font-mono tabular-nums">
                 Step {stepIndex + 1} of {TOTAL_SLIDES}
               </p>
             </div>
@@ -179,7 +179,7 @@ export function WorkspaceOnboardingModal({
               type="button"
               onClick={onClose}
               data-testid="onboarding-skip-btn"
-              className="tactile-press min-h-[40px] px-3.5 py-2 rounded-full text-xs font-bold text-[#475569] hover:text-[#0F172A] hover:bg-slate-200/70 whitespace-nowrap cursor-pointer"
+              className="tactile-press min-h-[44px] px-3.5 py-2 rounded-full text-xs font-bold text-[#475569] hover:text-[#0F172A] hover:bg-slate-200/70 whitespace-nowrap cursor-pointer"
             >
               Skip Tour
             </button>
@@ -188,7 +188,7 @@ export function WorkspaceOnboardingModal({
               onClick={onClose}
               aria-label="Close classroom guide"
               data-testid="onboarding-close-btn"
-              className="tactile-press min-w-[40px] min-h-[40px] p-2 rounded-xl bg-white border border-slate-200 text-[#475569] hover:text-[#0F172A] hover:border-[#0056D2] flex items-center justify-center cursor-pointer"
+              className="tactile-press min-w-[40px] min-h-[44px] p-2 rounded-xl bg-white border border-slate-200 text-[#475569] hover:text-[#0F172A] hover:border-[#0056D2] flex items-center justify-center cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>

@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import type { StaticImageData } from 'next/image';
+import Image, { type StaticImageData } from 'next/image';
 import {
   BarChart3,
   BookOpen,
@@ -157,6 +157,29 @@ const VISUAL_BY_COURSE_ID: Record<string, CourseVisualMeta> = {
   },
 };
 
+
+/**
+ * Focal point per course picture. Originals are 1200x896 (4:3) and card/hero
+ * frames are 16:9, so object-cover crops the top/bottom; these positions keep
+ * the subject (not empty backdrop) in frame at every width.
+ */
+const FOCAL_POINT_BY_COURSE_ID: Record<string, string> = {
+  'python-programming-mastery': '50% 38%',
+  'prompt-engineering-systems': '50% 45%',
+  'machine-learning-engineering': '50% 45%',
+  'fullstack-web-typescript': '50% 45%',
+  'ai-for-business-leaders': '50% 42%',
+  'sql-relational-mastery': '50% 45%',
+  'data-analyst-bi-track': '50% 40%',
+  'cybersecurity-analyst-defense': '50% 48%',
+  'excel-financial-modeling': '50% 45%',
+  'computer-support-specialist': '50% 45%',
+  'ui-ux-product-designer': '50% 42%',
+  'agile-project-management': '50% 45%',
+  'digital-marketing-specialist': '50% 42%',
+  'social-media-specialist': '50% 45%',
+};
+
 function resolveVisualMeta(courseId?: string, track?: string): CourseVisualMeta {
   if (courseId && VISUAL_BY_COURSE_ID[courseId]) {
     return VISUAL_BY_COURSE_ID[courseId];
@@ -238,19 +261,24 @@ function CoverIcon({
   }
 }
 
-export function CourseCoverImage({
+/**
+ * Designed gradient cover (APEX-07). Kept as the loading/error fallback behind
+ * the real course picture (APEX-30) so a slow or failed image never renders
+ * as a black/grey block.
+ */
+function DesignedCover({
   alt,
-  courseId,
-  track,
-  variant = 'card',
-}: CourseCoverImageProps) {
-  const meta = resolveVisualMeta(courseId, track);
-
+  meta,
+  variant,
+}: {
+  alt: string;
+  meta: CourseVisualMeta;
+  variant: 'card' | 'hero' | 'compact';
+}) {
   if (variant === 'compact') {
     return (
       <div
-        role="img"
-        aria-label={alt}
+        aria-hidden="true"
         style={{ backgroundColor: '#0056D2', backgroundImage: meta.gradient }}
         className="absolute inset-0 [color-scheme:light] flex flex-col items-center justify-center gap-1 p-2 overflow-hidden select-none"
       >
@@ -266,14 +294,11 @@ export function CourseCoverImage({
 
   return (
     <div
-      role="img"
-      aria-label={alt}
+      aria-hidden="true"
       style={{ backgroundColor: '#0056D2', backgroundImage: meta.gradient }}
       className="absolute inset-0 [color-scheme:light] overflow-hidden select-none"
     >
-      {/* Subtle blueprint grid lines */}
       <div
-        aria-hidden="true"
         className="absolute inset-0 opacity-20"
         style={{
           backgroundImage:
@@ -281,18 +306,8 @@ export function CourseCoverImage({
           backgroundSize: '28px 28px',
         }}
       />
-
-      {/* Soft geometric highlights */}
-      <div
-        aria-hidden="true"
-        className="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-white/12 border border-white/15"
-      />
-      <div
-        aria-hidden="true"
-        className="absolute -left-6 -bottom-10 w-28 h-28 rounded-full bg-[#FFE264]/15"
-      />
-
-      {/* Safe-zone padded editorial content (clears top-left bookmark & top-right chip) */}
+      <div className="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-white/12 border border-white/15" />
+      <div className="absolute -left-6 -bottom-10 w-28 h-28 rounded-full bg-[#FFE264]/15" />
       <div
         className={`relative z-10 h-full w-full flex flex-col justify-end ${
           isHero ? 'pt-10 pb-12 px-6 sm:px-8' : 'pt-11 pb-3.5 px-4'
@@ -309,7 +324,6 @@ export function CourseCoverImage({
               className={isHero ? 'w-5 h-5 text-[#FFE264]' : 'w-4 h-4 text-[#FFE264]'}
             />
           </span>
-
           <span
             style={{ color: meta.accentHex }}
             className={`font-extrabold uppercase tracking-[0.06em] leading-tight ${
@@ -319,7 +333,6 @@ export function CourseCoverImage({
             {meta.code} · {meta.trackShort}
           </span>
         </div>
-
         <p
           className={`mt-1.5 font-extrabold tracking-[-0.015em] leading-snug text-white break-words ${
             isHero ? 'text-xl sm:text-2xl max-w-md' : 'text-[13px] sm:text-[15px]'
@@ -328,6 +341,51 @@ export function CourseCoverImage({
           {alt}
         </p>
       </div>
+    </div>
+  );
+}
+
+export function CourseCoverImage({
+  src,
+  alt,
+  courseId,
+  track,
+  sizes,
+  priority,
+  loading,
+  variant = 'card',
+  className,
+}: CourseCoverImageProps) {
+  const meta = resolveVisualMeta(courseId, track);
+  const [imageFailed, setImageFailed] = React.useState(false);
+  const [imageLoaded, setImageLoaded] = React.useState(false);
+  const showPhoto = Boolean(src) && !imageFailed;
+
+  return (
+    <div className={`absolute inset-0 overflow-hidden bg-[#0056D2] ${className ?? ''}`}>
+      {/* Gradient/design cover: visible while the photo loads and on error */}
+      <DesignedCover alt={alt} meta={meta} variant={variant} />
+      {showPhoto && src ? (
+        <Image
+          src={src}
+          alt={alt}
+          fill
+          sizes={sizes ?? '(max-width: 768px) 100vw, 400px'}
+          priority={priority}
+          loading={priority ? undefined : loading ?? 'lazy'}
+          onLoad={() => setImageLoaded(true)}
+          onError={() => setImageFailed(true)}
+          style={{
+            objectPosition:
+              (courseId && FOCAL_POINT_BY_COURSE_ID[courseId]) || '50% 45%',
+          }}
+          className={`z-10 object-cover transition-opacity duration-300 ${
+            imageLoaded ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
+      ) : (
+        <span role="img" aria-label={alt} className="sr-only" />
+      )}
     </div>
   );
 }

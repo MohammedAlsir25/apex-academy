@@ -300,7 +300,7 @@ export function AdminOperationsPanel({ bearerToken }: AdminOperationsPanelProps)
 
         <div className="mt-5 grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
           <div>
-            <p className="text-xs text-[#64748B]">Live Database Status</p>
+            <p className="text-xs text-[#5B6B82]">Live Database Status</p>
             <p className="mt-1 text-base font-extrabold text-[#0F172A]">
               {data.health.dbReachable
                 ? 'Connected (Live DB)'
@@ -314,29 +314,29 @@ export function AdminOperationsPanel({ bearerToken }: AdminOperationsPanelProps)
           </div>
 
           <div>
-            <p className="text-xs text-[#64748B]">Schema Migration Version</p>
+            <p className="text-xs text-[#5B6B82]">Schema Migration Version</p>
             <p className="mt-1 text-base font-extrabold font-mono tabular-nums text-[#0F172A]">
               {data.health.migrations.length > 0
                 ? `v${data.health.migrations[data.health.migrations.length - 1].version}`
                 : `Target v${data.health.targetMigration}`}
             </p>
-            <p className="mt-0.5 text-xs text-[#64748B]">Up &amp; Down SQL scripts ready</p>
+            <p className="mt-0.5 text-xs text-[#5B6B82]">Up &amp; Down SQL scripts ready</p>
           </div>
 
           <div>
-            <p className="text-xs text-[#64748B]">Webhook Auth Policy</p>
+            <p className="text-xs text-[#5B6B82]">Webhook Auth Policy</p>
             <p className="mt-1 text-base font-extrabold text-[#0F172A]">
               {data.health.emailStatus.webhookSecretConfigured
                 ? 'Fail-Closed (HMAC + Replay)'
                 : 'Fail-Closed (Secret Unset)'}
             </p>
-            <p className="mt-0.5 text-xs text-[#64748B]">5-min timestamp replay guard</p>
+            <p className="mt-0.5 text-xs text-[#5B6B82]">5-min timestamp replay guard</p>
           </div>
 
           <div>
-            <p className="text-xs text-[#64748B]">CORS &amp; Rate Limits</p>
+            <p className="text-xs text-[#5B6B82]">CORS &amp; Rate Limits</p>
             <p className="mt-1 text-base font-extrabold text-[#0F172A]">Origin Allowlist Active</p>
-            <p className="mt-0.5 text-xs text-[#64748B]">Sliding-window per-route caps</p>
+            <p className="mt-0.5 text-xs text-[#5B6B82]">Sliding-window per-route caps</p>
           </div>
         </div>
       </section>

@@ -30,6 +30,7 @@ import { CourseBookmarkButton } from '@/components/CourseBookmarkButton';
 import { CourseHeroImagePreview } from '@/components/CourseHeroImagePreview';
 import { CourseSyllabusExplorer } from '@/components/CourseSyllabusExplorer';
 import { FaqAccordionSection } from '@/components/FaqAccordionSection';
+import { Footer } from '@/components/Footer';
 import { ScrollReveal } from '@/components/FluidPrimitives';
 
 interface CoursePageProps {
@@ -75,7 +76,7 @@ export async function generateMetadata({ params }: CoursePageProps): Promise<Met
         {
           url: thumbUrl,
           width: 1200,
-          height: 900,
+          height: 896,
           alt: course.title,
         },
       ],
@@ -127,12 +128,9 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
       '@type': 'Organization',
       name: 'Apex Academy',
     },
-    offers: {
-      '@type': 'Offer',
-      category: 'Free Lesson 01 Preview & Account Sync',
-      price: '0',
-      priceCurrency: 'USD',
-    },
+    url: `/courses/${course.slug}`,
+    inLanguage: 'en',
+    teaches: course.outcomes,
   };
 
   return (
@@ -153,7 +151,7 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
             </Link>
             <Link
               href="/courses"
-              className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-[#475569] hover:text-[#0056D2] transition-colors"
+              className="hidden sm:inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-[#475569] hover:text-[#0056D2] transition-colors"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>All Courses</span>
@@ -163,13 +161,13 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
           <div className="flex items-center gap-3 shrink-0">
             <Link
               href="/signin"
-              className="text-xs font-semibold text-[#334155] hover:text-[#0056D2] px-3 py-2 transition-colors"
+              className="inline-flex min-h-[44px] items-center text-xs font-semibold text-[#334155] hover:text-[#0056D2] px-3 py-2 transition-colors"
             >
               Sign In
             </Link>
             <Link
               href={`/?preview=${encodeURIComponent(course.id)}`}
-              className="tactile-press inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold whitespace-nowrap shadow-sm"
+              className="tactile-press inline-flex min-h-[44px] items-center gap-1.5 px-4 py-2 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold whitespace-nowrap shadow-sm"
             >
               <Play className="w-3.5 h-3.5 fill-current" />
               <span>Try Lesson 1 Free</span>
@@ -178,7 +176,7 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
         </div>
       </header>
 
-      <main className="flex-1 pb-28 md:pb-0">
+      <main id="main-content" className="flex-1 pb-28 md:pb-0">
         {/* Hero Overview Band */}
         <section className="border-b border-slate-200 bg-white bg-architectural-grid py-14 md:py-20">
           <div className="max-w-[1200px] mx-auto px-6 grid lg:grid-cols-12 gap-10 items-center">
@@ -208,7 +206,7 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
               <p className="mt-3 text-sm font-semibold text-[#0F172A] max-w-2xl leading-relaxed">
                 What you build: ship <span className="text-[#0056D2]">&ldquo;{course.capstoneTitle}&rdquo;</span>
                 {outcome ? ` in ${outcome.completionWeeks}` : ' fast'}—with ready case study templates, a
-                100-point rubric checklist, and our 30-day ship guarantee.
+                100-point rubric checklist, and our conditional 30-day capstone guarantee.
               </p>
 
               <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-[#475569]">
@@ -332,7 +330,7 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
                   <span className="text-xs font-bold uppercase tracking-[0.04em] text-[#0056D2]">
                     Included templates and checklists
                   </span>
-                  <span className="text-xs font-semibold text-[#64748B]">
+                  <span className="text-xs font-semibold text-[#5B6B82]">
                     Unlocked inside Module 12 &amp; Portfolio
                   </span>
                 </div>
@@ -449,7 +447,7 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
                       <h3 className="mt-1 text-lg font-extrabold text-[#0F172A] truncate">
                         {rel.title}
                       </h3>
-                      <p className="mt-1 text-xs text-[#64748B] line-clamp-1">
+                      <p className="mt-1 text-xs text-[#5B6B82] line-clamp-1">
                         Capstone: {rel.capstoneTitle}
                       </p>
                     </div>
@@ -461,6 +459,8 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
           </section>
         )}
       </main>
+
+      <Footer />
 
       {/* Mobile Sticky 56px Action Bar (Fitts's Law, <= 15% Viewport Height) */}
       <div

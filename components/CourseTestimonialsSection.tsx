@@ -57,7 +57,7 @@ export function CourseTestimonialsSection({
                       <ShieldCheck className="w-4 h-4 text-[#F2A900] shrink-0" />
                       <span>Rubric {item.rubricScore}/100</span>
                     </span>
-                    <span className="font-mono text-[11px] text-[#64748B] tabular-nums">
+                    <span className="font-mono text-[11px] text-[#5B6B82] tabular-nums">
                       {item.verificationCode}
                     </span>
                   </div>
@@ -73,7 +73,7 @@ export function CourseTestimonialsSection({
                     <p className="text-xs font-semibold text-[#0056D2] mt-0.5">
                       {item.currentRole}
                     </p>
-                    <p className="text-xs text-[#64748B] mt-0.5">{item.priorBackground}</p>
+                    <p className="text-xs text-[#5B6B82] mt-0.5">{item.priorBackground}</p>
                   </div>
 
                   <div className="pt-2.5 border-t border-slate-100 flex items-start gap-2 text-xs text-[#334155] font-medium leading-snug">

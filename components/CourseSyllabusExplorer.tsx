@@ -128,7 +128,7 @@ export function CourseSyllabusExplorer({
               role="tab"
               aria-selected={isActive}
               onClick={() => setPhaseFilter(tab.id)}
-              className={`tactile-press min-h-[40px] px-3.5 py-2 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer border ${
+              className={`tactile-press min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer border ${
                 isActive
                   ? 'bg-[#0056D2] border-[#0056D2] text-white shadow-xs'
                   : 'bg-[#F8FAFC] border-slate-200 text-[#475569] hover:text-[#0F172A] hover:border-[#0056D2]/40'
@@ -161,7 +161,7 @@ export function CourseSyllabusExplorer({
                 <span className="text-[11px] font-bold uppercase tracking-[0.04em] text-[#0056D2]">
                   {mod.scaffoldingStage}
                 </span>
-                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#64748B] tabular-nums">
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#5B6B82] tabular-nums">
                   <Clock className="w-3 h-3" />
                   {mod.durationMinutes}m
                 </span>

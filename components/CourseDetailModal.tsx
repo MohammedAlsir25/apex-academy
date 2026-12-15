@@ -237,7 +237,7 @@ export function CourseDetailModal({
             <h3 className="text-base font-extrabold text-[#0F172A]">
               12-Lesson Piece-by-Piece Syllabus
             </h3>
-            <span className="text-xs font-medium text-[#64748B]">
+            <span className="text-xs font-medium text-[#5B6B82]">
               3 progressive phases · Expand any phase to inspect lessons
             </span>
           </div>
@@ -264,7 +264,7 @@ export function CourseDetailModal({
                       <p className="text-xs font-bold uppercase tracking-[0.04em] text-[#0056D2]">
                         {phase.title}
                       </p>
-                      <p className="text-xs text-[#64748B] mt-0.5 truncate">
+                      <p className="text-xs text-[#5B6B82] mt-0.5 truncate">
                         {phase.modules[0]?.scaffoldingStage} · {phase.modules.length} lessons
                         {enrollment ? ` · ${phaseDone}/${phase.modules.length} verified` : ''}
                       </p>
@@ -313,7 +313,7 @@ export function CourseDetailModal({
                                     <p className="text-sm font-bold text-[#0F172A] truncate">
                                       {mod.title}
                                     </p>
-                                    <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-[#64748B]">
+                                    <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-[#5B6B82]">
                                       <span>{mod.handbook?.puzzlePiece ?? mod.scaffoldingStage}</span>
                                       <span aria-hidden="true">·</span>
                                       <span>{modeMeta.label}</span>
@@ -335,7 +335,7 @@ export function CourseDetailModal({
                                   <motion.span
                                     animate={{ rotate: isOpen ? 180 : 0 }}
                                     transition={SPRING_SNAPPY}
-                                    className="text-[#64748B]"
+                                    className="text-[#5B6B82]"
                                   >
                                     <ChevronDown className="w-4 h-4" />
                                   </motion.span>

@@ -46,6 +46,8 @@ import {
   INCLUDED_TEMPLATES,
 } from '@/lib/included-templates';
 import { ApexLogo } from './ApexLogo';
+import { Footer } from './Footer';
+import { SUPPORT_EMAIL } from '@/lib/seo';
 import PixelCard from './ui/pixel-card';
 import {
   AttentionPulse,
@@ -366,7 +368,7 @@ export function PricingHub() {
             {userId ? (
               <Link
                 href="/"
-                className="tactile-press inline-flex items-center gap-1.5 min-h-[40px] px-5 py-2 rounded-full border border-slate-300 bg-white hover:border-[#0056D2] hover:text-[#0056D2] text-[#0F172A] text-sm font-bold whitespace-nowrap shrink-0 transition-colors"
+                className="tactile-press inline-flex items-center gap-1.5 min-h-[44px] px-5 py-2 rounded-full border border-slate-300 bg-white hover:border-[#0056D2] hover:text-[#0056D2] text-[#0F172A] text-sm font-bold whitespace-nowrap shrink-0 transition-colors"
               >
                 <ArrowLeft className="w-4 h-4" />
                 <span>Back to Academy</span>
@@ -374,7 +376,7 @@ export function PricingHub() {
             ) : (
               <Link
                 href="/signin?next=/pricing"
-                className="tactile-press inline-flex items-center justify-center min-h-[40px] px-5 py-2 rounded-full border border-slate-300 bg-white hover:border-[#0056D2] hover:text-[#0056D2] text-[#0F172A] text-sm font-bold whitespace-nowrap shrink-0 transition-colors"
+                className="tactile-press inline-flex items-center justify-center min-h-[44px] px-5 py-2 rounded-full border border-slate-300 bg-white hover:border-[#0056D2] hover:text-[#0056D2] text-[#0F172A] text-sm font-bold whitespace-nowrap shrink-0 transition-colors"
               >
                 Sign In
               </Link>
@@ -383,7 +385,7 @@ export function PricingHub() {
         </div>
       </header>
 
-      <main className="flex-1">
+      <main id="main-content" className="flex-1">
         {/* Hero Header + Controls */}
         <section className="py-14 sm:py-18 bg-white border-b border-slate-200">
           <div className="max-w-[1200px] mx-auto px-6 text-center">
@@ -429,7 +431,7 @@ export function PricingHub() {
                 <button
                   type="button"
                   onClick={() => setBillingInterval('monthly')}
-                  className={`relative min-h-[40px] px-4 py-2 rounded-lg text-xs font-bold whitespace-nowrap cursor-pointer transition-colors ${
+                  className={`relative min-h-[44px] px-4 py-2 rounded-lg text-xs font-bold whitespace-nowrap cursor-pointer transition-colors ${
                     billingInterval === 'monthly'
                       ? 'text-white'
                       : 'text-[#475569] hover:text-[#0F172A]'
@@ -449,7 +451,7 @@ export function PricingHub() {
                 <button
                   type="button"
                   onClick={() => setBillingInterval('annual')}
-                  className={`relative min-h-[40px] px-4 py-2 rounded-lg text-xs font-bold whitespace-nowrap cursor-pointer transition-colors ${
+                  className={`relative min-h-[44px] px-4 py-2 rounded-lg text-xs font-bold whitespace-nowrap cursor-pointer transition-colors ${
                     billingInterval === 'annual'
                       ? 'text-white'
                       : 'text-[#475569] hover:text-[#0F172A]'
@@ -478,7 +480,7 @@ export function PricingHub() {
                     key={curr}
                     type="button"
                     onClick={() => setCurrency(curr)}
-                    className={`relative min-h-[40px] px-3.5 py-2 rounded-lg text-xs font-bold whitespace-nowrap cursor-pointer transition-colors ${
+                    className={`relative min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-bold whitespace-nowrap cursor-pointer transition-colors ${
                       currency === curr
                         ? 'text-[#0F172A]'
                         : 'text-[#475569] hover:text-[#0F172A]'
@@ -504,10 +506,14 @@ export function PricingHub() {
               {BECAUSE_RATIONALES.annualInterval}
             </p>
 
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-3 text-xs text-[#64748B]">
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-3 text-xs text-[#5B6B82]">
               <span className="inline-flex items-center gap-1.5">
                 <CreditCard className="w-4 h-4 text-[#0056D2]" />
-                <span>Powered by Ziina (Card, Apple Pay, Google Pay)</span>
+                <span>
+                  Payment is taken on Ziina&rsquo;s hosted checkout (card, Apple
+                  Pay, Google Pay) — Apex Academy never sees or stores your card
+                  details
+                </span>
               </span>
               <span aria-hidden="true">·</span>
               <span>
@@ -627,11 +633,11 @@ export function PricingHub() {
                           />
                         </span>
                       </AttentionPulse>
-                      <span className="text-xs sm:text-sm font-semibold text-[#64748B]">
+                      <span className="text-xs sm:text-sm font-semibold text-[#5B6B82]">
                         {activePlusPlan.intervalLabel}
                       </span>
                     </div>
-                    <p className="mt-1.5 text-[11px] text-[#64748B] tabular-nums">
+                    <p className="mt-1.5 text-[11px] text-[#5B6B82] tabular-nums">
                       <strong className="text-[#0F172A]">
                         {billingInterval === 'annual'
                           ? `${annualEffectiveMonthly(currency)}/mo effective · saves ${annualSavings(currency)} vs monthly`
@@ -715,7 +721,18 @@ export function PricingHub() {
                 <p className="text-xs font-medium text-[#334155]">
                   {BECAUSE_RATIONALES.freeTrialCta}
                 </p>
-                <p className="text-xs text-[#64748B]">
+                <p className="text-xs text-[#475569]">
+                  Questions before you subscribe, or need a refund under the
+                  guarantee? Email{' '}
+                  <a
+                    href={`mailto:${SUPPORT_EMAIL}`}
+                    className="font-semibold text-[#0056D2] hover:underline break-all"
+                  >
+                    {SUPPORT_EMAIL}
+                  </a>
+                  .
+                </p>
+                <p className="text-xs text-[#5B6B82]">
                   {billingInterval === 'annual'
                     ? `7 days free across all 14 courses, then ${formatPlanPrice(annualPlan, currency)} billed annually (${annualEffectiveMonthly(currency)}/mo effective). Cancel anytime.`
                     : `7 days free across all 14 courses, then ${formatPlanPrice(monthlyPlan, currency)}/mo. Switch to Annual anytime to save ${annualSavings(currency)}/year.`}
@@ -796,7 +813,7 @@ export function PricingHub() {
                       </li>
                     ))}
                   </ul>
-                  <p className="text-[11px] font-medium text-[#64748B] pt-1">
+                  <p className="text-[11px] font-medium text-[#5B6B82] pt-1">
                     {BECAUSE_RATIONALES.guaranteeNote}
                   </p>
                 </div>
@@ -1030,7 +1047,7 @@ export function PricingHub() {
                           duration={0.38}
                         />
                       </AttentionPulse>
-                      <span className="text-xs font-normal text-[#64748B] ml-1.5">
+                      <span className="text-xs font-normal text-[#5B6B82] ml-1.5">
                         / year
                       </span>
                     </p>
@@ -1097,7 +1114,7 @@ export function PricingHub() {
                           duration={0.38}
                         />
                       </AttentionPulse>
-                      <span className="text-xs font-normal text-[#64748B] ml-1.5">
+                      <span className="text-xs font-normal text-[#5B6B82] ml-1.5">
                         / year
                       </span>
                     </p>
@@ -1247,6 +1264,7 @@ export function PricingHub() {
           </div>
         </section>
       </main>
+      <Footer />
     </div>
   );
 }

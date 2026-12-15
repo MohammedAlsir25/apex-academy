@@ -760,7 +760,7 @@ export function ApexAcademyApp() {
           isAuthenticated={isAuthenticated}
         />
 
-        <main className="flex-1">
+        <main id="main-content" className="flex-1">
           {activeView === 'home' && (
             <>
               {/* APEX-26 order: hero (free Lesson 1) -> product proof ->

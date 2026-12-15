@@ -104,7 +104,7 @@ export function CourseHeroImagePreview({
         {outcome && (
           <div className="p-5 border-t border-slate-200 grid grid-cols-2 gap-4 bg-white">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#64748B]">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#5B6B82]">
                 Target Career Role
               </p>
               <p className="mt-1 text-sm font-bold text-[#0F172A] flex items-center gap-1.5">

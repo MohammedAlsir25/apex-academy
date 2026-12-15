@@ -8,6 +8,7 @@ const SIGNIN_DESCRIPTION =
   'Sign in to Apex Academy to continue your 14 capstone courses, save sandbox progress, and verify earned credentials.';
 
 export const metadata: Metadata = {
+  robots: { index: false, follow: false },
   title: 'Sign In',
   description: SIGNIN_DESCRIPTION,
   alternates: {

@@ -3,6 +3,8 @@ import { Plus_Jakarta_Sans, Playfair_Display, IBM_Plex_Mono } from 'next/font/go
 import { FluidMotionProvider } from '@/components/FluidPrimitives';
 import {
   getSiteBaseUrl,
+  INSTAGRAM_URL,
+  SUPPORT_EMAIL,
   SITE_DESCRIPTION,
   SITE_NAME,
   SITE_OG_IMAGE,
@@ -101,6 +103,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         description: SITE_DESCRIPTION,
         logo: `${resolvedBaseUrl}/brand/apex-academy-badge-midnight.svg`,
         image: `${resolvedBaseUrl}${SITE_OG_IMAGE.url}`,
+        email: SUPPORT_EMAIL,
+        sameAs: [INSTAGRAM_URL],
       },
       {
         '@type': 'WebSite',
@@ -110,11 +114,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         description: SITE_DESCRIPTION,
         publisher: {
           '@id': `${resolvedBaseUrl}/#organization`,
-        },
-        potentialAction: {
-          '@type': 'SearchAction',
-          target: `${resolvedBaseUrl}/courses?track={search_term_string}`,
-          'query-input': 'required name=search_term_string',
         },
       },
     ],
@@ -133,6 +132,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             __html: JSON.stringify(structuredData).replace(/</g, '\\u003c'),
           }}
         />
+        <a href="#main-content" className="skip-link">
+          Skip to main content
+        </a>
         <FluidMotionProvider>{children}</FluidMotionProvider>
       </body>
     </html>

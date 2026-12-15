@@ -190,7 +190,7 @@ export function ScaffoldingSection() {
                   <Layers className="w-4 h-4 text-[#0056D2]" />
                   <span>12-Lesson Progression Chain</span>
                 </div>
-                <span className="text-xs font-medium text-[#64748B]">
+                <span className="text-xs font-medium text-[#5B6B82]">
                   Sequential unlock · Zero passive skips
                 </span>
               </div>
