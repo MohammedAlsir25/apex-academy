@@ -40,7 +40,7 @@ export function CheckoutCancelView() {
             </Link>
             <Link
               href={courseParam ? `/?enroll=${encodeURIComponent(courseParam)}` : '/'}
-              className="tactile-press inline-flex items-center justify-center gap-1.5 px-5 py-3 rounded-full border border-slate-300 hover:border-[#0056D2] text-xs font-bold text-[#0F172A]"
+              className="tactile-press min-h-[44px] inline-flex items-center justify-center gap-1.5 px-5 py-3 rounded-full border border-slate-300 hover:border-[#0056D2] text-xs font-bold text-[#0F172A]"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>{courseParam ? 'Back to Course' : 'Back to courses'}</span>

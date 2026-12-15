@@ -16,12 +16,12 @@ interface FooterProps {
 }
 
 const linkClass =
-  'tactile-press inline-flex min-h-[44px] items-center hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFE264] rounded-sm';
+  'tactile-press inline-flex min-h-[44px] min-w-[44px] items-center hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FFE264] rounded-sm';
 
 export function Footer({ onNavigate }: FooterProps) {
   const currentYear = useCurrentUtcYear();
   return (
-    <footer className="bg-[#00153D] border-t border-white/10 pt-12 pb-28 md:py-12 no-print">
+    <footer className="bg-[#00153D] border-t border-white/10 pt-12 pb-[calc(7rem+env(safe-area-inset-bottom))] md:py-12 no-print">
       <div className="max-w-[1200px] mx-auto px-6 flex flex-col gap-8">
         <div className="flex flex-col md:flex-row items-start justify-between gap-8">
           <div>

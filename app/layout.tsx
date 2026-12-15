@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Plus_Jakarta_Sans, Playfair_Display, IBM_Plex_Mono } from 'next/font/google';
 import { FluidMotionProvider } from '@/components/FluidPrimitives';
 import {
@@ -37,6 +37,14 @@ const ibmMono = IBM_Plex_Mono({
 
 const resolvedBaseUrl = getSiteBaseUrl();
 const googleSiteVerification = process.env.GOOGLE_SITE_VERIFICATION?.trim();
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  // Required for env(safe-area-inset-*) to be non-zero on notched phones;
+  // sticky bars/footer pad themselves with those insets. Zoom stays enabled.
+  viewportFit: 'cover',
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(resolvedBaseUrl),

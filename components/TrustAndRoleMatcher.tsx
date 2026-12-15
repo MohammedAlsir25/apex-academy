@@ -315,7 +315,7 @@ export function TrustAndRoleMatcher({
                             <h3 className="mt-1.5 text-sm font-extrabold text-[#0F172A] leading-snug">
                               <Link
                                 href={`/courses/${course.slug}`}
-                                className="hover:text-[#0056D2] transition-colors"
+                                className="tap-link hover:text-[#0056D2] transition-colors"
                               >
                                 {course.title}
                               </Link>

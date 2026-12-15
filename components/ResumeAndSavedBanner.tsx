@@ -245,7 +245,7 @@ export function ResumeAndSavedBanner({
                             onClick={() =>
                               isEnrolled ? onResumeCourse(course) : onPreviewCourse(course)
                             }
-                            className="tactile-press min-h-[36px] inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-[11px] font-bold whitespace-nowrap cursor-pointer disabled:opacity-60"
+                            className="tactile-press min-h-[44px] inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-[11px] font-bold whitespace-nowrap cursor-pointer disabled:opacity-60"
                           >
                             <Play className="w-3 h-3 fill-current" />
                             <span>

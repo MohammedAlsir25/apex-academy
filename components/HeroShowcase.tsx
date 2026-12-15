@@ -98,7 +98,8 @@ export function HeroShowcase({
               src={HERO_ASSETS.studentLeft}
               alt="Software engineers reviewing distributed system architecture"
               fill
-              sizes="290px"
+              priority
+              sizes="(max-width: 767px) 1px, 290px"
               referrerPolicy="no-referrer"
               className="object-cover"
             />
@@ -197,7 +198,8 @@ export function HeroShowcase({
               src={HERO_ASSETS.studentRight}
               alt="Product designer building tokenized UI grid specifications"
               fill
-              sizes="290px"
+              priority
+              sizes="(max-width: 767px) 1px, 290px"
               referrerPolicy="no-referrer"
               className="object-cover"
             />

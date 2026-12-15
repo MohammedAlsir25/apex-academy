@@ -65,7 +65,7 @@ export function JoltHesitationCheckIn({
                 aria-selected={active}
                 onClick={() => setHesitationId(item.id)}
                 data-testid={`jolt-hesitation-tab-${item.id}`}
-                className={`tactile-press min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap cursor-pointer transition-colors ${
+                className={`tactile-press min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap cursor-pointer transition-colors ${
                   active
                     ? 'bg-[#0056D2] text-white shadow-2xs'
                     : 'bg-white border border-slate-200 text-[#334155] hover:border-[#0056D2]'
@@ -222,7 +222,7 @@ export function JoltHesitationCheckIn({
 
             <Link
               href={coursePreviewHref}
-              className="text-xs font-bold text-[#0056D2] hover:underline whitespace-nowrap"
+              className="tap-link text-xs font-bold text-[#0056D2] hover:underline whitespace-nowrap"
             >
               Or explore Lesson 01 first →
             </Link>

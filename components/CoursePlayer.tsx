@@ -1449,7 +1449,7 @@ function ModuleWorkspace({
                       {renderInlineFormattedText(handbook.liveExample.description, 'dark')}
                     </p>
 
-                    <pre className="rounded-xl bg-[#FFFDF7] border border-[#0056D2]/25 p-3.5 font-mono text-xs text-[#0F172A] overflow-x-auto leading-relaxed">
+                    <pre className="rounded-xl bg-[#FFFDF7] border border-[#0056D2]/25 p-3.5 font-mono text-xs text-[#0F172A] overflow-x-auto whitespace-pre-wrap break-words leading-relaxed">
                       {handbook.liveExample.code}
                     </pre>
 
@@ -1902,7 +1902,7 @@ function ModuleWorkspace({
                             setScratchCopied(true);
                             window.setTimeout(() => setScratchCopied(false), 1800);
                           }}
-                          className="tactile-press inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded-lg bg-white border border-[#0056D2]/25 hover:border-[#0056D2] text-xs font-semibold text-[#0F172A] cursor-pointer whitespace-nowrap"
+                          className="tactile-press inline-flex items-center gap-1.5 min-h-[44px] px-3 py-1.5 rounded-lg bg-white border border-[#0056D2]/25 hover:border-[#0056D2] text-xs font-semibold text-[#0F172A] cursor-pointer whitespace-nowrap"
                         >
                           <Copy className="w-3.5 h-3.5 text-[#0056D2]" />
                           <span>{scratchCopied ? 'Copied to Editor' : 'Copy to Editor'}</span>
@@ -1933,7 +1933,7 @@ function ModuleWorkspace({
                               rubricSubmission: savedModule?.rubricSubmission,
                             });
                           }}
-                          className="tactile-press inline-flex items-center gap-1 min-h-[36px] px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-slate-300 text-xs font-semibold text-[#475569] hover:text-[#0F172A] cursor-pointer whitespace-nowrap"
+                          className="tactile-press inline-flex items-center gap-1 min-h-[44px] px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-slate-300 text-xs font-semibold text-[#475569] hover:text-[#0F172A] cursor-pointer whitespace-nowrap"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                           <span>Clear</span>
@@ -1943,7 +1943,7 @@ function ModuleWorkspace({
                         type="button"
                         disabled={isRunningScratchpad}
                         onClick={() => void handleRunScratchpad()}
-                        className="tactile-press inline-flex items-center gap-1.5 min-h-[36px] px-3.5 py-1.5 rounded-full bg-[#F2A900] hover:bg-[#FBBF24] text-[#0F172A] text-xs font-bold cursor-pointer whitespace-nowrap disabled:opacity-60 shadow-xs"
+                        className="tactile-press inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-1.5 rounded-full bg-[#F2A900] hover:bg-[#FBBF24] text-[#0F172A] text-xs font-bold cursor-pointer whitespace-nowrap disabled:opacity-60 shadow-xs"
                       >
                         <Play className="w-3.5 h-3.5 fill-current" />
                         <span>{isRunningScratchpad ? 'Running...' : 'Run Scratch'}</span>
@@ -2163,7 +2163,7 @@ function ModuleWorkspace({
                 {activeModule.mode === 'sandbox' && (
                   <div className="bg-[#FEFCE8] border-t-2 border-[#0056D2]/25 p-5 sm:p-7 space-y-4 text-[#0F172A]">
                     {/* Multi-File Explorer Strip */}
-                    <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+                    <div className="flex flex-wrap items-center gap-1.5 pb-1">
                       {inspectableFiles.map((file) => {
                         const isSelected = selectedFileTab === file.filename;
                         return (
@@ -2535,7 +2535,7 @@ function ModuleWorkspace({
                                   <button
                                     type="button"
                                     onClick={handleRevealHint}
-                                    className="tactile-press min-h-[36px] px-3 py-1.5 rounded-lg bg-[#F2A900] hover:bg-[#FBBF24] text-[#0F172A] text-[11px] font-extrabold cursor-pointer whitespace-nowrap"
+                                    className="tactile-press min-h-[44px] px-3 py-1.5 rounded-lg bg-[#F2A900] hover:bg-[#FBBF24] text-[#0F172A] text-[11px] font-extrabold cursor-pointer whitespace-nowrap"
                                   >
                                     Reveal Hint #{nextHintIndex + 1}
                                   </button>
@@ -2798,7 +2798,7 @@ function ModuleWorkspace({
                             type="button"
                             onClick={() => void handleCopyPreflightChecklist()}
                             data-testid="copy-preflight-checklist-btn"
-                            className="tactile-press inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-full bg-white border border-slate-200 hover:border-[#0056D2] text-xs font-bold text-[#0F172A] cursor-pointer whitespace-nowrap"
+                            className="tactile-press inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-1.5 rounded-full bg-white border border-slate-200 hover:border-[#0056D2] text-xs font-bold text-[#0F172A] cursor-pointer whitespace-nowrap"
                           >
                             {checklistCopied ? (
                               <>
@@ -2816,7 +2816,7 @@ function ModuleWorkspace({
                             type="button"
                             onClick={handleDownloadCapstoneReadme}
                             data-testid="download-capstone-readme-btn"
-                            className="tactile-press inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-full bg-white border border-slate-200 hover:border-[#0056D2] text-xs font-bold text-[#0F172A] cursor-pointer whitespace-nowrap"
+                            className="tactile-press inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-1.5 rounded-full bg-white border border-slate-200 hover:border-[#0056D2] text-xs font-bold text-[#0F172A] cursor-pointer whitespace-nowrap"
                           >
                             <Download className="w-3.5 h-3.5 text-[#0056D2]" />
                             <span>Download README (.md)</span>
@@ -3088,7 +3088,7 @@ function ModuleWorkspace({
       {/* Mobile Sticky 56px Thumb-Zone Workspace Action Bar (Fitts's Law) */}
       <div
         aria-label="Quick workspace actions"
-        className="md:hidden fixed bottom-0 inset-x-0 z-30 h-[calc(3.5rem+env(safe-area-inset-bottom))] pb-[env(safe-area-inset-bottom)] bg-white border-t border-slate-200 px-3 flex items-center justify-between gap-2 shadow-[0_-6px_20px_rgba(15,23,42,0.08)]"
+        className="mobile-action-bar md:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 flex items-center justify-between gap-2 shadow-[0_-6px_20px_rgba(15,23,42,0.08)]"
       >
         {activeModule.mode === 'sandbox' ? (
           <button
@@ -4121,7 +4121,7 @@ export function CoursePlayer({
                 <button
                   type="button"
                   onClick={() => setSidebarOpen(false)}
-                  className="tactile-press min-w-[40px] min-h-[44px] p-2 rounded-xl bg-white border border-slate-200 text-[#475569] hover:text-[#0F172A] hover:border-[#0056D2] flex items-center justify-center cursor-pointer transition-colors"
+                  className="tactile-press min-w-[44px] min-h-[44px] p-2 rounded-xl bg-white border border-slate-200 text-[#475569] hover:text-[#0F172A] hover:border-[#0056D2] flex items-center justify-center cursor-pointer transition-colors"
                   aria-label="Close module menu"
                 >
                   <PanelLeftClose className="w-4 h-4" />

@@ -195,7 +195,7 @@ export function CourseSyllabusExplorer({
               {idx === 0 && (
                 <Link
                   href={lessonOnePath(getCourseSummaryById(courseId)?.slug ?? courseId)}
-                  className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-[#0056D2] hover:underline"
+                  className="tap-link mt-1 items-center gap-1.5 text-xs font-bold text-[#0056D2] hover:underline"
                 >
                   <Play className="w-3 h-3 fill-[#F2A900] text-[#F2A900]" />
                   <span>Open Free Interactive Preview</span>

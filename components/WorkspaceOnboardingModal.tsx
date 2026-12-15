@@ -156,7 +156,7 @@ export function WorkspaceOnboardingModal({
             : SPRING_CRITICALLY_DAMPED
         }
         style={{ transformOrigin: 'top right' }}
-        className="relative z-10 w-full max-w-[660px] max-h-[92vh] flex flex-col rounded-2xl bg-white border border-slate-200 shadow-[0_28px_72px_rgba(15,23,42,0.22)] overflow-hidden"
+        className="relative z-10 w-full max-w-[660px] max-h-[92dvh] flex flex-col rounded-2xl bg-white border border-slate-200 shadow-[0_28px_72px_rgba(15,23,42,0.22)] overflow-hidden"
       >
         {/* Top Modal Utility Header */}
         <div className="px-5 sm:px-6 py-4 bg-[#F8FAFC] border-b border-slate-200 flex items-center justify-between gap-3 shrink-0">
@@ -188,7 +188,7 @@ export function WorkspaceOnboardingModal({
               onClick={onClose}
               aria-label="Close classroom guide"
               data-testid="onboarding-close-btn"
-              className="tactile-press min-w-[40px] min-h-[44px] p-2 rounded-xl bg-white border border-slate-200 text-[#475569] hover:text-[#0F172A] hover:border-[#0056D2] flex items-center justify-center cursor-pointer"
+              className="tactile-press min-w-[44px] min-h-[44px] p-2 rounded-xl bg-white border border-slate-200 text-[#475569] hover:text-[#0F172A] hover:border-[#0056D2] flex items-center justify-center cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -398,7 +398,7 @@ export function WorkspaceOnboardingModal({
         {/* Modal Footer Carousel Controls */}
         <div className="px-5 sm:px-6 py-4 bg-[#F8FAFC] border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 shrink-0">
           {/* Interactive Step Indicators */}
-          <div className="flex items-center gap-2" role="tablist" aria-label="Onboarding steps">
+          <div className="flex items-center" role="tablist" aria-label="Onboarding steps">
             {slides.map((slide, idx) => {
               const active = idx === stepIndex;
               return (
@@ -409,17 +409,21 @@ export function WorkspaceOnboardingModal({
                   aria-selected={active}
                   aria-label={`Go to step ${idx + 1} of ${TOTAL_SLIDES}`}
                   onClick={() => goToStep(idx)}
-                  className={`relative h-2.5 rounded-full cursor-pointer transition-colors ${
-                    active ? 'w-7 bg-slate-200' : 'w-2.5 bg-slate-300 hover:bg-slate-400'
-                  }`}
+                  className="relative flex h-11 w-11 items-center justify-center cursor-pointer"
                 >
-                  {active && (
-                    <motion.span
-                      layoutId="onboarding-active-pill"
-                      transition={SPRING_CRITICALLY_DAMPED}
-                      className="absolute inset-0 rounded-full bg-[#0056D2]"
-                    />
-                  )}
+                  <span
+                    className={`relative block h-2.5 rounded-full transition-colors ${
+                      active ? 'w-7 bg-slate-200' : 'w-2.5 bg-slate-300'
+                    }`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="onboarding-active-pill"
+                        transition={SPRING_CRITICALLY_DAMPED}
+                        className="absolute inset-0 rounded-full bg-[#0056D2]"
+                      />
+                    )}
+                  </span>
                 </button>
               );
             })}

@@ -178,7 +178,7 @@ export function AccountModal({
         </button>
       </div>
 
-      <div data-sheet-body className="bg-white text-[#0F172A] p-6 space-y-6 max-h-[78vh] overflow-y-auto">
+      <div data-sheet-body className="bg-white text-[#0F172A] p-6 space-y-6 max-h-[78dvh] overflow-y-auto">
         {!isAuthenticated ? (
           <div className="space-y-4">
             <p className="text-sm text-[#475569] leading-relaxed">
@@ -318,7 +318,7 @@ export function AccountModal({
                 <div
                   role="tablist"
                   aria-label="Learner rank tiers"
-                  className="flex items-center gap-1 p-1 rounded-xl bg-[#00205B]/[0.06] overflow-x-auto no-scrollbar"
+                  className="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[#00205B]/[0.06]"
                 >
                   {LEARNER_RANK_TIERS.map((tier) => {
                     const unlocked = rankSummary.certificateCount >= tier.minCertificates;

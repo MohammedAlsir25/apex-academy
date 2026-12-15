@@ -837,7 +837,7 @@ export function ApexAcademyApp() {
       {activeView === 'home' && !hasOpenSheet && pastHero && (
         <div
           aria-label="Quick actions"
-          className="md:hidden fixed inset-x-0 bottom-0 z-30 h-[calc(3.5rem+env(safe-area-inset-bottom))] pb-[env(safe-area-inset-bottom)] bg-white border-t border-slate-200 px-4 flex items-center justify-between gap-3 shadow-[0_-8px_24px_rgba(15,23,42,0.08)] no-print"
+          className="mobile-action-bar md:hidden fixed inset-x-0 bottom-0 z-30 bg-white border-t border-slate-200 flex items-center justify-between gap-3 shadow-[0_-8px_24px_rgba(15,23,42,0.08)] no-print"
         >
           <button
             type="button"

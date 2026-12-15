@@ -945,12 +945,12 @@ export function AuthExperience({ mode }: AuthExperienceProps) {
               <div className="mt-6 pt-5 border-t border-slate-200 flex items-center justify-between text-xs">
                 <Link
                   href="/signin"
-                  className="font-bold text-[#0056D2] hover:underline inline-flex items-center gap-1.5"
+                  className="tap-link font-bold text-[#0056D2] hover:underline items-center gap-1.5"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                   <span>Back to Sign In</span>
                 </Link>
-                <Link href="/signup" className="font-semibold text-[#5B6B82] hover:text-[#0F172A]">
+                <Link href="/signup" className="tap-link justify-end font-semibold text-[#5B6B82] hover:text-[#0F172A]">
                   Create a new account
                 </Link>
               </div>

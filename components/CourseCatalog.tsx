@@ -537,7 +537,7 @@ export function CourseCatalog({
                             <h3 className="mt-1 text-sm sm:text-[15px] font-extrabold tracking-[-0.015em] text-[#0F172A] leading-snug">
                               <Link
                                 href={`/courses/${course.slug}`}
-                                className="hover:text-[#0056D2] transition-colors"
+                                className="tap-link hover:text-[#0056D2] transition-colors"
                               >
                                 {course.title}
                               </Link>
@@ -630,7 +630,7 @@ export function CourseCatalog({
                   </span>
                   <Link
                     href={trackCatalogHref}
-                    className="inline-flex items-center gap-1.5 font-bold text-[#0056D2] hover:text-[#0041A3]"
+                    className="tap-link items-center gap-1.5 font-bold text-[#0056D2] hover:text-[#0041A3]"
                   >
                     <span>View all {filteredCourses.length} courses in catalog</span>
                     <ArrowRight className="w-3.5 h-3.5" />

@@ -317,7 +317,7 @@ export function CertificationShowcaseSection({
                         }}
                         aria-label={`Show ${tab.label}`}
                         aria-current={isCurrent ? 'true' : undefined}
-                        className="min-w-[28px] min-h-[44px] flex items-center justify-center cursor-pointer"
+                        className="min-w-[44px] min-h-[44px] flex items-center justify-center cursor-pointer"
                       >
                         <span
                           className={`h-1.5 rounded-full transition-all ${

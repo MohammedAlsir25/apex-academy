@@ -71,6 +71,35 @@
     font-optical-sizing: auto;
   }
 
+  /* Mobile/responsiveness (Section 7): no page-level horizontal scroll,
+     iOS does not auto-inflate text, long words wrap instead of clipping. */
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  body {
+    overflow-x: clip;
+  }
+  h1, h2, h3, h4, p, li, a, button, td, th {
+    overflow-wrap: break-word;
+  }
+
+  /* Tap targets >= 44px (WCAG 2.5.8 / Apple HIG) for every button-like
+     control and text-like field, on every page. Inline prose links are
+     exempt by design; standalone links use .tap-link below. Checkbox/radio
+     inputs sit inside full-card labels that are the real target. */
+  button,
+  [role='button'],
+  [role='tab'],
+  summary {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  input:not([type='checkbox']):not([type='radio']):not([type='hidden']):not([type='file']),
+  select,
+  textarea {
+    min-height: 44px;
+  }
   /* APEX-20: every interactive element gets a visible keyboard focus ring.
      Components that set their own focus-visible ring keep theirs (utility
      layer wins over base); this covers everything else. */
@@ -116,6 +145,22 @@
    #F2A900 pathway identity). */
 .apex-section { padding-block: 3rem; }
 @media (min-width: 768px) { .apex-section { padding-block: 4rem; } }
+.tap-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* Fixed mobile action bars: height + side padding respect the notch /
+   home-indicator safe areas (needs viewport-fit=cover, set in layout). */
+.mobile-action-bar {
+  height: calc(3.5rem + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-left: max(1rem, env(safe-area-inset-left));
+  padding-right: max(1rem, env(safe-area-inset-right));
+}
+
 .apex-container { max-width: 1200px; margin-inline: auto; padding-inline: 1.25rem; }
 @media (min-width: 640px) { .apex-container { padding-inline: 1.5rem; } }
 
@@ -823,4 +868,12 @@ select:focus-visible,
 textarea:focus-visible {
   outline: 2px solid #0056d2;
   outline-offset: 1px;
+}
+
+/* Section 7: <16px field text makes iOS Safari zoom on focus. Unlayered
+   so it wins over text-sm utilities on inputs. */
+@media (pointer: coarse) {
+  input, select, textarea {
+    font-size: max(16px, 1em);
+  }
 }

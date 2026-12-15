@@ -65,7 +65,7 @@ export function TheoryCard({
       )}
 
       {codeSnippet && (
-        <pre className="rounded-xl bg-[#FFFBEB] border border-[#0056D2]/30 text-[#0F172A] p-4 font-mono text-xs overflow-x-auto leading-relaxed">
+        <pre className="rounded-xl bg-[#FFFBEB] border border-[#0056D2]/30 text-[#0F172A] p-4 font-mono text-xs overflow-x-auto whitespace-pre-wrap break-words leading-relaxed">
           {codeSnippet}
         </pre>
       )}

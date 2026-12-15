@@ -230,7 +230,7 @@ export function CourseDetailModal({
               <button
                 type="button"
                 onClick={() => setShowAllOutcomes((prev) => !prev)}
-                className="text-xs font-bold text-[#0056D2] hover:text-[#0041A3] cursor-pointer min-h-[36px] px-2"
+                className="text-xs font-bold text-[#0056D2] hover:text-[#0041A3] cursor-pointer min-h-[44px] px-2"
               >
                 {showAllOutcomes ? 'Show fewer' : `+ ${course.outcomes.length - 4} more outcomes`}
               </button>

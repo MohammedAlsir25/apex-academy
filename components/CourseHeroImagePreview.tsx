@@ -173,7 +173,7 @@ export function CourseHeroImagePreview({
                 </button>
               </div>
 
-              <div className="relative w-full aspect-[4/3] max-h-[72vh] bg-[#0056D2]">
+              <div className="relative w-full aspect-[4/3] max-h-[72dvh] bg-[#0056D2]">
                 <CourseCoverImage
                   src={src}
                   alt={alt}

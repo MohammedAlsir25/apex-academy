@@ -81,7 +81,7 @@ export function LearnerOutcomesSection({ onPreviewCourse }: LearnerOutcomesSecti
                   <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-200/80 text-xs">
                     <Link
                       href={`/courses/${course.slug}`}
-                      className="font-semibold text-[#0F172A] hover:text-[#0056D2] hover:underline leading-snug min-w-0"
+                      className="tap-link font-semibold text-[#0F172A] hover:text-[#0056D2] hover:underline leading-snug min-w-0"
                     >
                       {course.title}
                     </Link>

@@ -755,7 +755,7 @@ export function PortfolioAndCertificates({
                         <button
                           type="button"
                           onClick={() => onOpenCourse(course)}
-                          className="tactile-press min-h-[38px] px-4 py-1.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold cursor-pointer"
+                          className="tactile-press min-h-[44px] px-4 py-1.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold cursor-pointer"
                         >
                           Resume Lab
                         </button>
@@ -765,7 +765,7 @@ export function PortfolioAndCertificates({
                           onClick={() =>
                             onPreviewCourse ? onPreviewCourse(course) : onOpenCourse(course)
                           }
-                          className="tactile-press inline-flex items-center gap-1.5 min-h-[38px] px-4 py-1.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold cursor-pointer"
+                          className="tactile-press inline-flex items-center gap-1.5 min-h-[44px] px-4 py-1.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold cursor-pointer"
                         >
                           <Play className="w-3 h-3 fill-current" />
                           <span>Try Lesson 1 Free</span>
@@ -799,7 +799,7 @@ export function PortfolioAndCertificates({
               <button
                 type="button"
                 onClick={() => setPortfolioTrackFilter('ALL')}
-                className={`relative min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer border transition-colors ${
+                className={`relative min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer border transition-colors ${
                   portfolioTrackFilter === 'ALL'
                     ? 'border-[#0056D2] text-white'
                     : 'bg-[#F8FAFC] border-slate-200 text-[#475569] hover:text-[#0F172A]'
@@ -821,7 +821,7 @@ export function PortfolioAndCertificates({
                     key={tp.track}
                     type="button"
                     onClick={() => setPortfolioTrackFilter(tp.track)}
-                    className={`relative min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer border transition-colors ${
+                    className={`relative min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer border transition-colors ${
                       isSelected
                         ? 'border-[#0056D2] text-white'
                         : 'bg-[#F8FAFC] border-slate-200 text-[#475569] hover:text-[#0F172A]'
@@ -1058,7 +1058,7 @@ export function PortfolioAndCertificates({
                         type="button"
                         onClick={() => void handleCopySharePost(cert)}
                         data-testid={`copy-share-kit-${cert.courseId}`}
-                        className="tactile-press inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1 rounded-full bg-[#F8FAFC] border border-slate-200 hover:border-[#0056D2] font-bold text-[#0F172A] cursor-pointer whitespace-nowrap"
+                        className="tactile-press inline-flex items-center gap-1.5 min-h-[44px] px-3 py-1 rounded-full bg-[#F8FAFC] border border-slate-200 hover:border-[#0056D2] font-bold text-[#0F172A] cursor-pointer whitespace-nowrap"
                       >
                         {copiedShareCode === cert.verificationCode ? (
                           <>
@@ -1077,7 +1077,7 @@ export function PortfolioAndCertificates({
                         type="button"
                         onClick={() => handleDownloadCaseStudy(cert)}
                         data-testid={`download-case-study-${cert.courseId}`}
-                        className="tactile-press inline-flex items-center gap-1.5 min-h-[34px] px-3 py-1 rounded-full bg-[#F8FAFC] border border-slate-200 hover:border-[#0056D2] font-bold text-[#0F172A] cursor-pointer whitespace-nowrap"
+                        className="tactile-press inline-flex items-center gap-1.5 min-h-[44px] px-3 py-1 rounded-full bg-[#F8FAFC] border border-slate-200 hover:border-[#0056D2] font-bold text-[#0F172A] cursor-pointer whitespace-nowrap"
                       >
                         <Download className="w-3.5 h-3.5 text-[#0056D2]" />
                         <span>README (.md)</span>

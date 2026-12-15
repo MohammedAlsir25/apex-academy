@@ -24,14 +24,14 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
               {item.href && !last ? (
                 <Link
                   href={item.href}
-                  className="inline-flex min-h-[36px] items-center px-1 font-semibold hover:text-[#0056D2] rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0056D2]"
+                  className="inline-flex min-h-[44px] min-w-[44px] items-center px-1 font-semibold hover:text-[#0056D2] rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0056D2]"
                 >
                   {item.label}
                 </Link>
               ) : (
                 <span
                   aria-current={last ? 'page' : undefined}
-                  className="inline-flex min-h-[36px] items-center px-1 font-bold text-[#0F172A] truncate max-w-[60vw]"
+                  className="inline-flex min-h-[44px] items-center px-1 font-bold text-[#0F172A] truncate max-w-[60vw]"
                 >
                   {item.label}
                 </span>

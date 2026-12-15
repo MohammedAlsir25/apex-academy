@@ -435,13 +435,13 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
                 <div className="pt-2 flex flex-wrap items-center gap-4 text-xs">
                   <Link
                     href={lessonOnePath(course.slug)}
-                    className="font-bold text-[#0056D2] hover:underline"
+                    className="tap-link font-bold text-[#0056D2] hover:underline"
                   >
                     Try Lesson 1 Free →
                   </Link>
                   <Link
                     href={`/pricing?course=${encodeURIComponent(course.id)}&plan=single_course#single-course-plan`}
-                    className="font-semibold text-[#475569] hover:text-[#0F172A]"
+                    className="tap-link font-semibold text-[#475569] hover:text-[#0F172A]"
                   >
                     View Plans &amp; Coaching Promise
                   </Link>
@@ -590,7 +590,7 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
                 </div>
                 <Link
                   href={lessonOnePath(course.slug)}
-                  className="tactile-press inline-flex items-center gap-1.5 text-xs font-bold text-[#0056D2] hover:underline"
+                  className="tap-link tactile-press items-center gap-1.5 text-xs font-bold text-[#0056D2] hover:underline"
                 >
                   <Play className="w-3.5 h-3.5 fill-current" />
                   <span>Start Lesson 1 free in your browser</span>
@@ -638,13 +638,13 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
                       <p className="text-xs font-semibold text-[#0056D2]">
                         {rel.level} · {formatDuration(courseDurationMinutes(rel))} · {rel.moduleCount} Lessons
                       </p>
-                      <h3 className="mt-1 text-lg font-extrabold text-[#0F172A] truncate">
+                      <h3 className="mt-1 text-lg font-extrabold text-[#0F172A]">
                         {rel.title}
                       </h3>
                       <p className="mt-1 text-xs font-semibold text-[#0F172A] tabular-nums">
                         {formatPlanPrice(singleCoursePlan, 'USD')} one-time · Lesson 1 free
                       </p>
-                      <p className="mt-1 text-xs text-[#5B6B82] line-clamp-1">
+                      <p className="mt-1 text-xs text-[#5B6B82] leading-relaxed">
                         Final project: <InlineMarkdown text={rel.capstoneTitle} />
                       </p>
                     </div>
@@ -662,7 +662,7 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
       {/* Mobile Sticky 56px Action Bar (Fitts's Law, <= 15% Viewport Height) */}
       <div
         aria-label="Course quick actions"
-        className="md:hidden fixed inset-x-0 bottom-0 z-30 h-[calc(3.5rem+env(safe-area-inset-bottom))] pb-[env(safe-area-inset-bottom)] bg-white border-t border-slate-200 px-4 flex items-center justify-between gap-2.5 shadow-[0_-8px_24px_rgba(15,23,42,0.08)]"
+        className="mobile-action-bar md:hidden fixed inset-x-0 bottom-0 z-30 bg-white border-t border-slate-200 flex items-center justify-between gap-2.5 shadow-[0_-8px_24px_rgba(15,23,42,0.08)]"
       >
         <CourseBookmarkButton
           courseId={course.id}

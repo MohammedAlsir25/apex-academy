@@ -122,7 +122,7 @@ export function Header({
   };
 
   const desktopLinkClass = (active: boolean) =>
-    `tactile-press relative whitespace-nowrap shrink-0 py-2.5 rounded-sm hover:text-[#0056D2] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0056D2] ${
+    `tactile-press relative inline-flex items-center justify-center min-h-[44px] min-w-[44px] whitespace-nowrap shrink-0 py-2.5 rounded-sm hover:text-[#0056D2] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0056D2] ${
       active ? 'text-[#0056D2] font-semibold' : ''
     }`;
   const mobileLinkClass = (active: boolean) =>
@@ -138,7 +138,7 @@ export function Header({
 
   return (
     <header className="sticky top-0 z-40 w-full glass-daylight border-b border-slate-200/90 no-print">
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 h-16 md:h-[72px] flex items-center justify-between gap-6 md:gap-8">
+      <div className="max-w-[1280px] mx-auto px-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-6 h-16 md:h-[72px] flex items-center justify-between gap-6 md:gap-8">
         <Link
           href="/"
           onClick={handleHome}
@@ -149,7 +149,7 @@ export function Header({
         </Link>
 
         <nav
-          className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-700"
+          className="hidden md:flex items-center gap-5 text-sm font-medium text-slate-700"
           aria-label="Primary Navigation"
         >
           {NAV_ITEMS.map((item) => {
