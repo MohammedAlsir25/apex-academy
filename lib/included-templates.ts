@@ -189,7 +189,7 @@ export function getActiveCohortWindow(
     daysRemaining,
     urgencySummary: 'Self-paced · Lesson 1 free, no sign-up · Lessons 2–3 free with an account',
     scarcityNote:
-      'Take your time—every lesson opens in your browser with zero setup so you can confirm the learning experience before subscribing.',
+      'Take your time—every lesson opens in your browser with zero setup so you can confirm the learning experience before paying.',
   };
 }
 

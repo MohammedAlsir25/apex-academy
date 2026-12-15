@@ -60,8 +60,10 @@ test.describe('Course content presentation (Section 4)', () => {
       const price = page.getByTestId('course-price');
       await expect(price, `${slug} price block`).toBeVisible();
       await expect(price).toContainText('$79 (289 AED)');
-      await expect(price).toContainText('$49/month (179 AED/month)');
-      await expect(price).toContainText('$299/year (1,099 AED/year)');
+      await expect(price).toContainText('$49 for 31 days (179 AED for 31 days)');
+      await expect(price).toContainText('$299 for 366 days (1,099 AED for 366 days)');
+      await expect(price).toContainText('no card');
+      await expect(price).not.toContainText(/cancel anytime/i);
       await expect(price).toContainText('Lesson 1 is free with no sign-up');
       await expect(price).toContainText('Lessons 4–12 are paid');
 
@@ -93,8 +95,8 @@ test.describe('Course content presentation (Section 4)', () => {
     await page.goto('/courses');
     await page.waitForLoadState('networkidle');
     const body = page.locator('body');
-    await expect(body).toContainText('$79 one-time');
-    await expect(body).toContainText('Apex Plus $49/mo');
+    await expect(body).toContainText('$79 (289 AED) lifetime');
+    await expect(body).toContainText('Apex Plus $49 (179 AED) / 31 days');
     await expect(body).toContainText(
       'Beginner: No prior experience needed — Lesson 1 starts from zero.'
     );

@@ -52,7 +52,7 @@ export function JoltHesitationCheckIn({
 
         <div
           role="tablist"
-          aria-label="Common subscriber hesitations"
+          aria-label="Common hesitations before starting"
           className="flex flex-wrap gap-1.5"
         >
           {JOLT_HESITATIONS.map((item) => {
@@ -114,11 +114,11 @@ export function JoltHesitationCheckIn({
           No-Pressure Check-In · Take Risk Off the Table
         </p>
         <h3 className="mt-1.5 text-xl font-extrabold text-[#0F172A] text-balance">
-          What is making you hesitate before subscribing?
+          What is making you hesitate before starting?
         </h3>
         <p className="mt-1.5 text-xs sm:text-sm text-[#475569] leading-relaxed">
           Select the honest concern closest to your situation to see the exact safety net built
-          into your membership.
+          into Apex Plus.
         </p>
       </div>
 
@@ -190,7 +190,7 @@ export function JoltHesitationCheckIn({
                 type="button"
                 disabled={trialLoading}
                 onClick={onStartTrial}
-                className="tactile-press inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold whitespace-nowrap cursor-pointer disabled:opacity-60"
+                className="tactile-press inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full border border-slate-300 bg-white hover:border-[#0056D2] hover:text-[#0056D2] text-[#475569] text-xs font-semibold whitespace-nowrap cursor-pointer disabled:opacity-60"
               >
                 <span>
                   {trialLoading ? 'Activating Trial...' : activeSpec.recommendedActionLabel}
@@ -201,7 +201,7 @@ export function JoltHesitationCheckIn({
               <button
                 type="button"
                 onClick={onPreviewFree}
-                className="tactile-press inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold whitespace-nowrap cursor-pointer"
+                className="tactile-press inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full border border-slate-300 bg-white hover:border-[#0056D2] hover:text-[#0056D2] text-[#475569] text-xs font-semibold whitespace-nowrap cursor-pointer"
               >
                 <Play className="w-3.5 h-3.5 fill-[#F2A900] text-[#F2A900]" />
                 <span>{activeSpec.recommendedActionLabel}</span>
@@ -213,7 +213,7 @@ export function JoltHesitationCheckIn({
                     ? '/pricing#plan-spotlight'
                     : coursePreviewHref
                 }
-                className="tactile-press inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold whitespace-nowrap"
+                className="tactile-press inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full border border-slate-300 bg-white hover:border-[#0056D2] hover:text-[#0056D2] text-[#475569] text-xs font-semibold whitespace-nowrap"
               >
                 <span>{activeSpec.recommendedActionLabel}</span>
                 <ArrowRight className="w-3.5 h-3.5" />

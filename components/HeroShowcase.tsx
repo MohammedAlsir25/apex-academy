@@ -30,7 +30,7 @@ export function HeroShowcase({
       <div className="relative apex-container text-center">
         {/* Clean unboxed editorial kicker (Zero-Pill discipline) */}
         <p className="text-xs font-semibold tracking-[0.03em] text-[#0041A3] dark:text-[#0041A3] sm:text-[#0056D2] mb-4 sm:mb-5 leading-relaxed">
-          14 project-based courses · Nothing to install · 30-day final-project coaching promise
+          14 project-based courses · Nothing to install · 30-day final-project coaching promise (conditions apply)
         </p>
 
         {/* Main Display Headline */}
@@ -46,8 +46,10 @@ export function HeroShowcase({
           For beginners and career-switchers, our 14 courses help you build a finished
           project piece by piece in your browser — no videos to sit through, nothing to
           install — with Lesson 1 free and no sign-up, Lessons 2–3 free with a free
-          account, and Lessons 4–12 plus a verified certificate paid, with Apex Plus at
-          $49/month after a 7-day free trial.
+          account, and Lessons 4–12 plus a verified certificate paid. Apex Plus starts
+          with a 7-day free trial (free account, no card upfront; it expires with no
+          charge), then one payment of $49 (179 AED) for 31 days if you choose to pay —
+          nothing auto-renews.
         </p>
 
         {/* Von Restorff Focal Anchor: One Standout Primary CTA + Quiet Secondary Link */}

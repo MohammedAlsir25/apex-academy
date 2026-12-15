@@ -5,7 +5,7 @@ import { SITE_OG_IMAGE } from '@/lib/seo';
 import BoxLoader from '@/components/ui/box-loader';
 
 const PRICING_DESCRIPTION =
-  'Apex Plus covers Lessons 4–12 in all 14 courses with a 7-day free trial, then $49/month. Lesson 1 is free with no sign-up and Lessons 2–3 are free with a free account.';
+  'Apex Plus covers Lessons 4–12 in all 14 courses. Start with a 7-day free trial (free account, no card upfront; it expires with no charge), or pay once: $49 for 31 days or $299 for 366 days. Nothing auto-renews. Lesson 1 is free with no sign-up and Lessons 2–3 are free with a free account.';
 
 export const metadata: Metadata = {
   title: 'Apex Plus & Pricing',

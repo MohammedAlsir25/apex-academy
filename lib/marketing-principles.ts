@@ -76,15 +76,15 @@ export const BECAUSE_RATIONALES = {
   heroFreeStart:
     'No signup and no payment to start—trying a live browser lesson tells you more than any sales page.',
   annualInterval:
-    'Annual billing costs about 49% less than paying monthly for a year.',
+    'One Annual payment (366 days) costs about 49% less than 12 Monthly payments (31 days each). Neither auto-renews.',
   freeTrialCta:
-    'Nothing is charged today, so you can build through the lessons before paying anything.',
+    'No card upfront and nothing is charged today. The trial simply expires after 7 days — there is nothing to cancel.',
   paywallLessonsGate:
     'Lessons 4–12 are paid. Apex Plus unlocks them, plus the templates and checklists, across all 14 courses; a single-course purchase unlocks one course.',
   paywallCertificateGate:
     'Certificates are part of the paid plans. The free lessons (Lesson 1 with no sign-up, Lessons 2–3 with a free account) let you check the course before paying.',
   guaranteeNote:
-    'Covered by our 30-day final-project coaching promise: submit within 30 days of paying and score below 80/100, and we reply by email with feedback on what to fix. Coaching only — no refund is included.',
+    'Covered by our 30-day final-project coaching promise (conditions apply): complete all 12 lessons, submit within 30 days of paying and score below 80/100, and we reply by email with feedback on what to fix. Coaching only — no refund is included.',
 } as const;
 
 export interface CourseEndowmentSummary {

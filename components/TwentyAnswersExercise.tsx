@@ -684,9 +684,11 @@ export function TwentyAnswersExercise({
                   {formatPlanPrice(PRICING_PLANS.single_course, 'USD')} (
                   {formatPlanPrice(PRICING_PLANS.single_course, 'AED')})
                 </strong>{' '}
-                one-time, or Apex Plus{' '}
-                {formatPlanPrice(PRICING_PLANS.pro_monthly, 'USD')}/month for
-                all 14 courses after a 7-day free trial.
+                one payment for life, or Apex Plus{' '}
+                {formatPlanPrice(PRICING_PLANS.pro_monthly, 'USD')} (
+                {formatPlanPrice(PRICING_PLANS.pro_monthly, 'AED')}) for 31 days for
+                all 14 courses. Start with a 7-day free trial (free account, no card
+                upfront); it expires with no charge and paid access does not auto-renew.
               </p>
               <div className="mt-5 rounded-2xl bg-[#F8FAFC] px-4 py-4">
                 <p className="text-xs font-extrabold uppercase tracking-wider text-[#475569]">

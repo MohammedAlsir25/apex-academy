@@ -153,8 +153,8 @@ export function computeJoltRecommendation(
       estimatedWeeks,
       headline: `Recommended: Apex Plus Monthly + ${recommendedCourse.title}`,
       honestRationale:
-        'At 5+ hours per week focused on one skill, Monthly saves you money over Annual—you can finish all 12 lessons inside 1–2 months without paying for unused months.',
-      scopeSummary: `12 interactive browser lessons · ~${estimatedWeeks} weeks at your pace · Switch courses or cancel anytime.`,
+        'At 5+ hours per week focused on one skill, Monthly saves you money over Annual—you can finish all 12 lessons inside one or two 31-day payments without paying for a full 366 days.',
+      scopeSummary: `12 interactive browser lessons · ~${estimatedWeeks} weeks at your pace · Switch courses anytime; the trial needs no card and simply expires.`,
     };
   }
 
@@ -166,8 +166,8 @@ export function computeJoltRecommendation(
     headline: `Recommended: Apex Plus Annual + ${recommendedCourse.title}`,
     honestRationale:
       profile.weeklyHours === 'steady_2_4'
-        ? 'At a steady 2–4 hrs/week alongside work, completing multiple final projects takes 4+ months—Annual costs about 49% less than paying monthly, with no rush.'
-        : 'For role switches and multi-course upskilling, Annual unlocks all 14 courses and Pathway Diplomas at nearly half the cost of Monthly billing.',
+        ? 'At a steady 2–4 hrs/week alongside work, completing multiple final projects takes 4+ months—Annual costs about 49% less than 12 Monthly payments, with no rush. Neither auto-renews.'
+        : 'For role switches and multi-course upskilling, Annual unlocks all 14 courses and Pathway Diplomas at nearly half the cost of 12 Monthly payments. Neither auto-renews.',
     scopeSummary: `Start with ${recommendedCourse.title} (~${estimatedWeeks} weeks), then stack verified final projects across all 14 courses.`,
   };
 }
@@ -181,7 +181,7 @@ export const JOLT_HESITATIONS: JoltHesitationSpec[] = [
     safetyHeadline: 'Switch courses anytime + try the free lessons first',
     protections: [
       'Try Lesson 1 in any course right now with no sign-up; Lessons 2–3 are free with a free account, and Lessons 4–12 are paid.',
-      'Your Apex Plus membership unlocks all 14 courses—switch courses in one click without extra fees.',
+      'Apex Plus unlocks all 14 courses—switch courses in one click without extra fees. Paid access does not auto-renew.',
       'Your code checkpoints and notes remain saved if you ever return to an earlier course.',
     ],
     recommendedActionLabel: 'Test Lesson 01 Free First',
@@ -196,7 +196,7 @@ export const JOLT_HESITATIONS: JoltHesitationSpec[] = [
     protections: [
       'Every module runs straight in your browser in 20–50 minute steps—zero setup friction.',
       'No cohort expiration timers: pause during busy weeks and resume exactly where you left off.',
-      'Covered by our 30-day final-project coaching promise: submit in time, score below 80/100, and we email feedback on the missed checklist criteria.',
+      'Covered by our 30-day final-project coaching promise (conditions apply): complete all 12 lessons, submit within 30 days of paying, score below 80/100, and we email feedback on the missed checklist criteria. No refund is included.',
     ],
     recommendedActionLabel: 'Start 7-Day Free Trial',
     recommendedActionMode: 'trial',

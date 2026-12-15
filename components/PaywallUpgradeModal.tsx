@@ -176,7 +176,8 @@ export function PaywallUpgradeModal({
             </h2>
             <p className="mt-2 text-sm text-[#475569] leading-relaxed">
               Get immediate access to all 14 project-based courses, the portfolio templates and
-              checklists, and unlimited verified certificates. Cancel anytime before day 7.
+              checklists, and unlimited verified certificates. The trial needs a free
+              account but no card upfront, and simply expires after 7 days with no charge.
             </p>
           </div>
 
@@ -261,7 +262,7 @@ export function PaywallUpgradeModal({
             className="inline-flex items-center gap-1.5 text-xs text-[#5B6B82]"
           >
             <ShieldCheck className="w-3.5 h-3.5 text-[#F2A900]" />
-            <span>Self-paced · Switch courses or cancel in 1 click anytime</span>
+            <span>Self-paced · No card upfront · Trial expires, nothing to cancel</span>
           </span>
         </div>
       </div>
@@ -342,12 +343,12 @@ export function PaywallUpgradeModal({
                     />
                   </AttentionPulse>
                   <span className="text-xs font-medium text-[#5B6B82] ml-1.5">
-                    {interval === 'annual' ? '/ year' : '/ month'}
+                    {interval === 'annual' ? 'one payment · 366 days' : 'one payment · 31 days'}
                   </span>
                 </p>
               </div>
               <p className="text-[11px] font-semibold text-[#0056D2] tabular-nums">
-                Nothing due today · {APEX_PLUS_TRIAL_DAYS} days free, then your chosen plan
+                No card upfront · {APEX_PLUS_TRIAL_DAYS} days free, then it expires — pay only if you choose to
               </p>
             </div>
           </div>
@@ -399,9 +400,9 @@ export function PaywallUpgradeModal({
             >
               {loadingSku === selectedPlan.id
                 ? 'Connecting to Ziina...'
-                : `Subscribe Now via Ziina · ${formatPlanPrice(selectedPlan, currency)}${
-                    interval === 'annual' ? '/yr' : '/mo'
-                  }`}
+                : `Or pay once via Ziina · ${formatPlanPrice(selectedPlan, currency)} for ${
+                    interval === 'annual' ? '366 days' : '31 days'
+                  } (no auto-renewal)`}
             </button>
 
             <p className="text-[11px] text-[#334155] text-center font-medium">
@@ -424,7 +425,7 @@ export function PaywallUpgradeModal({
             <span>{CAPSTONE_SHIP_GUARANTEE.headline}</span>
           </span>
           <Link
-            href={`/pricing?course=${encodeURIComponent(course.id)}`}
+            href={`/pricing?course=${encodeURIComponent(course.id)}&plan=single_course#single-course-plan`}
             className="font-bold text-[#0056D2] hover:underline"
           >
             View all plans and team options →
@@ -435,7 +436,7 @@ export function PaywallUpgradeModal({
           <span className="inline-flex items-center gap-1.5">
             <CreditCard className="w-3.5 h-3.5 text-[#0056D2]" />
             <span>
-              Payment is taken on Ziina&rsquo;s hosted checkout — Apex Academy never sees or stores your card details. 30-day final-project coaching promise; questions: hello.apexacademyofficial@gmail.com.
+              Paid access is a single payment on Ziina&rsquo;s hosted checkout and does not auto-renew — Apex Academy never sees or stores your card details. No tax or fee is added in checkout; VAT treatment is not stated. No refund policy is published. 30-day final-project coaching promise (conditions apply); questions: hello.apexacademyofficial@gmail.com.
             </span>
           </span>
         </div>

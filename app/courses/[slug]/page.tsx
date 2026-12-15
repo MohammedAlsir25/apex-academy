@@ -156,7 +156,7 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
       price: PRICING_PLANS.single_course.priceUsd,
       priceCurrency: 'USD',
       availability: 'https://schema.org/InStock',
-      url: `/pricing?course=${course.id}`,
+      url: `/pricing?course=${course.id}&plan=single_course#single-course-plan`,
     },
     teaches: course.outcomes.map(stripInlineMarkdown),
   };
@@ -244,30 +244,32 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
                       {formatPlanPrice(singleCoursePlan, 'USD')} (
                       {formatPlanPrice(singleCoursePlan, 'AED')})
                     </strong>{' '}
-                    one-time for this course for life, including its templates
-                    and verified certificate.
+                    one payment for this course for life, including its templates
+                    and verified certificate. Nothing to renew.
                   </li>
                   <li>
                     Or Apex Plus for all 14 courses:{' '}
                     <strong className="text-[#0F172A]">
-                      {formatPlanPrice(plusMonthlyPlan, 'USD')}/month (
-                      {formatPlanPrice(plusMonthlyPlan, 'AED')}/month)
+                      {formatPlanPrice(plusMonthlyPlan, 'USD')} for 31 days (
+                      {formatPlanPrice(plusMonthlyPlan, 'AED')} for 31 days)
                     </strong>{' '}
-                    after a 7-day free trial, or{' '}
+                    or{' '}
                     <strong className="text-[#0F172A]">
-                      {formatPlanPrice(plusAnnualPlan, 'USD')}/year (
-                      {formatPlanPrice(plusAnnualPlan, 'AED')}/year)
+                      {formatPlanPrice(plusAnnualPlan, 'USD')} for 366 days (
+                      {formatPlanPrice(plusAnnualPlan, 'AED')} for 366 days)
                     </strong>
-                    . Cancel anytime.
+                    . Start with a 7-day free trial (free account, no card
+                    upfront); it simply expires with no charge, and paid access
+                    does not auto-renew.
                   </li>
                 </ul>
                 <p className="mt-2.5 text-xs text-[#475569] leading-relaxed">
                   {FREE_TIER_SUMMARY}{' '}
                   <Link
-                    href={`/pricing?course=${encodeURIComponent(course.id)}`}
+                    href={`/pricing?course=${encodeURIComponent(course.id)}&plan=single_course#single-course-plan`}
                     className="font-bold text-[#0056D2] hover:underline"
                   >
-                    See all plans
+                    See this course preselected on pricing, and all plans
                   </Link>
                 </p>
               </div>
@@ -438,7 +440,7 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
                     Try Lesson 1 Free →
                   </Link>
                   <Link
-                    href={`/pricing?course=${encodeURIComponent(course.id)}`}
+                    href={`/pricing?course=${encodeURIComponent(course.id)}&plan=single_course#single-course-plan`}
                     className="font-semibold text-[#475569] hover:text-[#0F172A]"
                   >
                     View Plans &amp; Coaching Promise

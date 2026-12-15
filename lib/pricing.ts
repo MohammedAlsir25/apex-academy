@@ -24,8 +24,12 @@ export interface PricingPlanSpec {
   name: string;
   tagline: string;
   audience: 'learner' | 'offer' | 'business';
-  billingMode: 'subscription' | 'one_time';
+  billingMode: 'one_time';
   intervalLabel: string;
+  /** Plain-language who this plan is for (comparison table). */
+  whoFor: string;
+  /** How long one payment lasts; nothing auto-renews. */
+  durationLabel: string;
   priceUsd: number;
   priceAed: number;
   amountCents: number;
@@ -81,6 +85,26 @@ export const FREE_TIER_SUMMARY =
 export const FREE_TIER_SHORT =
   'Lesson 1 free, no sign-up · Lessons 2–3 free with an account · Lessons 4–12 paid';
 
+/**
+ * Canonical payment terms (Section 6) — the code truth, used verbatim
+ * wherever trial/checkout terms are stated:
+ * - trial: 7 days, free account required, NO card upfront, NO auto-charge;
+ *   it simply expires (there is nothing to cancel).
+ * - paid: ONE Ziina hosted payment per plan; nothing auto-renews.
+ *   Monthly = 31 days, Annual/Team/Employer = 366 days,
+ *   Single Course/Pathway = lifetime.
+ * - checkout adds no tax or fee; VAT treatment is not stated.
+ * - no refund policy is published; the coaching promise is not a refund.
+ */
+export const TRIAL_TERMS =
+  'The 7-day free trial needs a free account but no card upfront. It simply expires after 7 days — you are not charged automatically and there is nothing to cancel.';
+export const PAID_TERMS =
+  'Each paid plan is a single payment on Ziina’s hosted checkout and nothing auto-renews: Monthly lasts 31 days, Annual, Team and Employer last 366 days, and Single Course and Pathway last for life. When time-limited access ends it expires unless you choose to pay again.';
+export const CHECKOUT_TAX_TERMS =
+  'No tax or fee is added in our checkout, so the total is the price shown. We do not state whether VAT is included in that price.';
+export const REFUND_TERMS =
+  'No refund policy is published, and the 30-day final-project coaching promise (conditions apply) does not include a refund — please do not buy expecting one. Try the free lessons and the no-card trial first.';
+
 export const TRACK_BUNDLES: Array<{
   track: DisciplineTrack;
   label: string;
@@ -109,39 +133,46 @@ export const PRICING_PLANS: Record<PlanSkuId, PricingPlanSpec> = {
     name: 'Apex Plus Monthly',
     tagline: 'All 14 project-based courses (168 lessons), portfolio templates, and unlimited verified certificates.',
     audience: 'learner',
-    billingMode: 'subscription',
-    intervalLabel: 'per month · after 7-day free trial',
+    billingMode: 'one_time',
+    intervalLabel: 'one payment · 31 days of access',
+    whoFor: 'One learner who wants all 14 courses for a short, focused stretch.',
+    durationLabel: '31 days',
     priceUsd: 49,
     priceAed: 179,
     amountCents: 4900,
     amountFils: 17900,
     grantType: 'pro_subscription',
-    highlightLabel: '7-Day Free Trial · Cancel Anytime',
+    highlightLabel: '7-day free trial · no card upfront',
     features: [
-      '7-day free trial unlocks Lessons 4–12 in all 14 courses',
+      'Start with a 7-day free trial (free account, no card upfront); it expires with no charge',
       'Python, SQL, prompt and TypeScript exercises run in your browser — nothing to install',
       'Case-study templates, pre-submission checklist and certificate share kit included',
-      'Unlimited certificates with checkable IDs + 30-day coaching promise',
+      'Unlimited certificates with checkable IDs',
+      '30-day final-project coaching promise (conditions apply)',
+      'One payment for 31 days — does not auto-renew',
     ],
   },
   pro_annual: {
     id: 'pro_annual',
     name: 'Apex Plus Annual',
-    tagline: 'All 14 project-based courses across every career pathway, billed once a year.',
+    tagline: 'All 14 project-based courses across every career pathway, for 366 days.',
     audience: 'learner',
-    billingMode: 'subscription',
-    intervalLabel: 'per year',
+    billingMode: 'one_time',
+    intervalLabel: 'one payment · 366 days of access',
+    whoFor: 'One learner working steadily through several courses over the year.',
+    durationLabel: '366 days',
     priceUsd: 299,
     priceAed: 1099,
     amountCents: 29900,
     amountFils: 109900,
     grantType: 'pro_subscription',
-    highlightLabel: 'Best Value · Save 49% · 7-Day Free Trial',
+    highlightLabel: 'Save 49% vs 12 Monthly payments · 7-day free trial',
     features: [
-      '7-day free trial with full access to all 14 courses, then billed once a year',
+      'Start with a 7-day free trial (free account, no card upfront); it expires with no charge',
       'Case-study templates, pre-submission checklist and certificate share kit included',
       'Unlimited verified certificates + Pathway Diplomas',
       '30-day final-project coaching promise (conditions apply)',
+      'One payment for 366 days — does not auto-renew',
     ],
   },
   single_course: {
@@ -150,7 +181,9 @@ export const PRICING_PLANS: Record<PlanSkuId, PricingPlanSpec> = {
     tagline: 'Keep one complete 12-lesson course, its templates, and your verified certificate for good.',
     audience: 'learner',
     billingMode: 'one_time',
-    intervalLabel: 'one-time lifetime access',
+    intervalLabel: 'one payment · lifetime access',
+    whoFor: 'One learner who only wants one course, to keep for good.',
+    durationLabel: 'Lifetime',
     priceUsd: 79,
     priceAed: 289,
     amountCents: 7900,
@@ -162,6 +195,7 @@ export const PRICING_PLANS: Record<PlanSkuId, PricingPlanSpec> = {
       'Case-study template, pre-submission checklist and certificate share kit included',
       'Lesson 12 final project graded out of 100 + verified certificate with a checkable ID',
       '30-day final-project coaching promise (conditions apply)',
+      'One payment, lifetime access — nothing to renew',
     ],
   },
   track_bundle: {
@@ -170,7 +204,9 @@ export const PRICING_PLANS: Record<PlanSkuId, PricingPlanSpec> = {
     tagline: 'Every course in one career pathway (4–5 courses), ending with its pathway diploma.',
     audience: 'learner',
     billingMode: 'one_time',
-    intervalLabel: 'one-time bundle access',
+    intervalLabel: 'one payment · lifetime access',
+    whoFor: 'One learner committed to one career pathway (4–5 courses).',
+    durationLabel: 'Lifetime',
     priceUsd: 189,
     priceAed: 699,
     amountCents: 18900,
@@ -183,6 +219,7 @@ export const PRICING_PLANS: Record<PlanSkuId, PricingPlanSpec> = {
       'Case-study templates, pre-submission checklist and certificate share kit included',
       'Verified certificates per course + Pathway Diploma',
       '30-day final-project coaching promise (conditions apply)',
+      'One payment, lifetime access — nothing to renew',
     ],
   },
   certificate_offer: {
@@ -191,7 +228,9 @@ export const PRICING_PLANS: Record<PlanSkuId, PricingPlanSpec> = {
     tagline: 'Try the free lessons first (Lesson 1 with no sign-up, Lessons 2–3 with a free account), then pay once for your verified certificate, score transcript, and share kit.',
     audience: 'offer',
     billingMode: 'one_time',
-    intervalLabel: 'one-time certificate fee',
+    intervalLabel: 'one payment · certificate fee',
+    whoFor: 'A learner ready to claim one verified certificate.',
+    durationLabel: 'One certificate',
     priceUsd: 29,
     priceAed: 109,
     amountCents: 2900,
@@ -212,7 +251,9 @@ export const PRICING_PLANS: Record<PlanSkuId, PricingPlanSpec> = {
     tagline: 'Five all-access seats for your team, across all 14 courses.',
     audience: 'business',
     billingMode: 'one_time',
-    intervalLabel: 'per year · 5 team seats',
+    intervalLabel: 'one payment · 366 days · 5 team seats',
+    whoFor: 'A team lead upskilling up to 5 people across all 14 courses.',
+    durationLabel: '366 days',
     priceUsd: 490,
     priceAed: 1800,
     amountCents: 49000,
@@ -223,7 +264,7 @@ export const PRICING_PLANS: Record<PlanSkuId, PricingPlanSpec> = {
       '5 learner seats with access to all 14 courses',
       'The same published 100-point scoring checklist for every employee',
       'Certificate lookup for checking graduate IDs',
-      'Consolidated annual Ziina invoice for finance teams',
+      'One Ziina payment for 5 seats — does not auto-renew',
     ],
   },
   employer_verify: {
@@ -232,7 +273,9 @@ export const PRICING_PLANS: Record<PlanSkuId, PricingPlanSpec> = {
     tagline: 'Help checking certificate records by email. Looking up an ID yourself is free.',
     audience: 'business',
     billingMode: 'one_time',
-    intervalLabel: 'per year · hiring teams',
+    intervalLabel: 'one payment · 366 days · hiring teams',
+    whoFor: 'Hiring teams who want email help checking certificate records. Looking up an ID yourself is free.',
+    durationLabel: '366 days',
     priceUsd: 290,
     priceAed: 1065,
     amountCents: 29000,

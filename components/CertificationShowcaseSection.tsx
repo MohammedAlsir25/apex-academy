@@ -119,7 +119,7 @@ export function CertificationShowcaseSection({
               Lesson 1 is free with no sign-up and Lessons 2–3 are free with a free
               account. Apex Plus (7-day free trial) unlocks Lessons 4–12 in all 14
               courses, the templates and checklists, and unlimited verified
-              certificates, covered by our 30-day final-project coaching promise.
+              certificates, covered by our 30-day final-project coaching promise (conditions apply).
             </p>
           </div>
 
@@ -158,7 +158,7 @@ export function CertificationShowcaseSection({
             </div>
 
             <p className="text-xs text-[#5B6B82] tabular-nums">
-              Apex Plus: 7 days free, then monthly or annual billing · 30-day final-project coaching promise · see pricing
+              Apex Plus: 7-day free trial (no card upfront, expires with no charge), then one payment for 31 or 366 days if you choose to pay — nothing auto-renews · 30-day final-project coaching promise (conditions apply) · see pricing
             </p>
           </div>
         </ScrollReveal>

@@ -32,7 +32,9 @@ test.describe('Clarity of offer copy', () => {
     await expect(hero).toContainText('Lesson 1 free and no sign-up');
     await expect(hero).toContainText('Lessons 2–3 free with a free account');
     await expect(hero).toContainText('Lessons 4–12');
-    await expect(hero).toContainText('$49/month after a 7-day free trial');
+    await expect(hero).toContainText('$49 (179 AED) for 31 days');
+    await expect(hero).toContainText('no card upfront');
+    await expect(hero).not.toContainText(/cancel anytime/i);
   });
 
   test('public pages use plain words and qualified free-tier wording', async ({

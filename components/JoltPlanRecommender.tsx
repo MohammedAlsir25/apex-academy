@@ -67,7 +67,7 @@ export function JoltPlanRecommender({
             Skip Guesswork · Narrow Your Choice in 3 Clicks
           </p>
           <h2 className="mt-1.5 text-2xl sm:text-3xl font-extrabold tracking-[-0.02em] text-[#0F172A] text-balance">
-            Get one clear course and subscription recommendation
+            Get one clear course and plan recommendation
           </h2>
           <p className="mt-2 text-sm text-[#475569] leading-relaxed">
             Instead of comparing 14 courses and multiple plans on your own, answer three quick
@@ -218,8 +218,11 @@ export function JoltPlanRecommender({
 
             <div>
               <p className="text-xs font-semibold text-[#5B6B82]">
-                Best-Fit Membership · {formatPlanPrice(prescribedPlan, currency)}{' '}
-                {recommendation.recommendedSku === 'pro_annual' ? '/ year' : '/ month'}
+                Best-fit plan · {formatPlanPrice(prescribedPlan, currency)}{' '}
+                {recommendation.recommendedSku === 'pro_annual'
+                  ? 'one payment · 366 days'
+                  : 'one payment · 31 days'}{' '}
+                · does not auto-renew
               </p>
               <h3 className="mt-1 text-xl font-extrabold text-[#0F172A] leading-snug">
                 {prescribedPlan.name}
@@ -243,7 +246,7 @@ export function JoltPlanRecommender({
               <div className="flex items-start gap-2 text-[#334155]">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 mt-0.5 shrink-0" />
                 <span>
-                  Lesson 1 free, no sign-up · Lessons 2–3 free with an account · 7-day free trial
+                  Lesson 1 free, no sign-up · Lessons 2–3 free with an account · 7-day free trial (no card upfront, expires with no charge)
                 </span>
               </div>
             </div>
@@ -294,7 +297,7 @@ export function JoltPlanRecommender({
                         recommendation.recommendedCourse.id
                       )
                     }
-                    className="tactile-press w-full min-h-[44px] py-2.5 px-4 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold inline-flex items-center justify-center gap-2 whitespace-nowrap shadow-sm"
+                    className="tactile-press w-full min-h-[44px] py-2.5 px-4 rounded-full border border-slate-300 bg-white hover:border-[#0056D2] hover:text-[#0056D2] text-[#475569] text-xs font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap"
                   >
                     <span className="truncate">View {prescribedPlan.name}</span>
                     <ArrowRight className="w-3.5 h-3.5 shrink-0" />

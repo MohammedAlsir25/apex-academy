@@ -119,9 +119,12 @@ export function CourseDetailModal({
                 {formatPlanPrice(PRICING_PLANS.single_course, 'USD')} (
                 {formatPlanPrice(PRICING_PLANS.single_course, 'AED')})
               </strong>{' '}
-              one-time for this course, or Apex Plus{' '}
-              {formatPlanPrice(PRICING_PLANS.pro_monthly, 'USD')}/month for all 14
-              courses after a 7-day free trial. {FREE_TIER_SUMMARY}
+              one payment for this course for life, or Apex Plus{' '}
+              {formatPlanPrice(PRICING_PLANS.pro_monthly, 'USD')} (
+              {formatPlanPrice(PRICING_PLANS.pro_monthly, 'AED')}) for 31 days for all 14
+              courses. Start with a 7-day free trial (free account, no card upfront);
+              it expires with no charge and paid access does not auto-renew.{' '}
+              {FREE_TIER_SUMMARY}
             </p>
 
             <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#475569]">

@@ -18,7 +18,11 @@ import { COURSE_CATALOG, getCourseSummaryById } from '@/lib/catalog-index';
 import type { DisciplineTrack } from '@/lib/curriculum-types';
 import {
   APEX_PLUS_TRIAL_DAYS,
+  CHECKOUT_TAX_TERMS,
+  PAID_TERMS,
   PRICING_PLANS,
+  REFUND_TERMS,
+  TRIAL_TERMS,
   TRACK_BUNDLES,
   annualEffectiveMonthly,
   annualSavings,
@@ -101,13 +105,26 @@ export function PricingHub() {
   const [trialStep, setTrialStep] = useState(0);
   const [trialMessage, setTrialMessage] = useState<string | null>(null);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
-  const [showSecondaryPlans, setShowSecondaryPlans] = useState(false);
+  // Course-price deep links (?course=… or ?plan=single_course) open the
+  // secondary plans with that course preselected and visible. A plan link
+  // for Apex Plus itself (plan=pro_*) keeps the spotlight in view instead.
+  const deepLinkOpensSecondary =
+    planParam === 'single_course' ||
+    planParam === 'track_bundle' ||
+    planParam === 'team_5_seats' ||
+    planParam === 'employer_verify' ||
+    (Boolean(courseParam) && !planParam);
+  const [showSecondaryPlans, setShowSecondaryPlans] =
+    useState(deepLinkOpensSecondary);
   const [selectedSingleCourseId, setSelectedSingleCourseId] = useState<string>(
     () => courseParam || COURSE_CATALOG[0]?.id || 'python-programming-mastery'
   );
   const [selectedTrackBundle, setSelectedTrackBundle] = useState<DisciplineTrack>(
     TRACK_BUNDLES[0].track
   );
+  const preselectedCourse = courseParam
+    ? getCourseSummaryById(courseParam)
+    : undefined;
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -122,6 +139,22 @@ export function PricingHub() {
     };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
+  useEffect(() => {
+    if (!deepLinkOpensSecondary) return;
+    const frame = window.requestAnimationFrame(() => {
+      document
+        .getElementById(
+          planParam === 'team_5_seats' || planParam === 'employer_verify'
+            ? 'business'
+            : 'single-course-plan'
+        )
+        ?.scrollIntoView({ block: 'start' });
+    });
+    return () => window.cancelAnimationFrame(frame);
+    // Run once on arrival from a deep link.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // B2B Team & Employer Inquiry Form State
@@ -344,23 +377,25 @@ export function PricingHub() {
         <section className="py-14 sm:py-18 bg-white border-b border-slate-200">
           <div className="max-w-[1200px] mx-auto px-6 text-center">
             <p className="text-xs font-semibold tracking-[0.06em] uppercase text-[#0056D2]">
-              Apex Plus Membership · 7-Day Free Trial · Ziina Checkout
+              Apex Plus · 7-Day Free Trial (No Card Upfront) · One Ziina Payment, No Auto-Renewal
             </p>
             <h1 className="mt-2.5 text-3xl sm:text-5xl font-extrabold tracking-[-0.025em] leading-[1.08] text-[#0F172A] text-balance max-w-3xl mx-auto">
-              One membership for all 14 courses. First 7 days free.
+              All 14 courses. First 7 days free, no card upfront.
             </h1>
             <p className="mt-4 text-base text-[#475569] max-w-2xl mx-auto leading-relaxed">
-              Start your {APEX_PLUS_TRIAL_DAYS}-day free trial to build across every interactive
-              practice workspace, use the portfolio templates and checklists, and earn unlimited
-              verified certificates—then stay on Apex Plus for{' '}
+              Start your {APEX_PLUS_TRIAL_DAYS}-day free trial — free account, no card
+              upfront — to build across every interactive practice workspace, use the
+              portfolio templates and checklists, and earn unlimited verified
+              certificates. The trial simply expires with no charge. If you then choose
+              to pay, Apex Plus is one payment of{' '}
               <strong className="text-[#0F172A] tabular-nums">
-                {formatPlanPrice(monthlyPlan, currency)}/mo
+                {formatPlanPrice(monthlyPlan, currency)} for 31 days
               </strong>{' '}
-              or save 49% at{' '}
+              or{' '}
               <strong className="text-[#0F172A] tabular-nums">
-                {formatPlanPrice(annualPlan, currency)}/yr
-              </strong>
-              .
+                {formatPlanPrice(annualPlan, currency)} for 366 days
+              </strong>{' '}
+              (49% less than 12 Monthly payments). Nothing auto-renews.
             </p>
 
             <div
@@ -368,7 +403,7 @@ export function PricingHub() {
               className="mt-5 inline-flex flex-wrap items-center justify-center gap-2 rounded-xl bg-[#F8FAFC] border border-slate-200 px-4 py-2 text-xs text-[#334155]"
             >
               <ShieldCheck className="w-3.5 h-3.5 text-[#F2A900] shrink-0" />
-              <span className="font-bold text-[#0F172A]">7-day free trial · nothing due today</span>
+              <span className="font-bold text-[#0F172A]">7-day free trial · no card upfront · expires with no charge</span>
               <span aria-hidden="true" className="text-slate-300">
                 ·
               </span>
@@ -379,8 +414,8 @@ export function PricingHub() {
             <div className="mt-7 flex flex-wrap items-center justify-center gap-4">
               <div
                 role="group"
-                aria-label="Subscription billing interval"
-                className="inline-flex items-center p-1 rounded-xl bg-[#F1F5F9] border border-slate-200"
+                aria-label="Apex Plus payment length"
+                className="grid w-full max-w-md grid-cols-1 min-[560px]:w-auto min-[560px]:grid-cols-2 items-center gap-1 p-1 rounded-xl bg-[#F1F5F9] border border-slate-200"
               >
                 <button
                   type="button"
@@ -399,7 +434,7 @@ export function PricingHub() {
                     />
                   )}
                   <span className="relative z-10">
-                    Monthly · {formatPlanPrice(monthlyPlan, currency)}
+                    Monthly · {formatPlanPrice(monthlyPlan, currency)} / 31 days
                   </span>
                 </button>
                 <button
@@ -419,7 +454,7 @@ export function PricingHub() {
                     />
                   )}
                   <span className="relative z-10">
-                    Annual · {formatPlanPrice(annualPlan, currency)} (Save 49%)
+                    Annual · {formatPlanPrice(annualPlan, currency)} / 366 days
                   </span>
                 </button>
               </div>
@@ -460,13 +495,13 @@ export function PricingHub() {
               {BECAUSE_RATIONALES.annualInterval}
             </p>
 
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-3 text-xs text-[#5B6B82]">
+            <div className="mt-4 mx-auto flex max-w-3xl flex-wrap items-center justify-center gap-3 text-center text-xs text-[#5B6B82]">
               <span className="inline-flex items-center gap-1.5">
                 <CreditCard className="w-4 h-4 text-[#0056D2]" />
                 <span>
-                  Payment is taken on Ziina&rsquo;s hosted checkout (card, Apple
-                  Pay, Google Pay) — Apex Academy never sees or stores your card
-                  details
+                  Paid plans are a single payment on Ziina&rsquo;s hosted checkout
+                  (card, Apple Pay, Google Pay) — Apex Academy never sees or stores
+                  your card details. {CHECKOUT_TAX_TERMS}
                 </span>
               </span>
               <span aria-hidden="true">·</span>
@@ -594,8 +629,8 @@ export function PricingHub() {
                     <p className="mt-1.5 text-[11px] text-[#5B6B82] tabular-nums">
                       <strong className="text-[#0F172A]">
                         {billingInterval === 'annual'
-                          ? `${annualEffectiveMonthly(currency)}/mo effective · saves ${annualSavings(currency)} vs monthly`
-                          : `Switch to Annual anytime to save ${annualSavings(currency)} a year`}
+                          ? `Equivalent to ${annualEffectiveMonthly(currency)}/month over 12 months · saves ${annualSavings(currency)} vs 12 Monthly payments`
+                          : `Annual is ${formatPlanPrice(annualPlan, currency)} for 366 days — saves ${annualSavings(currency)} vs 12 Monthly payments`}
                       </strong>
                     </p>
                   </div>
@@ -615,7 +650,7 @@ export function PricingHub() {
               </div>
 
               <div className="w-full pt-2 space-y-3">
-                <div className="flex flex-col sm:flex-row gap-3">
+                <div className="flex flex-col gap-2.5">
                   {!activeTrial && !trialClaimedBefore ? (
                     <button
                       type="button"
@@ -652,12 +687,12 @@ export function PricingHub() {
                     disabled={loadingSku !== null || activatingTrial}
                     onClick={() => void handleCheckout(activePlusPlan.id)}
                     data-testid="checkout-btn-pro"
-                    className="tactile-press min-h-[50px] py-3.5 px-6 rounded-full border border-slate-300 bg-white hover:border-[#0056D2] hover:text-[#0056D2] text-[#0F172A] text-sm font-bold cursor-pointer disabled:opacity-60 inline-flex items-center justify-center gap-2 whitespace-nowrap transition-colors"
+                    className="tactile-press self-start min-h-[44px] py-2 px-4 rounded-full border border-slate-300 bg-white hover:border-[#0056D2] hover:text-[#0056D2] text-[#475569] text-xs font-semibold cursor-pointer disabled:opacity-60 inline-flex items-center justify-center gap-2 whitespace-nowrap transition-colors"
                   >
                     <span>
                       {loadingSku === activePlusPlan.id
                         ? 'Redirecting...'
-                        : `Subscribe via Ziina · ${formatPlanPrice(activePlusPlan, currency)}`}
+                        : `Or pay now via Ziina · ${formatPlanPrice(activePlusPlan, currency)} for ${activePlusPlan.durationLabel} (no auto-renewal)`}
                     </span>
                   </button>
                 </div>
@@ -676,7 +711,7 @@ export function PricingHub() {
                   {BECAUSE_RATIONALES.freeTrialCta}
                 </p>
                 <p className="text-xs text-[#475569]">
-                  Questions before you subscribe, or claiming the coaching
+                  Questions before you pay, or claiming the coaching
                   promise? Email{' '}
                   <a
                     href={`mailto:${SUPPORT_EMAIL}`}
@@ -686,10 +721,8 @@ export function PricingHub() {
                   </a>
                   .
                 </p>
-                <p className="text-xs text-[#5B6B82]">
-                  {billingInterval === 'annual'
-                    ? `7 days free across all 14 courses, then ${formatPlanPrice(annualPlan, currency)} billed annually (${annualEffectiveMonthly(currency)}/mo effective). Cancel anytime.`
-                    : `7 days free across all 14 courses, then ${formatPlanPrice(monthlyPlan, currency)}/mo. Switch to Annual anytime to save ${annualSavings(currency)}/year.`}
+                <p className="text-xs text-[#5B6B82] leading-relaxed">
+                  {TRIAL_TERMS} {PAID_TERMS}
                 </p>
               </div>
             </PixelCard>
@@ -703,7 +736,7 @@ export function PricingHub() {
                   </p>
                 </div>
                 <h3 className="text-lg font-extrabold text-[#0F172A]">
-                  Everything included in one membership
+                  Everything included with Apex Plus
                 </h3>
 
                 <ul className="space-y-2.5 text-xs sm:text-sm text-[#334155]">
@@ -727,7 +760,7 @@ export function PricingHub() {
                 </ul>
 
                 <div className="pt-2 border-t border-slate-200 flex items-center justify-between text-xs font-bold">
-                  <span className="text-[#475569]">Your Apex Plus Price (after 7-day trial)</span>
+                  <span className="text-[#475569]">Apex Plus price if you choose to pay after the trial</span>
                   <AttentionPulse changeKey={`${billingInterval}-${currency}-stack`}>
                     <span className="text-[#0056D2] tabular-nums px-1">
                       <RollingNumber
@@ -736,7 +769,7 @@ export function PricingHub() {
                         suffix={currency === 'AED' ? ' AED' : ''}
                         duration={0.38}
                       />{' '}
-                      {billingInterval === 'annual' ? '/ yr' : '/ mo'}
+                      {billingInterval === 'annual' ? ' / 366 days' : ' / 31 days'}
                     </span>
                   </AttentionPulse>
                 </div>
@@ -771,6 +804,99 @@ export function PricingHub() {
                     {BECAUSE_RATIONALES.guaranteeNote}
                   </p>
                 </div>
+              </div>
+            </div>
+
+
+            {/* Grouped comparison: who each plan is for (Section 6) */}
+            <div
+              data-testid="pricing-comparison"
+              className="rounded-2xl bg-white border border-slate-200 p-6 sm:p-7 shadow-xs space-y-6"
+            >
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#0056D2]">
+                  Compare every plan
+                </p>
+                <h2 className="mt-1.5 text-xl sm:text-2xl font-extrabold text-[#0F172A]">
+                  Individuals first, then teams and employers
+                </h2>
+                <p className="mt-1.5 text-xs sm:text-sm text-[#475569] leading-relaxed">
+                  Every paid plan is one Ziina payment and nothing auto-renews.
+                  Prices below follow the {currency} toggle above.
+                </p>
+              </div>
+
+              {(
+                [
+                  {
+                    heading: 'For individuals',
+                    testId: 'pricing-group-individuals',
+                    plans: [monthlyPlan, annualPlan, singleCoursePlan, trackBundlePlan],
+                  },
+                  {
+                    heading: 'For teams & employers',
+                    testId: 'pricing-group-teams',
+                    plans: [teamPlan, employerPlan],
+                  },
+                ] as const
+              ).map((group) => (
+                <div key={group.testId} data-testid={group.testId} className="space-y-2">
+                  <h3 className="text-sm font-extrabold text-[#0F172A]">{group.heading}</h3>
+                  <div className="hidden md:grid md:grid-cols-[1.1fr_1.7fr_0.9fr_1fr] gap-4 px-4 text-[11px] font-bold uppercase tracking-[0.05em] text-[#5B6B82]">
+                    <span>Plan</span>
+                    <span>Who it is for</span>
+                    <span>Price</span>
+                    <span>How long it lasts</span>
+                  </div>
+                  {group.plans.map((plan) => (
+                    <div
+                      key={plan.id}
+                      data-testid={`plan-compare-${plan.id}`}
+                      className="grid gap-1.5 md:grid-cols-[1.1fr_1.7fr_0.9fr_1fr] md:gap-4 rounded-xl border border-slate-200 bg-[#F8FAFC] px-4 py-3.5 text-sm"
+                    >
+                      <span className="font-extrabold text-[#0F172A]">{plan.name}</span>
+                      <span className="text-xs sm:text-sm text-[#475569] leading-relaxed">
+                        {plan.whoFor}
+                      </span>
+                      <span className="font-bold text-[#0F172A] tabular-nums">
+                        {formatPlanPrice(plan, currency)}
+                      </span>
+                      <span className="text-xs sm:text-sm text-[#334155]">
+                        {plan.durationLabel} · does not auto-renew
+                      </span>
+                    </div>
+                  ))}
+                  {group.testId === 'pricing-group-teams' && (
+                    <div
+                      data-testid="plan-compare-free-lookup"
+                      className="grid gap-1.5 md:grid-cols-[1.1fr_1.7fr_0.9fr_1fr] md:gap-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3.5 text-sm"
+                    >
+                      <span className="font-extrabold text-[#0F172A]">
+                        Certificate ID lookup
+                      </span>
+                      <span className="text-xs sm:text-sm text-[#475569] leading-relaxed">
+                        Anyone checking a certificate — no account or pass needed.{' '}
+                        <Link href="/verify" className="font-bold text-[#0056D2] hover:underline">
+                          Check an ID free →
+                        </Link>
+                      </span>
+                      <span className="font-bold text-emerald-700">Free</span>
+                      <span className="text-xs sm:text-sm text-[#334155]">Always free</span>
+                    </div>
+                  )}
+                </div>
+              ))}
+
+              <div
+                id="pricing-terms"
+                data-testid="pricing-terms"
+                className="rounded-xl border border-slate-200 bg-[#F8FAFC] px-4 py-4 space-y-2 text-xs sm:text-sm text-[#334155] leading-relaxed"
+              >
+                <p className="font-extrabold text-[#0F172A]">Trial, checkout, tax and refunds — in plain terms</p>
+                <p>{TRIAL_TERMS}</p>
+                <p>{PAID_TERMS}</p>
+                <p>{CHECKOUT_TAX_TERMS}</p>
+                <p>{REFUND_TERMS}</p>
               </div>
             </div>
 
@@ -823,13 +949,13 @@ export function PricingHub() {
             <div className="rounded-2xl bg-[#F8FAFC] border border-slate-200 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="max-w-2xl">
                 <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#0056D2]">
-                  Additional Plans · One-Time, Teams &amp; Hiring Verification
+                  Other ways to pay · Single course, pathway, teams &amp; employers
                 </p>
                 <h2 className="mt-1 text-xl sm:text-2xl font-extrabold tracking-[-0.02em] text-[#0F172A] text-balance">
-                  Need a single course, career pathway bundle, team seats, or employer verification?
+                  Prefer one course for life, a pathway, team seats, or employer email help?
                 </h2>
                 <p className="mt-1 text-xs sm:text-sm text-[#475569]">
-                  Kept tucked away so individual learners can evaluate Apex Plus clearly without clutter.
+                  Secondary options, kept below the main trial so the choice stays clear. Certificate ID lookup is free for anyone — no employer pass needed to check an ID.
                 </p>
               </div>
 
@@ -842,8 +968,8 @@ export function PricingHub() {
               >
                 <span>
                   {showSecondaryPlans
-                    ? 'Hide Secondary Plans'
-                    : 'Compare 4 Secondary Plans & B2B'}
+                    ? 'Hide other plan options'
+                    : 'Show other plan options'}
                 </span>
                 <ChevronDown
                   className={`w-4 h-4 transition-transform duration-200 ${
@@ -865,10 +991,18 @@ export function PricingHub() {
                 >
                   {/* One-Time Individual Options: Single Course & Career Pathway Bundle */}
                   <div className="grid md:grid-cols-2 gap-6">
-                    <div className="rounded-2xl bg-[#F8FAFC] border border-slate-200 p-6 flex flex-col justify-between gap-4">
+                    <div
+                      id="single-course-plan"
+                      data-testid="single-course-plan"
+                      className={`scroll-mt-24 rounded-2xl bg-[#F8FAFC] border p-6 flex flex-col justify-between gap-4 ${
+                        preselectedCourse
+                          ? 'border-[#0056D2] ring-2 ring-[#0056D2]/25'
+                          : 'border-slate-200'
+                      }`}
+                    >
                       <div className="space-y-2.5">
                         <p className="text-xs font-bold uppercase tracking-[0.04em] text-[#0056D2]">
-                          One-Time Lifetime Ownership
+                          One payment · lifetime ownership
                         </p>
                         <div className="flex items-baseline justify-between gap-3">
                           <h3 className="text-xl font-extrabold text-[#0F172A]">
@@ -879,6 +1013,21 @@ export function PricingHub() {
                           </span>
                         </div>
                         <p className="text-xs text-[#475569]">{singleCoursePlan.tagline}</p>
+                        <p className="text-xs text-[#475569]">
+                          {singleCoursePlan.whoFor} One payment, lifetime access —
+                          nothing to renew. 30-day final-project coaching promise
+                          (conditions apply).
+                        </p>
+                        {preselectedCourse && (
+                          <p
+                            data-testid="preselected-course-note"
+                            className="rounded-lg bg-[#EFF6FF] border border-[#0056D2]/25 px-3 py-2 text-xs font-semibold text-[#0056D2]"
+                          >
+                            Preselected from the course page: {preselectedCourse.title} —{' '}
+                            {formatPlanPrice(singleCoursePlan, currency)} one payment,
+                            lifetime access.
+                          </p>
+                        )}
                         <div>
                           <label htmlFor="single-course-select" className="block text-[11px] font-bold text-[#334155] mb-1">
                             Select Course
@@ -904,11 +1053,11 @@ export function PricingHub() {
                           void handleCheckout('single_course', { courseId: selectedSingleCourseId })
                         }
                         data-testid="checkout-btn-single-course"
-                        className="tactile-press w-full min-h-[44px] py-2.5 px-4 rounded-full border border-slate-300 bg-white hover:bg-[#0056D2] hover:border-[#0056D2] hover:text-white text-[#0F172A] text-xs font-bold cursor-pointer disabled:opacity-60 transition-colors"
+                        className="tactile-press w-full min-h-[44px] py-2.5 px-4 rounded-full border border-slate-300 bg-white hover:border-[#0056D2] hover:text-[#0056D2] text-[#475569] text-xs font-semibold cursor-pointer disabled:opacity-60 transition-colors"
                       >
                         {loadingSku === 'single_course'
                           ? 'Redirecting...'
-                          : `Own 1 Course Forever · ${formatPlanPrice(singleCoursePlan, currency)}`}
+                          : `Pay once via Ziina · ${formatPlanPrice(singleCoursePlan, currency)} · lifetime`}
                       </button>
                     </div>
 
@@ -926,6 +1075,11 @@ export function PricingHub() {
                           </span>
                         </div>
                         <p className="text-xs text-[#475569]">{trackBundlePlan.tagline}</p>
+                        <p className="text-xs text-[#475569]">
+                          {trackBundlePlan.whoFor} One payment, lifetime access —
+                          nothing to renew. 30-day final-project coaching promise
+                          (conditions apply).
+                        </p>
                         <div>
                           <label htmlFor="track-bundle-select" className="block text-[11px] font-bold text-[#334155] mb-1">
                             Select Career Pathway
@@ -951,11 +1105,11 @@ export function PricingHub() {
                           void handleCheckout('track_bundle', { trackId: selectedTrackBundle })
                         }
                         data-testid="checkout-btn-track-bundle"
-                        className="tactile-press w-full min-h-[44px] py-2.5 px-4 rounded-full border border-slate-300 bg-white hover:bg-[#0056D2] hover:border-[#0056D2] hover:text-white text-[#0F172A] text-xs font-bold cursor-pointer disabled:opacity-60 transition-colors"
+                        className="tactile-press w-full min-h-[44px] py-2.5 px-4 rounded-full border border-slate-300 bg-white hover:border-[#0056D2] hover:text-[#0056D2] text-[#475569] text-xs font-semibold cursor-pointer disabled:opacity-60 transition-colors"
                       >
                         {loadingSku === 'track_bundle'
                           ? 'Redirecting...'
-                          : `Unlock Pathway Bundle · ${formatPlanPrice(trackBundlePlan, currency)}`}
+                          : `Pay once via Ziina · ${formatPlanPrice(trackBundlePlan, currency)} · lifetime`}
                       </button>
                     </div>
                   </div>
@@ -1004,9 +1158,10 @@ export function PricingHub() {
                         />
                       </AttentionPulse>
                       <span className="text-xs font-normal text-[#5B6B82] ml-1.5">
-                        / year
+                        one payment · 366 days
                       </span>
                     </p>
+                    <p className="mt-1.5 text-xs text-[#475569]">{teamPlan.whoFor}</p>
                     <ul className="mt-4 space-y-2 text-xs text-[#334155]">
                       {teamPlan.features.map((f) => (
                         <li key={f} className="flex items-start gap-2">
@@ -1021,11 +1176,11 @@ export function PricingHub() {
                     disabled={loadingSku !== null}
                     onClick={() => void handleCheckout('team_5_seats')}
                     data-testid="checkout-btn-team"
-                    className="tactile-press mt-2 w-full min-h-[44px] py-2.5 px-4 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold cursor-pointer disabled:opacity-60"
+                    className="tactile-press mt-2 w-full min-h-[44px] py-2.5 px-4 rounded-full border border-slate-300 bg-white hover:border-[#0056D2] hover:text-[#0056D2] text-[#475569] text-xs font-semibold cursor-pointer disabled:opacity-60 transition-colors"
                   >
                     {loadingSku === 'team_5_seats'
                       ? 'Redirecting...'
-                      : `Purchase 5 Seats · ${formatPlanPrice(teamPlan, currency)}`}
+                      : `Pay once via Ziina · 5 seats · ${formatPlanPrice(teamPlan, currency)} · 366 days`}
                   </button>
                 </PixelCard>
 
@@ -1071,8 +1226,16 @@ export function PricingHub() {
                         />
                       </AttentionPulse>
                       <span className="text-xs font-normal text-[#5B6B82] ml-1.5">
-                        / year
+                        one payment · 366 days
                       </span>
+                    </p>
+                    <p className="mt-1.5 text-xs text-[#475569]">{employerPlan.whoFor}</p>
+                    <p className="mt-2 text-xs font-semibold text-emerald-700">
+                      Checking an ID yourself is free —{' '}
+                      <Link href="/verify" className="underline hover:text-[#0056D2]">
+                        look up a certificate ID free
+                      </Link>
+                      . This pass only adds email help.
                     </p>
                     <ul className="mt-4 space-y-2 text-xs text-[#334155]">
                       {employerPlan.features.map((f) => (
@@ -1088,11 +1251,11 @@ export function PricingHub() {
                     disabled={loadingSku !== null}
                     onClick={() => void handleCheckout('employer_verify')}
                     data-testid="checkout-btn-employer"
-                    className="tactile-press mt-2 w-full min-h-[44px] py-2.5 px-4 rounded-full border border-slate-300 bg-white hover:bg-[#0056D2] hover:border-[#0056D2] hover:text-white text-[#0F172A] text-xs font-bold cursor-pointer disabled:opacity-60 transition-colors"
+                    className="tactile-press mt-2 w-full min-h-[44px] py-2.5 px-4 rounded-full border border-slate-300 bg-white hover:border-[#0056D2] hover:text-[#0056D2] text-[#475569] text-xs font-semibold cursor-pointer disabled:opacity-60 transition-colors"
                   >
                     {loadingSku === 'employer_verify'
                       ? 'Redirecting...'
-                      : `Activate Employer Pass · ${formatPlanPrice(employerPlan, currency)}`}
+                      : `Optional email help · pay once · ${formatPlanPrice(employerPlan, currency)} · 366 days`}
                   </button>
                 </PixelCard>
               </div>
@@ -1208,7 +1371,7 @@ export function PricingHub() {
                 <button
                   type="submit"
                   disabled={inquirySubmitting}
-                  className="tactile-press w-full min-h-[44px] py-3 rounded-full bg-[#0F172A] hover:bg-[#0056D2] text-white text-xs font-bold cursor-pointer disabled:opacity-60 transition-colors"
+                  className="tactile-press w-full min-h-[44px] py-3 rounded-full border border-slate-300 bg-white hover:border-[#0056D2] hover:text-[#0056D2] text-[#475569] text-xs font-semibold cursor-pointer disabled:opacity-60 transition-colors"
                 >
                   {inquirySubmitting ? 'Submitting Inquiry...' : 'Request Custom Team Proposal'}
                 </button>
