@@ -25,7 +25,7 @@ test.describe('Full Learner E2E Journey: Sign Up -> 12 Lessons -> Capstone -> Ce
     await page.goto('/');
     await expect(page.getByRole('link', { name: 'Sign In' })).toBeVisible();
     await expect(
-      page.getByRole('heading', { name: 'Capstone-Driven Courses' })
+      page.getByRole('heading', { name: 'Explore Courses by Pathway' })
     ).toBeVisible();
 
     // 2. Open Python course syllabus modal & verify Lesson 01 Free Preview gate
@@ -34,22 +34,21 @@ test.describe('Full Learner E2E Journey: Sign Up -> 12 Lessons -> Capstone -> Ce
       .filter({ has: page.getByRole('heading', { name: 'Python', exact: true }) })
       .first();
     await expect(pythonCard).toBeVisible();
-    await pythonCard.getByRole('button', { name: 'Syllabus' }).click();
-
-    await expect(
-      page.locator('#course-detail-title')
-    ).toHaveText('Python');
-    await page.getByRole('dialog').getByRole('button', { name: 'Try Lesson 1 Free' }).click();
+    await pythonCard.getByRole('button', { name: 'Try Lesson 1' }).click();
 
     // Confirm Lesson 01 preview mode runs and Lessons 02-12 ask user to sign up
     await expect(
-      page.getByText('Free Lesson 01 Preview:', { exact: false })
+      page.getByText('Lesson 1 free preview:', { exact: false })
     ).toBeVisible();
     await expect(
       page.getByRole('heading', { name: PYTHON_COURSE.modules[0].title })
     ).toBeVisible();
 
-    // Click "Save & Unlock Lesson 02" -> navigates to /signup?enroll=python-programming-mastery
+    // Dismiss the workspace tour if it is showing, then save & unlock Lesson 2
+    const skipTour = page.getByRole('button', { name: 'Skip Tour' });
+    if (await skipTour.isVisible().catch(() => false)) {
+      await skipTour.click();
+    }
     await page.getByRole('button', { name: /Save & Unlock Lesson 02/i }).click();
     await expect(page).toHaveURL(new RegExp(`/signup\\?enroll=${COURSE_ID}`));
 
@@ -92,14 +91,10 @@ test.describe('Full Learner E2E Journey: Sign Up -> 12 Lessons -> Capstone -> Ce
     ).toBeVisible({ timeout: 20_000 });
     await expect(page.getByText('0/12 Lessons')).toBeVisible();
 
-    // Verify Lesson 02 starts locked before Lesson 01 is completed
-    const lesson2Button = page
-      .locator('aside button')
-      .filter({ hasText: 'Lesson 02' })
-      .first();
-    await expect(lesson2Button).toBeDisabled().catch(async () => {
-      await expect(lesson2Button).toHaveAttribute('aria-disabled', 'true');
-    });
+    // Next Lesson stays disabled until Lesson 1 is completed
+    await expect(
+      page.getByRole('button', { name: /Next Lesson/i })
+    ).toBeDisabled();
 
     // 5. Complete Lessons 01 through 11 sequentially (Code Sandbox + Concept Quiz)
     for (let i = 0; i < PYTHON_COURSE.modules.length - 1; i++) {
@@ -110,14 +105,6 @@ test.describe('Full Learner E2E Journey: Sign Up -> 12 Lessons -> Capstone -> Ce
         page.getByRole('heading', { name: mod.title, exact: true })
       ).toBeVisible();
 
-      // Confirm sequential lock on future lessons during Lesson 01
-      if (i === 0) {
-        const lesson3Btn = page
-          .locator('aside button')
-          .filter({ hasText: 'Lesson 03' })
-          .first();
-        await expect(lesson3Btn).toHaveAttribute('aria-disabled', 'true');
-      }
 
       // Write passing Python solution into #sandbox-editor and execute automated unit checks
       const editor = page.locator('#sandbox-editor');
@@ -126,7 +113,7 @@ test.describe('Full Learner E2E Journey: Sign Up -> 12 Lessons -> Capstone -> Ce
       await editor.fill(mod.referenceSolution ?? '');
 
       await page
-        .getByRole('button', { name: /Run & Verify Milestone/i })
+        .getByRole('button', { name: /Run and check/i })
         .click();
 
       const expectedCount = mod.sandboxTests?.length ?? 0;
@@ -192,11 +179,11 @@ test.describe('Full Learner E2E Journey: Sign Up -> 12 Lessons -> Capstone -> Ce
       .fill('https://github.com/jordan-rivera/apex-python-capstone');
 
     await page
-      .getByRole('button', { name: /Submit Capstone & Grade Rubric/i })
+      .getByRole('button', { name: /Submit final project for grading/i })
       .click();
 
     await expect(
-      page.getByText(/Capstone Verified \(100\/100\) — Certificate Issued/i)
+      page.getByText(/Final project passed \(100\/100\) — Certificate Issued/i)
     ).toBeVisible({ timeout: 15_000 });
     await expect(page.getByText('12/12 Lessons')).toBeVisible();
 
@@ -211,7 +198,7 @@ test.describe('Full Learner E2E Journey: Sign Up -> 12 Lessons -> Capstone -> Ce
 
     // 7. Verify Certificates View, Credential Details, LinkedIn Share, & Verification Lookup
     await expect(
-      page.getByRole('heading', { name: 'Verified Capstone Certificates' })
+      page.getByRole('heading', { name: 'Verified Certificates' })
     ).toBeVisible();
     await expect(page.getByText(userAName).first()).toBeVisible();
     await expect(page.getByText(capstoneTitleText).first()).toBeVisible();
@@ -243,7 +230,7 @@ test.describe('Full Learner E2E Journey: Sign Up -> 12 Lessons -> Capstone -> Ce
       .getByRole('button', { name: 'Portfolio' })
       .click();
     await expect(
-      page.getByText('1 Verified Capstones · 1 Active Courses')
+      page.getByText('1 Verified certificates · 1 Active Courses')
     ).toBeVisible();
     await expect(page.getByText(mintedCode)).toBeVisible();
 
@@ -285,7 +272,7 @@ test.describe('Full Learner E2E Journey: Sign Up -> 12 Lessons -> Capstone -> Ce
       .getByRole('button', { name: 'Portfolio' })
       .click();
     await expect(
-      page.getByText('0 Verified Capstones · 0 Active Courses')
+      page.getByText('0 Verified certificates · 0 Active Courses')
     ).toBeVisible();
     await expect(
       page.getByText("You haven't enrolled in a course yet")

@@ -13,19 +13,19 @@ test.describe('Course Landing Page FAQ Accordion', () => {
 
     // First question opens by default
     const q1Button = homeFaq.getByRole('button', {
-      name: /How does Project-Based Incremental Scaffolding work/i,
+      name: /How do the 12 lessons work/i,
     });
     await expect(q1Button).toHaveAttribute('aria-expanded', 'true');
 
     // Expand Grading question
     const gradingButton = homeFaq.getByRole('button', {
-      name: /How are sandbox milestones and concept checks graded/i,
+      name: /How is my work checked in each lesson/i,
     });
     await expect(gradingButton).toHaveAttribute('aria-expanded', 'false');
     await gradingButton.click();
     await expect(gradingButton).toHaveAttribute('aria-expanded', 'true');
     await expect(
-      homeFaq.getByText(/two verified checkpoints before advancing/i)
+      homeFaq.getByText(/automatic checks on your work/i)
     ).toBeVisible();
 
     // Filter to Certification tab
@@ -39,12 +39,12 @@ test.describe('Course Landing Page FAQ Accordion', () => {
 
     // Expand Certification verification question
     const verifyFaqBtn = homeFaq.getByRole('button', {
-      name: /How do hiring managers or employers verify my credential/i,
+      name: /How can someone check my certificate is real/i,
     });
     await verifyFaqBtn.click();
     await expect(verifyFaqBtn).toHaveAttribute('aria-expanded', 'true');
     await expect(
-      homeFaq.getByText(/without exposing your private email address/i)
+      homeFaq.getByText(/without seeing your private email address/i)
     ).toBeVisible();
 
     // Also verify on a dedicated course landing page (/courses/python-programming-mastery)
@@ -52,7 +52,7 @@ test.describe('Course Landing Page FAQ Accordion', () => {
     const courseFaq = page.getByTestId('landing-faq-section');
     await courseFaq.scrollIntoViewIfNeeded();
     await expect(
-      courseFaq.getByText(/Python unlocks 12 sequential milestones/i)
+      courseFaq.getByText(/each of Lessons 1–11 adds one working piece/i)
     ).toBeVisible();
   });
 });

@@ -38,7 +38,7 @@ export function CheckoutCancelView() {
             No payment was processed
           </h1>
           <p className="text-sm text-[#475569] leading-relaxed">
-            You canceled the Ziina checkout window before completing payment. Your free access to Lessons 01–03 remains available anytime, and you can retry checkout whenever you&apos;re ready.
+            You canceled the Ziina checkout window before completing payment. Your free lessons remain available anytime (Lesson 1 with no sign-up, Lessons 2–3 with your free account), and you can retry checkout whenever you&apos;re ready.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-3 pt-2">
@@ -54,7 +54,7 @@ export function CheckoutCancelView() {
               className="tactile-press inline-flex items-center justify-center gap-1.5 px-5 py-3 rounded-full border border-slate-300 hover:border-[#0056D2] text-xs font-bold text-[#0F172A]"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>{courseParam ? 'Back to Course' : 'Back to Catalog'}</span>
+              <span>{courseParam ? 'Back to Course' : 'Back to courses'}</span>
               <ArrowRight className="w-3.5 h-3.5 hidden" />
             </Link>
           </div>

@@ -5,7 +5,7 @@ import { SITE_OG_IMAGE } from '@/lib/seo';
 import BoxLoader from '@/components/ui/box-loader';
 
 const SIGNUP_DESCRIPTION =
-  'Create your free Apex Academy account to unlock Lessons 01–03, save code drafts across devices, and earn verified credentials.';
+  'Create a free Apex Academy account to unlock Lessons 2–3 free (Lesson 1 needs no sign-up), save your work across devices, and earn verified certificates.';
 
 export const metadata: Metadata = {
   robots: { index: false, follow: false },

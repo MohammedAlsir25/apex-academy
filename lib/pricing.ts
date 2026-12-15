@@ -70,6 +70,17 @@ export const FREE_SIGNED_IN_LESSON_COUNT = 3;
 
 export const APEX_PLUS_TRIAL_DAYS = 7;
 
+/**
+ * Canonical free-tier wording (clarity pass): use verbatim wherever the free
+ * lessons are mentioned, so the offer never reads as "3 lessons free, no
+ * sign-up" or "everything after Lesson 3 needs Apex Plus" (a single-course
+ * purchase also unlocks Lessons 4-12).
+ */
+export const FREE_TIER_SUMMARY =
+  'Lesson 1 is free with no sign-up, Lessons 2–3 are free with a free account, and Lessons 4–12 are paid (Apex Plus or a single-course purchase).';
+export const FREE_TIER_SHORT =
+  'Lesson 1 free, no sign-up · Lessons 2–3 free with an account · Lessons 4–12 paid';
+
 export const TRACK_BUNDLES: Array<{
   track: DisciplineTrack;
   label: string;
@@ -83,7 +94,7 @@ export const TRACK_BUNDLES: Array<{
   {
     track: 'Data, SQL & IT Operations',
     label: 'Data, SQL & IT Operations Bundle',
-    description: 'All 5 courses: SQL, Data Analyst BI, Cybersecurity, Excel Financial Modeling & Computer Support Specialist.',
+    description: 'All 5 courses: SQL, Data Analyst BI, Cyber Security, Excel Financial Modeling & Computer Support Specialist.',
   },
   {
     track: 'Design, Growth & Social',
@@ -96,7 +107,7 @@ export const PRICING_PLANS: Record<PlanSkuId, PricingPlanSpec> = {
   pro_monthly: {
     id: 'pro_monthly',
     name: 'Apex Plus Monthly',
-    tagline: 'All 14 capstone courses, 168 browser labs, portfolio kits, and unlimited verified certificates.',
+    tagline: 'All 14 project-based courses (168 lessons), portfolio templates, and unlimited verified certificates.',
     audience: 'learner',
     billingMode: 'subscription',
     intervalLabel: 'per month · after 7-day free trial',
@@ -107,16 +118,16 @@ export const PRICING_PLANS: Record<PlanSkuId, PricingPlanSpec> = {
     grantType: 'pro_subscription',
     highlightLabel: '7-Day Free Trial · Cancel Anytime',
     features: [
-      '7 days completely free to build inside Modules 04–12 across all 14 courses',
-      'Unlimited interactive Python, SQL, Prompt & TypeScript sandboxes',
-      'Includes case study README templates, rubric audit checklist and share kit',
-      'Unlimited verified certificates + Conditional 30-Day Capstone Ship Guarantee',
+      '7-day free trial unlocks Lessons 4–12 in all 14 courses',
+      'Python, SQL, prompt and TypeScript exercises run in your browser — nothing to install',
+      'Case-study templates, pre-submission checklist and certificate share kit included',
+      'Unlimited verified certificates + Conditional 30-Day Final-Project Guarantee',
     ],
   },
   pro_annual: {
     id: 'pro_annual',
     name: 'Apex Plus Annual',
-    tagline: 'All 14 capstone courses across every career pathway, billed once a year.',
+    tagline: 'All 14 project-based courses across every career pathway, billed once a year.',
     audience: 'learner',
     billingMode: 'subscription',
     intervalLabel: 'per year',
@@ -127,16 +138,16 @@ export const PRICING_PLANS: Record<PlanSkuId, PricingPlanSpec> = {
     grantType: 'pro_subscription',
     highlightLabel: 'Best Value · Save 49% · 7-Day Free Trial',
     features: [
-      'Start with a risk-free 7-day full-access trial across all 14 capstone courses',
-      'Case study templates, rubric audit checklist and share kit included',
+      '7-day free trial with full access to all 14 courses, then billed once a year',
+      'Case-study templates, pre-submission checklist and certificate share kit included',
       'Unlimited verified certificates + Pathway Diplomas',
-      'Backed by our Conditional 30-Day Capstone Ship Guarantee',
+      'Backed by our Conditional 30-Day Final-Project Guarantee',
     ],
   },
   single_course: {
     id: 'single_course',
     name: 'Single Course Lifetime',
-    tagline: 'Own one complete 12-lesson capstone course, templates, and verified credential forever.',
+    tagline: 'Keep one complete 12-lesson course, its templates, and your verified certificate for good.',
     audience: 'learner',
     billingMode: 'one_time',
     intervalLabel: 'one-time lifetime access',
@@ -147,16 +158,16 @@ export const PRICING_PLANS: Record<PlanSkuId, PricingPlanSpec> = {
     grantType: 'course_unlock',
     requiresCourse: true,
     features: [
-      'Lifetime access to all 12 scaffolded lessons of any 1 selected course',
-      'Includes Case Study README Template, Rubric Checklist & Share Kit',
-      'Module 12 rubric grading + verified certificate & public lookup ID',
-      'Backed by our Conditional 30-Day Capstone Ship Guarantee',
+      'Lifetime access to all 12 lessons of one course you choose',
+      'Case-study template, pre-submission checklist and certificate share kit included',
+      'Lesson 12 final project graded out of 100 + verified certificate with a checkable ID',
+      'Backed by our Conditional 30-Day Final-Project Guarantee',
     ],
   },
   track_bundle: {
     id: 'track_bundle',
     name: 'Career Pathway Bundle',
-    tagline: 'Ship every capstone in one career pathway (4–5 courses) and graduate with its Pathway Diploma.',
+    tagline: 'Every course in one career pathway (4–5 courses), ending with its pathway diploma.',
     audience: 'learner',
     billingMode: 'one_time',
     intervalLabel: 'one-time bundle access',
@@ -166,21 +177,21 @@ export const PRICING_PLANS: Record<PlanSkuId, PricingPlanSpec> = {
     amountFils: 69900,
     grantType: 'bundle_unlock',
     requiresTrack: true,
-    highlightLabel: 'Save up to 55%',
+    highlightLabel: 'One pathway, one payment',
     features: [
       'Lifetime unlock for every course (4–5) inside your chosen career pathway',
-      'Includes Case Study Templates, Pre-Flight Rubric Audit & Share Kit',
+      'Case-study templates, pre-submission checklist and certificate share kit included',
       'Verified certificates per course + Pathway Diploma',
-      'Backed by our Conditional 30-Day Capstone Ship Guarantee',
+      'Backed by our Conditional 30-Day Final-Project Guarantee',
     ],
   },
   certificate_offer: {
     id: 'certificate_offer',
     name: 'Paid Verified Certificate Pass',
-    tagline: 'Test free lessons first, then mint your cryptographic credential, rubric transcript, and LinkedIn share kit.',
+    tagline: 'Try the free lessons first (Lesson 1 with no sign-up, Lessons 2–3 with a free account), then pay once for your verified certificate, score transcript, and share kit.',
     audience: 'offer',
     billingMode: 'one_time',
-    intervalLabel: 'one-time credential fee',
+    intervalLabel: 'one-time certificate fee',
     priceUsd: 29,
     priceAed: 109,
     amountCents: 2900,
@@ -189,16 +200,16 @@ export const PRICING_PLANS: Record<PlanSkuId, PricingPlanSpec> = {
     requiresCourse: true,
     highlightLabel: 'Introductory Offer',
     features: [
-      'Generates official cryptographic verification ID & public employer lookup',
-      'Includes 2-page executive certificate + Rubric Transcript PDF export',
-      'Includes employer verification and LinkedIn share kit',
-      'One-time fee when you are ready to publish your credential',
+      'Unique verification ID anyone can look up on this site',
+      '2-page certificate with your score transcript, as a PDF',
+      'Certificate check link and LinkedIn share kit included',
+      'One-time fee, paid when you are ready to claim your certificate',
     ],
   },
   team_5_seats: {
     id: 'team_5_seats',
     name: 'Team Upskilling (5 Seats)',
-    tagline: 'Equip engineering, analytics, product, or marketing teams with all-access Pro seats.',
+    tagline: 'Five all-access seats for your team, across all 14 courses.',
     audience: 'business',
     billingMode: 'one_time',
     intervalLabel: 'per year · 5 team seats',
@@ -209,16 +220,16 @@ export const PRICING_PLANS: Record<PlanSkuId, PricingPlanSpec> = {
     grantType: 'team_seat',
     highlightLabel: 'Team Plan',
     features: [
-      '5 full-access Pro learner seats across all 14 capstone courses',
-      'Standardized 100-point rubric scoring across employee submissions',
-      'Includes Employer Talent Verification lookup privileges',
+      '5 learner seats with access to all 14 courses',
+      'The same published 100-point scoring checklist for every employee',
+      'Certificate lookup for checking graduate IDs',
       'Consolidated annual Ziina invoice for finance teams',
     ],
   },
   employer_verify: {
     id: 'employer_verify',
     name: 'Employer Talent Verification Pass',
-    tagline: 'Audit graduate capstone rubrics, verification IDs, and verified skill matrices at scale.',
+    tagline: 'Check graduate final-project scores, verification IDs, and skill lists.',
     audience: 'business',
     billingMode: 'one_time',
     intervalLabel: 'per year · hiring teams',
@@ -229,9 +240,9 @@ export const PRICING_PLANS: Record<PlanSkuId, PricingPlanSpec> = {
     grantType: 'employer_verify',
     highlightLabel: 'For Hiring Teams',
     features: [
-      'Priority candidate verification badge on public lookup dossiers',
-      'Inspect complete capstone deliverable summaries & skill matrices',
-      'Dedicated verified-graduate sourcing inquiry channel',
+      'Priority badge on certificate lookup results',
+      'See final-project summaries, scores and skill lists for verified graduates',
+      'A direct channel to ask about verified graduates',
       'Annual access for technical recruiting & engineering leads',
     ],
   },

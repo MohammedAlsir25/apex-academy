@@ -209,7 +209,7 @@ export function downloadCertificatePng(
     ctx.fillStyle = '#003087';
     ctx.font = '700 18px sans-serif';
     ctx.fillText(
-      isDiploma ? 'PATHWAY DIPLOMA' : 'VERIFIED CAPSTONE CREDENTIAL',
+      isDiploma ? 'PATHWAY DIPLOMA' : 'VERIFIED FINAL PROJECT CREDENTIAL',
       contentRight,
       106
     );
@@ -239,8 +239,8 @@ export function downloadCertificatePng(
     ctx.font = '400 25px sans-serif';
     ctx.fillText(
       isDiploma
-        ? `has completed every capstone course in the ${cert.track} pathway:`
-        : `has completed all ${details.moduleCount} incremental milestones and passed capstone evaluation for:`,
+        ? `has completed every project-based course in the ${cert.track} pathway:`
+        : `has completed all ${details.moduleCount} lessons and passed the final project for:`,
       contentX,
       405,
       contentW
@@ -252,7 +252,7 @@ export function downloadCertificatePng(
 
     ctx.fillStyle = '#003087';
     ctx.font = '600 24px sans-serif';
-    ctx.fillText(`Capstone: ${cert.capstoneTitle}`, contentX, 526, contentW);
+    ctx.fillText(`Final project: ${cert.capstoneTitle}`, contentX, 526, contentW);
 
     ctx.fillStyle = '#475569';
     ctx.font = '400 21px sans-serif';
@@ -262,7 +262,7 @@ export function downloadCertificatePng(
     ctx.fillStyle = '#00205B';
     ctx.font = '700 20px sans-serif';
     ctx.fillText(
-      `Completed ${formattedDate}   ·   ${details.durationLabel} of lessons   ·   Rubric Score ${cert.rubricScore} / 100`,
+      `Completed ${formattedDate}   ·   ${details.durationLabel} of lessons   ·   Score ${cert.rubricScore} / 100`,
       contentX,
       654,
       contentW
@@ -358,12 +358,12 @@ export function downloadCertificatePng(
     ctx.fillText(`${cert.rubricScore}%`, dialCx, dialCy + 8);
     ctx.fillStyle = '#003087';
     ctx.font = '700 11px sans-serif';
-    ctx.fillText('RUBRIC', dialCx, dialCy + 28);
+    ctx.fillText('SCORE', dialCx, dialCy + 28);
     ctx.textAlign = 'left';
 
     ctx.fillStyle = '#003087';
     ctx.font = '700 16px sans-serif';
-    ctx.fillText('OFFICIAL ACADEMIC & RUBRIC TRANSCRIPT', contentX, 96);
+    ctx.fillText('OFFICIAL ACADEMIC & SCORING TRANSCRIPT', contentX, 96);
     ctx.fillStyle = '#00205B';
     ctx.font = '800 34px sans-serif';
     ctx.fillText(`${cert.learnerName} · ${cert.courseTitle}`, contentX, 140, 880);
@@ -391,10 +391,10 @@ export function downloadCertificatePng(
     ctx.lineTo(contentRight, 206);
     ctx.stroke();
 
-    // Left Column: Rubric Breakdown
+    // Left Column: Scoring checklist Breakdown
     ctx.fillStyle = '#003087';
     ctx.font = '700 16px sans-serif';
-    ctx.fillText('CAPSTONE RUBRIC BREAKDOWN', contentX, 258);
+    ctx.fillText('FINAL PROJECT SCORE BREAKDOWN', contentX, 258);
     ctx.fillStyle = '#00205B';
     ctx.font = '700 22px sans-serif';
     ctx.fillText(cert.capstoneTitle, contentX, 294, 580);
@@ -563,7 +563,7 @@ export function CertificateCard({
           {(
             [
               { id: 'front', label: 'Page 1 · Certificate', icon: ShieldCheck },
-              { id: 'transcript', label: 'Page 2 · Rubric Transcript', icon: FileText },
+              { id: 'transcript', label: 'Page 2 · Score Transcript', icon: FileText },
             ] as const
           ).map((tab) => {
             const active = activePage === tab.id;

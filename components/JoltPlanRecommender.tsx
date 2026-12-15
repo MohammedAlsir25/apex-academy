@@ -243,7 +243,7 @@ export function JoltPlanRecommender({
               <div className="flex items-start gap-2 text-[#334155]">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 mt-0.5 shrink-0" />
                 <span>
-                  Lessons 01–03 open free first · 7-day free trial · Switch courses anytime
+                  Lesson 1 free, no sign-up · Lessons 2–3 free with an account · 7-day free trial
                 </span>
               </div>
             </div>

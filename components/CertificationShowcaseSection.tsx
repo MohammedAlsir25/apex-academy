@@ -45,7 +45,7 @@ const PREVIEW_TABS: Array<{
   },
   {
     id: 'transcript',
-    label: 'Rubric Transcript',
+    label: 'Score Transcript',
     cert: SAMPLE_COURSE_CERT,
     page: 'transcript',
     isDiploma: false,
@@ -62,15 +62,15 @@ const PREVIEW_TABS: Array<{
 const PROOF_PILLARS = [
   {
     icon: ShieldCheck,
-    title: 'Cryptographic Employer Verification',
+    title: 'A certificate anyone can check',
     description:
-      'Every issued certificate carries an official Apex Academic Board seal and cryptographic registry ID hiring teams verify publicly in seconds.',
+      'Every certificate has a unique ID. Anyone with the ID or your share link can look it up on this site and see your name, course, score and issue date.',
   },
   {
     icon: Award,
-    title: 'Attached Page 2 Rubric & Syllabus Transcript',
+    title: 'Page 2: your scores and syllabus',
     description:
-      'Documents rubric breakdown scores and inspected capstone deliverables—proving real technical capability.',
+      'Shows how your final project scored on each criterion, plus the lessons you completed.',
   },
   {
     icon: GraduationCap,
@@ -113,12 +113,13 @@ export function CertificationShowcaseSection({
               Apex Plus &amp; Verified Credentials
             </p>
             <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold tracking-[-0.02em] leading-[1.12] text-[#0F172A] text-balance">
-              Turn every completed capstone into employer-verified proof.
+              Turn every finished project into a certificate anyone can check.
             </h2>
             <p className="mt-4 text-base text-[#475569] leading-relaxed">
-              Try Lesson 1 free on any course, or start a 7-day free trial on Apex Plus to unlock
-              all 14 courses, graded capstone rubrics, downloadable case study templates, and
-              unlimited verified credentials covered by our conditional 30-day capstone guarantee.
+              Lesson 1 is free with no sign-up and Lessons 2–3 are free with a free
+              account. Apex Plus (7-day free trial) unlocks Lessons 4–12 in all 14
+              courses, the templates and checklists, and unlimited verified
+              certificates, covered by our conditional 30-day final-project guarantee.
             </p>
           </div>
 
@@ -157,7 +158,7 @@ export function CertificationShowcaseSection({
             </div>
 
             <p className="text-xs text-[#5B6B82] tabular-nums">
-              Apex Plus: 7 days free, then monthly or annual billing · conditional 30-day capstone guarantee · see pricing
+              Apex Plus: 7 days free, then monthly or annual billing · conditional 30-day final-project guarantee · see pricing
             </p>
           </div>
         </ScrollReveal>

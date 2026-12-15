@@ -16,7 +16,7 @@ test.describe('Mobile Viewport (390x844) & Visual Layout Audit', () => {
     // 1. Mobile Home Catalog
     await page.goto('/');
     await expect(
-      page.getByRole('heading', { name: 'Capstone-Driven Courses' })
+      page.getByRole('heading', { name: 'Explore Courses by Pathway' })
     ).toBeVisible();
 
     const homeOverflow = await page.evaluate(
@@ -30,7 +30,7 @@ test.describe('Mobile Viewport (390x844) & Visual Layout Audit', () => {
 
     // Open mobile navigation drawer cleanly
     await page.getByRole('button', { name: 'Open navigation menu' }).click();
-    await expect(page.getByRole('button', { name: 'Catalog', exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Courses', exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Close navigation menu' }).click();
 
     // 2. Mobile Signup Flow
@@ -51,7 +51,7 @@ test.describe('Mobile Viewport (390x844) & Visual Layout Audit', () => {
     // 3. Mobile Lesson 01 Preview Workspace
     await page.goto('/?preview=python-programming-mastery');
     await expect(
-      page.getByText('Free Lesson 01 Preview:', { exact: false })
+      page.getByText('Lesson 1 free preview:', { exact: false })
     ).toBeVisible({ timeout: 15_000 });
     await expect(page.locator('#sandbox-editor')).toBeVisible();
 

@@ -30,30 +30,30 @@ export const HOW_IT_WORKS_POINTS: HowItWorksPoint[] = [
   {
     id: 'dream-outcome',
     label: 'What you build',
-    headline: 'Ship a job-ready capstone portfolio fast',
+    headline: 'Finish a project you can show people',
     detail:
-      'Graduate with a documented production build, rubric transcript, and cryptographic employer verification link—never another passive video completion badge.',
+      'You finish with a working project, a written case study of how you built it, and a certificate link anyone can check — not just a video-completion badge.',
   },
   {
     id: 'likelihood',
     label: 'How grading works',
-    headline: '100-point rubric + live sandbox assertions',
+    headline: 'Automatic checks + a final project graded out of 100',
     detail:
-      'Every milestone passes automated browser tests before advancing, culminating in a transparent 100-point Mentor Rubric (>= 80 required to graduate).',
+      'Many lessons check your work automatically in the browser. In Lesson 12, your final project is graded against a published 100-point checklist; 80 or more passes.',
   },
   {
     id: 'time-delay',
     label: 'Start immediately',
-    headline: 'Code Lesson 01 in seconds—zero setup',
+    headline: 'Start Lesson 1 in your browser — nothing to install',
     detail:
-      'Skip environment setup, package installs, and local dependency errors. Launch Python, SQL, Prompt, or TypeScript labs straight in your browser.',
+      'No software to install and no accounts to configure first: the Python, SQL, prompt and TypeScript exercises run in a practice workspace in your browser.',
   },
   {
     id: 'effort',
     label: 'Step-by-step support',
-    headline: 'Piece-by-piece scaffolding + ready templates',
+    headline: 'Step-by-step lessons + ready-made templates',
     detail:
-      'Progressive hints, architecture diagrams, downloadable README case studies, and pre-flight audit checklists eliminate blank-page paralysis.',
+      'Hints when you are stuck, diagrams, a case-study template and a pre-submission checklist, so you never face a blank page.',
   },
 ];
 
@@ -61,72 +61,72 @@ export const INCLUDED_TEMPLATES: IncludedTemplate[] = [
   {
     id: 'readme_template',
     number: '01',
-    title: 'Capstone Case Study README Template',
-    subtitle: 'Turn your Module 12 submission into a recruiter-ready GitHub dossier.',
+    title: 'Final-Project Case Study Template',
+    subtitle: 'Turn your Lesson 12 project into a clear write-up you can share.',
     deliverableFormat: 'Downloadable .md',
     description:
-      'Pre-structured architecture brief covering problem statement, edge-case guards, rubric metrics, and verified skill tags—auto-filled inside Lesson 12.',
-    previewTitle: 'CAPSTONE-CASE-STUDY.md',
+      'A ready-made structure covering the problem, how you handled edge cases, your score and your skills — filled in during Lesson 12.',
+    previewTitle: 'FINAL-PROJECT-CASE-STUDY.md',
     previewSnippet: `# Expense & Telemetry CLI — Production Case Study
-> Verified via Apex Academy · Passing Rubric Target: >= 80/100
+> Verified via Apex Academy · Pass mark: 80/100 or more
 
 ## 1. Architecture & System Overview
-Summarize how Modules 01–11 integrate into one production module...
+Summarize how Lessons 1–11 come together into the finished project...
 
 ## 2. Edge-Case Guards & Test Coverage
 - Input schema & null-state validation
 - Automated assertion suite results
 
-## 3. Verified Deliverables & Live Repository
+## 3. Finished Work & Live Repository
 - Repository / Live Demo: https://github.com/...
 - Credential Lookup ID: APEX-2026-...`,
   },
   {
     id: 'rubric_preflight',
     number: '02',
-    title: '100-Point Pre-Flight Rubric Audit Checklist',
-    subtitle: 'Eliminate guesswork before submitting Module 12 for grading.',
+    title: 'Pre-Submission Checklist (100-Point Scoring)',
+    subtitle: 'Check your work before you submit Lesson 12 for grading.',
     deliverableFormat: 'Interactive Audit',
     description:
-      'Self-check every weighted rubric criterion, keyword coverage requirement, and minimum architectural brief threshold before clicking Submit.',
-    previewTitle: 'PREFLIGHT-RUBRIC-AUDIT.md',
+      'Work through each scored criterion yourself before clicking Submit, so there are no surprises.',
+    previewTitle: 'PREFLIGHT-SCORING-AUDIT.md',
     previewSnippet: `[ ] System Correctness & Modularity (35 pts)
-    Verify all 11 prior sandbox milestones passed without skipped assertions.
+    Check Lessons 1–11 are complete and their automatic checks pass.
 [ ] Edge-Case & Resilience Documentation (35 pts)
     Explicitly explain error handling, validation, and boundary behavior.
-[ ] Architecture Brief & Deliverable Link (30 pts)
+[ ] Architecture Brief & Finished work Link (30 pts)
     Confirm >= 20 substantive words + working repository or case-study URL.
-Target Threshold: >= 80 / 100 to mint Verified Certificate & Transcript.`,
+Pass mark: 80/100 or more to earn your verified certificate.`,
   },
   {
     id: 'employer_share_kit',
     number: '03',
-    title: 'Employer Verification & LinkedIn Share Kit',
-    subtitle: 'Present your credential with direct proof hiring managers can audit in 5 seconds.',
+    title: 'Certificate Share Kit',
+    subtitle: 'Share your certificate with a link anyone can check.',
     deliverableFormat: 'Copy-Ready Script',
     description:
-      'Ready-to-paste LinkedIn post and hiring-manager summary embedding your verified rubric score, shipped deliverables, and one-click ?verify= lookup URL.',
+      'A ready-to-paste LinkedIn post and short summary with your score, your finished work, and your certificate check link.',
     previewTitle: 'EMPLOYER-PROOF-SCRIPT.txt',
-    previewSnippet: `I just shipped my verified capstone at Apex Academy:
-"Production Expense Tracker CLI & Automated Test Suite" (Rubric: 96/100).
+    previewSnippet: `I just finished my verified final project at Apex Academy:
+"Production Expense Tracker CLI & Automated Test Suite" (Score: 96/100).
 
-Instead of passive multiple-choice quizzes, every milestone ran automated
-test assertions and a 100-point engineering rubric.
+Instead of passive multiple-choice quizzes, I built the project lesson by
+lesson and it was graded against a published 100-point checklist.
 
-Inspect deliverables & verify authenticity directly:
-https://apexacademy.dev/?verify=APEX-2026-PYTH-...`,
+See the finished work and check the certificate here:
+https://apexacademy-app.vercel.app/?verify=APEX-2026-PYTH-...`,
   },
 ];
 
 export const CAPSTONE_SHIP_GUARANTEE = {
   badgeLabel: 'Conditional 30-Day Guarantee',
-  headline: 'Conditional 30-Day Capstone Ship Guarantee',
+  headline: 'Conditional 30-Day Final-Project Guarantee',
   shortPromise:
-    'Try Lessons 01–03 free. Ship your 12-lesson capstone within 30 days—or get priority rubric coaching until you pass, or a 100% refund.',
+    'Lesson 1 is free with no sign-up, Lessons 2–3 are free with a free account, and Lessons 4–12 are paid. Finish your 12-lesson final project within 30 days of paying—or get priority coaching until you pass, or a 100% refund.',
   conditions: [
-    'Test Lessons 01–03 free in your browser before upgrading so you verify the sandbox fit first.',
-    'Complete the 12 progressive milestones and submit your Module 12 capstone brief within 30 days of purchase.',
-    'If priority rubric coaching still leaves you without a verified passing capstone artifact (>= 80/100), email hello.apexacademyofficial@gmail.com to request a full 100% refund.',
+    'Try the free lessons first (Lesson 1 with no sign-up, Lessons 2–3 with a free account) so you can check the course fits you before paying.',
+    'Complete all 12 lessons and submit your Lesson 12 final-project summary within 30 days of purchase.',
+    'If priority coaching still leaves you without a passing final project (80/100 or more), email hello.apexacademyofficial@gmail.com to request a full 100% refund.',
   ],
 };
 
@@ -187,7 +187,7 @@ export function getActiveCohortWindow(
     cohortLabel: `${fullMonth} ${year} Self-Paced`,
     deadlineLabel: 'Start anytime',
     daysRemaining,
-    urgencySummary: 'Self-paced access · Verify fit free in Lessons 01–03 first',
+    urgencySummary: 'Self-paced · Lesson 1 free, no sign-up · Lessons 2–3 free with an account',
     scarcityNote:
       'Take your time—every lesson opens in your browser with zero setup so you can confirm the learning experience before subscribing.',
   };
@@ -208,7 +208,7 @@ export function buildCapstoneReadmeMarkdown(input: {
   const deliverablesList =
     input.deliverables && input.deliverables.length > 0
       ? input.deliverables.map((d) => `- [x] ${d}`).join('\n')
-      : '- [x] Core production capstone deliverable\n- [x] Verified edge-case & regression test suite';
+      : '- [x] Core final-project work\n- [x] Edge cases handled and checked';
 
   const outcomesList =
     input.outcomes && input.outcomes.length > 0
@@ -225,13 +225,13 @@ export function buildCapstoneReadmeMarkdown(input: {
   const summaryBlock =
     input.capstoneSummary && input.capstoneSummary.trim().length > 0
       ? input.capstoneSummary.trim()
-      : 'Describe how your 12 scaffolded milestones connect into one reliable production workflow, including input validation, edge-case guards, and measurable output metrics.';
+      : 'Describe how your 12 step-by-step lessons connect into one reliable production workflow, including input validation, edge-case guards, and measurable output metrics.';
 
   return `# ${input.capstoneTitle}
 
 > **Course:** ${input.courseTitle} (${input.track})  
-> **Program:** Apex Academy Capstone Course${
-    input.rubricScore !== undefined ? `  \n> **Rubric Score:** ${input.rubricScore}/100` : ''
+> **Program:** Apex Academy Project-Based Course${
+    input.rubricScore !== undefined ? `  \n> **Score:** ${input.rubricScore}/100` : ''
   }${
     input.verificationCode
       ? `  \n> **Verification ID:** \`${input.verificationCode}\``
@@ -244,7 +244,7 @@ export function buildCapstoneReadmeMarkdown(input: {
 
 ${summaryBlock}
 
-## 2. Shipped Deliverables
+## 2. Finished Finished work
 
 ${deliverablesList}
 
@@ -252,7 +252,7 @@ ${deliverablesList}
 
 ${outcomesList}
 
-## 4. 100-Point Mentor Rubric Criteria
+## 4. 100-Point mentor scoring checklist Criteria
 
 ${rubricList}
 
@@ -262,7 +262,7 @@ ${rubricList}
 - **Public Verification Registry:** ${
     input.verificationCode
       ? `Verify ID \`${input.verificationCode}\` in Apex Academy Certificates`
-      : 'Issued automatically upon passing the Module 12 rubric (>= 80/100)'
+      : 'Issued automatically upon passing the Module 12 scoring checklist (>= 80/100)'
   }
 `;
 }
@@ -284,17 +284,17 @@ export function buildPreflightChecklistMarkdown(input: {
               }`
           )
           .join('\n')
-      : '- [ ] **Core Architecture & Correctness (100 pts)** — Confirm all milestone requirements pass.';
+      : '- [ ] **Core Architecture & Correctness (100 pts)** — Confirm all lesson requirements pass.';
 
-  return `# Pre-Flight Rubric Self-Audit · ${input.courseTitle}
-Capstone: ${input.capstoneTitle}
+  return `# Pre-Flight Scoring checklist Self-Audit · ${input.courseTitle}
+Final project: ${input.capstoneTitle}
 Passing Threshold: >= 80 / 100 points + >= 20 substantive words
 
-## Prerequisite Milestones
-- [ ] Completed Lessons 01–11 sandbox assertions and concept checks cleanly
-- [ ] Attached a valid HTTPS repository or live case study URL (optional but recommended for hiring panels)
+## Prerequisite Lessons
+- [ ] Completed Lessons 01–11 practice workspace assertions and concept checks cleanly
+- [ ] Attached a valid HTTPS repository or live case study URL (optional, but it helps anyone reviewing your work)
 
-## Weighted Rubric Criteria
+## Weighted Scoring checklist Criteria
 ${criteriaBlock}
 
 ## Final Brief Check
@@ -312,18 +312,18 @@ export function buildEmployerSharePost(input: {
   verifyUrl?: string;
 }): string {
   const verifyTarget =
-    input.verifyUrl || `https://apexacademy.dev/?verify=${encodeURIComponent(input.verificationCode)}`;
+    input.verifyUrl || `https://apexacademy-app.vercel.app/?verify=${encodeURIComponent(input.verificationCode)}`;
 
-  return `I just shipped my verified ${input.track} capstone through Apex Academy:
+  return `I just finished my verified ${input.track} final project through Apex Academy:
 
 Project: ${input.capstoneTitle}
 Course: ${input.courseTitle}
-Mentor Rubric Score: ${input.rubricScore}/100
+Score: ${input.rubricScore}/100
 Verification ID: ${input.verificationCode}
 
-Every milestone was built incrementally with automated browser test assertions and graded against a 100-point rubric.
+Lessons 1–11 each added one piece, with automatic checks in the browser; the final project was graded against a published 100-point scoring checklist.
 
-Verify my credential & inspect deliverables directly:
+Verify my credential & inspect finished work directly:
 ${verifyTarget}`;
 }
 

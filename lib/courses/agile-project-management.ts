@@ -4,7 +4,7 @@ export const AGILE_PROJECT_MANAGEMENT_COURSE: Course = {
   id: 'agile-project-management',
   slug: 'agile-project-management',
   track: 'Design, Growth & Social',
-  level: 'Foundational',
+  level: 'Beginner',
   title: 'Agile Project Management',
   subtitle:
     'Start from clear project charters and Waterfall vs Agile trade-offs, then build WBS task breakdowns, PERT & critical-path calculators, sprint velocity forecasters, RICE prioritization engines, risk reserves, and a SaaS Launch Playbook.',
@@ -23,7 +23,7 @@ export const AGILE_PROJECT_MANAGEMENT_COURSE: Course = {
     'Project Charter, scope boundaries, and iterative Agile/Scrum cadence specs',
     'Interactive PERT estimation, critical path, sprint velocity, RICE, and risk reserve calculators',
     'Testable User Stories, RACI stakeholder matrices, and root-cause retrospective action plans',
-    'Enterprise SaaS Launch & Governance Capstone graded on the Mentor Rubric',
+    'Enterprise SaaS Launch & Governance Final project graded on the mentor scoring checklist',
   ],
   outcomes: [
     'Define measurable project charters and defend against silent scope creep',
@@ -37,7 +37,7 @@ export const AGILE_PROJECT_MANAGEMENT_COURSE: Course = {
       number: '01',
       title: 'Project Charters, Scope & Out-of-Scope Boundaries',
       durationMinutes: 25,
-      scaffoldingStage: 'Stage 1 · Foundations',
+      scaffoldingStage: 'Stage 1 · Basics',
       mode: 'deliverable',
       lessonSummary:
         'Projects rarely fail from slow typing—they fail when teams never agree on what "done" means. Start with a crisp **Project Charter** naming one measurable **Success KPI** and an explicit **Out-of-Scope** boundary to stop scope creep early.',
@@ -136,7 +136,7 @@ export const AGILE_PROJECT_MANAGEMENT_COURSE: Course = {
       number: '02',
       title: 'Waterfall vs Agile & Choosing the Right Cadence',
       durationMinutes: 20,
-      scaffoldingStage: 'Stage 1 · Foundations',
+      scaffoldingStage: 'Stage 1 · Basics',
       mode: 'deliverable',
       lessonSummary:
         'Waterfall works great for fixed physical construction where blueprints never change; **Agile (Scrum/Kanban)** shines in software and business launches where customer feedback reshapes priorities every 2 weeks.',
@@ -235,10 +235,10 @@ export const AGILE_PROJECT_MANAGEMENT_COURSE: Course = {
       number: '03',
       title: 'Work Breakdown Structure (WBS) & Right-Sizing Tasks',
       durationMinutes: 25,
-      scaffoldingStage: 'Stage 1 · Foundations',
+      scaffoldingStage: 'Stage 1 · Basics',
       mode: 'deliverable',
       lessonSummary:
-        'A ticket labeled `"Build Billing"` is guaranteed to stall because nobody knows how big it is. Break epics down via a **Work Breakdown Structure (WBS)** into concrete 1–3 day deliverable work packages.',
+        'A ticket labeled `"Build Billing"` is guaranteed to stall because nobody knows how big it is. Break epics down via a **Work Breakdown Structure (WBS)** into concrete 1–3 day work packages.',
       keyConcepts: [
         'Splitting opaque 3-week epics into verifiable 1–3 day tasks',
         'Writing noun/verb deliverables with clear owners',
@@ -337,7 +337,7 @@ export const AGILE_PROJECT_MANAGEMENT_COURSE: Course = {
       number: '04',
       title: 'PERT Three-Point Estimation Calculator',
       durationMinutes: 25,
-      scaffoldingStage: 'Stage 2 · Core Mechanics',
+      scaffoldingStage: 'Stage 2 · Core skills',
       mode: 'sandbox',
       runtime: 'js',
       lessonSummary:
@@ -434,7 +434,7 @@ export const AGILE_PROJECT_MANAGEMENT_COURSE: Course = {
       number: '05',
       title: 'Critical Path & Dependency Slack Calculator',
       durationMinutes: 30,
-      scaffoldingStage: 'Stage 2 · Core Mechanics',
+      scaffoldingStage: 'Stage 2 · Core skills',
       mode: 'sandbox',
       runtime: 'js',
       lessonSummary:
@@ -537,7 +537,7 @@ export const AGILE_PROJECT_MANAGEMENT_COURSE: Course = {
       number: '06',
       title: 'Sprint Velocity & Capacity Forecasting',
       durationMinutes: 25,
-      scaffoldingStage: 'Stage 2 · Core Mechanics',
+      scaffoldingStage: 'Stage 2 · Core skills',
       mode: 'sandbox',
       runtime: 'js',
       lessonSummary:
@@ -632,7 +632,7 @@ export const AGILE_PROJECT_MANAGEMENT_COURSE: Course = {
       number: '07',
       title: 'User Stories, Acceptance Criteria & Definition of Done',
       durationMinutes: 25,
-      scaffoldingStage: 'Stage 3 · Real-World Execution',
+      scaffoldingStage: 'Stage 3 · Applied practice',
       mode: 'deliverable',
       lessonSummary:
         'Ambiguous requirements cause back-and-forth QA rejections. Pair every **User Story** (`As a [role], I want [action], so that [benefit]`) with concrete **Given / When / Then Acceptance Criteria**.',
@@ -723,7 +723,7 @@ export const AGILE_PROJECT_MANAGEMENT_COURSE: Course = {
       number: '08',
       title: 'RICE Backlog Prioritization Engine',
       durationMinutes: 25,
-      scaffoldingStage: 'Stage 3 · Real-World Execution',
+      scaffoldingStage: 'Stage 3 · Applied practice',
       mode: 'sandbox',
       runtime: 'js',
       lessonSummary:
@@ -817,7 +817,7 @@ export const AGILE_PROJECT_MANAGEMENT_COURSE: Course = {
       number: '09',
       title: 'Risk Register & Contingency Budget Reserve',
       durationMinutes: 25,
-      scaffoldingStage: 'Stage 3 · Real-World Execution',
+      scaffoldingStage: 'Stage 3 · Applied practice',
       mode: 'sandbox',
       runtime: 'js',
       lessonSummary:
@@ -911,10 +911,10 @@ export const AGILE_PROJECT_MANAGEMENT_COURSE: Course = {
       number: '10',
       title: 'Stakeholder Communication & RACI Governance',
       durationMinutes: 20,
-      scaffoldingStage: 'Stage 4 · Capstone Assembly',
+      scaffoldingStage: 'Stage 4 · Final project',
       mode: 'deliverable',
       lessonSummary:
-        'Good news can wait for Friday; **Red/Amber blockers need escalation with options attached today**. Pair crisp **RACI ownership** (strictly ONE **Accountable** decision-maker per deliverable) with RAG status updates.',
+        'Good news can wait for Friday; **Red/Amber blockers need escalation with options attached today**. Pair crisp **RACI ownership** (strictly ONE **Accountable** decision-maker per piece of work) with RAG status updates.',
       keyConcepts: [
         'Responsible vs Accountable (one throat to choke / one decision sign-off) vs Consulted vs Informed',
         'Reporting Amber/Red status early with concrete recovery options',
@@ -1010,7 +1010,7 @@ export const AGILE_PROJECT_MANAGEMENT_COURSE: Course = {
       number: '11',
       title: 'Blameless Retrospectives & Process Experiments',
       durationMinutes: 20,
-      scaffoldingStage: 'Stage 4 · Capstone Assembly',
+      scaffoldingStage: 'Stage 4 · Final project',
       mode: 'deliverable',
       lessonSummary:
         'A retrospective that turns into finger-pointing wastes an hour; a **blameless retrospective** asks *"What system gap caused 3 late QA handoffs?"* and commits to **1 measurable process experiment** next sprint.',
@@ -1107,12 +1107,12 @@ export const AGILE_PROJECT_MANAGEMENT_COURSE: Course = {
     {
       id: 'pm-m12',
       number: '12',
-      title: 'Capstone: Enterprise SaaS Launch & Delivery Playbook',
+      title: 'Final project: Enterprise SaaS Launch & Delivery Playbook',
       durationMinutes: 40,
-      scaffoldingStage: 'Stage 4 · Capstone Assembly',
+      scaffoldingStage: 'Stage 4 · Final project',
       mode: 'rubric',
       lessonSummary:
-        'Assemble all 11 delivery blocks into an executive-ready **Agile Project Delivery Capstone Playbook** spanning Charter & WBS scoping, PERT/Critical Path/Velocity forecasting, RICE & Risk EMV buffers, and RACI/Retrospective governance.',
+        'Assemble all 11 delivery blocks into an executive-ready **Agile Project Delivery Final-project Playbook** spanning Charter & WBS scoping, PERT/Critical Path/Velocity forecasting, RICE & Risk EMV buffers, and RACI/Retrospective governance.',
       keyConcepts: [
         'Connecting scope charters and 1–3 day WBS slices to predictable sprints',
         'Pairing PERT, critical-path slack, and rolling velocity into honest launch commitments',

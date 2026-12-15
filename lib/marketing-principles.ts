@@ -13,7 +13,7 @@ export const CURATED_STARTER_IDS = [
 ] as const;
 
 export const JAM_CURATION_NOTE =
-  '3 curated starting paths—chosen so you can launch a working sandbox in 30 seconds without choice overload.';
+  '3 suggested starting courses, so you do not have to choose from all 14 at once. Lesson 1 of each is free with no sign-up.';
 
 /**
  * Derived price figures (annual effective monthly / per-course), computed from plan prices.
@@ -50,21 +50,21 @@ export const CREDENTIAL_RIGOR_PILLARS: Array<{
 }> = [
   {
     id: 'mentor-rubric',
-    title: '100-Point Mentor Rubric (>= 80/100 to Graduate)',
+    title: 'Final project graded out of 100 (80 or more to pass)',
     detail:
-      'Instead of passive completion ticks, Module 12 scores architecture modularity, edge-case guards, and production deliverables.',
+      'In Lesson 12 your final project is scored against a published checklist covering how it is built, how it handles edge cases, and how clearly you explain it.',
   },
   {
     id: 'browser-assertions',
-    title: '168 Automated Sandbox Verification Checks',
+    title: 'Automatic checks while you build',
     detail:
-      'Every milestone runs live browser assertions before advancing, ensuring hiring teams inspect real shipped code—not watched lectures.',
+      '104 of the 168 lessons run automatic checks in your browser as you work; the rest are guided worksheets or the graded final project. You build the work yourself instead of watching lectures.',
   },
   {
     id: 'cryptographic-registry',
-    title: 'Server-Verified Credential & Employer Lookup ID',
+    title: 'Certificate anyone can check',
     detail:
-      'Graduates mint a cryptographically tracked verification dossier with full rubric transcripts hiring managers can audit in seconds.',
+      'Every certificate has a unique ID. Anyone with that ID or your share link can look it up on this site and see your name, course, score and issue date.',
   },
 ];
 
@@ -80,11 +80,11 @@ export const BECAUSE_RATIONALES = {
   freeTrialCta:
     'Nothing is charged today, so you can build through the lessons before paying anything.',
   paywallLessonsGate:
-    'Lessons 04–12 are part of Apex Plus, which unlocks the sandboxes, rubric checklists and templates across all 14 courses.',
+    'Lessons 4–12 are paid. Apex Plus unlocks them, plus the templates and checklists, across all 14 courses; a single-course purchase unlocks one course.',
   paywallCertificateGate:
-    'Minting requires Apex Plus because server-signed verification IDs, PDF rubric transcripts, and permanent employer lookup hosting run continuously.',
+    'Certificates are part of the paid plans. The free lessons (Lesson 1 with no sign-up, Lessons 2–3 with a free account) let you check the course before paying.',
   guaranteeNote:
-    'Protected by our conditional 30-day capstone guarantee because structured milestones and rubric pre-flight remove blank-page failure.',
+    'Covered by our conditional 30-day final-project guarantee: finish within 30 days of paying, or get priority coaching until you pass, or a refund — conditions apply.',
 } as const;
 
 export interface CourseEndowmentSummary {

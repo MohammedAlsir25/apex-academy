@@ -4,7 +4,7 @@ export const EXCEL_FINANCIAL_MODELING_COURSE: Course = {
   id: 'excel-financial-modeling',
   slug: 'excel-financial-modeling',
   track: 'Data, SQL & IT Operations',
-  level: 'Foundational',
+  level: 'Beginner',
   title: 'Excel & Financial Modeling',
   subtitle:
     'Start from clean gross margin formulas and conditional volume pricing, then build SUMIFS rollups, SQL pivot aggregations, ARR compound growth projections, CAC/LTV payback math, runway calculators, DCF NPV models, and a 3-Statement SaaS Model.',
@@ -23,7 +23,7 @@ export const EXCEL_FINANCIAL_MODELING_COURSE: Course = {
     'Clean Gross Margin, Tiered Volume Pricing, and SUMIFS budget variance calculators',
     'SQL quarter-by-region financial ledger pivot queries',
     'ARR compounding, LTV:CAC payback, cash runway, NPV, and Best/Base/Bear scenario matrices',
-    '3-Statement SaaS Financial Model Capstone graded against the Mentor Rubric',
+    '3-Statement SaaS Financial Model Final project graded against the mentor scoring checklist',
   ],
   outcomes: [
     'Separate model inputs cleanly from auditable formula logic with zero hardcoded numbers',
@@ -37,7 +37,7 @@ export const EXCEL_FINANCIAL_MODELING_COURSE: Course = {
       number: '01',
       title: 'Gross Profit, Margin % & Division-by-Zero Safety',
       durationMinutes: 20,
-      scaffoldingStage: 'Stage 1 · Foundations',
+      scaffoldingStage: 'Stage 1 · Basics',
       mode: 'sandbox',
       runtime: 'js',
       lessonSummary:
@@ -129,7 +129,7 @@ export const EXCEL_FINANCIAL_MODELING_COURSE: Course = {
       number: '02',
       title: 'Conditional Tiered Pricing & Lookup Logic',
       durationMinutes: 25,
-      scaffoldingStage: 'Stage 1 · Foundations',
+      scaffoldingStage: 'Stage 1 · Basics',
       mode: 'sandbox',
       runtime: 'js',
       lessonSummary:
@@ -227,7 +227,7 @@ export const EXCEL_FINANCIAL_MODELING_COURSE: Course = {
       number: '03',
       title: 'SUMIFS Department Rollups & Budget Variance',
       durationMinutes: 25,
-      scaffoldingStage: 'Stage 1 · Foundations',
+      scaffoldingStage: 'Stage 1 · Basics',
       mode: 'sandbox',
       runtime: 'js',
       lessonSummary:
@@ -323,7 +323,7 @@ export const EXCEL_FINANCIAL_MODELING_COURSE: Course = {
       number: '04',
       title: 'Pivot-Style Financial Ledger Rollups in SQL',
       durationMinutes: 25,
-      scaffoldingStage: 'Stage 2 · Core Mechanics',
+      scaffoldingStage: 'Stage 2 · Core skills',
       mode: 'sandbox',
       runtime: 'sql',
       lessonSummary:
@@ -426,7 +426,7 @@ FROM ledger
       number: '05',
       title: 'Compound Monthly Growth (CMGR) & ARR Projections',
       durationMinutes: 25,
-      scaffoldingStage: 'Stage 2 · Core Mechanics',
+      scaffoldingStage: 'Stage 2 · Core skills',
       mode: 'sandbox',
       runtime: 'js',
       lessonSummary:
@@ -512,7 +512,7 @@ FROM ledger
       number: '06',
       title: 'SaaS Unit Economics: LTV, CAC & Gross-Margin Payback',
       durationMinutes: 30,
-      scaffoldingStage: 'Stage 2 · Core Mechanics',
+      scaffoldingStage: 'Stage 2 · Core skills',
       mode: 'sandbox',
       runtime: 'js',
       lessonSummary:
@@ -598,7 +598,7 @@ FROM ledger
       number: '07',
       title: 'Operating Burn Rate & Cash Runway Calculator',
       durationMinutes: 25,
-      scaffoldingStage: 'Stage 3 · Real-World Execution',
+      scaffoldingStage: 'Stage 3 · Applied practice',
       mode: 'sandbox',
       runtime: 'js',
       lessonSummary:
@@ -699,7 +699,7 @@ FROM ledger
       number: '08',
       title: '3-Statement Model Linkages: Income, Balance & Cash Flow',
       durationMinutes: 25,
-      scaffoldingStage: 'Stage 3 · Real-World Execution',
+      scaffoldingStage: 'Stage 3 · Applied practice',
       mode: 'deliverable',
       lessonSummary:
         'A true **3-Statement Financial Model** links the **Income Statement**, **Balance Sheet**, and **Cash Flow Statement** so every dollar of Net Income, non-cash Depreciation, CapEx, and Accounts Receivable reconciles cleanly (`Assets = Liabilities + Equity`).',
@@ -798,7 +798,7 @@ FROM ledger
       number: '09',
       title: 'Discounted Cash Flow (NPV) Investment Evaluator',
       durationMinutes: 25,
-      scaffoldingStage: 'Stage 3 · Real-World Execution',
+      scaffoldingStage: 'Stage 3 · Applied practice',
       mode: 'sandbox',
       runtime: 'js',
       lessonSummary:
@@ -898,7 +898,7 @@ FROM ledger
       number: '10',
       title: 'Best / Base / Bear Sensitivity Scenario Matrix',
       durationMinutes: 25,
-      scaffoldingStage: 'Stage 4 · Capstone Assembly',
+      scaffoldingStage: 'Stage 4 · Final project',
       mode: 'sandbox',
       runtime: 'js',
       lessonSummary:
@@ -985,7 +985,7 @@ FROM ledger
       number: '11',
       title: 'Model Hygiene: Eliminating Hardcodes & Broken Links',
       durationMinutes: 20,
-      scaffoldingStage: 'Stage 4 · Capstone Assembly',
+      scaffoldingStage: 'Stage 4 · Final project',
       mode: 'deliverable',
       lessonSummary:
         'Never bury hardcoded numbers like `=B4 * 0.18 + 4500` inside a formula cell! Separate **blue hardcoded Assumptions** on one Assumptions tab from **black dynamic Formulas** everywhere else so scenario toggles update the entire workbook cleanly.',
@@ -1082,9 +1082,9 @@ FROM ledger
     {
       id: 'fin-m12',
       number: '12',
-      title: 'Capstone: Board-Ready 3-Statement SaaS Model Brief',
+      title: 'Final project: Board-Ready 3-Statement SaaS Model Brief',
       durationMinutes: 40,
-      scaffoldingStage: 'Stage 4 · Capstone Assembly',
+      scaffoldingStage: 'Stage 4 · Final project',
       mode: 'rubric',
       lessonSummary:
         'Unite all 11 quantitative building blocks into a crisp **Board-Ready SaaS Financial Model Brief** covering Gross Margin & SUMIFS controls, SQL ledger pivots, ARR/LTV/Runway unit economics, and NPV + Scenario sensitivity + zero-hardcode hygiene.',

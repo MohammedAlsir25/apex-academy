@@ -28,9 +28,9 @@ export function Footer({ onNavigate }: FooterProps) {
           <div>
             <ApexLogo variant="dark" size="sm" />
             <p className="mt-3 text-xs text-white/80 max-w-sm leading-relaxed">
-              14 capstone courses across 3 career pathways. Lesson 1 of every
-              course is free with no signup; complete a pathway to earn its
-              diploma.
+              14 project-based courses across 3 career pathways. Lesson 1 is free
+              with no sign-up, Lessons 2–3 are free with an account, and Lessons
+              4–12 are paid. Complete a pathway to earn its diploma.
             </p>
             <p className="mt-3 text-xs text-white/80">
               Questions or need help? Email{' '}
@@ -73,7 +73,7 @@ export function Footer({ onNavigate }: FooterProps) {
               </Link>
             )}
             <Link href="/#sample-capstone" className={linkClass}>
-              Sample Capstone
+              Sample final project
             </Link>
             {onNavigate ? (
               <button

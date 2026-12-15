@@ -66,7 +66,7 @@ export function TrustAndRoleMatcher({
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.06em] text-[#0056D2] shrink-0">
               <ShieldCheck className="w-4 h-4 text-[#F2A900] shrink-0" />
-              <span>Industry-Aligned Capstone Standards</span>
+              <span>What you will build</span>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 flex-1 lg:max-w-3xl divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
@@ -98,10 +98,10 @@ export function TrustAndRoleMatcher({
                   Career Pathway Matcher
                 </p>
                 <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold tracking-[-0.02em] leading-[1.12] text-[#0F172A] text-balance">
-                  Choose your target role, see the exact capstones
+                  Choose your target role, see the exact final projects
                 </h2>
                 <p className="mt-3 text-base text-[#475569] leading-relaxed">
-                  Select a target career role below to inspect the core technical competencies, completion timeline, and exact project courses in each pathway.
+                  Pick a job you are aiming for to see the skills involved, how long it takes, and which courses lead there.
                 </p>
               </div>
 
@@ -217,7 +217,7 @@ export function TrustAndRoleMatcher({
 
                 <div className="mt-5 pt-5 border-t border-slate-100">
                   <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#5B6B82] mb-1.5">
-                    Verified Capstone Competencies
+                    Skills you will practise
                   </p>
                   <p className="text-xs font-semibold text-[#0F172A] leading-relaxed">
                     {activeRole.keySkills.join(' · ')}
@@ -229,7 +229,7 @@ export function TrustAndRoleMatcher({
               <div className="lg:col-span-7">
                 <div className="flex items-center justify-between gap-3 mb-4">
                   <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#475569]">
-                    Recommended Sequence ({matchedCourses.length} Capstone Courses)
+                    Recommended Sequence ({matchedCourses.length} Project-Based Courses)
                   </p>
 
                 </div>
@@ -332,7 +332,7 @@ export function TrustAndRoleMatcher({
                             </h3>
 
                             <p className="mt-1.5 text-xs text-[#5B6B82] leading-relaxed">
-                              Capstone: <span className="font-semibold text-[#334155]">{course.capstoneTitle}</span>
+                              Final project: <span className="font-semibold text-[#334155]">{course.capstoneTitle}</span>
                             </p>
                           </div>
                         </div>

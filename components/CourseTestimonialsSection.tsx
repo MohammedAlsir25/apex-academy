@@ -37,7 +37,7 @@ export function CourseTestimonialsSection({
                 What graduates built in {courseTitle}
               </h2>
               <p className="mt-2.5 text-sm sm:text-base text-[#475569] leading-relaxed">
-                Verified capstone scores, career transitions, and production outcomes reported by past learners.
+                Verified final project scores, career transitions, and production outcomes reported by past learners.
               </p>
             </div>
 
@@ -55,7 +55,7 @@ export function CourseTestimonialsSection({
                   <div className="flex items-center justify-between gap-2 text-xs font-semibold text-[#0056D2]">
                     <span className="inline-flex items-center gap-1.5 tabular-nums">
                       <ShieldCheck className="w-4 h-4 text-[#F2A900] shrink-0" />
-                      <span>Rubric {item.rubricScore}/100</span>
+                      <span>Scoring checklist {item.rubricScore}/100</span>
                     </span>
                     <span className="font-mono text-[11px] text-[#5B6B82] tabular-nums">
                       {item.verificationCode}

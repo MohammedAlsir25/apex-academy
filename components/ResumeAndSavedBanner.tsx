@@ -125,7 +125,7 @@ export function ResumeAndSavedBanner({
                     <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#0056D2] flex items-center gap-1.5">
                       <Sparkles className="w-3.5 h-3.5 text-[#F2A900] shrink-0" />
                       <span>
-                        {primaryResume.isCertified ? 'Completed Capstone' : 'Continue Learning'}
+                        {primaryResume.isCertified ? 'Completed Final project' : 'Continue Learning'}
                       </span>
                     </p>
                     <h2 className="mt-1 text-base sm:text-lg font-extrabold text-[#0F172A] truncate">

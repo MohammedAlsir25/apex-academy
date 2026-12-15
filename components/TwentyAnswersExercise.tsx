@@ -237,7 +237,7 @@ export function TwentyAnswersExercise({
             <span>
               Your answers are private. They are saved only in this browser,
               never published, and never sent anywhere. You can download your
-              plan at the end — no signup needed.
+              plan at the end — no sign-up needed.
             </span>
           </p>
 
@@ -618,7 +618,7 @@ export function TwentyAnswersExercise({
               </p>
               <div className="mt-5 rounded-2xl bg-[#F8FAFC] px-4 py-4">
                 <p className="text-xs font-extrabold uppercase tracking-wider text-[#475569]">
-                  What you ship by Lesson 12
+                  What you finish by Lesson 12
                 </p>
                 <p className="mt-1.5 text-base font-bold text-[#0F172A]">
                   {course.capstoneTitle}
@@ -627,13 +627,13 @@ export function TwentyAnswersExercise({
                   {course.capstoneSummary}
                 </p>
                 <ul className="mt-3 space-y-1.5">
-                  {course.capstoneDeliverables.map((deliverable) => (
+                  {course.capstoneDeliverables.map((item) => (
                     <li
-                      key={deliverable}
+                      key={item}
                       className="flex items-start gap-2 text-sm text-[#0F172A]"
                     >
                       <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0056D2]" />
-                      <span>{deliverable}</span>
+                      <span>{item}</span>
                     </li>
                   ))}
                 </ul>
@@ -650,7 +650,7 @@ export function TwentyAnswersExercise({
                   className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-full bg-[#0056D2] px-6 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#0041A3]"
                 >
                   <Play className="h-4 w-4 fill-[#F2A900] text-[#F2A900]" />
-                  Start {course.title} Lesson 1 free — no signup
+                  Start {course.title} Lesson 1 free — no sign-up
                 </Link>
                 <Link
                   href={`/courses/${course.slug}`}
@@ -660,7 +660,7 @@ export function TwentyAnswersExercise({
                 </Link>
               </div>
               <p className="mt-3 text-xs text-[#475569]">
-                Lesson 1 is free with no signup. A free account unlocks
+                Lesson 1 is free with no sign-up. A free account unlocks
                 Lessons 2–3; Apex Plus covers Lessons 4–12.
               </p>
             </div>
@@ -671,7 +671,7 @@ export function TwentyAnswersExercise({
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-[#475569]">
                 Download all 20 answers, your chosen answer, and the course
-                recommendation as a Markdown file — no signup, no email
+                recommendation as a Markdown file — no sign-up, no email
                 address. Your answers also stay saved in this browser, so
                 you can come back to this page and pick up where you left
                 off. They are not saved to an Apex Academy account and we

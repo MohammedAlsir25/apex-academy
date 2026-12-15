@@ -213,7 +213,7 @@ function resolveVisualMeta(courseId?: string, track?: string): CourseVisualMeta 
   }
   return {
     code: 'APEX',
-    trackShort: track || 'Capstone Track',
+    trackShort: track || 'Project pathway',
     gradient: 'linear-gradient(135deg, #0D47A1 0%, #0056D2 55%, #1D6FE8 100%)',
     accentHex: '#FFE264',
     iconKey: 'book',

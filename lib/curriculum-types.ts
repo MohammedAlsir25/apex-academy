@@ -9,7 +9,7 @@ export type DisciplineTrack =
   | 'Data, SQL & IT Operations'
   | 'Design, Growth & Social';
 
-export type SkillLevel = 'Foundational' | 'Intermediate' | 'Capstone';
+export type SkillLevel = 'Beginner' | 'Intermediate';
 
 export type ScaffoldingMode = 'sandbox' | 'deliverable' | 'rubric';
 

@@ -166,7 +166,7 @@ export function CheckoutSuccessView() {
                 </div>
                 <div>
                   <p className="text-xs font-bold uppercase tracking-[0.05em] text-[#0056D2]">
-                    {state.sandboxPreview ? 'Ziina Sandbox Test Confirmed' : 'Payment Verified'}
+                    {state.sandboxPreview ? 'Ziina Test Payment Confirmed' : 'Payment Verified'}
                   </p>
                   <h1 className="text-2xl font-extrabold text-[#0F172A]">
                     Access Unlocked

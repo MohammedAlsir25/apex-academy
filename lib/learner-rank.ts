@@ -37,7 +37,7 @@ export const LEARNER_RANK_TIERS: LearnerRankTier[] = [
     tierNumber: 2,
     name: 'Apprentice',
     minCertificates: 1,
-    summary: 'Shipped verified capstone work with an employer-ready credential.',
+    summary: 'Finished verified final project work with an employer-ready credential.',
     milestoneNote: 'Earn 3 total certificates to unlock Specialist.',
   },
   {

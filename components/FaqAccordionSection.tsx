@@ -46,7 +46,7 @@ export function FaqAccordionSection({
     const coursePhrase = courseTitle ? `${courseTitle}` : 'every Apex Academy course';
     const capstonePhrase = capstoneTitle
       ? `"${capstoneTitle}"`
-      : 'your final production capstone';
+      : 'your finished project';
 
     return [
       {
@@ -54,34 +54,34 @@ export function FaqAccordionSection({
         number: '01',
         category: 'curriculum',
         categoryLabel: 'Curriculum',
-        question: `How does Project-Based Incremental Scaffolding work across the ${moduleCount} lessons?`,
-        answer: `Rather than passive video lectures, ${coursePhrase} unlocks ${moduleCount} sequential milestones where each module adds one working architectural layer onto the same evolving build. Lessons 01 through 11 verify live code or applied labs in your browser before Module ${moduleCount} brings every piece together into ${capstonePhrase}.`,
+        question: `How do the ${moduleCount} lessons work?`,
+        answer: `There are no video lectures to sit through. In ${coursePhrase}, each of Lessons 1–11 adds one working piece to the same project, with exercises you do in your browser. In Lesson ${moduleCount} you bring every piece together into ${capstonePhrase} and get it graded.`,
       },
       {
         id: 'faq-preview-unlock',
         number: '02',
         category: 'curriculum',
         categoryLabel: 'Curriculum',
-        question: 'Can I test Lesson 01 in the sandbox before creating an account?',
+        question: 'What is free, and do I need an account?',
         answer:
-          'Yes. Lesson 1 on every course opens immediately in an interactive browser sandbox with no sign-up or payment. Your Lesson 1 work is kept in this browser only until you create a free account, which moves it into your account and unlocks Lessons 2–3 free. Lessons 4–12 and the graded capstone are part of Apex Plus.',
+          'Lesson 1 of every course is free with no sign-up and no payment, and runs in a practice workspace in your browser. Lessons 2–3 are free with a free account. Lessons 4–12, including the graded final project and certificate, are paid (Apex Plus or a single-course purchase). Your Lesson 1 work is kept in this browser only until you create a free account, which moves it into your account.',
       },
       {
         id: 'faq-grading-checks',
         number: '03',
         category: 'grading',
         categoryLabel: 'Grading',
-        question: 'How are sandbox milestones and concept checks graded?',
+        question: 'How is my work checked in each lesson?',
         answer:
-          'Each scaffolded lesson requires two verified checkpoints before advancing: automated sandbox test assertions against your submitted solution, plus a concept check verifying architectural reasoning. Hints and reference patterns remain available inside the workspace if your solution fails an assertion.',
+          'Many lessons run automatic checks on your work in the browser, and lessons include a short concept check (a question about the idea you just used). Hints are available in the lesson if a check fails. Some lessons are guided worksheets instead of code.',
       },
       {
         id: 'faq-capstone-rubric',
         number: '04',
         category: 'grading',
         categoryLabel: 'Grading',
-        question: 'What rubric criteria must pass on Module 12 to earn credit?',
-        answer: `Lesson ${moduleCount} evaluates ${capstonePhrase} against a published 100-point rubric covering system correctness, edge-case resilience, code structure, and documentation clarity. You need at least 80/100 to pass and earn the certificate. All prerequisite lessons must be verified before final capstone submission, and the homepage shows a clearly labelled sample capstone with its rubric scoresheet so you can see the standard first.`,
+        question: 'How is the final project (Lesson 12) graded?',
+        answer: `Lesson ${moduleCount} grades ${capstonePhrase} against a published 100-point scoring checklist — a list of criteria covering whether it works, how it handles edge cases, how it is structured, and how clearly you explain it. You need 80/100 or more to pass and earn the certificate. The homepage shows a clearly labelled sample final project with its scoring sheet, so you can see the standard before you pay.`,
       },
       {
         id: 'faq-cert-minting',
@@ -90,25 +90,25 @@ export function FaqAccordionSection({
         categoryLabel: 'Certification',
         question: 'What is included on an Apex Academy verified certificate?',
         answer:
-          'Completing the capstone rubric mints a permanent credential bearing your registered name, course pathway, capstone title, earned rubric score, verified skill matrix, Apex Academic Board endorsement, and a unique verification code (for example, APEX-2026-PYTH-...). Certificates are printable and stored in your Portfolio & Certificates tab.',
+          'Passing the final project earns a certificate with your name, the course and pathway, your final-project title, your score, the skills covered, and a unique verification ID (for example, APEX-2026-PYTH-...). Certificates are printable and stored in your Portfolio & Certificates tab.',
       },
       {
         id: 'faq-cert-verification',
         number: '06',
         category: 'certification',
         categoryLabel: 'Certification',
-        question: 'How do hiring managers or employers verify my credential?',
+        question: 'How can someone check my certificate is real?',
         answer:
-          'Every issued certificate has a public verification ID checked through the Apex Academy Verification Lookup bar or shareable ?verify= link. Verification confirms your name, completed deliverables, rubric score, and issue date without exposing your private email address.',
+          'Every certificate has a unique ID and a shareable check link. Anyone with the ID or link can look it up on this site and see your name, course, score and issue date — without seeing your private email address.',
       },
       {
         id: 'faq-ship-guarantee',
         number: '07',
         category: 'guarantee',
         categoryLabel: 'Guarantee',
-        question: 'How do the 7-day free trial and 30-day Capstone Ship Guarantee work?',
+        question: 'How do the 7-day free trial and the conditional 30-day guarantee work?',
         answer:
-          'Start with a 7-day free Apex Plus trial (nothing due today) to explore all 14 courses and sandboxes, and cancel anytime. If you continue on Apex Plus, complete all 12 milestones, and submit your Lesson 12 capstone brief within 30 days of purchase, you receive priority rubric coaching until you pass at 80/100 or above—or a full 100% refund — email hello.apexacademyofficial@gmail.com to claim it. If it is not for you, Lesson 1 stays free with no signup, and Lessons 2–3 stay free with a free account. Current prices are on the pricing page.',
+          'Apex Plus starts with a 7-day free trial (nothing due today) covering Lessons 4–12 in all 14 courses; cancel anytime. The conditional 30-day final-project guarantee: if you pay, complete all 12 lessons and submit your Lesson 12 final project within 30 days of purchase, and still have not passed after priority coaching, email hello.apexacademyofficial@gmail.com for a full refund. Either way, Lesson 1 stays free with no sign-up and Lessons 2–3 stay free with a free account. Current prices are on the pricing page.',
       },
       {
         id: 'faq-bonus-stack',
@@ -117,7 +117,7 @@ export function FaqAccordionSection({
         categoryLabel: 'Templates',
         question: 'What templates and checklists come included with Apex Plus?',
         answer:
-          'Every Apex Plus membership or 7-day free trial includes three templates inside your workspace and portfolio: a downloadable Capstone Case Study README Template (.md), the 100-Point Pre-Flight Rubric Self-Audit Checklist, and an Employer Verification & LinkedIn Share Kit.',
+          'Paid plans and the 7-day free trial include three templates: a final-project case study template you can download, a pre-submission checklist for the 100-point scoring, and a certificate share kit with a ready-to-paste LinkedIn post.',
       },
       {
         id: 'faq-cohort-deadlines',
@@ -126,7 +126,7 @@ export function FaqAccordionSection({
         categoryLabel: 'Flexibility',
         question: 'Do I lose access or miss deadlines if work gets busy?',
         answer:
-          'Never. There are no expiring enrollment countdowns or rigid batch cutoffs. Every course is self-paced with 20–50 minute browser lessons, you can switch across all 14 courses anytime, and your saved code stays intact whenever you return.',
+          'No. There are no deadlines or start dates to miss. Every course is self-paced, lessons take about 20–50 minutes each, and your saved work is there when you return.',
       },
       {
         id: 'faq-course-format',
@@ -135,7 +135,7 @@ export function FaqAccordionSection({
         categoryLabel: 'Course Format',
         question: 'Why is every course exactly 12 lessons? What is a pathway?',
         answer:
-          'By design: every course is a 12-milestone build — eleven guided lessons that each add one piece, then a graded capstone in Lesson 12 — so you always know where you are. Apex Academy has 14 courses grouped into 3 career pathways; complete every course in a pathway to earn its Pathway Diploma. Course durations shown on the site are the sum of the actual lesson times (lessons run 20–50 minutes each).',
+          'So every course has the same clear shape: Lessons 1–11 each add one piece of a real project, and Lesson 12 is the graded final project. A pathway is a group of related courses — there are 14 courses in 3 pathways — and completing every course in a pathway earns its diploma. Lessons run about 20–50 minutes each, and course durations are the sum of the lesson times.',
       },
       {
         id: 'faq-what-you-build',
@@ -144,7 +144,7 @@ export function FaqAccordionSection({
         categoryLabel: 'Curriculum',
         question: 'What will I actually build?',
         answer:
-          'One concrete artefact per course, named on every course page before you pay — for example, the Python course ships a Smart Personal Expense & CLI Operations Assistant, and the SQL course ships a SaaS Revenue, Retention & Executive Warehouse. Lessons 1–11 each add one working piece, and Lesson 12 assembles them into the graded capstone. The homepage sample capstone shows the brief, the finished artefact, and the rubric scoresheet.',
+          'One finished project per course, named on every course page before you pay — for example, Python builds a Smart Personal Expense & CLI Operations Assistant, and SQL builds a SaaS Revenue, Retention & Executive Warehouse. Lessons 1–11 each add one working piece, and in Lesson 12 you finish and submit the project for grading. The homepage sample shows the brief, a finished example, and its scoring sheet.',
       },
       {
         id: 'faq-starting-level',
@@ -153,7 +153,7 @@ export function FaqAccordionSection({
         categoryLabel: 'Curriculum',
         question: 'What level do I need to start?',
         answer:
-          'Foundational courses (8 of the 14) start from first principles with no prior experience assumed. Intermediate courses (6 of the 14) build on basics and say so on the course card. Either way, Lesson 1 is free with no signup, so you can check the level yourself before creating an account.',
+          'Beginner courses (8 of the 14) assume no prior experience. Intermediate courses (6 of the 14) start with the basics but move faster and assume some familiarity — the level is shown on every course card. Either way, Lesson 1 is free with no sign-up, so you can check the level yourself first.',
       },
       {
         id: 'faq-getting-help',

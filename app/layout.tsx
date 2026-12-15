@@ -49,9 +49,9 @@ export const metadata: Metadata = {
   keywords: [
     'Apex Academy',
     'project-based learning',
-    'software engineering capstones',
+    'software engineering final projects',
     'AI engineering courses',
-    'interactive coding sandbox',
+    'interactive coding practice workspace',
     'verified tech certificates',
   ],
   robots: {

@@ -501,12 +501,12 @@ export function AuthExperience({ mode }: AuthExperienceProps) {
 
   const subheading =
     mode === 'signup'
-      ? 'Create a free account to enroll in capstone courses, save code drafts, and earn verified credentials.'
+      ? 'Create a free account to enroll in project-based courses, save code drafts, and earn verified credentials.'
       : mode === 'forgot-password'
         ? 'Enter your email and we will send a secure Supabase recovery link.'
         : mode === 'reset-password'
           ? 'Choose a strong password for your Apex Academy account.'
-          : 'Welcome back. Access your enrolled courses, sandbox code, and verified portfolio.';
+          : 'Welcome back. Access your enrolled courses, practice workspace code, and verified portfolio.';
 
   return (
     <div className="min-h-screen overflow-x-clip bg-[#F8FAFC] bg-architectural-grid text-[#0F172A] flex flex-col">
@@ -525,7 +525,7 @@ export function AuthExperience({ mode }: AuthExperienceProps) {
           className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-[#475569] hover:text-[#0056D2] transition-colors whitespace-nowrap"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Back to Catalog</span>
+          <span>Back to courses</span>
         </Link>
       </div>
 
@@ -551,8 +551,8 @@ export function AuthExperience({ mode }: AuthExperienceProps) {
               </h1>
               <p className="mt-4 text-sm sm:text-base text-[#475569] leading-relaxed">
                 Browsing the curriculum is always open. Sign in with Google, GitHub, or
-                Email to enroll in courses, persist sandbox progress across devices, and
-                mint employer-verifiable certificates.
+                Email to enroll in courses, persist practice workspace progress across devices, and
+                earn certificates anyone can check.
               </p>
 
               {/* Contextual Course Enrollment Intent Banner */}
@@ -600,7 +600,7 @@ export function AuthExperience({ mode }: AuthExperienceProps) {
                 <div>
                   <p className="font-bold text-[#0F172A]">Row-Level Data Isolation</p>
                   <p className="mt-0.5 text-[#5B6B82]">
-                    Your enrollments, code drafts, and mentor rubrics are protected per-user
+                    Your enrollments, code drafts, and mentor scoring checklists are protected per-user
                     in Supabase PostgreSQL and isolated on sign-out.
                   </p>
                 </div>

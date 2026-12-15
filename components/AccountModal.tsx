@@ -94,7 +94,7 @@ export function AccountModal({
     onUpdateProfile({
       ...profile,
       name: cleanName.slice(0, 120),
-      headline: cleanHeadline.slice(0, 160) || 'Capstone Builder',
+      headline: cleanHeadline.slice(0, 160) || 'Project Builder',
       notificationPreferences: prefs,
     });
     setStatusMessage('Learner profile updated and synced to your account.');
@@ -487,7 +487,7 @@ export function AccountModal({
                       Course Completion &amp; Certificate Alerts
                     </p>
                     <p className="text-[11px] text-[#00205B]/65 mt-0.5">
-                      Receive your verification ID and shareable link when a capstone passes.
+                      Receive your verification ID and shareable link when a final project passes.
                     </p>
                   </div>
                   <input
@@ -504,7 +504,7 @@ export function AccountModal({
                       Weekly Study Streak Reminders
                     </p>
                     <p className="text-[11px] text-[#00205B]/65 mt-0.5">
-                      Weekly digest of your study streak and next unlocked milestone.
+                      Weekly digest of your study streak and next unlocked lesson.
                     </p>
                   </div>
                   <input

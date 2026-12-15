@@ -308,7 +308,7 @@ export function WorkspaceOnboardingModal({
                           <span>Progressive Hints</span>
                         </div>
                         <p className="mt-1.5 text-[11px] text-[#475569] leading-relaxed">
-                          Reveal one clue at a time—or load the lesson&apos;s interactive Walkthrough directly into the sandbox.
+                          Reveal one clue at a time—or load the lesson&apos;s interactive Walkthrough directly into the practice workspace.
                         </p>
                       </div>
 

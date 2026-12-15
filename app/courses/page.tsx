@@ -6,7 +6,7 @@ import { SITE_OG_IMAGE } from '@/lib/seo';
 import { CoursesDirectoryClient } from '@/components/CoursesDirectoryClient';
 
 const COURSES_DESCRIPTION =
-  'Explore 14 interactive capstone courses across 3 career pathways. Start Lesson 1 free, earn a verified certificate per course and a diploma per pathway.';
+  '14 project-based courses across 3 career pathways. Lesson 1 is free with no sign-up, Lessons 2–3 are free with a free account, and Lessons 4–12 are paid.';
 
 export const metadata: Metadata = {
   title: 'All Courses',

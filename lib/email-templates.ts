@@ -56,7 +56,7 @@ function escapeHtml(raw: string): string {
 function resolveSafeBaseUrl(rawUrl: string): string {
   const trimmed = rawUrl.trim().replace(/\/+$/, '');
   if (isSafeHttpUrl(trimmed)) return trimmed;
-  return 'https://apexacademy.dev';
+  return 'https://apexacademy-app.vercel.app';
 }
 
 function wrapEmailLayout(params: {
@@ -70,7 +70,7 @@ function wrapEmailLayout(params: {
   const safeEyebrow = escapeHtml(params.eyebrow);
   const safeHeadline = escapeHtml(params.headline);
   const safeCtaLabel = escapeHtml(params.ctaLabel);
-  const safeCtaUrl = isSafeHttpUrl(params.ctaUrl) ? params.ctaUrl : 'https://apexacademy.dev';
+  const safeCtaUrl = isSafeHttpUrl(params.ctaUrl) ? params.ctaUrl : 'https://apexacademy-app.vercel.app';
   const safeFooter = escapeHtml(params.footerNote);
 
   return `<!DOCTYPE html>
@@ -126,14 +126,14 @@ export function renderWelcomeEmail(ctx: WelcomeEmailContext): RenderedEmailTempl
 
   const bodyHtml = `
     <p style="margin:0 0 16px 0;">Hi <strong>${safeName}</strong>,</p>
-    <p style="margin:0 0 16px 0;">Your Apex Academy account is ready. You can now enroll in any capstone course, run interactive code sandboxes, and save progress across every device.</p>
+    <p style="margin:0 0 16px 0;">Your Apex Academy account is ready. Lessons 2–3 of every course are free with your account (Lesson 1 needs no sign-up); Lessons 4–12 and certificates are paid. Your progress saves across devices.</p>
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;margin:18px 0;">
       <tr>
         <td style="padding:18px 20px;font-size:14px;color:#00205B;">
-          <strong style="display:block;margin-bottom:8px;color:#003087;">Your First 3 Milestones:</strong>
+          <strong style="display:block;margin-bottom:8px;color:#003087;">How it works:</strong>
           1. Pick a course from Python, SQL, AI Systems, Data, Support, or UI/UX.<br />
-          2. Pass live sandbox assertions step-by-step across 12 progressive lessons.<br />
-          3. Submit your final capstone rubric to mint a verifiable QR credential.
+          2. Build one piece of a real project in each of Lessons 1–11, in your browser.<br />
+          3. Submit your Lesson 12 final project to earn a verified certificate.
         </td>
       </tr>
     </table>
@@ -151,7 +151,7 @@ export function renderWelcomeEmail(ctx: WelcomeEmailContext): RenderedEmailTempl
   const text = [
     `Welcome to Apex Academy, ${ctx.learnerName || 'Learner'}!`,
     '',
-    'Your account is active. You can now enroll in capstone courses, run live coding sandboxes, and mint verified certificates.',
+    'Your account is active. Lessons 2–3 of every course are now free for you; Lessons 4–12 and certificates are paid.',
     `Explore courses: ${baseUrl}/#catalog`,
   ].join('\n');
 
@@ -185,7 +185,7 @@ export function renderCompletionEmail(ctx: CompletionEmailContext): RenderedEmai
         </td>
       </tr>
     </table>
-    <p style="margin:0;">Share your credential link with hiring panels or verify it anytime in the public registry.</p>
+    <p style="margin:0;">Share your certificate link with anyone — they can check it on the Apex Academy site.</p>
   `;
 
   const html = wrapEmailLayout({
@@ -200,8 +200,8 @@ export function renderCompletionEmail(ctx: CompletionEmailContext): RenderedEmai
   const text = [
     `Congratulations, ${ctx.learnerName || 'Learner'}!`,
     '',
-    `You completed ${ctx.courseTitle} (${ctx.track}) with a Mentor Rubric score of ${score}/100.`,
-    `Capstone: ${ctx.capstoneTitle}`,
+    `You completed ${ctx.courseTitle} (${ctx.track}) with a final-project score of ${score}/100.`,
+    `Final project: ${ctx.capstoneTitle}`,
     `Verification ID: ${ctx.verificationCode}`,
     `Verify credential: ${verifyUrl}`,
   ].join('\n');
@@ -220,7 +220,7 @@ export function renderWeeklyStreakEmail(ctx: WeeklyStreakEmailContext): Rendered
 
   const bodyHtml = `
     <p style="margin:0 0 16px 0;">Keep your momentum going, <strong>${safeName}</strong>.</p>
-    <p style="margin:0 0 16px 0;">Here is a quick snapshot of your weekly scaffolding progress on Apex Academy:</p>
+    <p style="margin:0 0 16px 0;">Here is a quick snapshot of your progress on Apex Academy this week:</p>
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;margin:18px 0;">
       <tr>
         <td style="padding:18px 20px;font-size:14px;color:#00205B;">
@@ -230,7 +230,7 @@ export function renderWeeklyStreakEmail(ctx: WeeklyStreakEmailContext): Rendered
         </td>
       </tr>
     </table>
-    <p style="margin:0;">Spend 15 minutes today on your next milestone to extend your streak and move closer to your capstone rubric.</p>
+    <p style="margin:0;">Spend 15 minutes today on your next lesson to extend your streak and move closer to your final project.</p>
   `;
 
   const html = wrapEmailLayout({

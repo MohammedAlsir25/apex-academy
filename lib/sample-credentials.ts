@@ -46,7 +46,7 @@ export const SAMPLE_DIPLOMA_CERT: CertificateRecord = {
   learnerName: '',
   capstoneTitle: 'Python, Prompt Engineering, ML, Full-Stack TypeScript & AI Strategy Portfolio',
   capstoneSummary:
-    'Sample diploma: completed all 5 capstone courses in the Engineering, AI & Automation pathway.',
+    'Sample diploma: completed all 5 project-based courses in the Engineering, AI & Automation pathway.',
   artifactUrl: '',
   rubricScore: 95,
   rubricBreakdown: [],

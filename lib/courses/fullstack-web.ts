@@ -7,7 +7,7 @@ export const FULLSTACK_WEB_COURSE: Course = {
   level: 'Intermediate',
   title: 'Full-Stack Web & TypeScript',
   subtitle:
-    'Start from clean typed UI state and immutable array transforms, then build REST API validation, cursor pagination, SQL relational queries, RBAC authorization guards, sliding-window rate limiters, idempotent webhooks, and a Full-Stack SaaS API Capstone.',
+    'Start from clean typed UI state and immutable array transforms, then build REST API validation, cursor pagination, SQL relational queries, RBAC authorization guards, sliding-window rate limiters, idempotent webhooks, and a Full-Stack SaaS API Final project.',
   instructor: {
     name: 'Apex Academic Board',
     role: 'Curriculum Review Council',
@@ -23,7 +23,7 @@ export const FULLSTACK_WEB_COURSE: Course = {
     'Immutable typed UI state reducers, search filtering, and stable pagination envelopes',
     'REST API contract modeling, strict input validators, and SQL relational account queries',
     'RBAC/IDOR security guards, sliding-window rate limiters, and idempotent webhook handlers',
-    'Core Web Vitals & Full-Stack Architecture Capstone graded on the Mentor Rubric',
+    'Core Web Vitals & Full-Stack Architecture Final project graded on the mentor scoring checklist',
   ],
   outcomes: [
     'Write bug-free immutable state updates, filters, and pagination envelopes in JS/TS',
@@ -37,7 +37,7 @@ export const FULLSTACK_WEB_COURSE: Course = {
       number: '01',
       title: 'Typed State Modeling & Safe Normalization',
       durationMinutes: 25,
-      scaffoldingStage: 'Stage 1 · Foundations',
+      scaffoldingStage: 'Stage 1 · Basics',
       mode: 'sandbox',
       runtime: 'js',
       lessonSummary:
@@ -139,7 +139,7 @@ export const FULLSTACK_WEB_COURSE: Course = {
       number: '02',
       title: 'Immutable React-Ready State Updates',
       durationMinutes: 25,
-      scaffoldingStage: 'Stage 1 · Foundations',
+      scaffoldingStage: 'Stage 1 · Basics',
       mode: 'sandbox',
       runtime: 'js',
       lessonSummary:
@@ -227,7 +227,7 @@ export const FULLSTACK_WEB_COURSE: Course = {
       number: '03',
       title: 'Search, Status Filtering & Priority Sorting',
       durationMinutes: 25,
-      scaffoldingStage: 'Stage 1 · Foundations',
+      scaffoldingStage: 'Stage 1 · Basics',
       mode: 'sandbox',
       runtime: 'js',
       lessonSummary:
@@ -323,7 +323,7 @@ export const FULLSTACK_WEB_COURSE: Course = {
       number: '04',
       title: 'REST API Design & HTTP Semantics',
       durationMinutes: 25,
-      scaffoldingStage: 'Stage 2 · Core Mechanics',
+      scaffoldingStage: 'Stage 2 · Core skills',
       mode: 'deliverable',
       lessonSummary:
         'Clean APIs speak consistent HTTP. Choose proper resource URLs (`POST /api/invoices`, `PATCH /api/invoices/:id`), accurate status codes (`201 Created`, `400/422 Validation`, `409 Conflict`), and idempotent semantics.',
@@ -422,7 +422,7 @@ export const FULLSTACK_WEB_COURSE: Course = {
       number: '05',
       title: 'Strict Server Payload Schema Validator',
       durationMinutes: 30,
-      scaffoldingStage: 'Stage 2 · Core Mechanics',
+      scaffoldingStage: 'Stage 2 · Core skills',
       mode: 'sandbox',
       runtime: 'js',
       lessonSummary:
@@ -526,7 +526,7 @@ export const FULLSTACK_WEB_COURSE: Course = {
       number: '06',
       title: 'Pagination Envelopes & Safe Bounds',
       durationMinutes: 25,
-      scaffoldingStage: 'Stage 2 · Core Mechanics',
+      scaffoldingStage: 'Stage 2 · Core skills',
       mode: 'sandbox',
       runtime: 'js',
       lessonSummary:
@@ -632,7 +632,7 @@ export const FULLSTACK_WEB_COURSE: Course = {
       number: '07',
       title: 'Relational Backend Queries With SQL JOIN',
       durationMinutes: 25,
-      scaffoldingStage: 'Stage 3 · Real-World Execution',
+      scaffoldingStage: 'Stage 3 · Applied practice',
       mode: 'sandbox',
       runtime: 'sql',
       lessonSummary:
@@ -738,7 +738,7 @@ FROM accounts a
       number: '08',
       title: 'RBAC & Ownership Guard Against IDOR Attacks',
       durationMinutes: 25,
-      scaffoldingStage: 'Stage 3 · Real-World Execution',
+      scaffoldingStage: 'Stage 3 · Applied practice',
       mode: 'sandbox',
       runtime: 'js',
       lessonSummary:
@@ -837,7 +837,7 @@ FROM accounts a
       number: '09',
       title: 'Sliding-Window Rate Limiter',
       durationMinutes: 25,
-      scaffoldingStage: 'Stage 3 · Real-World Execution',
+      scaffoldingStage: 'Stage 3 · Applied practice',
       mode: 'sandbox',
       runtime: 'js',
       lessonSummary:
@@ -939,7 +939,7 @@ FROM accounts a
       number: '10',
       title: 'Idempotent Webhook & Retry Deduplication',
       durationMinutes: 25,
-      scaffoldingStage: 'Stage 4 · Capstone Assembly',
+      scaffoldingStage: 'Stage 4 · Final project',
       mode: 'sandbox',
       runtime: 'js',
       lessonSummary:
@@ -1039,7 +1039,7 @@ FROM accounts a
       number: '11',
       title: 'Core Web Vitals, Caching & Optimistic Rollback',
       durationMinutes: 20,
-      scaffoldingStage: 'Stage 4 · Capstone Assembly',
+      scaffoldingStage: 'Stage 4 · Final project',
       mode: 'deliverable',
       lessonSummary:
         'Fast full-stack UX optimizes perceived speed (**LCP**, **INP**, **CLS**) alongside resilient failure recovery—using **optimistic UI updates with rollback** if an API call fails and safe `Cache-Control` headers.',
@@ -1136,9 +1136,9 @@ FROM accounts a
     {
       id: 'web-m12',
       number: '12',
-      title: 'Capstone: Production SaaS Web & API Architecture',
+      title: 'Final project: Production SaaS Web & API Architecture',
       durationMinutes: 40,
-      scaffoldingStage: 'Stage 4 · Capstone Assembly',
+      scaffoldingStage: 'Stage 4 · Final project',
       mode: 'rubric',
       lessonSummary:
         'Synthesize your entire 12-lesson web engineering stack into a clean **Full-Stack SaaS Architecture Brief** connecting immutable frontend state, REST & SQL data contracts, RBAC/rate-limit/idempotency security, and caching/Web Vitals.',

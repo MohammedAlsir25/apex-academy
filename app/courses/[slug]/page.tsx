@@ -47,7 +47,7 @@ export async function generateMetadata({ params }: CoursePageProps): Promise<Met
   if (!course) {
     return {
       title: 'Course Not Found | Apex Academy',
-      description: 'Explore project-based capstone courses at Apex Academy.',
+      description: 'Explore project-based courses at Apex Academy.',
     };
   }
 
@@ -55,7 +55,7 @@ export async function generateMetadata({ params }: CoursePageProps): Promise<Met
   const thumb = getCourseThumbnail(course);
   const thumbUrl = typeof thumb === 'string' ? thumb : thumb.src;
   const title = `${course.title} Course`;
-  const rawDescription = `${course.subtitle} Build "${course.capstoneTitle}" across ${course.modules.length} scaffolded lessons${
+  const rawDescription = `${course.subtitle} Build "${course.capstoneTitle}" across ${course.modules.length} step-by-step lessons${
     outcome ? ` for ${outcome.roleTitle} roles.` : '.'
   }`;
   const description =
@@ -188,7 +188,7 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
                 <span aria-hidden="true" className="text-slate-300">·</span>
                 <span className="tabular-nums">{formatDurationLong(courseDurationMinutes(course))}</span>
                 <span aria-hidden="true" className="text-slate-300">·</span>
-                <span className="tabular-nums">{course.modules.length} Scaffolded Lessons</span>
+                <span className="tabular-nums">{course.modules.length} lessons, step by step</span>
               </div>
 
               <h1 className="mt-3 text-3xl sm:text-5xl font-extrabold tracking-[-0.025em] leading-[1.08] text-[#0F172A] text-balance">
@@ -203,18 +203,27 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
                 {COURSE_FORMAT_NOTE}
               </p>
 
+              <p className="mt-3 text-sm text-[#475569] leading-relaxed max-w-2xl">
+                <strong className="font-semibold text-[#0F172A]">Level: {course.level}.</strong>{' '}
+                {course.level === 'Beginner'
+                  ? 'No prior experience is assumed — Lesson 1 starts from zero.'
+                  : 'It starts with the basics but moves faster, so some familiarity with the subject helps. Lesson 1 is free with no sign-up, so you can check the level before paying.'}
+              </p>
+
               <p className="mt-3 text-sm font-semibold text-[#0F172A] max-w-2xl leading-relaxed">
-                What you build: ship <span className="text-[#0056D2]">&ldquo;{course.capstoneTitle}&rdquo;</span>
-                {outcome ? ` in ${outcome.completionWeeks}` : ' fast'}—with ready case study templates, a
-                100-point rubric checklist, and our conditional 30-day capstone guarantee.
+                What you build: <span className="text-[#0056D2]">&ldquo;{course.capstoneTitle}&rdquo;</span>
+                {outcome ? ` — most learners pace this over about ${outcome.completionWeeks}` : ''}. It is
+                graded against a published 100-point scoring checklist (80 or more to pass),
+                with case-study templates included and our conditional 30-day
+                final-project guarantee.
               </p>
 
               <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-[#475569]">
                 <span className="tabular-nums font-medium text-[#0F172A]">
-                  Interactive Sandbox · Zero Local Setup
+                  Runs in your browser · Nothing to install
                 </span>
                 <span className="tabular-nums">
-                  Self-paced lessons · Verify fit free in Lessons 01–03
+                  Self-paced · Lesson 1 free, no sign-up · Lessons 2–3 free with an account · Lessons 4–12 paid
                 </span>
               </div>
 
@@ -256,14 +265,14 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
           </div>
         </section>
 
-        {/* Capstone & Skills Outcomes */}
+        {/* Final project & Skills Outcomes */}
         <section className="py-16 bg-[#F8FAFC] border-b border-slate-200">
           <ScrollReveal>
             <div className="max-w-[1200px] mx-auto px-6 grid lg:grid-cols-12 gap-8">
               <div className="lg:col-span-7 bg-white border border-slate-200 text-[#0F172A] rounded-2xl p-7 shadow-sm">
                 <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.04em] text-[#0056D2]">
                   <Award className="w-4 h-4 text-[#F2A900]" />
-                  <span>Final Portfolio Capstone</span>
+                  <span>Your final project (Lesson 12)</span>
                 </div>
                 <h2 className="mt-2 text-2xl font-extrabold tracking-[-0.015em] text-[#0F172A]">
                   {course.capstoneTitle}
@@ -273,7 +282,7 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
                 </p>
 
                 <h3 className="mt-6 text-xs font-bold uppercase tracking-[0.05em] text-[#0056D2]">
-                  Verified Deliverables You Ship
+                  What you will have finished
                 </h3>
                 <ul className="mt-3 grid sm:grid-cols-2 gap-2.5 text-sm text-[#334155]">
                   {course.capstoneDeliverables.map((item) => (
@@ -284,12 +293,12 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
                   ))}
                 </ul>
                 <p className="mt-5 text-sm text-[#475569] leading-relaxed">
-                  Graded on a published 100-point rubric — at least 80/100 to pass.{' '}
+                  Graded against a published 100-point scoring checklist — 80/100 or more to pass.{' '}
                   <Link
                     href="/#sample-capstone"
                     className="font-bold text-[#0056D2] hover:underline"
                   >
-                    See a sample capstone and rubric scoresheet
+                    See a sample final project and its scoring sheet
                   </Link>{' '}
                   (sample only, not a real student) before you pay.
                 </p>
@@ -299,10 +308,10 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
                 <div>
                   <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.04em] text-[#0056D2]">
                     <ShieldCheck className="w-4 h-4 text-[#F2A900]" />
-                    <span>Core Skills &amp; Certificate Loop</span>
+                    <span>Skills &amp; certificate</span>
                   </div>
                   <h2 className="mt-2 text-xl font-extrabold text-[#0F172A]">
-                    What hiring panels inspect
+                    Skills this course covers
                   </h2>
                   <ul className="mt-4 space-y-2.5 text-sm text-[#334155]">
                     {course.outcomes.map((item) => (
@@ -331,7 +340,7 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
                     Included templates and checklists
                   </span>
                   <span className="text-xs font-semibold text-[#5B6B82]">
-                    Unlocked inside Module 12 &amp; Portfolio
+                    Available in Lesson 12 and your portfolio
                   </span>
                 </div>
                 <ul className="mt-4 space-y-2.5 text-sm text-[#334155]">
@@ -399,7 +408,7 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
                   className="tactile-press inline-flex items-center gap-1.5 text-xs font-bold text-[#0056D2] hover:underline"
                 >
                   <Play className="w-3.5 h-3.5 fill-current" />
-                  <span>Launch Lesson 01 Free in Browser</span>
+                  <span>Start Lesson 1 free in your browser</span>
                 </Link>
               </div>
             </ScrollReveal>
@@ -448,7 +457,7 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
                         {rel.title}
                       </h3>
                       <p className="mt-1 text-xs text-[#5B6B82] line-clamp-1">
-                        Capstone: {rel.capstoneTitle}
+                        Final project: {rel.capstoneTitle}
                       </p>
                     </div>
                     <ArrowRight className="w-5 h-5 text-[#0056D2] shrink-0" />

@@ -209,11 +209,11 @@ function isDeliverableFieldValid(field: DeliverableField, rawValue: string): boo
 
 function getRuntimeLabel(mod: CourseModule): string {
   if (mod.mode === 'deliverable') return 'Structured Architecture Lab';
-  if (mod.mode === 'rubric') return 'Final Capstone & Mentor Rubric';
+  if (mod.mode === 'rubric') return 'Final project & mentor scoring checklist';
   if (mod.runtime === 'python') return 'In-Browser Python 3 IDE';
   if (mod.runtime === 'sql') return 'Relational SQL Workbench';
   if (mod.runtime === 'prompt') return 'Prompt Engineering Studio';
-  return 'Interactive Code Sandbox';
+  return 'Interactive Code Practice workspace';
 }
 
 function getDefaultFilename(mod: CourseModule): string {
@@ -350,7 +350,7 @@ function ModuleWorkspace({
 
   const [selectedFileTab, setSelectedFileTab] = useState<string>(primaryFilename);
 
-  // Sandbox State
+  // Practice workspace State
   const [codeDraft, setCodeDraft] = useState<string>(
     savedModule?.codeDraft ?? activeModule.starterCode ?? ''
   );
@@ -385,14 +385,14 @@ function ModuleWorkspace({
   const [scratchCopied, setScratchCopied] = useState(false);
   const [shortcutsModalOpen, setShortcutsModalOpen] = useState(false);
 
-  // Deliverable Form State
+  // Finished work Form State
   const [deliverableValues, setDeliverableValues] = useState<Record<string, string>>(
     savedModule?.deliverableValues ?? {}
   );
   const [deliverableErrors, setDeliverableErrors] = useState<Record<string, string>>({});
   const [deliverableNotice, setDeliverableNotice] = useState<string | null>(null);
 
-  // Rubric Portfolio State
+  // Scoring checklist Portfolio State
   const [capstoneTitle, setCapstoneTitle] = useState<string>(
     savedModule?.rubricSubmission?.capstoneTitle ?? course.capstoneTitle
   );
@@ -428,7 +428,7 @@ function ModuleWorkspace({
       setChecklistCopied(true);
       window.setTimeout(() => setChecklistCopied(false), 2000);
     } catch {
-      downloadMarkdownFile(`${course.slug}-preflight-rubric.md`, md);
+      downloadMarkdownFile(`${course.slug}-preflight-scoring-checklist.md`, md);
     }
   };
 
@@ -445,7 +445,7 @@ function ModuleWorkspace({
       rubricScore: rubricFeedback?.score ?? certificate?.rubricScore,
       verificationCode: certificate?.verificationCode,
     });
-    downloadMarkdownFile(`${course.slug}-capstone-readme.md`, md);
+    downloadMarkdownFile(`${course.slug}-final-project-readme.md`, md);
   };
 
   const activeInspectFile = inspectableFiles.find((f) => f.filename === selectedFileTab);
@@ -846,7 +846,7 @@ function ModuleWorkspace({
     }
   };
 
-  // Validate Structured Deliverable Lab
+  // Validate Structured Finished work Lab
   const handleVerifyDeliverable = (e: React.FormEvent) => {
     e.preventDefault();
     const fields = activeModule.deliverableFields ?? [];
@@ -894,8 +894,8 @@ function ModuleWorkspace({
       onRecordStudyActivity();
       setDeliverableNotice(
         unlocksNext
-          ? 'All milestone deliverable criteria verified and saved.'
-          : 'Deliverable verified! Complete the 1-question Concept Quiz to unlock the next milestone.'
+          ? 'All checks for this lesson passed and saved.'
+          : 'Checks passed! Answer the 1-question concept check to unlock the next lesson.'
       );
       onUpdateModuleProgress(
         course.id,
@@ -919,7 +919,7 @@ function ModuleWorkspace({
           stage: activeModule.scaffoldingStage,
           isCapstone: isLastModule,
           nextIndex: !isLastModule ? activeIndex + 1 : undefined,
-          subtitle: 'Structured lab verified and milestone unlocked!',
+          subtitle: 'Exercise passed — next lesson unlocked!',
         });
       } else {
         setStudyTab('quiz');
@@ -929,7 +929,7 @@ function ModuleWorkspace({
           milestoneTitle: activeModule.title,
           stage: activeModule.scaffoldingStage,
           isCapstone: false,
-          subtitle: 'Lab deliverable passed! Answer the concept check to unlock the next lesson.',
+          subtitle: 'Lab finished work passed! Answer the concept check to unlock the next lesson.',
         });
       }
     } else {
@@ -937,7 +937,7 @@ function ModuleWorkspace({
     }
   };
 
-  // Evaluate Final Capstone Rubric
+  // Evaluate Final project Scoring checklist
   const handleEvaluateRubric = (e: React.FormEvent) => {
     e.preventDefault();
     const criteria = activeModule.rubricCriteria ?? [];
@@ -1009,7 +1009,7 @@ function ModuleWorkspace({
           isCapstone: false,
           rubricScore: totalScore,
           subtitle:
-            'Capstone passed! Claim the Verified Certificate Pass or Pro plan to mint your official QR credential.',
+            'Final project passed! A paid plan (Verified Certificate Pass or Apex Plus) issues your verified certificate.',
         });
         return;
       }
@@ -1045,7 +1045,7 @@ function ModuleWorkspace({
         stage: activeModule.scaffoldingStage,
         isCapstone: true,
         rubricScore: totalScore,
-        subtitle: 'Graduated! Your verified certificate and skill matrix are ready.',
+        subtitle: 'You passed! Your verified certificate is ready.',
       });
     }
   };
@@ -1089,7 +1089,7 @@ function ModuleWorkspace({
         tagName === 'SELECT' ||
         Boolean(target?.isContentEditable);
 
-      // Ctrl+Enter / Cmd+Enter runs code in sandbox mode from anywhere in workspace
+      // Ctrl+Enter / Cmd+Enter runs code in practice workspace mode from anywhere in workspace
       if (
         e.key === 'Enter' &&
         (e.ctrlKey || e.metaKey) &&
@@ -1109,7 +1109,7 @@ function ModuleWorkspace({
         return;
       }
 
-      // Ctrl/Cmd + Shift + R resets starter code in sandbox mode
+      // Ctrl/Cmd + Shift + R resets starter code in practice workspace mode
       if (
         (e.ctrlKey || e.metaKey) &&
         e.shiftKey &&
@@ -1447,12 +1447,12 @@ function ModuleWorkspace({
                           {loadedExampleBanner ? (
                             <>
                               <Check className="w-3.5 h-3.5" />
-                              <span>Loaded into Sandbox Below</span>
+                              <span>Loaded into Practice workspace Below</span>
                             </>
                           ) : (
                             <>
                               <PlayCircle className="w-3.5 h-3.5" />
-                              <span>Load into Sandbox</span>
+                              <span>Load into Practice workspace</span>
                             </>
                           )}
                         </button>
@@ -1517,10 +1517,10 @@ function ModuleWorkspace({
                     onFocusEditor={handleJumpToPractice}
                     focusEditorLabel={
                       activeModule.mode === 'sandbox'
-                        ? 'Scroll to Sandbox Below'
+                        ? 'Scroll to Practice workspace Below'
                         : activeModule.mode === 'deliverable'
-                          ? 'Scroll to Deliverable Lab'
-                          : 'Scroll to Capstone Rubric'
+                          ? 'Scroll to Finished work Lab'
+                          : 'Scroll to the scoring checklist'
                     }
                   />
                 </>
@@ -1535,7 +1535,7 @@ function ModuleWorkspace({
                 </div>
               )}
 
-              {/* End-of-Reading Transition Bar -> Sandbox Below */}
+              {/* End-of-Reading Transition Bar -> Practice workspace Below */}
               <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
                 <button
                   type="button"
@@ -1553,10 +1553,10 @@ function ModuleWorkspace({
                 >
                   <span>
                     {activeModule.mode === 'sandbox'
-                      ? 'Finished Reading? Open Sandbox Below'
+                      ? 'Finished Reading? Open Practice workspace Below'
                       : activeModule.mode === 'deliverable'
-                        ? 'Finished Reading? Complete Deliverable Lab'
-                        : 'Finished Reading? Submit Capstone Below'}
+                        ? 'Finished Reading? Complete Finished work Lab'
+                        : 'Finished Reading? Submit your final project below'}
                   </span>
                   <ArrowDown className="w-3.5 h-3.5" />
                 </button>
@@ -2111,7 +2111,7 @@ function ModuleWorkspace({
                     }
                     taskLabel={
                       activeModule.mode === 'rubric'
-                        ? 'Your Capstone Mission'
+                        ? 'Your final-project task'
                         : activeModule.mode === 'deliverable'
                           ? 'Your Lab Task'
                           : 'Your Coding Task'
@@ -2210,7 +2210,7 @@ function ModuleWorkspace({
                           className="flex flex-col rounded-xl"
                         >
                           <label htmlFor="sandbox-editor" className="sr-only">
-                            Milestone Code Editor
+                            Code editor
                           </label>
                           <textarea
                             ref={editorRef}
@@ -2289,9 +2289,9 @@ function ModuleWorkspace({
                     <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                       <span className="text-xs font-medium text-[#475569]">
                         {savedModule?.completed
-                          ? 'Milestone verified — Reference Solution unlocked above'
+                          ? 'Checks passed — reference solution unlocked above'
                           : activeModule.runtime === 'sql'
-                            ? 'Run query to inspect relational result grid and pass assertions'
+                            ? 'Run the query to see the result table and pass the checks'
                             : activeModule.runtime === 'prompt'
                               ? 'Compile prompt fixtures to verify structure & safety rules'
                               : activeModule.runtime === 'python'
@@ -2303,12 +2303,12 @@ function ModuleWorkspace({
                         type="button"
                         disabled={isRunningSandbox}
                         onClick={() => void handleRunSandbox()}
-                        title="Run & Verify Milestone (Shift+Enter or Ctrl/Cmd+Enter)"
+                        title="Run and check (Shift+Enter or Ctrl/Cmd+Enter)"
                         className="tactile-press squash-cta inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-[#F2A900] hover:bg-[#FBBF24] text-[#0F172A] text-xs font-bold transition-colors disabled:opacity-60 cursor-pointer whitespace-nowrap shadow-sm border border-[#0056D2]/20"
                       >
                         <Play className="w-3.5 h-3.5 fill-current" />
                         <span>
-                          {isRunningSandbox ? 'Executing & Verifying...' : 'Run & Verify Milestone'}
+                          {isRunningSandbox ? 'Running checks...' : 'Run and check'}
                         </span>
                         <kbd className="hidden sm:inline-block rounded bg-[#0F172A]/10 px-1.5 py-0.5 font-mono text-[10px] font-extrabold text-[#0F172A]">
                           ⇧↵
@@ -2325,7 +2325,7 @@ function ModuleWorkspace({
                           steps={
                             [
                               { id: 'compile', label: 'Preparing runtime & scoping workspace tests' },
-                              { id: 'execute', label: `Running ${activeModule.sandboxTests?.length ?? 1} automated assertions` },
+                              { id: 'execute', label: `Running ${activeModule.sandboxTests?.length ?? 1} automatic checks` },
                               { id: 'verify', label: 'Recording progress & checking unlock state' },
                             ] as LaborStep[]
                           }
@@ -2684,21 +2684,21 @@ function ModuleWorkspace({
                     <div className="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-4">
                       <span className="text-xs text-[#5B6B82]">
                         {savedModule?.completed
-                          ? 'Deliverable verified — Reference Solution unlocked above'
-                          : 'Meets all policy thresholds to unlock next milestone'}
+                          ? 'Finished work verified — Reference Solution unlocked above'
+                          : 'Meets the requirements to unlock the next lesson'}
                       </span>
 
                       <button
                         type="submit"
                         className="tactile-press squash-cta min-h-[44px] px-5 py-2.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold transition-colors cursor-pointer shadow-sm"
                       >
-                        Verify Deliverable
+                        Verify Finished work
                       </button>
                     </div>
                   </form>
                 )}
 
-                {/* MODE 3: GUIDED CAPSTONE PORTFOLIO & MENTOR RUBRIC (Daylight Surface) */}
+                {/* MODE 3: GUIDED FINAL PROJECT PORTFOLIO & MENTOR RUBRIC (Daylight Surface) */}
                 {activeModule.mode === 'rubric' && (
                   <form
                     onSubmit={handleEvaluateRubric}
@@ -2707,7 +2707,7 @@ function ModuleWorkspace({
                     <div className="space-y-4">
                       <div className="space-y-1.5">
                         <label htmlFor="capstone-title" className="block text-xs font-bold text-[#0F172A]">
-                          Capstone Project Title
+                          Final-project title
                         </label>
                         <input
                           id="capstone-title"
@@ -2753,7 +2753,7 @@ function ModuleWorkspace({
                           required
                           value={capstoneSummary}
                           onChange={(e) => setCapstoneSummary(e.target.value)}
-                          placeholder="Summarize how your prior milestones work together, key edge-case guards, and measurable outcomes..."
+                          placeholder="Explain how the pieces from Lessons 1–11 work together, how you handled edge cases, and what the result does..."
                           className={`w-full rounded-xl bg-[#F8FAFC] border px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-[#5B6B82] focus:outline-none transition-colors ${
                             capstoneSummary.trim().split(/\s+/).filter(Boolean).length >= 20
                               ? 'border-[#0056D2]/60 focus:border-[#0056D2]'
@@ -2771,7 +2771,7 @@ function ModuleWorkspace({
                           type="url"
                           value={artifactUrl}
                           onChange={(e) => setArtifactUrl(e.target.value)}
-                          placeholder="https://github.com/your-handle/capstone-project"
+                          placeholder="https://github.com/your-handle/final-project"
                           className="w-full rounded-xl bg-[#F8FAFC] border border-slate-300 px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-[#5B6B82] focus:outline-none focus:border-[#0056D2]"
                         />
                       </div>
@@ -2801,7 +2801,7 @@ function ModuleWorkspace({
                             ) : (
                               <>
                                 <ClipboardCheck className="w-3.5 h-3.5 text-[#0056D2]" />
-                                <span>Copy 100-Pt Pre-Flight Audit</span>
+                                <span>Copy pre-submission checklist</span>
                               </>
                             )}
                           </button>
@@ -2817,10 +2817,10 @@ function ModuleWorkspace({
                         </div>
                       </div>
 
-                      {/* Live Rubric Criteria Table */}
+                      {/* Live Scoring checklist Criteria Table */}
                       <div className="rounded-xl bg-[#F8FAFC] border border-slate-200 p-4 space-y-2.5">
                         <div className="flex items-center justify-between text-xs font-bold text-[#0F172A]">
-                          <span>Mentor Evaluation Rubric</span>
+                          <span>Mentor Evaluation Scoring checklist</span>
                           <AttentionPulse changeKey={rubricFeedback?.score ?? 'pending'}>
                             <span className="text-[#0056D2] tabular-nums">
                               {rubricFeedback ? (
@@ -2855,7 +2855,7 @@ function ModuleWorkspace({
 
                       {rubricFeedback && !rubricFeedback.passed && (
                         <div className="rounded-xl bg-amber-50 border border-amber-300 p-3.5 text-xs text-amber-900">
-                          Your brief scored {rubricFeedback.score}/100. Expand your explanation (20+ words referencing the core criteria above) to pass the 80-point threshold and mint your certificate.
+                          Your brief scored {rubricFeedback.score}/100. Expand your explanation (20+ words referencing the core criteria above) to reach the 80-point pass mark and earn your certificate.
                         </div>
                       )}
 
@@ -2865,8 +2865,8 @@ function ModuleWorkspace({
                             <Award className="w-5 h-5 text-[#F2A900] shrink-0" />
                             <span>
                               {!previewMode && !canMintCert
-                                ? `Capstone Verified (${rubricFeedback.score}/100) — Claim Verified Certificate Pass to Mint`
-                                : `Capstone Verified (${rubricFeedback.score}/100) — Certificate Issued`}
+                                ? `Final project passed (${rubricFeedback.score}/100) — Get the Verified Certificate Pass`
+                                : `Final project passed (${rubricFeedback.score}/100) — Certificate Issued`}
                             </span>
                           </div>
                           {!previewMode && !canMintCert ? (
@@ -2892,13 +2892,13 @@ function ModuleWorkspace({
 
                     <div className="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-4">
                       <span className="text-xs text-[#5B6B82]">
-                        Graduates with QR Certificate, Skill Matrix &amp; Portfolio Entry
+                        Certificate, skill list &amp; portfolio entry
                       </span>
                       <button
                         type="submit"
                         className="tactile-press squash-cta min-h-[44px] px-5 py-2.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold transition-colors cursor-pointer shadow-sm"
                       >
-                        Submit Capstone &amp; Grade Rubric
+                        Submit final project for grading
                       </button>
                     </div>
                   </form>
@@ -2908,10 +2908,10 @@ function ModuleWorkspace({
           </section>
         </ScrollReveal>
 
-        {/* Peak-End Lesson 12 Capstone Completion Celebration Banner */}
+        {/* Peak-End Lesson 12 Final project Completion Celebration Banner */}
         {activeIndex === course.modules.length - 1 && Boolean(savedModule?.completed) && (
           <motion.section
-            aria-label="Capstone Course Completion Celebration"
+            aria-label="Project-Based Course Completion Celebration"
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3, ease: AWSMD_EASE }}
@@ -2922,7 +2922,7 @@ function ModuleWorkspace({
                 <p className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#0056D2]">
                   <Award className="w-4 h-4 text-[#F2A900]" />
                   <span>
-                    Capstone Milestone Complete · <RollingNumber value={completedCount} />/{course.modules.length} Lessons (
+                    Final project complete · <RollingNumber value={completedCount} />/{course.modules.length} Lessons (
                     <RollingNumber value={progressPct} suffix="%" />)
                   </span>
                 </p>
@@ -2930,13 +2930,13 @@ function ModuleWorkspace({
                   You graduated from {course.title}
                 </h3>
                 <p className="text-xs sm:text-sm text-[#475569] max-w-2xl leading-relaxed">
-                  Your graded capstone, skill transcript, and portfolio artifact are saved. Download your verified certificate or share your cryptographic verification ID with employers.
+                  Your graded final project, skill transcript, and portfolio artifact are saved. Download your verified certificate or share your certificate ID so anyone can check it.
                 </p>
               </div>
 
               {(savedModule?.rubricSubmission?.score ?? certificate?.rubricScore) !== undefined && (
                 <div className="rounded-xl bg-white border border-slate-200 px-4 py-2.5 text-right shrink-0">
-                  <p className="text-[11px] font-semibold text-[#5B6B82]">Rubric Score</p>
+                  <p className="text-[11px] font-semibold text-[#5B6B82]">Score</p>
                   <p className="text-xl font-extrabold text-[#0056D2] tabular-nums">
                     <RollingNumber
                       value={savedModule?.rubricSubmission?.score ?? certificate?.rubricScore ?? 0}
@@ -3094,7 +3094,7 @@ function ModuleWorkspace({
             className="tactile-press flex-1 min-h-[44px] px-3 rounded-full border border-slate-300 bg-white text-[#0F172A] text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer disabled:opacity-60"
           >
             <Play className="w-3.5 h-3.5 fill-current text-[#0056D2]" />
-            <span>{isRunningSandbox ? 'Verifying...' : 'Run Sandbox'}</span>
+            <span>{isRunningSandbox ? 'Verifying...' : 'Run Practice workspace'}</span>
           </button>
         ) : (
           <button
@@ -3123,7 +3123,7 @@ function ModuleWorkspace({
               onClick={handleJumpToPractice}
               className="tactile-press flex-1 min-h-[44px] px-3 rounded-full bg-[#0056D2] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
             >
-              <span>Submit Capstone</span>
+              <span>Submit Final project</span>
             </button>
           )
         ) : previewMode ? (
@@ -3212,7 +3212,7 @@ function ModuleWorkspace({
 
               <div className="p-5 space-y-2.5 text-xs">
                 {[
-                  { keys: 'Shift+Enter / Ctrl+Enter', action: 'Run & verify sandbox checks' },
+                  { keys: 'Shift+Enter / Ctrl+Enter', action: 'Run & verify practice workspace checks' },
                   { keys: 'Alt + S', action: 'Toggle isolated Scratchpad' },
                   { keys: 'Alt + H', action: 'Reveal next progressive hint' },
                   { keys: 'Ctrl + Shift + R', action: 'Reset starter code' },
@@ -3468,13 +3468,13 @@ export function CoursePlayer({
     completedCount === course.modules.length
       ? 'Course Mastered — 100%'
       : completedCount === course.modules.length - 1
-        ? 'Final Step: Capstone'
+        ? 'Final Step: Final project'
         : completedCount === 0
           ? 'Start Phase 1 Momentum'
           : completedCount < 4
             ? `${4 - completedCount} lesson${4 - completedCount === 1 ? '' : 's'} to Phase 2`
             : completedCount < 8
-              ? `${8 - completedCount} lesson${8 - completedCount === 1 ? '' : 's'} to Capstone`
+              ? `${8 - completedCount} lesson${8 - completedCount === 1 ? '' : 's'} to Final project`
               : `${course.modules.length - completedCount} lesson${course.modules.length - completedCount === 1 ? '' : 's'} to Graduate`;
 
   const isPaidLocked = (idx: number): boolean =>
@@ -3504,7 +3504,7 @@ export function CoursePlayer({
     },
     {
       phaseIndex: 2,
-      title: 'Phase 3 · Capstone',
+      title: 'Phase 3 · Final project',
       rangeLabel: '09–12',
       items: course.modules.slice(8).map((mod, offset) => ({ mod, idx: offset + 8 })),
     },
@@ -3752,7 +3752,7 @@ export function CoursePlayer({
                   <div className="min-w-0">
                     <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#0056D2]">
                       {achievement.kind === 'capstone'
-                        ? 'Course Complete · Capstone Verified'
+                        ? 'Course Complete · Final project passed'
                         : achievement.kind === 'quiz'
                           ? 'Quiz Passed!'
                           : achievement.kind === 'code'
@@ -3771,7 +3771,7 @@ export function CoursePlayer({
                       {achievement.rubricScore !== undefined && (
                         <span className="font-bold text-[#0056D2] tabular-nums">
                           {' '}
-                          · Rubric <RollingNumber value={achievement.rubricScore} />/100
+                          · Scoring checklist <RollingNumber value={achievement.rubricScore} />/100
                         </span>
                       )}
                     </p>
@@ -3899,7 +3899,7 @@ export function CoursePlayer({
             className="tactile-press inline-flex items-center gap-1.5 min-h-[44px] px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-xs font-semibold text-[#334155] hover:text-[#0F172A] shrink-0 cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span className="hidden md:inline">Back to Catalog</span>
+            <span className="hidden md:inline">Back to courses</span>
             <span className="md:hidden">Catalog</span>
           </button>
 
@@ -4008,8 +4008,8 @@ export function CoursePlayer({
         <div className="bg-[#EFF6FF] border-b border-[#0056D2]/20 px-4 sm:px-6 py-2.5">
           <div className="max-w-[1520px] mx-auto flex flex-wrap items-center justify-between gap-3 text-xs">
             <p className="text-[#334155] font-medium">
-              <strong className="text-[#0056D2]">Free Lesson 01 Preview:</strong>{' '}
-              Read the handbook, run the sandbox below, and pass the quiz freely. Your work is saved in this browser only until you create a free account, which moves it into your account and unlocks Lessons 2–3 free.
+              <strong className="text-[#0056D2]">Lesson 1 free preview:</strong>{' '}
+              Read the guide, try the practice workspace below, and answer the quiz — no sign-up needed. Your work is saved in this browser only until you create a free account, which moves it into your account and unlocks Lessons 2–3 free. Lessons 4–12 are paid.
             </p>
             {onSignUpToSave && (
               <button
@@ -4026,8 +4026,8 @@ export function CoursePlayer({
         <div className="bg-[#EFF6FF] border-b border-[#0056D2]/20 px-4 sm:px-6 py-2.5">
           <div className="max-w-[1520px] mx-auto flex flex-wrap items-center justify-between gap-3 text-xs">
             <p className="text-[#334155] font-medium">
-              <strong className="text-[#0056D2]">Free Tier (Lessons 01–03 Open):</strong>{' '}
-              Start a 7-day free trial on Apex Plus to unlock Modules 04–12 and Verified Capstone Certificates.
+              <strong className="text-[#0056D2]">Free lessons:</strong> Lesson 1 needs no sign-up and Lessons 2–3 are free with your account.{' '}
+              Lessons 4–12 and verified certificates are paid — start a 7-day Apex Plus free trial to unlock them.
             </p>
             <button
               type="button"

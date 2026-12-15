@@ -1,8 +1,8 @@
 export const SITE_NAME = 'Apex Academy';
-export const SITE_TITLE_DEFAULT = 'Apex Academy — 14 Courses, 3 Career Pathways & Verified Capstones';
+export const SITE_TITLE_DEFAULT = 'Apex Academy — 14 Project-Based Courses, 3 Career Pathways';
 export const SITE_TITLE_TEMPLATE = '%s | Apex Academy';
 export const SITE_DESCRIPTION =
-  'Start Lesson 1 free. 14 capstone courses across 3 career pathways — complete a pathway to earn its diploma, with verified capstones throughout.';
+  'For beginners and career-switchers: build a real project lesson by lesson in your browser. Lesson 1 is free with no sign-up, Lessons 2–3 are free with a free account, and Lessons 4–12 are paid.';
 
 /** Monitored brand inbox — the one support address shown site-wide (APEX-25). */
 export const SUPPORT_EMAIL = 'hello.apexacademyofficial@gmail.com';
@@ -14,7 +14,7 @@ export const INSTAGRAM_HANDLE = '@apex.academy.official';
  * must carry the "conditional" qualifier; the full conditions live in
  * CAPSTONE_SHIP_GUARANTEE (lib/included-templates.ts) and the FAQ.
  */
-export const GUARANTEE_SHORT_LABEL = 'conditional 30-day capstone guarantee';
+export const GUARANTEE_SHORT_LABEL = 'conditional 30-day final-project guarantee';
 
 export const SITE_OG_IMAGE = {
   url: '/og-preview.png',

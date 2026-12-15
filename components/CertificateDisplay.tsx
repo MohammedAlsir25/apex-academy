@@ -54,7 +54,7 @@ export function resolveTranscriptDetails(
     ? directCourse.level
     : isDiploma
       ? 'Career Pathway'
-      : 'Capstone';
+      : 'Final project';
 
   let rubricRows: RubricRow[] = [];
   if (cert.rubricBreakdown && cert.rubricBreakdown.length > 0) {
@@ -75,7 +75,7 @@ export function resolveTranscriptDetails(
             passed: true,
           },
           {
-            criterion: 'Verified Deliverable & Automated Test Quality',
+            criterion: 'Verified Finished work & Automated Test Quality',
             earned: partB,
             max: 35,
             passed: true,
@@ -101,7 +101,7 @@ export function resolveTranscriptDetails(
             passed: true,
           },
           {
-            criterion: 'Deliverable Clarity & Production Handoff',
+            criterion: 'Finished work Clarity & Production Handoff',
             earned: partC,
             max: 30,
             passed: true,
@@ -118,9 +118,9 @@ export function resolveTranscriptDetails(
       .map((c) => `${c.title} — ${c.capstoneTitle}`);
   } else {
     syllabusOutcomes = [
-      'Completed all 12 incremental scaffolding milestones with passing validation checks',
-      'Built and documented the final verified capstone deliverable independently',
-      'Passed institutional rubric grading threshold for public registry issuance',
+      'Completed all 12 lessons and passed the checks in each one',
+      'Built and documented the final verified final project finished work independently',
+      'Passed institutional scoring checklist grading threshold for public registry issuance',
     ];
   }
 
@@ -144,7 +144,7 @@ interface SealSvgProps {
 
 export function ApexRibbonMedalSvg({
   size = 76,
-  topText = 'CAPSTONE',
+  topText = 'FINAL PROJECT',
   bottomText = 'MASTERY',
 }: SealSvgProps) {
   const uid = useId().replace(/:/g, '');
@@ -389,7 +389,7 @@ export function CertificateDisplay({
                     compact ? 'text-[6.5px]' : 'text-[8px]'
                   } font-bold uppercase tracking-[0.08em] text-[#003087] mt-0.5`}
                 >
-                  Rubric
+                  Scoring checklist
                 </span>
               </div>
             </div>
@@ -443,7 +443,7 @@ export function CertificateDisplay({
                       : 'Sample Certificate Preview'
                     : isDiploma
                       ? 'Pathway Diploma'
-                      : 'Verified Capstone Credential'}
+                      : 'Verified Certificate'}
                 </p>
                 <p
                   className={`${
@@ -480,7 +480,7 @@ export function CertificateDisplay({
                         compact ? 'text-xs' : 'text-sm sm:text-base'
                       } font-semibold text-[#003087] mt-1.5`}
                     >
-                      Capstone: {cert.capstoneTitle}
+                      Final project: {cert.capstoneTitle}
                     </p>
                     <p
                       className={`${
@@ -488,8 +488,8 @@ export function CertificateDisplay({
                       } text-[#00205B]/78 leading-relaxed max-w-2xl mt-2`}
                     >
                       {isDiploma
-                        ? `Earn a verified multi-course credential across every capstone project in the ${cert.track} specialization.`
-                        : 'Earn a verified career credential by completing all 12 progressive milestones and passing capstone rubric evaluation.'}
+                        ? `Earn a verified multi-course credential across every final project in the ${cert.track} specialization.`
+                        : 'Earn a verified certificate by completing all 12 lessons and passing the final project (80/100 or more).'}
                     </p>
                   </div>
 
@@ -503,7 +503,7 @@ export function CertificateDisplay({
                     <span>{details.moduleCount} Lessons</span>
                     <span aria-hidden="true">·</span>
                     <span className="font-bold text-[#00205B]">
-                      Rubric Graded &ge; 80 / 100
+                      Scoring checklist Graded &ge; 80 / 100
                     </span>
                   </div>
 
@@ -541,14 +541,13 @@ export function CertificateDisplay({
                   >
                     {isDiploma ? (
                       <>
-                        has mastered every required capstone course within the{' '}
+                        has mastered every required project-based course within the{' '}
                         <strong className="font-bold text-[#00205B]">{cert.track}</strong>{' '}
                         specialization:
                       </>
                     ) : (
                       <>
-                        has completed all {details.moduleCount} progressive scaffolding
-                        milestones and passed capstone evaluation for:
+                        has completed all {details.moduleCount} lessons and passed the final project for:
                       </>
                     )}
                   </p>
@@ -566,7 +565,7 @@ export function CertificateDisplay({
                         compact ? 'text-xs' : 'text-sm sm:text-base'
                       } font-semibold text-[#003087] mt-1`}
                     >
-                      Capstone: {cert.capstoneTitle}
+                      Final project: {cert.capstoneTitle}
                     </p>
                     {!compact && cert.capstoneSummary && (
                       <p className="mt-2 text-sm text-[#00205B]/75 max-w-2xl leading-relaxed">
@@ -586,7 +585,7 @@ export function CertificateDisplay({
                     <span>{details.durationLabel} of lessons</span>
                     <span aria-hidden="true">·</span>
                     <span className="font-bold text-[#00205B]">
-                      Rubric {cert.rubricScore} / 100
+                      Scoring checklist {cert.rubricScore} / 100
                     </span>
                   </div>
 
@@ -691,8 +690,8 @@ export function CertificateDisplay({
                     } font-bold uppercase tracking-[0.14em] text-[#003087]`}
                   >
                     {promotional
-                      ? 'Sample Rubric & Syllabus Transcript'
-                      : 'Official Academic & Rubric Transcript'}
+                      ? 'Sample Scoring checklist & Syllabus Transcript'
+                      : 'Official Academic & Score Transcript'}
                   </p>
                 </div>
                 <h3
@@ -732,7 +731,7 @@ export function CertificateDisplay({
               </div>
             </div>
 
-            {/* Page 2 Two-Column Rubric + Syllabus Body */}
+            {/* Page 2 Two-Column Scoring checklist + Syllabus Body */}
             <div
               className={`grid ${
                 compact ? 'gap-4' : 'lg:grid-cols-12 gap-6 lg:gap-8'
@@ -740,7 +739,7 @@ export function CertificateDisplay({
             >
               <div className={compact ? 'space-y-2.5' : 'lg:col-span-7 space-y-3'}>
                 <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#003087]">
-                  Capstone Rubric Breakdown
+                  Final-Project Score Breakdown
                 </p>
                 <p
                   className={`${
@@ -836,7 +835,7 @@ export function CertificateDisplay({
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 text-xs font-bold text-[#003087] hover:underline no-print"
                   >
-                    <span>Inspect Capstone Artifact</span>
+                    <span>View final project</span>
                     <ExternalLink className="w-3 h-3" />
                   </a>
                 )}

@@ -8,24 +8,24 @@ import type { CourseSummary } from '@/lib/curriculum-types';
 import { ScrollReveal } from './FluidPrimitives';
 
 /**
- * APEX-19 / APEX-23: a clearly labelled SAMPLE capstone built from the real
- * Python course data (capstone brief, deliverables and Lesson 12 rubric
+ * APEX-19 / APEX-23: a clearly labelled SAMPLE final project built from the real
+ * Python course data (final project brief, finished work and Lesson 12 scoring checklist
  * criteria in lib/courses/python.ts). The scores are illustrative sample
  * scores only — this is not a real student, and no certificate was issued
  * for it. Sample scores match the sample credential in
  * lib/sample-credentials.ts so the two samples agree.
  */
 const SAMPLE_BRIEF =
-  'Write your comprehensive Capstone Architecture Brief connecting all puzzle pieces: input normalization (`strip().lower()`), currency `round()`, `summarize_expenses`, `analyze_logs` zero-division guard, strict TTL caching (`<`), and `seq` deduplication + bounded retry backoff.';
+  'Write your comprehensive Final project Architecture Brief connecting all puzzle pieces: input normalization (`strip().lower()`), currency `round()`, `summarize_expenses`, `analyze_logs` zero-division guard, strict TTL caching (`<`), and `seq` deduplication + bounded retry backoff.';
 
 const SAMPLE_ACCEPTANCE_CRITERIA = [
   'Explains text normalization, negative amount guards, and rounding precision',
   'Documents log error-rate math, zero-length checks, and strict TTL expiry',
   'Details sequence deduplication and capped exponential backoff',
-  'Achieves >= 80 / 100 on the Mentor Rubric to unlock your Python Certificate',
+  'Achieves >= 80 / 100 on the mentor scoring checklist to unlock your Python Certificate',
 ];
 
-/** Lesson 12 rubric criteria (weights + targets) with illustrative sample scores. */
+/** Lesson 12 scoring checklist criteria (weights + targets) with illustrative sample scores. */
 const SAMPLE_RUBRIC_SCORESHEET = [
   {
     criterion: 'Input Sanitization & Dictionary Aggregation',
@@ -72,21 +72,21 @@ export function SampleCapstoneSection({ onPreviewCourse }: SampleCapstoneSection
         <ScrollReveal>
           <div className="max-w-2xl">
             <p className="text-xs font-semibold tracking-[0.06em] uppercase text-[#0056D2]">
-              Sample capstone · Sample rubric scoresheet
+              Sample final project · Sample scoring sheet
             </p>
             <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold tracking-[-0.02em] leading-[1.12] text-[#0F172A] text-balance">
-              See exactly what you ship in Lesson 12
+              See exactly what you finish in Lesson 12
             </h2>
             <p className="mt-3 text-base text-[#475569] leading-relaxed">
               This is a <strong className="text-[#0F172A]">sample</strong> built from the real{' '}
-              {course.title} course brief and rubric, so you can judge the standard before you
+              {course.title} course brief and scoring checklist, so you can judge the standard before you
               pay. It is not a real student submission, and no certificate was issued for it.
             </p>
           </div>
         </ScrollReveal>
 
         <div className="mt-10 grid lg:grid-cols-12 gap-6 items-start">
-          {/* Sample brief + artefact */}
+          {/* Sample brief + project */}
           <div className="lg:col-span-6 rounded-2xl bg-[#F8FAFC] border border-slate-200 p-6 sm:p-7 shadow-xs">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFFBEB] border border-[#F2A900]/60 px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.04em] text-[#92400E]">
@@ -99,7 +99,7 @@ export function SampleCapstoneSection({ onPreviewCourse }: SampleCapstoneSection
             </div>
 
             <h3 className="mt-4 text-xl font-extrabold text-[#0F172A] leading-snug">
-              Sample artefact: {course.capstoneTitle}
+              Sample final project: {course.capstoneTitle}
             </h3>
             <p className="mt-2 text-sm text-[#475569] leading-relaxed">{course.capstoneSummary}</p>
 
@@ -111,7 +111,7 @@ export function SampleCapstoneSection({ onPreviewCourse }: SampleCapstoneSection
             </blockquote>
 
             <h4 className="mt-6 text-xs font-bold uppercase tracking-[0.05em] text-[#0056D2]">
-              What the finished artefact includes
+              What the finished project includes
             </h4>
             <ul className="mt-2.5 space-y-2 text-sm text-[#334155]">
               {course.capstoneDeliverables.map((item) => (
@@ -135,19 +135,19 @@ export function SampleCapstoneSection({ onPreviewCourse }: SampleCapstoneSection
             </ul>
           </div>
 
-          {/* Sample rubric scoresheet */}
+          {/* Sample scoring sheet */}
           <div className="lg:col-span-6 rounded-2xl bg-white border border-slate-200 p-6 sm:p-7 shadow-[0_14px_34px_rgba(15,23,42,0.06)]">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h3 className="inline-flex items-center gap-2 text-lg font-extrabold text-[#0F172A]">
                 <ClipboardCheck className="w-5 h-5 text-[#0056D2] shrink-0" />
-                Sample rubric scoresheet
+                Sample scoring sheet
               </h3>
               <span className="rounded-full bg-[#EFF6FF] border border-[#0056D2]/25 px-3 py-1 text-xs font-bold text-[#0056D2] tabular-nums">
                 Sample score {sampleTotal}/{sampleMax} · Pass mark &ge; 80/100
               </span>
             </div>
             <p className="mt-2 text-sm text-[#475569] leading-relaxed">
-              Every capstone is graded against the same published 100-point rubric. You need at
+              Every final project is graded against the same published 100-point scoring checklist. You need at
               least <strong className="text-[#0F172A]">80/100</strong> to pass and earn the
               certificate — the sample scores below only illustrate how the scoresheet reads.
             </p>
@@ -209,7 +209,7 @@ export function SampleCapstoneSection({ onPreviewCourse }: SampleCapstoneSection
               </Link>
             </div>
             <p className="mt-3 text-xs text-[#5B6B82] leading-relaxed">
-              Lesson 1 opens in your browser with no signup, so you can check the teaching quality
+              Lesson 1 opens in your browser with no sign-up, so you can check the teaching quality
               yourself before paying anything.
             </p>
           </div>

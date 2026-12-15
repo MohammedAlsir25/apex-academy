@@ -163,7 +163,7 @@ export function PaywallUpgradeModal({
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.05em] text-[#0056D2]">
               {reason === 'certificate'
-                ? 'Apex Plus · Verified Credential Minting'
+                ? 'Apex Plus · Verified Certificates'
                 : `Apex Plus · Unlock Lessons 04–12 in ${course.title}`}
             </p>
             <h2
@@ -171,11 +171,11 @@ export function PaywallUpgradeModal({
               className="mt-1.5 text-2xl font-extrabold tracking-[-0.02em] text-[#0F172A]"
             >
               {reason === 'certificate'
-                ? `Start your ${APEX_PLUS_TRIAL_DAYS}-day free trial to mint credentials`
+                ? `Start your ${APEX_PLUS_TRIAL_DAYS}-day free trial to earn certificates`
                 : `Unlock Lesson ${lockedLessonNumber ?? '04'} & all 14 courses free for ${APEX_PLUS_TRIAL_DAYS} days`}
             </h2>
             <p className="mt-2 text-sm text-[#475569] leading-relaxed">
-              Get immediate access to all 14 capstone courses, the portfolio templates and
+              Get immediate access to all 14 project-based courses, the portfolio templates and
               checklists, and unlimited verified certificates. Cancel anytime before day 7.
             </p>
           </div>
@@ -305,7 +305,7 @@ export function PaywallUpgradeModal({
                 {course.title} — <span className="font-semibold text-[#0F172A]">{course.capstoneTitle}</span>
               </p>
               <p className="text-[11px] font-mono text-[#5B6B82] truncate">
-                Draft ID: {endowment.draftVerificationId} · 100-Pt Rubric (&ge;80/100)
+                Draft ID: {endowment.draftVerificationId} · 100-Pt Scoring checklist (&ge;80/100)
               </p>
             </div>
             <div className="w-12 h-12 rounded-full bg-[#00205B] border-2 border-[#F2A900] text-[#F2A900] flex items-center justify-center shrink-0">
@@ -435,7 +435,7 @@ export function PaywallUpgradeModal({
           <span className="inline-flex items-center gap-1.5">
             <CreditCard className="w-3.5 h-3.5 text-[#0056D2]" />
             <span>
-              Payment is taken on Ziina&rsquo;s hosted checkout — Apex Academy never sees or stores your card details. Conditional 30-day capstone guarantee; questions: hello.apexacademyofficial@gmail.com.
+              Payment is taken on Ziina&rsquo;s hosted checkout — Apex Academy never sees or stores your card details. Conditional 30-day final-project guarantee; questions: hello.apexacademyofficial@gmail.com.
             </span>
           </span>
         </div>

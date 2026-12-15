@@ -5,9 +5,9 @@ export const CYBERSECURITY_COURSE: Course = {
   slug: 'cybersecurity-analyst-defense',
   track: 'Data, SQL & IT Operations',
   level: 'Intermediate',
-  title: 'Cybersecurity Analyst',
+  title: 'Cyber Security',
   subtitle:
-    'Start from the CIA Triad and Zero-Trust identity controls, then build hands-on SIEM SQL detections, regex IOC parsers, firewall ACL validators, phishing detectors, CVSS patch scoring, and an Incident Containment Capstone.',
+    'Starts with the basics — the CIA Triad (confidentiality, integrity, availability) and access controls — then builds to writing SQL queries over security logs, spotting phishing and risky firewall rules in code, scoring vulnerabilities, and a final incident-response project. From Lesson 3 you write SQL and small scripts, so some coding familiarity helps; Lesson 1 is free to check the level.',
   instructor: {
     name: 'Apex Academic Board',
     role: 'Curriculum Review Council',
@@ -23,7 +23,7 @@ export const CYBERSECURITY_COURSE: Course = {
     'CIA Triad incident classification & Zero-Trust MFA/RBAC blast-radius controls',
     'Live SQL SIEM queries isolating brute-force IPs and critical-asset compromises',
     'JavaScript & Python validators for IOC log extraction, firewall ACLs, phishing & password entropy',
-    'Verified SOC Incident Response Capstone graded against the Mentor Rubric',
+    'Verified SOC Incident Response Final project graded against the mentor scoring checklist',
   ],
   outcomes: [
     'Classify security incidents across Confidentiality, Integrity, and Availability accurately',
@@ -37,7 +37,7 @@ export const CYBERSECURITY_COURSE: Course = {
       number: '01',
       title: 'CIA Triad & Threat Surface Fundamentals',
       durationMinutes: 25,
-      scaffoldingStage: 'Stage 1 · Foundations',
+      scaffoldingStage: 'Stage 1 · Basics',
       mode: 'deliverable',
       lessonSummary:
         'Every defensive decision maps back to three pillars: **Confidentiality** (only authorized eyes see secrets), **Integrity** (data is never silently altered), and **Availability** (systems stay online). Classify real breaches accurately before writing detection rules.',
@@ -145,7 +145,7 @@ export const CYBERSECURITY_COURSE: Course = {
       number: '02',
       title: 'Least Privilege & Zero-Trust Identity Controls',
       durationMinutes: 25,
-      scaffoldingStage: 'Stage 1 · Foundations',
+      scaffoldingStage: 'Stage 1 · Basics',
       mode: 'deliverable',
       lessonSummary:
         'Identity is the modern perimeter. Apply the **Principle of Least Privilege** and **Zero-Trust verification** so a single stolen password or compromised contractor laptop never grants admin keys to your whole cloud.',
@@ -244,7 +244,7 @@ export const CYBERSECURITY_COURSE: Course = {
       number: '03',
       title: 'SIEM Security Log Triage With SQL',
       durationMinutes: 25,
-      scaffoldingStage: 'Stage 1 · Foundations',
+      scaffoldingStage: 'Stage 1 · Basics',
       mode: 'sandbox',
       runtime: 'sql',
       lessonSummary:
@@ -350,7 +350,7 @@ FROM auth_logs
       number: '04',
       title: 'Detecting Brute-Force IPs With GROUP BY & HAVING',
       durationMinutes: 30,
-      scaffoldingStage: 'Stage 2 · Core Mechanics',
+      scaffoldingStage: 'Stage 2 · Core skills',
       mode: 'sandbox',
       runtime: 'sql',
       lessonSummary:
@@ -452,7 +452,7 @@ FROM auth_logs
       number: '05',
       title: 'Log Sanitization & IOC Extraction in Code',
       durationMinutes: 30,
-      scaffoldingStage: 'Stage 2 · Core Mechanics',
+      scaffoldingStage: 'Stage 2 · Core skills',
       mode: 'sandbox',
       runtime: 'js',
       lessonSummary:
@@ -549,7 +549,7 @@ FROM auth_logs
       number: '06',
       title: 'Firewall ACL & Dangerous Port Guardrails',
       durationMinutes: 30,
-      scaffoldingStage: 'Stage 2 · Core Mechanics',
+      scaffoldingStage: 'Stage 2 · Core skills',
       mode: 'sandbox',
       runtime: 'js',
       lessonSummary:
@@ -646,7 +646,7 @@ FROM auth_logs
       number: '07',
       title: 'Correlating Alerts With Asset Criticality (SQL JOIN)',
       durationMinutes: 30,
-      scaffoldingStage: 'Stage 3 · Real-World Execution',
+      scaffoldingStage: 'Stage 3 · Applied practice',
       mode: 'sandbox',
       runtime: 'sql',
       lessonSummary:
@@ -754,7 +754,7 @@ FROM alerts a
       number: '08',
       title: 'Phishing URL & Typosquatting Risk Detector',
       durationMinutes: 30,
-      scaffoldingStage: 'Stage 3 · Real-World Execution',
+      scaffoldingStage: 'Stage 3 · Applied practice',
       mode: 'sandbox',
       runtime: 'js',
       lessonSummary:
@@ -853,7 +853,7 @@ FROM alerts a
       number: '09',
       title: 'Password Policy & Entropy Validator in Python',
       durationMinutes: 25,
-      scaffoldingStage: 'Stage 3 · Real-World Execution',
+      scaffoldingStage: 'Stage 3 · Applied practice',
       mode: 'sandbox',
       runtime: 'python',
       lessonSummary:
@@ -961,7 +961,7 @@ FROM alerts a
       number: '10',
       title: 'CVSS Vulnerability Triage & Patch SLA Scorer',
       durationMinutes: 25,
-      scaffoldingStage: 'Stage 4 · Capstone Assembly',
+      scaffoldingStage: 'Stage 4 · Final project',
       mode: 'sandbox',
       runtime: 'js',
       lessonSummary:
@@ -1063,7 +1063,7 @@ FROM alerts a
       number: '11',
       title: 'Incident Containment & Forensics Runbook',
       durationMinutes: 25,
-      scaffoldingStage: 'Stage 4 · Capstone Assembly',
+      scaffoldingStage: 'Stage 4 · Final project',
       mode: 'deliverable',
       lessonSummary:
         'When a production Linux web node starts beaconing to a C2 server, panicking and wiping the disk destroys forensic evidence. Sequence **network isolation**, **volatile memory/log capture**, **credential rotation**, and **clean re-imaging**.',
@@ -1160,9 +1160,9 @@ FROM alerts a
     {
       id: 'sec-m12',
       number: '12',
-      title: 'Capstone: SOC Threat Detection & Incident Playbook',
+      title: 'Final project: SOC Threat Detection & Incident Playbook',
       durationMinutes: 40,
-      scaffoldingStage: 'Stage 4 · Capstone Assembly',
+      scaffoldingStage: 'Stage 4 · Final project',
       mode: 'rubric',
       lessonSummary:
         'Synthesize your entire 12-lesson defense system into an executive-ready **SOC Threat Detection & Incident Response Playbook** covering Zero-Trust controls, SQL SIEM correlation, automated guardrails, and containment SLAs.',

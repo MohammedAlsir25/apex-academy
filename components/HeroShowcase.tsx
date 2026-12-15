@@ -30,22 +30,24 @@ export function HeroShowcase({
       <div className="relative apex-container text-center">
         {/* Clean unboxed editorial kicker (Zero-Pill discipline) */}
         <p className="text-xs font-semibold tracking-[0.03em] text-[#0041A3] dark:text-[#0041A3] sm:text-[#0056D2] mb-4 sm:mb-5 leading-relaxed">
-          Ship a Job-Ready Capstone Portfolio Fast · Zero Setup · Conditional 30-Day Capstone Guarantee
+          14 project-based courses · Nothing to install · Conditional 30-day final-project guarantee
         </p>
 
         {/* Main Display Headline */}
         <h1 className="max-w-3xl mx-auto text-[30px] sm:text-5xl md:text-[64px] font-extrabold tracking-[-0.02em] md:tracking-[-0.03em] leading-[1.14] md:leading-[1.04] text-[#0F172A] dark:text-[#0F172A] sm:text-balance">
-          Ship a job-ready capstone{' '}
+          Build a real project,{' '}
           <span className="block sm:inline mt-1 sm:mt-0 font-sans sm:font-serif not-italic sm:italic font-extrabold sm:font-semibold text-[#0041A3] dark:text-[#0041A3] sm:text-[#0056D2] sm:dark:text-[#0056D2]">
-            portfolio in weeks.
+            lesson by lesson.
           </span>
         </h1>
 
         {/* Subheading */}
         <p className="mt-5 sm:mt-6 max-w-2xl mx-auto text-base sm:text-lg text-[#1E293B] dark:text-[#1E293B] sm:text-[#334155] leading-relaxed">
-          Skip passive videos and setup delays. Build piece-by-piece in live browser
-          sandboxes, audit your work with ready-made case study templates, and graduate
-          with employer-verifiable capstones backed by a conditional 30-day capstone guarantee.
+          For beginners and career-switchers, our 14 courses help you build a finished
+          project piece by piece in your browser — no videos to sit through, nothing to
+          install — with Lesson 1 free and no sign-up, Lessons 2–3 free with a free
+          account, and Lessons 4–12 plus a verified certificate paid, with Apex Plus at
+          $49/month after a 7-day free trial.
         </p>
 
         {/* Von Restorff Focal Anchor: One Standout Primary CTA + Quiet Secondary Link */}
@@ -58,7 +60,7 @@ export function HeroShowcase({
               className="squash-cta inline-flex items-center justify-center gap-2.5 min-h-[48px] px-7 sm:px-8 py-3.5 rounded-full bg-[#0056D2] dark:bg-[#0056D2] hover:bg-[#0041A3] text-white dark:text-white font-bold text-base shadow-[0_14px_34px_rgba(0,86,210,0.28)] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0056D2]"
             >
               <Play className="w-4 h-4 fill-[#F2A900] text-[#F2A900]" />
-              <span>Try Lesson 1 free — no signup</span>
+              <span>Try Lesson 1 free — no sign-up</span>
             </button>
 
             <button
@@ -72,7 +74,7 @@ export function HeroShowcase({
           </div>
 
           <p className="text-sm text-[#1E293B] dark:text-[#1E293B] sm:text-[#334155] leading-relaxed">
-            Lesson 01 opens live in your browser · <strong className="font-semibold text-[#0F172A] dark:text-[#0F172A]">14 interactive courses across 3 career pathways</strong> · free to start
+            Lesson 1 free, no sign-up · Lessons 2–3 free with an account · <strong className="font-semibold text-[#0F172A] dark:text-[#0F172A]">Lessons 4–12 paid</strong>
           </p>
           <p
             data-testid="hero-because-rationale"
@@ -101,7 +103,7 @@ export function HeroShowcase({
             <div className="absolute inset-0 bg-gradient-to-t from-slate-900/45 via-transparent to-transparent" />
           </motion.div>
 
-          {/* Floating Left Milestone Notification Card */}
+          {/* Floating Left Lesson Notification Card */}
           <motion.div
             whileHover={{ y: -4, scale: 1.02 }}
             transition={SPRING_SNAPPY}
@@ -111,14 +113,14 @@ export function HeroShowcase({
               <Code2 className="w-4 h-4" />
             </span>
             <div className="min-w-0">
-              <p className="text-xs font-bold truncate">Milestone 04 passed</p>
+              <p className="text-xs font-bold truncate">Lesson 4 passed</p>
               <p className="text-[11px] text-[#475569] truncate">
                 Python &amp; SQL tests · 3/3 verified
               </p>
             </div>
           </motion.div>
 
-          {/* Center Interactive Capstone Workspace Frame */}
+          {/* Center Interactive Final project Workspace Frame */}
           <div className="relative z-10 w-full max-w-[390px] min-h-[340px] sm:h-[385px] rounded-t-[32px] sm:rounded-t-[36px] bg-white dark:bg-white text-[#0F172A] dark:text-[#0F172A] shadow-[0_-12px_48px_rgba(15,23,42,0.12)] border-t-4 border-x-4 border-[#0F172A] p-4 sm:p-6 text-left flex flex-col justify-between">
             <div>
               {/* Notch & Header */}
@@ -136,7 +138,7 @@ export function HeroShowcase({
               {/* Primary Academic Blue Progress Card */}
               <div className="mt-3 sm:mt-3.5 rounded-2xl bg-[#003087] dark:bg-[#003087] md:bg-gradient-to-br md:from-[#0056D2] md:to-[#00205B] text-white dark:text-white p-3.5 sm:p-4 flex items-center justify-between shadow-sm">
                 <div>
-                  <p className="text-[11px] tracking-[0.01em] text-white/90">Capstone Readiness</p>
+                  <p className="text-[11px] tracking-[0.01em] text-white/90">Final-project progress</p>
                   <p className="text-xl sm:text-2xl font-extrabold tabular-nums mt-0.5 tracking-tight">
                     <RollingNumber value={8} fromValue={5} animateOnMount={true} duration={0.65} /> / 12{' '}
                     <span className="text-sm font-medium text-[#FFE264]">Lessons</span>
@@ -147,7 +149,7 @@ export function HeroShowcase({
                 </div>
               </div>
 
-              {/* Milestone Rows */}
+              {/* Lesson Rows */}
               <div className="mt-3.5 sm:mt-4 space-y-2 text-xs">
                 <div className="flex items-center justify-between gap-2 py-1.5 border-b border-slate-200">
                   <span className="font-semibold text-[#0F172A] dark:text-[#0F172A] truncate">
@@ -207,8 +209,8 @@ export function HeroShowcase({
             transition={SPRING_EXAGGERATION}
             className="hidden sm:flex flex-col items-center justify-center absolute right-4 md:right-44 top-8 md:top-6 z-20 w-24 h-24 rounded-full bg-[#F2A900] text-[#0F172A] shadow-[0_12px_32px_rgba(242,169,0,0.35)] rotate-12 font-extrabold leading-tight border-2 border-white cursor-default"
           >
-            <span className="text-sm">Capstone</span>
-            <span className="text-sm">Verified!</span>
+            <span className="text-sm">Final project</span>
+            <span className="text-sm">passed!</span>
           </motion.div>
 
           {/* Floating Right Certificate Card */}
@@ -223,7 +225,7 @@ export function HeroShowcase({
             <div className="min-w-0">
               <p className="text-xs font-bold truncate">Sample Certificate Preview</p>
               <p className="text-[11px] text-[#475569] truncate">
-                Passing rubric: &ge; 80/100 · ID registry
+                Pass mark: 80/100 or more · checkable ID
               </p>
             </div>
           </motion.div>

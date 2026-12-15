@@ -89,7 +89,7 @@ export function PortfolioAndCertificates({
 
   const handleCopySharePost = async (cert: CertificateRecord) => {
     const origin =
-      typeof window !== 'undefined' ? window.location.origin : 'https://apexacademy.dev';
+      typeof window !== 'undefined' ? window.location.origin : 'https://apexacademy-app.vercel.app';
     const post = buildEmployerSharePost({
       learnerName: cert.learnerName || learnerName,
       courseTitle: cert.courseTitle,
@@ -153,10 +153,10 @@ export function PortfolioAndCertificates({
               .slice(0, 6)
               .toUpperCase()}`,
             learnerName: earnedCerts[0]?.learnerName || learnerName,
-            capstoneTitle: `${track} Pathway Capstone Portfolio`,
-            capstoneSummary: `Completed all ${trackCourses.length} capstone courses (${trackCourses
+            capstoneTitle: `${track} Pathway Portfolio`,
+            capstoneSummary: `Completed all ${trackCourses.length} project-based courses (${trackCourses
               .map((c) => c.title)
-              .join(', ')}) with an average Mentor Rubric score of ${avgScore}/100.`,
+              .join(', ')}) with an average mentor score of ${avgScore}/100.`,
             artifactUrl: earnedCerts[0]?.artifactUrl ?? '',
             rubricScore: avgScore,
             rubricBreakdown: [],
@@ -337,14 +337,14 @@ export function PortfolioAndCertificates({
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 no-print">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#0056D2]">
-                Credential &amp; Verification Registry
+                Certificates &amp; Verification
               </p>
               <h1 className="mt-2 text-3xl sm:text-4xl font-extrabold tracking-[-0.02em] leading-[1.1] text-[#0F172A]">
-                Verified Capstone Certificates
+                Verified Certificates
               </h1>
               <p className="mt-2 text-sm text-[#475569] max-w-xl">
-                Every certificate carries a unique cryptographic verification ID, official
-                Academic Board seal, rubric transcript, and high-resolution PNG/PDF export.
+                Every certificate has a unique ID anyone can look up on this site,
+                plus a score transcript and PNG/PDF export.
               </p>
             </div>
 
@@ -367,7 +367,7 @@ export function PortfolioAndCertificates({
                 />
               </div>
               <p className="mt-2 text-[11px] text-[#5B6B82]">
-                Hiring team?{' '}
+                Checking a certificate?{' '}
                 <Link href="/pricing#business" className="font-semibold text-[#0056D2] hover:underline">
                   Unlock Employer Talent Verification Pass →
                 </Link>
@@ -398,7 +398,7 @@ export function PortfolioAndCertificates({
                   <span className="font-mono font-bold text-[#0056D2]">
                     {verifyQuery.trim()}
                   </span>{' '}
-                  was found in the verified registry. Complete the final capstone milestone
+                  was found in the verified registry. Complete the final project (Lesson 12)
                   of a course to issue a verifiable credential ID.
                 </p>
               ) : (
@@ -422,7 +422,7 @@ export function PortfolioAndCertificates({
                             {verifiedLookupResult.record.verificationCode}
                           </span>{' '}
                           is a public sample preview ID used to demonstrate Apex Academy&apos;s
-                          certificate and rubric transcript layout. It is not an issued graduate
+                          certificate and score transcript layout. It is not an issued graduate
                           record.
                         </p>
                       </div>
@@ -449,7 +449,7 @@ export function PortfolioAndCertificates({
                             {verifiedLookupResult.record.capstoneTitle}
                           </p>
                           <p className="mt-0.5 text-xs text-[#5B6B82]">
-                            {verifiedLookupResult.record.track} · Rubric{' '}
+                            {verifiedLookupResult.record.track} · Scoring checklist{' '}
                             <RollingNumber
                               value={verifiedLookupResult.record.rubricScore}
                               duration={0.45}
@@ -482,12 +482,12 @@ export function PortfolioAndCertificates({
               <div className="rounded-3xl bg-white border border-slate-200 p-8 sm:p-12 text-center shadow-sm">
                 <Award className="w-10 h-10 text-[#F2A900] mx-auto mb-4" />
                 <h2 className="text-xl font-extrabold text-[#0F172A]">
-                  No Capstone Certificates Issued Yet
+                  No certificates yet
                 </h2>
                 <p className="mt-2 text-sm text-[#475569] max-w-lg mx-auto leading-relaxed">
                   Once a learner completes all 12 lessons and scores &ge; 80/100 on the
-                  final capstone rubric, Apex Academy issues a verifiable record with a unique
-                  registry ID, official Academic Board seal, rubric transcript, and PNG/PDF
+                  final project scoring checklist, Apex Academy issues a verifiable record with a unique
+                  registry ID, official Academic Board seal, score transcript, and PNG/PDF
                   export.
                 </p>
                 <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
@@ -657,13 +657,13 @@ export function PortfolioAndCertificates({
               Learner Showcase
             </p>
             <h1 className="mt-2 text-3xl sm:text-4xl font-extrabold tracking-[-0.02em] leading-[1.1] text-[#0F172A]">
-              {isAuthenticated ? learnerName : 'Capstone Portfolio Preview'}
+              {isAuthenticated ? learnerName : 'Portfolio preview'}
             </h1>
             {isAuthenticated ? (
               <p className="mt-1 text-sm text-[#475569]">
                 {learnerHeadline} ·{' '}
                 <span className="tabular-nums">
-                  <RollingNumber value={certificateList.length} duration={0.45} /> Verified Capstones ·{' '}
+                  <RollingNumber value={certificateList.length} duration={0.45} /> Verified certificates ·{' '}
                   <RollingNumber value={enrolledList.length} duration={0.45} /> Active Courses
                   {bookmarkedCourses.length > 0 ? (
                     <>
@@ -675,7 +675,7 @@ export function PortfolioAndCertificates({
               </p>
             ) : (
               <p className="mt-1 text-sm text-[#475569]">
-                Sign in to track active courses, scored capstone rubrics, and verified credentials.
+                Sign in to track active courses, scored final project scoring checklists, and verified credentials.
               </p>
             )}
           </div>
@@ -737,7 +737,7 @@ export function PortfolioAndCertificates({
                         {course.title}
                       </h3>
                       <p className="mt-1 text-xs text-[#5B6B82] line-clamp-1">
-                        Capstone: {course.capstoneTitle}
+                        Final project: {course.capstoneTitle}
                       </p>
                     </div>
 
@@ -785,8 +785,8 @@ export function PortfolioAndCertificates({
                 type="search"
                 value={portfolioQuery}
                 onChange={(e) => setPortfolioQuery(e.target.value)}
-                placeholder="Search workspaces, capstones, or verification ID..."
-                aria-label="Filter portfolio workspaces and capstones"
+                placeholder="Search workspaces, final projects, or verification ID..."
+                aria-label="Filter portfolio workspaces and final projects"
                 data-testid="portfolio-search-input"
                 className="w-full min-h-[44px] pl-10 pr-4 py-2 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs sm:text-sm text-[#0F172A] placeholder:text-[#5B6B82] focus:outline-none focus:border-[#0056D2]"
               />
@@ -842,16 +842,16 @@ export function PortfolioAndCertificates({
         {/* Active Enrolled Courses */}
         <div>
           <h2 className="text-xl font-extrabold text-[#0F172A] mb-5">
-            Active Scaffolding Workspaces
+            Active Step-by-step guidance Workspaces
           </h2>
           {!isAuthenticated ? (
             <div className="rounded-2xl bg-white border border-slate-200 p-8 text-center shadow-sm">
               <p className="text-base font-bold text-[#0F172A]">
-                Sign in to build your verified capstone portfolio
+                Sign in to build your verified final project portfolio
               </p>
               <p className="mt-1.5 text-sm text-[#475569] max-w-lg mx-auto">
                 Create a free Apex Academy account with Google, GitHub, or Email to enroll in
-                courses, save sandbox code, and publish verified case studies.
+                courses, save practice workspace code, and publish verified case studies.
               </p>
               <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
                 <Link
@@ -875,7 +875,7 @@ export function PortfolioAndCertificates({
                 You haven&apos;t enrolled in a course yet
               </p>
               <p className="mt-1.5 text-sm text-[#475569]">
-                Pick any course from our {COURSE_CATALOG.length} flagship capstone courses to start building.
+                Pick any course from our {COURSE_CATALOG.length} flagship project-based courses to start building.
               </p>
               <button
                 type="button"
@@ -935,7 +935,7 @@ export function PortfolioAndCertificates({
 
                     <div className="flex items-center justify-between pt-2">
                       <span className="text-xs text-[#5B6B82]">
-                        Capstone: {course.capstoneTitle}
+                        Final project: {course.capstoneTitle}
                       </span>
                       <button
                         type="button"
@@ -986,7 +986,7 @@ export function PortfolioAndCertificates({
                   <p className="text-[11px] text-[#5B6B82] tabular-nums">
                     {item.completed
                       ? 'Specialization diploma unlocked'
-                      : `${item.enrolledCount} active · ${item.totalCourses - item.earnedCount} capstone${
+                      : `${item.enrolledCount} active · ${item.totalCourses - item.earnedCount} final project${
                           item.totalCourses - item.earnedCount === 1 ? '' : 's'
                         } remaining`}
                   </p>
@@ -996,19 +996,19 @@ export function PortfolioAndCertificates({
           </div>
         )}
 
-        {/* Verified Capstone Case Studies */}
+        {/* Verified Final project Case Studies */}
         <div>
           <h2 className="text-xl font-extrabold text-[#0F172A] mb-5">
-            Published Capstone Case Studies
+            Published final-project case studies
           </h2>
           {certificateList.length === 0 ? (
             <div className="rounded-2xl bg-white border border-slate-200 p-8 text-sm text-[#475569] shadow-xs">
-              Completed capstone projects and mentor rubric scores appear here once you
-              pass the final capstone milestone of any course.
+              Completed final project and mentor scores appear here once you
+              pass the final project in any course.
             </div>
           ) : filteredCertificates.length === 0 ? (
             <div className="rounded-2xl bg-white border border-slate-200 p-6 text-sm text-[#475569] shadow-xs">
-              No capstone case studies match your filter.
+              No final project case studies match your filter.
             </div>
           ) : (
             <div className="grid md:grid-cols-2 gap-6">
@@ -1028,7 +1028,7 @@ export function PortfolioAndCertificates({
                     <div className="flex items-center justify-between text-xs font-bold text-[#0056D2]">
                       <span>{cert.track}</span>
                       <span className="tabular-nums">
-                        Rubric:{' '}
+                        Scoring checklist:{' '}
                         <RollingNumber
                           value={cert.rubricScore}
                           duration={0.45}

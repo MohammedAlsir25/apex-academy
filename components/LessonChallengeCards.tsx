@@ -205,7 +205,7 @@ export function ActivePracticeCard({
         {acceptanceCriteria.length > 0 && (
           <div className="rounded-xl bg-[#F8FAFC] border border-slate-200 p-3.5 space-y-2.5">
             <p className="text-[10px] font-extrabold uppercase tracking-widest text-[#0056D2]">
-              {iconVariant === 'capstone' ? 'Capstone Requirements' : 'Requirements to Pass'}
+              {iconVariant === 'capstone' ? 'Final-project requirements' : 'Requirements to Pass'}
             </p>
             <ul className="space-y-2">
               {acceptanceCriteria.map((criterion, idx) => {

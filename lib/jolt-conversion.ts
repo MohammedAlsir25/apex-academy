@@ -53,17 +53,17 @@ export const JOLT_GOAL_OPTIONS: Array<{
   {
     id: 'career_switch',
     label: 'Switch careers or land a role',
-    detail: 'Build a verified portfolio across 2+ connected capstones.',
+    detail: 'Build a verified portfolio across 2+ connected final projects.',
   },
   {
     id: 'level_up',
     label: 'Level up in my current role',
-    detail: 'Ship production-grade workflows at your own weekly pace.',
+    detail: 'Finish production-grade workflows at your own weekly pace.',
   },
   {
     id: 'single_skill',
     label: 'Master 1 specific skill fast',
-    detail: 'Complete one focused 12-lesson capstone sprint quickly.',
+    detail: 'Complete one focused 12-lesson final project sprint quickly.',
   },
 ];
 
@@ -80,7 +80,7 @@ export const JOLT_DOMAIN_OPTIONS: Array<{
   {
     id: 'data_ops',
     label: 'Data, SQL & Security',
-    detail: 'SQL, Data Analytics, Cybersecurity, Financial Modeling.',
+    detail: 'SQL, Data Analytics, Cyber Security, Financial Modeling.',
   },
   {
     id: 'design_growth',
@@ -97,12 +97,12 @@ export const JOLT_HOURS_OPTIONS: Array<{
   {
     id: 'steady_2_4',
     label: '2–4 hrs / week (Steady)',
-    detail: 'Ideal alongside full-time work (~6–7 weeks per capstone).',
+    detail: 'Ideal alongside full-time work (~6–7 weeks per final project).',
   },
   {
     id: 'focused_5_plus',
     label: '5+ hrs / week (Focused Sprint)',
-    detail: 'Finish a full 12-lesson capstone in roughly 3–4 weeks.',
+    detail: 'Finish a full 12-lesson final project in roughly 3–4 weeks.',
   },
 ];
 
@@ -166,9 +166,9 @@ export function computeJoltRecommendation(
     headline: `Recommended: Apex Plus Annual + ${recommendedCourse.title}`,
     honestRationale:
       profile.weeklyHours === 'steady_2_4'
-        ? 'At a steady 2–4 hrs/week alongside work, completing multiple capstones takes 4+ months—Annual costs about 49% less than paying monthly, with no rush.'
+        ? 'At a steady 2–4 hrs/week alongside work, completing multiple final projects takes 4+ months—Annual costs about 49% less than paying monthly, with no rush.'
         : 'For role switches and multi-course upskilling, Annual unlocks all 14 courses and Pathway Diplomas at nearly half the cost of Monthly billing.',
-    scopeSummary: `Start with ${recommendedCourse.title} (~${estimatedWeeks} weeks), then stack verified capstones across all 14 courses.`,
+    scopeSummary: `Start with ${recommendedCourse.title} (~${estimatedWeeks} weeks), then stack verified final projects across all 14 courses.`,
   };
 }
 
@@ -178,9 +178,9 @@ export const JOLT_HESITATIONS: JoltHesitationSpec[] = [
     shortLabel: 'Wrong course',
     question: '"What if I pick the wrong course?"',
     rootFear: 'Fear of locking into a curriculum that does not fit your goal.',
-    safetyHeadline: 'Switch courses anytime + test Lessons 01–03 free first',
+    safetyHeadline: 'Switch courses anytime + try the free lessons first',
     protections: [
-      'Try Lesson 01 in any course right now with zero sign-up, and Lessons 01–03 free on every course.',
+      'Try Lesson 1 in any course right now with no sign-up; Lessons 2–3 are free with a free account, and Lessons 4–12 are paid.',
       'Your Apex Plus membership unlocks all 14 courses—switch courses in one click without extra fees.',
       'Your code checkpoints and notes remain saved if you ever return to an earlier course.',
     ],
@@ -192,11 +192,11 @@ export const JOLT_HESITATIONS: JoltHesitationSpec[] = [
     shortLabel: 'Busy schedule',
     question: '"What if work gets busy and I fall behind?"',
     rootFear: 'Fear of paying for another course you run out of time to finish.',
-    safetyHeadline: '25-minute micro-milestones · Zero rigid deadlines · Priority coaching',
+    safetyHeadline: 'Short lessons · No rigid deadlines · Priority coaching',
     protections: [
       'Every module runs straight in your browser in 20–50 minute steps—zero setup friction.',
-      'No cohort expiration timers: pause during busy weeks and resume at your exact milestone.',
-      'Backed by our Conditional 30-Day Capstone Ship Guarantee with priority rubric guidance.',
+      'No cohort expiration timers: pause during busy weeks and resume exactly where you left off.',
+      'Backed by our Conditional 30-Day Final-Project Guarantee with priority scoring checklist guidance.',
     ],
     recommendedActionLabel: 'Start 7-Day Free Trial',
     recommendedActionMode: 'trial',
@@ -208,9 +208,9 @@ export const JOLT_HESITATIONS: JoltHesitationSpec[] = [
     rootFear: 'Valuation uncertainty before seeing tangible proof and value.',
     safetyHeadline: 'Nothing due today · Day-5 reminder · Full refund protection',
     protections: [
-      'Confirm the sandbox quality in Lessons 01–03 free before entering any payment method.',
+      'Check the lesson quality in the free lessons first — Lesson 1 with no sign-up, Lessons 2–3 with a free account — before entering any payment method.',
       'Start a 7-day Apex Plus trial with nothing due today and one-click cancellation before day 7.',
-      'If you build through Module 12 in 30 days and still lack a passing capstone (>=80/100), get a 100% refund.',
+      'If you build through Module 12 in 30 days and still lack a passing final project (>=80/100), get a 100% refund.',
     ],
     recommendedActionLabel: 'Start 7-Day Free Trial',
     recommendedActionMode: 'trial',
@@ -220,11 +220,11 @@ export const JOLT_HESITATIONS: JoltHesitationSpec[] = [
     shortLabel: 'Video burnout',
     question: '"I have quit video courses before—will I actually finish this?"',
     rootFear: 'Fear of losing motivation in passive video lectures.',
-    safetyHeadline: 'Hands-on shipping from minute one—no passive video walls',
+    safetyHeadline: 'Hands-on building from minute one—no passive video walls',
     protections: [
-      'Build real code and deliverables inside every lesson instead of watching long lectures.',
+      'Build real code and finished work inside every lesson instead of watching long lectures.',
       'Progressive hints and an isolated Scratchpad let you test safely when stuck.',
-      'Graduate with a verified 100-point rubric score and shareable proof link hiring managers inspect.',
+      'Finish with a verified certificate scored out of 100 and a shareable link anyone can check.',
     ],
     recommendedActionLabel: 'Try Interactive Lesson 01',
     recommendedActionMode: 'preview',
@@ -232,10 +232,10 @@ export const JOLT_HESITATIONS: JoltHesitationSpec[] = [
 ];
 
 export const JOLT_CALM_CONFIDENCE_PILLARS = [
-  'Test Lessons 01–03 free in your browser before paying anything',
+  'Lesson 1 free with no sign-up, Lessons 2–3 free with an account — try before paying',
   '7-day free trial with 1-click self-serve cancellation',
   'Switch between all 14 courses anytime—never locked in',
-  'Backed by our Conditional 30-Day Capstone Ship Guarantee',
+  'Backed by our Conditional 30-Day Final-Project Guarantee',
 ];
 
 const JOLT_PROFILE_KEY = 'apex_jolt_profile_v1';

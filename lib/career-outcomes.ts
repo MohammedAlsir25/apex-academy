@@ -73,7 +73,7 @@ export const COURSE_CAREER_OUTCOMES: Record<string, CourseCareerOutcome> = {
     stackTags: ['Retention Hooks', 'Channel Cadence', 'Share-Loop Metrics', 'Campaign Audits'],
   },
   'cybersecurity-analyst-defense': {
-    roleTitle: 'SOC & Cybersecurity Analyst',
+    roleTitle: 'SOC & Cyber Security Analyst',
     focusArea: 'SQL SIEM hunting & incident triage',
     completionWeeks: '4–6 weeks',
     stackTags: ['SQL SIEM Hunting', 'Zero-Trust IAM', 'IOC & Firewall Checks', 'CVSS Containment'],
@@ -110,7 +110,7 @@ export const CAREER_ROLES: CareerRoleProfile[] = [
     roleTitle: 'AI Solutions & Strategy Lead',
     shortLabel: 'AI & Prompt',
     focusArea: 'LLM workflows, ML evals & AI governance',
-    completionTimeline: '5–8 weeks across 3 capstones',
+    completionTimeline: '5–8 weeks across 3 courses',
     headline: 'Design deterministic LLM workflows, RAG architectures, and structured AI roadmaps',
     summary:
       'Combine strict JSON prompt engineering and ML precision/recall tuning with practical AI ROI modeling, RAG vs fine-tuning decisions, and enterprise PII governance.',
@@ -119,10 +119,10 @@ export const CAREER_ROLES: CareerRoleProfile[] = [
   },
   {
     id: 'cybersecurity',
-    roleTitle: 'Cybersecurity & IT Defense Analyst',
-    shortLabel: 'Cybersecurity',
+    roleTitle: 'Cyber Security & IT Defense Analyst',
+    shortLabel: 'Cyber Security',
     focusArea: 'SIEM queries, firewall ACLs & IAM ops',
-    completionTimeline: '4–6 weeks across 2 capstones',
+    completionTimeline: '4–6 weeks across 2 courses',
     headline: 'Practice threat hunting in SQL SIEM logs, firewall hardening, and incident triage',
     summary:
       'Work through CIA Triad defense, brute-force SIEM queries, IOC redaction, phishing risk scoring, and CVSS SLA remediation alongside TCP/IP and Zero-Trust IT support.',
@@ -134,8 +134,8 @@ export const CAREER_ROLES: CareerRoleProfile[] = [
     roleTitle: 'Full-Stack & Python Engineer',
     shortLabel: 'Full-Stack Web',
     focusArea: 'TypeScript APIs, auth & tested Python CLI',
-    completionTimeline: '5–8 weeks across 2 capstones',
-    headline: 'Ship resilient web APIs, relational data models, and tested Python automation engines',
+    completionTimeline: '5–8 weeks across 2 courses',
+    headline: 'Finish resilient web APIs, relational data models, and tested Python automation engines',
     summary:
       'Build immutable UI state, REST payload validators, RBAC/IDOR security guards, sliding-window rate limiters, and Python CLI log analyzers verified by automated tests.',
     keySkills: ['TypeScript & REST APIs', 'RBAC & Rate Limiters', 'SQL Multi-Table Joins', 'Python CLI Tooling'],
@@ -146,7 +146,7 @@ export const CAREER_ROLES: CareerRoleProfile[] = [
     roleTitle: 'Data, SQL & Financial Modeling Analyst',
     shortLabel: 'Data & Finance',
     focusArea: 'SQL window queries, BI & 3-statement SaaS',
-    completionTimeline: '4–7 weeks across 3 capstones',
+    completionTimeline: '4–7 weeks across 3 courses',
     headline: 'Model ARR compounding, NPV scenarios, cohort retention, and structured SQL reporting',
     summary:
       'Unite relational SQL window functions and BI funnel diagnostics with 3-statement SaaS financial modeling, SUMIFS variance analysis, LTV:CAC payback, and cash runway.',
@@ -158,7 +158,7 @@ export const CAREER_ROLES: CareerRoleProfile[] = [
     roleTitle: 'Agile PM & Product Designer',
     shortLabel: 'Agile & Product',
     focusArea: 'Delivery systems & WCAG UI architecture',
-    completionTimeline: '4–7 weeks across 2 capstones',
+    completionTimeline: '4–7 weeks across 2 courses',
     headline: 'Lead structured Scrum delivery paired with WCAG-checked 8pt product design systems',
     summary:
       'Calculate PERT estimates, critical-path slack, sprint velocity, and RICE prioritization scores alongside accessible component tokens and interactive UX flows.',
@@ -170,7 +170,7 @@ export const CAREER_ROLES: CareerRoleProfile[] = [
     roleTitle: 'Performance Growth & Social Strategist',
     shortLabel: 'Growth & Social',
     focusArea: 'Attribution tracking & retention content',
-    completionTimeline: '3–5 weeks across 2 capstones',
+    completionTimeline: '3–5 weeks across 2 courses',
     headline: 'Design measurable acquisition funnels with CAC/ROAS modeling and retention strategy',
     summary:
       'Build strict UTM attribution rules, landing-page CRO experiments, bid-cap guardrails, and structured social channel audits.',
@@ -180,10 +180,8 @@ export const CAREER_ROLES: CareerRoleProfile[] = [
 ];
 
 export const ECOSYSTEM_BENCHMARKS = [
-  { label: 'Python & Web TS', detail: 'In-Browser IDE' },
-  { label: 'SQL & SIEM Labs', detail: 'Live Table Sandbox' },
-  { label: 'LLM & AI Strategy', detail: 'ROI & Guardrails' },
-  { label: 'Cyber Defense', detail: 'IOC & CVSS SLAs' },
-  { label: 'FP&A & Agile PM', detail: 'NPV & Critical Path' },
-  { label: 'Design & Growth', detail: 'WCAG & ROAS' },
+  { label: 'Python & Web', detail: 'Code in your browser' },
+  { label: 'SQL & Cyber Security', detail: 'Practise on live tables' },
+  { label: 'AI & Prompting', detail: 'Costs, risks & guardrails' },
+  { label: 'Data & Finance', detail: 'Reports & money models' },
 ];

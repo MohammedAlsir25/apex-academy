@@ -68,7 +68,7 @@ import {
 
 const TRIAL_ACTIVATION_STEPS = [
   { id: 'verify', label: 'Verifying account & trial eligibility' },
-  { id: 'provision', label: 'Unlocking all 14 course sandboxes' },
+  { id: 'provision', label: 'Unlocking all 14 courses' },
   { id: 'grant', label: 'Issuing 7-day Apex Plus access (nothing due today)' },
 ];
 
@@ -246,7 +246,7 @@ export function PricingHub() {
       setTrialMessage(
         res.alreadyClaimed
           ? 'Your 7-day Apex Plus trial is already on file for this account.'
-          : '7-day Apex Plus Free Trial activated! All 14 courses, templates, checklists and sandboxes are now unlocked.'
+          : '7-day Apex Plus Free Trial activated! All 14 courses, templates, checklists and practice workspaces are now unlocked.'
       );
     } finally {
       setActivatingTrial(false);
@@ -347,10 +347,10 @@ export function PricingHub() {
 
           <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-[#334155]">
             <Link href="/#catalog" className="hover:text-[#0056D2] whitespace-nowrap shrink-0">
-              Catalog
+              Courses
             </Link>
-            <Link href="/#scaffolding" className="hover:text-[#0056D2] whitespace-nowrap shrink-0">
-              Scaffolding
+            <Link href="/#how-it-works" className="hover:text-[#0056D2] whitespace-nowrap shrink-0">
+              How it works
             </Link>
             <Link href="/#faq" className="hover:text-[#0056D2] whitespace-nowrap shrink-0">
               FAQ
@@ -393,11 +393,11 @@ export function PricingHub() {
               Apex Plus Membership · 7-Day Free Trial · Ziina Checkout
             </p>
             <h1 className="mt-2.5 text-3xl sm:text-5xl font-extrabold tracking-[-0.025em] leading-[1.08] text-[#0F172A] text-balance max-w-3xl mx-auto">
-              One membership. All 14 capstone courses free for 7 days.
+              One membership for all 14 courses. First 7 days free.
             </h1>
             <p className="mt-4 text-base text-[#475569] max-w-2xl mx-auto leading-relaxed">
               Start your {APEX_PLUS_TRIAL_DAYS}-day free trial to build across every interactive
-              sandbox, use the portfolio templates and checklists, and earn unlimited
+              practice workspace, use the portfolio templates and checklists, and earn unlimited
               verified certificates—then stay on Apex Plus for{' '}
               <strong className="text-[#0F172A] tabular-nums">
                 {formatPlanPrice(monthlyPlan, currency)}/mo
@@ -418,7 +418,7 @@ export function PricingHub() {
               <span aria-hidden="true" className="text-slate-300">
                 ·
               </span>
-              <span>Verify fit in Lessons 01–03 first · Switch courses or cancel anytime</span>
+              <span>Lesson 1 free, no sign-up · Lessons 2–3 free with an account · Lessons 4–12 paid</span>
             </div>
 
             {/* Controls: Billing Interval & Currency */}
@@ -521,7 +521,7 @@ export function PricingHub() {
                   ? ziinaStatus.testMode
                     ? 'Ziina Test Mode Active'
                     : 'Live Ziina Settlement Active'
-                  : 'Sandbox Preview Ready'}
+                  : 'Practice workspace Preview Ready'}
               </span>
             </div>
 
@@ -756,7 +756,7 @@ export function PricingHub() {
                   <li className="flex items-start justify-between gap-3 pb-2.5 border-b border-slate-100">
                     <span className="flex items-start gap-2">
                       <CheckCircle2 className="w-4 h-4 text-[#0056D2] mt-0.5 shrink-0" />
-                      <span>All 14 Capstone Courses &amp; Pathway Diplomas</span>
+                      <span>All 14 Project-Based Courses &amp; Pathway Diplomas</span>
                     </span>
                   </li>
                   {INCLUDED_TEMPLATES.map((bonus) => (
@@ -1152,7 +1152,7 @@ export function PricingHub() {
                   <span>Custom Cohort or Hiring Partnership</span>
                 </div>
                 <h3 className="text-lg font-extrabold text-[#0F172A]">
-                  Need 10+ seats or candidate dossier access?
+                  Need 10+ seats or help checking certificates?
                 </h3>
 
                 <div>

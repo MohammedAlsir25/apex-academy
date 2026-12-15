@@ -30,15 +30,15 @@ export function LearnerOutcomesSection({ onPreviewCourse }: LearnerOutcomesSecti
           <div className="mb-8">
             <div className="max-w-2xl">
               <p className="text-xs font-semibold tracking-[0.06em] uppercase text-[#0056D2]">
-                Capstone Deliverable Standards
+                What you will have finished
               </p>
               <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold tracking-[-0.02em] leading-[1.12] text-[#0F172A] text-balance">
                 Concrete projects you can walk through live
               </h2>
               <p className="mt-3 text-base text-[#475569] leading-relaxed">
-                Every course culminates in one concrete artefact you ship in Lesson 12, graded against a published 100-point rubric (&ge; 80/100 required to pass). Judge the standard before paying: try Lesson 1 free, then inspect the{' '}
+                Every course ends with one finished project in Lesson 12, graded against a published 100-point scoring checklist (80/100 or more to pass). Judge the standard before paying: Lesson 1 is free with no sign-up and Lessons 2–3 are free with an account — and see the{' '}
                 <Link href="/#sample-capstone" className="font-semibold text-[#0056D2] hover:underline">
-                  sample capstone and rubric scoresheet
+                  sample final project and scoring sheet
                 </Link>
                 .
               </p>
@@ -55,7 +55,7 @@ export function LearnerOutcomesSection({ onPreviewCourse }: LearnerOutcomesSecti
                   <div className="flex items-center justify-between gap-2 text-xs font-bold">
                     <span className="inline-flex items-center gap-1.5 text-[#0056D2]">
                       <Award className="w-4 h-4 text-[#F2A900] shrink-0" />
-                      <span>Capstone Project</span>
+                      <span>Final project</span>
                     </span>
                     <span className="text-[11px] font-semibold text-[#475569] tabular-nums">
                       {course.moduleCount} Lessons · {formatDuration(courseDurationMinutes(course))}

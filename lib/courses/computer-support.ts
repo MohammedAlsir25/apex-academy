@@ -4,7 +4,7 @@ export const COMPUTER_SUPPORT_COURSE: Course = {
   id: 'computer-support-specialist',
   slug: 'computer-support-specialist',
   track: 'Data, SQL & IT Operations',
-  level: 'Foundational',
+  level: 'Beginner',
   title: 'Computer Support Specialist',
   subtitle:
     'Start from how CPU, RAM, storage, and POST boot a computer—then build step-by-step through binary/IPv4, CIDR subnet math, OSI layers, DNS/DHCP outages, ticket triage, SLA routing, and Zero-Trust MFA recovery.',
@@ -23,7 +23,7 @@ export const COMPUTER_SUPPORT_COURSE: Course = {
     'Hardware boot/POST failure matrix and binary/IPv4 octet foundation',
     'Interactive CIDR subnetting and P1–P3 SLA routing calculators',
     'OSI bottom-up troubleshooting, DNS/DHCP recovery, and OS service checklists',
-    'Zero-Trust MFA verification SOP & Service Desk Capstone Playbook',
+    'Zero-Trust MFA verification SOP & Service Desk Final-project Playbook',
   ],
   outcomes: [
     'Isolate hardware power, POST, memory, and thermal symptoms systematically',
@@ -37,7 +37,7 @@ export const COMPUTER_SUPPORT_COURSE: Course = {
       number: '01',
       title: 'Anatomy of a Computer: CPU, RAM, Storage & POST',
       durationMinutes: 25,
-      scaffoldingStage: 'Stage 1 · Foundations',
+      scaffoldingStage: 'Stage 1 · Basics',
       mode: 'deliverable',
       lessonSummary:
         'Start at physical hardware basics: what the **CPU** (processor), **RAM** (fast temporary memory), **SSD** (permanent drive), and **PSU** (power supply) do—and how **POST** (Power-On Self-Test) signals early hardware faults.',
@@ -151,7 +151,7 @@ export const COMPUTER_SUPPORT_COURSE: Course = {
       number: '02',
       title: 'Binary, Bits, Bytes & IPv4 Fundamentals',
       durationMinutes: 30,
-      scaffoldingStage: 'Stage 1 · Foundations',
+      scaffoldingStage: 'Stage 1 · Basics',
       mode: 'sandbox',
       runtime: 'js',
       lessonSummary:
@@ -261,7 +261,7 @@ console.log("192.168.1.50:", validateIPv4("192.168.1.50"), "300:", validateIPv4(
       number: '03',
       title: 'Practical CIDR Subnet Math (/24, /26, Usable Hosts)',
       durationMinutes: 35,
-      scaffoldingStage: 'Stage 1 · Foundations',
+      scaffoldingStage: 'Stage 1 · Basics',
       mode: 'sandbox',
       runtime: 'js',
       lessonSummary:
@@ -371,7 +371,7 @@ console.log("/24:", inspectSubnet(24), "/26:", inspectSubnet(26));`,
       number: '04',
       title: 'The OSI Model Applied to Help-Desk Tickets',
       durationMinutes: 30,
-      scaffoldingStage: 'Stage 2 · Core Logic',
+      scaffoldingStage: 'Stage 2 · Core skills',
       mode: 'deliverable',
       lessonSummary:
         'When a user reports *"Nothing works!"*, strong technicians isolate the exact **OSI layer** bottom-up: **Layer 1** (cables/Wi-Fi signal), **Layer 3** (IP address & routing), or **Layer 7** (DNS names & browser/HTTPS apps).',
@@ -476,7 +476,7 @@ console.log("/24:", inspectSubnet(24), "/26:", inspectSubnet(26));`,
       number: '05',
       title: 'How DNS, DHCP & Default Gateways Connect Users',
       durationMinutes: 35,
-      scaffoldingStage: 'Stage 2 · Core Logic',
+      scaffoldingStage: 'Stage 2 · Core skills',
       mode: 'sandbox',
       runtime: 'js',
       lessonSummary:
@@ -595,7 +595,7 @@ console.log(diagnoseNetwork("169.254.8.1", false, false), diagnoseNetwork("10.0.
       number: '06',
       title: 'OS Permissions, Stuck Services & Disk Health',
       durationMinutes: 30,
-      scaffoldingStage: 'Stage 2 · Core Logic',
+      scaffoldingStage: 'Stage 2 · Core skills',
       mode: 'sandbox',
       runtime: 'js',
       lessonSummary:
@@ -708,7 +708,7 @@ console.log(auditEndpointHealth(96, 50, true), auditEndpointHealth(45, 60, true)
       number: '07',
       title: 'Active Ticket Intake & Diagnostic Questioning',
       durationMinutes: 25,
-      scaffoldingStage: 'Stage 3 · Applied Systems',
+      scaffoldingStage: 'Stage 3 · Applied practice',
       mode: 'deliverable',
       lessonSummary:
         'Users write *"My email is broken!"* without telling you what broke, when it started, or who else is affected. Master the 3-question intake formula: **Exact Error -> Scope (1 user vs whole team) -> Recent Changes**.',
@@ -817,7 +817,7 @@ console.log(auditEndpointHealth(96, 50, true), auditEndpointHealth(45, 60, true)
       number: '08',
       title: 'Priority Classification (P1–P3) & SLA Triage',
       durationMinutes: 35,
-      scaffoldingStage: 'Stage 3 · Applied Systems',
+      scaffoldingStage: 'Stage 3 · Applied practice',
       mode: 'sandbox',
       runtime: 'js',
       lessonSummary:
@@ -930,7 +930,7 @@ console.log(classifyIncident(1, true), classifyIncident(8, false), classifyIncid
       number: '09',
       title: 'Zero-Trust Access & Secure MFA Recovery',
       durationMinutes: 30,
-      scaffoldingStage: 'Stage 3 · Applied Systems',
+      scaffoldingStage: 'Stage 3 · Applied practice',
       mode: 'deliverable',
       lessonSummary:
         'Social engineers love tricking rushed help-desk agents into disabling MFA over the phone! Enforce **Zero-Trust Identity Verification** and never send plaintext temporary passwords in email.',
@@ -1039,7 +1039,7 @@ console.log(classifyIncident(1, true), classifyIncident(8, false), classifyIncid
       number: '10',
       title: 'Writing Crisp Tier-2 Escalation Handoffs',
       durationMinutes: 30,
-      scaffoldingStage: 'Stage 4 · Project Assembly',
+      scaffoldingStage: 'Stage 4 · Final project',
       mode: 'deliverable',
       lessonSummary:
         'When a ticket requires Tier-2 network or infrastructure engineers, never dump `"user broken please fix"`. Write a crisp handoff packing **Impact, Verified Layers, CLI Evidence, and Steps Already Tried**.',
@@ -1140,7 +1140,7 @@ console.log(classifyIncident(1, true), classifyIncident(8, false), classifyIncid
       number: '11',
       title: 'Post-Incident Root Cause & Knowledge Base (KB) Articles',
       durationMinutes: 25,
-      scaffoldingStage: 'Stage 4 · Project Assembly',
+      scaffoldingStage: 'Stage 4 · Final project',
       mode: 'deliverable',
       lessonSummary:
         'Fixing an issue once is good; turning the fix into a searchable **Knowledge Base (KB) article** stops the next 50 tickets from ever being filed! Practice blameless postmortems and concise KB checklists.',
@@ -1247,9 +1247,9 @@ console.log(classifyIncident(1, true), classifyIncident(8, false), classifyIncid
     {
       id: 'cs-m12',
       number: '12',
-      title: 'Capstone: Enterprise Service Desk Operations Playbook',
+      title: 'Final project: Enterprise Service Desk Operations Playbook',
       durationMinutes: 50,
-      scaffoldingStage: 'Stage 4 · Project Assembly',
+      scaffoldingStage: 'Stage 4 · Final project',
       mode: 'rubric',
       lessonSummary:
         'Connect all 11 building blocks—POST hardware checks, CIDR `/24`/`/26` subnetting, OSI bottom-up isolation, `169.254.` DHCP vs DNS triage, `P1–P3` SLA routing, and Zero-Trust MFA recovery—into a complete Service Desk Playbook.',

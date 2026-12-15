@@ -79,10 +79,10 @@ export function Header({
           </Link>
           <button
             type="button"
-            onClick={() => handleLink('home', 'scaffolding')}
+            onClick={() => handleLink('home', 'how-it-works')}
             className="tactile-press relative whitespace-nowrap shrink-0 py-2.5 cursor-pointer hover:text-[#0056D2]"
           >
-            Scaffolding
+            How it works
           </button>
           <button
             type="button"
@@ -179,10 +179,10 @@ export function Header({
               </Link>
               <button
                 type="button"
-                onClick={() => handleLink('home', 'scaffolding')}
+                onClick={() => handleLink('home', 'how-it-works')}
                 className="tactile-press text-left min-h-[44px] flex items-center py-2.5 px-2.5 rounded-lg hover:bg-slate-100 hover:text-[#0056D2] cursor-pointer"
               >
-                Scaffolding
+                How it works
               </button>
               <button
                 type="button"

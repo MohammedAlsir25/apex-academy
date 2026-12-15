@@ -38,7 +38,7 @@ import {
 const TRACK_BRIEF_SUMMARIES: Record<'All Pathways' | DisciplineTrack, string> = {
   'All Pathways': '14 courses across 3 career pathways — finish a pathway to earn its diploma.',
   'Engineering, AI & Automation': 'Python, Prompt Engineering, ML, Full-Stack TypeScript & AI for Business Leaders.',
-  'Data, SQL & IT Operations': 'SQL, Data Analyst BI, Cybersecurity, Excel Finance & IT Support.',
+  'Data, SQL & IT Operations': 'SQL, Data Analyst BI, Cyber Security, Excel Finance & IT Support.',
   'Design, Growth & Social': 'UI/UX Product Design, Agile PM, Growth & Social Strategy.',
 };
 
@@ -112,7 +112,7 @@ export function CourseCatalog({
   const filteredCourses = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     // APEX-10: rank by where the query matches — exact title first, then
-    // title, capstone, lesson titles, skills/outcomes, then description.
+    // title, final project, lesson titles, skills/outcomes, then description.
     // The pathway name is deliberately NOT searched: searching "SQL" used
     // to return every course in the "Data, SQL & IT Operations" pathway
     // (including IT Support) even when the course never teaches SQL.
@@ -178,7 +178,7 @@ export function CourseCatalog({
             <div>
               <p className="text-xs font-semibold tracking-[0.06em] uppercase text-[#0056D2]">
                 {variant === 'featured'
-                  ? 'Multi-Discipline Curriculum'
+                  ? '14 courses · 3 pathways'
                   : TAXONOMY_SUMMARY}
               </p>
               {variant === 'featured' ? (
@@ -187,13 +187,12 @@ export function CourseCatalog({
                 </h2>
               ) : (
                 <h1 className="mt-1.5 text-3xl sm:text-4xl font-extrabold tracking-[-0.02em] leading-[1.12] text-[#0F172A]">
-                  Explore Every Capstone Course
+                  Explore Every Project-Based Course
                 </h1>
               )}
               <p className="mt-2 max-w-2xl text-sm text-[#475569] leading-relaxed">
-                {TAXONOMY_SUMMARY}. A course is one 12-milestone build ending in a graded
-                capstone; a pathway groups related courses, and completing every course in a
-                pathway earns its diploma. {COURSE_FORMAT_NOTE}
+                {TAXONOMY_SUMMARY}. A pathway is a group of related courses;
+                completing every course in a pathway earns its diploma. {COURSE_FORMAT_NOTE}
               </p>
             </div>
 
@@ -204,7 +203,7 @@ export function CourseCatalog({
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search courses, skills, capstones..."
+                  placeholder="Search courses, skills, final projects..."
                   aria-label="Search courses"
                   data-testid="catalog-search-input"
                   className="w-full sm:w-64 min-h-[44px] pl-10 pr-9 py-2 rounded-xl bg-white border border-slate-200 text-sm text-[#0F172A] placeholder:text-[#5B6B82] focus:outline-none focus:border-[#0056D2] transition-colors shadow-xs"
@@ -229,9 +228,8 @@ export function CourseCatalog({
                   className="tactile-press min-h-[44px] px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-sm text-[#0F172A] focus:outline-none focus:border-[#0056D2] cursor-pointer shadow-xs"
                 >
                   <option value="All">All Levels</option>
-                  <option value="Foundational">Foundational</option>
+                  <option value="Beginner">Beginner</option>
                   <option value="Intermediate">Intermediate</option>
-                  <option value="Capstone">Capstone</option>
                 </select>
               )}
 
@@ -529,7 +527,7 @@ export function CourseCatalog({
                       <div className="flex-1 flex flex-col justify-between min-h-0">
                         <div className="p-3.5 min-w-0">
                             <p className="text-[11px] font-semibold text-[#5B6B82] tabular-nums leading-relaxed">
-                              <span className="text-[#0056D2]">{course.level}</span>
+                              <span className="text-[#0056D2]">{course.level}{course.id === 'cybersecurity-analyst-defense' ? ' · starts with basics' : ''}</span>
                               <span aria-hidden="true"> · </span>
                               <span>{formatDuration(courseDurationMinutes(course))}</span>
                               <span aria-hidden="true"> · </span>
@@ -546,7 +544,7 @@ export function CourseCatalog({
                             </h3>
 
                             <p className="mt-1.5 text-xs text-[#5B6B82] leading-relaxed">
-                              Capstone:{' '}
+                              Final project:{' '}
                               <span className="font-semibold text-[#334155]">
                                 {course.capstoneTitle}
                               </span>

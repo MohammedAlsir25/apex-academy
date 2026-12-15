@@ -136,7 +136,7 @@ test.describe('20 Answers exercise (APEX-27/28/29)', () => {
     await page.getByTestId('twenty-answers-lesson1-cta').click();
     await expect(page).toHaveURL(/preview=data-analyst-bi-track/);
     await expect(
-      page.getByText('Free Lesson 01 Preview:', { exact: false })
+      page.getByText('Lesson 1 free preview:', { exact: false })
     ).toBeVisible({ timeout: 20_000 });
 
     expect(consoleErrors).toEqual([]);
@@ -166,7 +166,7 @@ test.describe('20 Answers exercise (APEX-27/28/29)', () => {
         '[data-testid="twenty-answers-promo-homepage"]'
       );
       const proofHeading = Array.from(document.querySelectorAll('h2')).find(
-        (h) => /ship|capstone|artefact|artifact/i.test(h.textContent ?? '')
+        (h) => /projects you can walk through|finished project/i.test(h.textContent ?? '')
       );
       const heroCta = Array.from(document.querySelectorAll('a,button')).find(
         (el) => /Try Lesson 1|Lesson 1 free/i.test(el.textContent ?? '')

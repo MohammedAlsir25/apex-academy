@@ -33,7 +33,7 @@ const PHASE_TABS: Array<{ id: PhaseFilter; label: string }> = [
   { id: 'all', label: 'All Lessons' },
   { id: 'phase1', label: 'Phase 1 · Foundations (01–04)' },
   { id: 'phase2', label: 'Phase 2 · Core Systems (05–08)' },
-  { id: 'phase3', label: 'Phase 3 · Capstone (09–12)' },
+  { id: 'phase3', label: 'Phase 3 · Final project (09–12)' },
 ];
 
 export function CourseSyllabusExplorer({
@@ -100,10 +100,10 @@ export function CourseSyllabusExplorer({
             <div className="flex items-center justify-between text-[11px] font-bold text-[#0056D2]">
               <span className="inline-flex items-center gap-1.5">
                 <Code2 className="w-3.5 h-3.5" />
-                <span>Starter Workspace</span>
+                <span>Lesson 1 starter code</span>
               </span>
               <span className="font-mono uppercase text-[#92400E]">
-                {lessonOnePreview.runtime ?? 'sandbox'}
+                {lessonOnePreview.runtime ?? 'browser'}
               </span>
             </div>
             <pre className="rounded-lg bg-[#FFFDF7] border border-[#0056D2]/20 p-2.5 font-mono text-[11px] text-[#0F172A] overflow-x-auto whitespace-pre-wrap leading-relaxed max-h-36">

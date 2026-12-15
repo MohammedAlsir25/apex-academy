@@ -36,9 +36,9 @@ interface CourseDetailModalProps {
 }
 
 const MODE_META: Record<ScaffoldingMode, { label: string; icon: React.ReactNode }> = {
-  sandbox: { label: 'Interactive Code Sandbox', icon: <Code2 className="w-4 h-4" /> },
-  deliverable: { label: 'Architecture Deliverable Lab', icon: <ShieldAlert className="w-4 h-4" /> },
-  rubric: { label: 'Mentor Rubric & Portfolio', icon: <ClipboardCheck className="w-4 h-4" /> },
+  sandbox: { label: 'Interactive coding practice workspace', icon: <Code2 className="w-4 h-4" /> },
+  deliverable: { label: 'Guided worksheet exercise', icon: <ShieldAlert className="w-4 h-4" /> },
+  rubric: { label: 'Final project & portfolio', icon: <ClipboardCheck className="w-4 h-4" /> },
 };
 
 export function CourseDetailModal({
@@ -65,15 +65,15 @@ export function CourseDetailModal({
 
   const phases = [
     {
-      title: 'Phase 1: Foundations · Lessons 01–04',
+      title: 'Phase 1: Basics · Lessons 1–4',
       modules: course.modules.slice(0, 4),
     },
     {
-      title: 'Phase 2: Core Systems · Lessons 05–08',
+      title: 'Phase 2: Core skills & applied practice · Lessons 5–8',
       modules: course.modules.slice(4, 8),
     },
     {
-      title: 'Phase 3: Integration & Capstone · Lessons 09–12',
+      title: 'Phase 3: Bringing it together & final project · Lessons 9–12',
       modules: course.modules.slice(8),
     },
   ].filter((phase) => phase.modules.length > 0);
@@ -160,7 +160,7 @@ export function CourseDetailModal({
 
       {/* Scrollable Content Body */}
       <div data-sheet-body className="bg-white text-[#0F172A] p-6 sm:p-8 overflow-y-auto space-y-8 flex-1">
-        {/* Capstone Preview Banner */}
+        {/* Final project Preview Banner */}
         <div className="grid md:grid-cols-12 gap-6 items-stretch bg-[#F8FAFC] rounded-2xl p-5 border border-slate-200">
           <Link
             href={`/courses/${course.slug}`}
@@ -181,7 +181,7 @@ export function CourseDetailModal({
             <div>
               <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.04em] text-[#0056D2]">
                 <Award className="w-4 h-4 text-[#F2A900]" />
-                <span>What You Will Build · Capstone Preview</span>
+                <span>What you will build</span>
               </div>
               <h3 className="mt-1.5 text-xl font-extrabold tracking-[-0.015em] text-[#0F172A]">
                 {course.capstoneTitle}
@@ -396,7 +396,7 @@ export function CourseDetailModal({
             </span>
           ) : (
             <span>
-              Includes illustrated handbook, live sandbox IDE &amp; verified capstone certificate
+              Includes an illustrated guide, a practice workspace in your browser, and a verified certificate
             </span>
           )}
         </div>

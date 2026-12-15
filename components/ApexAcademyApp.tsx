@@ -774,7 +774,7 @@ export function ApexAcademyApp() {
           {activeView === 'home' && (
             <>
               {/* APEX-26 order: hero (free Lesson 1) -> product proof ->
-                  how it works -> sample capstone -> trust/guarantee ->
+                  how it works -> sample final project -> trust/guarantee ->
                   pricing -> FAQ. Instructor section deferred (APEX-24). */}
               <HeroShowcase
                 onExploreCatalog={() => handleNavigate('home', 'catalog')}
@@ -795,7 +795,7 @@ export function ApexAcademyApp() {
                   handleNavigate('home', 'catalog');
                 }}
               />
-              {/* Product proof: the concrete artefact each course ships */}
+              {/* Product proof: the concrete project each course finishes */}
               <LearnerOutcomesSection
                 onPreviewCourse={(course) => void handlePreviewLessonOne(course)}
               />
@@ -825,7 +825,7 @@ export function ApexAcademyApp() {
               <TwentyAnswersPromoSection variant="homepage" />
               {/* How it works */}
               <ScaffoldingSection />
-              {/* Sample capstone + rubric scoresheet (APEX-19) */}
+              {/* Sample final project + scoring sheet (APEX-19) */}
               <SampleCapstoneSection
                 onPreviewCourse={(course) => void handlePreviewLessonOne(course)}
               />
@@ -882,7 +882,7 @@ export function ApexAcademyApp() {
             className="tactile-press flex-1 min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold whitespace-nowrap shadow-sm"
           >
             <Play className="w-3.5 h-3.5 fill-[#F2A900] text-[#F2A900]" />
-            <span>Try Lesson 1 free — no signup</span>
+            <span>Try Lesson 1 free — no sign-up</span>
           </button>
         </div>
       )}

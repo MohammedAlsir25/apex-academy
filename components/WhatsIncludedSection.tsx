@@ -71,11 +71,11 @@ export function WhatsIncludedSection() {
                 What Apex Plus includes
               </p>
               <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold tracking-[-0.02em] leading-[1.12] text-[#0F172A] text-balance">
-                Everything you need to ship a verified portfolio—without the blank-page stall.
+                Everything included to help you finish — templates, checklists and a guarantee
               </h2>
               <p className="mt-3 text-base text-[#475569] leading-relaxed">
-                You build a real capstone piece by piece, check it against a clear
-                100-point rubric, and start in your browser with no setup.
+                You build a real final project piece by piece, check it against a clear
+                100-point scoring checklist, and start in your browser with nothing to install.
               </p>
             </div>
 
@@ -183,7 +183,7 @@ export function WhatsIncludedSection() {
               </div>
             </div>
 
-            {/* Conditional 30-Day Capstone Ship Guarantee Card */}
+            {/* Conditional 30-Day Final-Project Guarantee Card */}
             <div
               id="guarantee"
               data-testid="capstone-ship-guarantee-card"
