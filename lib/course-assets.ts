@@ -12,7 +12,7 @@ import thumbMlEngineer from '@/src/assets/images/course-machine-learning-2026.jp
 import thumbSqlDb from '@/src/assets/images/course-sql-2026.jpg';
 import thumbDataAnalyst from '@/src/assets/images/course-data-analyst-2026.jpg';
 import thumbFullstackWeb from '@/src/assets/images/course-fullstack-typescript-2026.jpg';
-import thumbCybersecurity from '@/src/assets/images/course-cybersecurity-2026.jpg';
+import thumbCybersecurity from '@/src/assets/images/course-cybersecurity-2026-v2.jpg';
 import thumbExcelFinancial from '@/src/assets/images/course-excel-financial-2026.jpg';
 import thumbAiBusiness from '@/src/assets/images/course-ai-business-2026.jpg';
 import thumbItSupport from '@/src/assets/images/course-it-support-2026.jpg';
