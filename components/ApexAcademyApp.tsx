@@ -48,6 +48,7 @@ import { CertificationShowcaseSection } from './CertificationShowcaseSection';
 import { WhatsIncludedSection } from './WhatsIncludedSection';
 import { LearnerOutcomesSection } from './LearnerOutcomesSection';
 import { FaqAccordionSection } from './FaqAccordionSection';
+import { TwentyAnswersPromoSection } from './TwentyAnswersPromoSection';
 import { Footer } from './Footer';
 import BoxLoader from './ui/box-loader';
 import {
@@ -808,6 +809,10 @@ export function ApexAcademyApp() {
                 onResumeCourse={handleEnrollAndOpen}
                 onPreviewCourse={(course) => void handlePreviewLessonOne(course)}
               />
+              {/* APEX-29: secondary 20 Answers entry point — below the
+                  product proof and catalogue, never above the free
+                  Lesson 1 CTA. */}
+              <TwentyAnswersPromoSection variant="homepage" />
               {/* How it works */}
               <ScaffoldingSection />
               {/* Sample capstone + rubric scoresheet (APEX-19) */}

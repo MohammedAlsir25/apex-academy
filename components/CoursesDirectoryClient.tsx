@@ -37,6 +37,7 @@ import {
 import { Header, type ActiveView } from './Header';
 import { ResumeAndSavedBanner } from './ResumeAndSavedBanner';
 import { CourseCatalog } from './CourseCatalog';
+import { TwentyAnswersPromoSection } from './TwentyAnswersPromoSection';
 import { Footer } from './Footer';
 import BoxLoader from './ui/box-loader';
 import { SPRING_CRITICALLY_DAMPED, useSafeReducedMotion } from './FluidPrimitives';
@@ -634,6 +635,13 @@ export function CoursesDirectoryClient({
             isAuthenticated={isAuthenticated}
             onResumeCourse={handleResumeCourse}
             onPreviewCourse={(course) => void handlePreviewLessonOne(course)}
+          />
+
+          {/* APEX-29: pathway/catalogue entry point to 20 Answers,
+              pre-selecting the pathway the visitor was browsing. */}
+          <TwentyAnswersPromoSection
+            variant="catalogue"
+            track={initialTrack === 'All Pathways' ? null : initialTrack}
           />
         </main>
 
