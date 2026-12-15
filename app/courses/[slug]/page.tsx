@@ -233,6 +233,7 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
               <CourseHeroImagePreview
                 src={thumb}
                 alt={course.title}
+                courseId={course.id}
                 courseTitle={course.title}
                 courseTrack={course.track}
                 courseLevel={course.level}

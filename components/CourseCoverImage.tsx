@@ -1,74 +1,333 @@
 'use client';
 
-import React, { useState } from 'react';
-import Image, { type StaticImageData } from 'next/image';
-import { BookOpen, Code2, Compass, Database } from 'lucide-react';
+import React from 'react';
+import type { StaticImageData } from 'next/image';
+import {
+  BarChart3,
+  BookOpen,
+  BrainCircuit,
+  Briefcase,
+  Code2,
+  Cpu,
+  Database,
+  FileSpreadsheet,
+  Kanban,
+  Layers,
+  Megaphone,
+  Share2,
+  ShieldCheck,
+  Sparkles,
+  Terminal,
+} from 'lucide-react';
 import type { DisciplineTrack } from '@/lib/curriculum-types';
 
 interface CourseCoverImageProps {
   src?: StaticImageData | string | null;
   alt: string;
+  courseId?: string;
   track?: DisciplineTrack | string;
-  sizes: string;
+  sizes?: string;
   priority?: boolean;
+  loading?: 'eager' | 'lazy';
+  variant?: 'card' | 'hero' | 'compact';
   className?: string;
 }
 
-function TrackIcon({ track }: { track?: string }) {
+interface CourseVisualMeta {
+  code: string;
+  trackShort: string;
+  gradient: string;
+  accentHex: string;
+  iconKey:
+    | 'terminal'
+    | 'sparkles'
+    | 'brain'
+    | 'code'
+    | 'briefcase'
+    | 'database'
+    | 'chart'
+    | 'shield'
+    | 'sheet'
+    | 'cpu'
+    | 'layers'
+    | 'kanban'
+    | 'megaphone'
+    | 'share'
+    | 'book';
+}
+
+const VISUAL_BY_COURSE_ID: Record<string, CourseVisualMeta> = {
+  'python-programming-mastery': {
+    code: 'PY',
+    trackShort: 'PYTHON',
+    gradient: 'linear-gradient(135deg, #0D47A1 0%, #0056D2 55%, #1D6FE8 100%)',
+    accentHex: '#FFE264',
+    iconKey: 'terminal',
+  },
+  'prompt-engineering-systems': {
+    code: 'AI',
+    trackShort: 'PROMPTS',
+    gradient: 'linear-gradient(135deg, #1E3A8A 0%, #1D4ED8 55%, #0284C7 100%)',
+    accentHex: '#FFE264',
+    iconKey: 'sparkles',
+  },
+  'machine-learning-engineering': {
+    code: 'ML',
+    trackShort: 'ML LABS',
+    gradient: 'linear-gradient(135deg, #0F3D91 0%, #0056D2 55%, #2563EB 100%)',
+    accentHex: '#FFE264',
+    iconKey: 'brain',
+  },
+  'fullstack-web-typescript': {
+    code: 'TS',
+    trackShort: 'FULL-STACK',
+    gradient: 'linear-gradient(135deg, #0B4FBF 0%, #0056D2 52%, #0284C7 100%)',
+    accentHex: '#FFE264',
+    iconKey: 'code',
+  },
+  'ai-for-business-leaders': {
+    code: 'AI·BIZ',
+    trackShort: 'STRATEGY',
+    gradient: 'linear-gradient(135deg, #1E40AF 0%, #2563EB 55%, #3B82F6 100%)',
+    accentHex: '#FFE264',
+    iconKey: 'briefcase',
+  },
+  'sql-relational-mastery': {
+    code: 'SQL',
+    trackShort: 'DATABASES',
+    gradient: 'linear-gradient(135deg, #035388 0%, #026AA7 55%, #0056D2 100%)',
+    accentHex: '#BAE6FD',
+    iconKey: 'database',
+  },
+  'data-analyst-bi-track': {
+    code: 'BI',
+    trackShort: 'ANALYTICS',
+    gradient: 'linear-gradient(135deg, #075985 0%, #0284C7 55%, #2563EB 100%)',
+    accentHex: '#FFE264',
+    iconKey: 'chart',
+  },
+  'cybersecurity-analyst-defense': {
+    code: 'SEC',
+    trackShort: 'SECURITY',
+    gradient: 'linear-gradient(135deg, #0D3B86 0%, #1D4ED8 55%, #0369A1 100%)',
+    accentHex: '#FFE264',
+    iconKey: 'shield',
+  },
+  'excel-financial-modeling': {
+    code: 'XLS',
+    trackShort: 'FINANCE',
+    gradient: 'linear-gradient(135deg, #065F46 0%, #047857 52%, #0284C7 100%)',
+    accentHex: '#FDE68A',
+    iconKey: 'sheet',
+  },
+  'computer-support-specialist': {
+    code: 'IT',
+    trackShort: 'IT SUPPORT',
+    gradient: 'linear-gradient(135deg, #0369A1 0%, #0056D2 55%, #1D4ED8 100%)',
+    accentHex: '#BAE6FD',
+    iconKey: 'cpu',
+  },
+  'ui-ux-product-designer': {
+    code: 'UX',
+    trackShort: 'PRODUCT UX',
+    gradient: 'linear-gradient(135deg, #3730A3 0%, #2563EB 55%, #0284C7 100%)',
+    accentHex: '#FDE68A',
+    iconKey: 'layers',
+  },
+  'agile-project-management': {
+    code: 'PM',
+    trackShort: 'AGILE PM',
+    gradient: 'linear-gradient(135deg, #1E3A8A 0%, #0056D2 55%, #0284C7 100%)',
+    accentHex: '#FFE264',
+    iconKey: 'kanban',
+  },
+  'digital-marketing-specialist': {
+    code: 'MKT',
+    trackShort: 'MARKETING',
+    gradient: 'linear-gradient(135deg, #1D4ED8 0%, #0284C7 55%, #0E7490 100%)',
+    accentHex: '#FFE264',
+    iconKey: 'megaphone',
+  },
+  'social-media-specialist': {
+    code: 'SOC',
+    trackShort: 'SOCIAL',
+    gradient: 'linear-gradient(135deg, #312E81 0%, #1D4ED8 55%, #0284C7 100%)',
+    accentHex: '#FDE68A',
+    iconKey: 'share',
+  },
+};
+
+function resolveVisualMeta(courseId?: string, track?: string): CourseVisualMeta {
+  if (courseId && VISUAL_BY_COURSE_ID[courseId]) {
+    return VISUAL_BY_COURSE_ID[courseId];
+  }
   if (track?.includes('Data') || track?.includes('SQL')) {
-    return <Database className="w-7 h-7 text-[#FFE264]" aria-hidden="true" />;
+    return {
+      code: 'DATA',
+      trackShort: track,
+      gradient: 'linear-gradient(135deg, #035388 0%, #026AA7 55%, #0056D2 100%)',
+      accentHex: '#BAE6FD',
+      iconKey: 'database',
+    };
   }
   if (track?.includes('Design') || track?.includes('Growth')) {
-    return <Compass className="w-7 h-7 text-[#FFE264]" aria-hidden="true" />;
+    return {
+      code: 'UX',
+      trackShort: track,
+      gradient: 'linear-gradient(135deg, #3730A3 0%, #2563EB 55%, #0284C7 100%)',
+      accentHex: '#FDE68A',
+      iconKey: 'layers',
+    };
   }
   if (track?.includes('Engineering') || track?.includes('AI')) {
-    return <Code2 className="w-7 h-7 text-[#FFE264]" aria-hidden="true" />;
+    return {
+      code: 'ENG',
+      trackShort: track,
+      gradient: 'linear-gradient(135deg, #0D47A1 0%, #0056D2 55%, #1D6FE8 100%)',
+      accentHex: '#FFE264',
+      iconKey: 'code',
+    };
   }
-  return <BookOpen className="w-7 h-7 text-[#FFE264]" aria-hidden="true" />;
+  return {
+    code: 'APEX',
+    trackShort: track || 'Capstone Track',
+    gradient: 'linear-gradient(135deg, #0D47A1 0%, #0056D2 55%, #1D6FE8 100%)',
+    accentHex: '#FFE264',
+    iconKey: 'book',
+  };
+}
+
+function CoverIcon({
+  iconKey,
+  className,
+}: {
+  iconKey: CourseVisualMeta['iconKey'];
+  className: string;
+}) {
+  switch (iconKey) {
+    case 'terminal':
+      return <Terminal className={className} aria-hidden="true" />;
+    case 'sparkles':
+      return <Sparkles className={className} aria-hidden="true" />;
+    case 'brain':
+      return <BrainCircuit className={className} aria-hidden="true" />;
+    case 'code':
+      return <Code2 className={className} aria-hidden="true" />;
+    case 'briefcase':
+      return <Briefcase className={className} aria-hidden="true" />;
+    case 'database':
+      return <Database className={className} aria-hidden="true" />;
+    case 'chart':
+      return <BarChart3 className={className} aria-hidden="true" />;
+    case 'shield':
+      return <ShieldCheck className={className} aria-hidden="true" />;
+    case 'sheet':
+      return <FileSpreadsheet className={className} aria-hidden="true" />;
+    case 'cpu':
+      return <Cpu className={className} aria-hidden="true" />;
+    case 'layers':
+      return <Layers className={className} aria-hidden="true" />;
+    case 'kanban':
+      return <Kanban className={className} aria-hidden="true" />;
+    case 'megaphone':
+      return <Megaphone className={className} aria-hidden="true" />;
+    case 'share':
+      return <Share2 className={className} aria-hidden="true" />;
+    default:
+      return <BookOpen className={className} aria-hidden="true" />;
+  }
 }
 
 export function CourseCoverImage({
-  src,
   alt,
+  courseId,
   track,
-  sizes,
-  priority = false,
-  className = 'object-cover',
+  variant = 'card',
 }: CourseCoverImageProps) {
-  const [hasError, setHasError] = useState(false);
+  const meta = resolveVisualMeta(courseId, track);
 
-  if (!src || hasError) {
+  if (variant === 'compact') {
     return (
       <div
         role="img"
         aria-label={alt}
-        className="absolute inset-0 bg-gradient-to-br from-[#00205B] via-[#003087] to-[#0056D2] flex flex-col items-center justify-center p-4 overflow-hidden"
+        style={{ backgroundColor: '#0056D2', backgroundImage: meta.gradient }}
+        className="absolute inset-0 [color-scheme:light] flex flex-col items-center justify-center gap-1 p-2 overflow-hidden select-none"
       >
-        <div
-          aria-hidden="true"
-          className="absolute -right-6 -bottom-6 w-24 h-24 rounded-full bg-white/10"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute -left-4 -top-4 w-16 h-16 rounded-full bg-[#F2A900]/15"
-        />
-        <div className="relative z-10 w-12 h-12 rounded-2xl bg-white/12 border border-white/20 flex items-center justify-center shadow-sm">
-          <TrackIcon track={track} />
-        </div>
+        <CoverIcon iconKey={meta.iconKey} className="w-4 h-4 text-[#FFE264]" />
+        <span className="text-[10px] font-extrabold tracking-wider text-white leading-none">
+          {meta.code}
+        </span>
       </div>
     );
   }
 
+  const isHero = variant === 'hero';
+
   return (
-    <Image
-      src={src}
-      alt={alt}
-      fill
-      sizes={sizes}
-      priority={priority}
-      referrerPolicy="no-referrer"
-      onError={() => setHasError(true)}
-      className={className}
-    />
+    <div
+      role="img"
+      aria-label={alt}
+      style={{ backgroundColor: '#0056D2', backgroundImage: meta.gradient }}
+      className="absolute inset-0 [color-scheme:light] overflow-hidden select-none"
+    >
+      {/* Subtle blueprint grid lines */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 opacity-20"
+        style={{
+          backgroundImage:
+            'linear-gradient(to right, rgba(255,255,255,0.22) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.22) 1px, transparent 1px)',
+          backgroundSize: '28px 28px',
+        }}
+      />
+
+      {/* Soft geometric highlights */}
+      <div
+        aria-hidden="true"
+        className="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-white/12 border border-white/15"
+      />
+      <div
+        aria-hidden="true"
+        className="absolute -left-6 -bottom-10 w-28 h-28 rounded-full bg-[#FFE264]/15"
+      />
+
+      {/* Safe-zone padded editorial content (clears top-left bookmark & top-right chip) */}
+      <div
+        className={`relative z-10 h-full w-full flex flex-col justify-end ${
+          isHero ? 'pt-10 pb-12 px-6 sm:px-8' : 'pt-11 pb-3.5 px-4'
+        }`}
+      >
+        <div className="flex items-center gap-2 min-w-0">
+          <span
+            className={`shrink-0 rounded-lg bg-white/18 border border-white/30 flex items-center justify-center shadow-xs ${
+              isHero ? 'w-10 h-10' : 'w-7 h-7'
+            }`}
+          >
+            <CoverIcon
+              iconKey={meta.iconKey}
+              className={isHero ? 'w-5 h-5 text-[#FFE264]' : 'w-4 h-4 text-[#FFE264]'}
+            />
+          </span>
+
+          <span
+            style={{ color: meta.accentHex }}
+            className={`font-extrabold uppercase tracking-[0.06em] leading-tight ${
+              isHero ? 'text-xs sm:text-sm' : 'text-[10px] sm:text-[11px]'
+            }`}
+          >
+            {meta.code} · {meta.trackShort}
+          </span>
+        </div>
+
+        <p
+          className={`mt-1.5 font-extrabold tracking-[-0.015em] leading-snug text-white break-words ${
+            isHero ? 'text-xl sm:text-2xl max-w-md' : 'text-[13px] sm:text-[15px]'
+          }`}
+        >
+          {alt}
+        </p>
+      </div>
+    </div>
   );
 }

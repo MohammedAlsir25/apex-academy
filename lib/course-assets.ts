@@ -6,20 +6,20 @@ import courseSoftwareAi from '@/src/assets/images/course_software_ai_17954060326
 import courseDataCloud from '@/src/assets/images/course_data_cloud_1795406033007.jpg';
 import courseUxProduct from '@/src/assets/images/course_ux_product_1795406033160.jpg';
 
-import thumbPython from '@/public/assets/aistudio/image_95e49471.png';
-import thumbPromptEng from '@/public/assets/aistudio/image_59301dc7.png';
-import thumbMlEngineer from '@/public/assets/aistudio/image_fcd704e5.png';
-import thumbSqlDb from '@/public/assets/aistudio/image_9ae2c1db.png';
-import thumbDataAnalyst from '@/public/assets/aistudio/photo_1_2026-11-29_12-57-14_ea95742b.jpg';
-import thumbFullstackWeb from '@/public/assets/aistudio/photo_2_2026-11-29_12-57-14_0d7b12ea.jpg';
-import thumbCybersecurity from '@/public/assets/aistudio/photo_3_2026-11-29_12-57-14_1615f939.jpg';
-import thumbExcelFinancial from '@/public/assets/aistudio/photo_4_2026-11-29_12-57-14_c69cd4f0.jpg';
-import thumbAiBusiness from '@/public/assets/aistudio/photo_5_2026-11-29_12-57-14_b4de8c03.jpg';
-import thumbItSupport from '@/public/assets/aistudio/photo_6_2026-11-29_12-57-14_8f9b2723.jpg';
-import thumbUiUx from '@/public/assets/aistudio/photo_3_2026-11-29_13-11-03_df82f238.jpg';
-import thumbDigitalMktg from '@/public/assets/aistudio/photo_4_2026-11-29_13-11-03_8d754140.jpg';
-import thumbSocialMedia from '@/public/assets/aistudio/photo_1_2026-11-29_13-11-02_498164fe.jpg';
-import thumbAgilePm from '@/public/assets/aistudio/photo_2_2026-11-29_13-11-03_2f5066c9.jpg';
+import thumbPython from '@/src/assets/images/thumb_python_1795443042138.jpg';
+import thumbPromptEng from '@/src/assets/images/thumb_prompt_eng_1795443040694.jpg';
+import thumbMlEngineer from '@/src/assets/images/thumb_ml_engineer_1795443041212.jpg';
+import thumbSqlDb from '@/src/assets/images/thumb_sql_db_1795443041924.jpg';
+import thumbDataAnalyst from '@/src/assets/images/thumb_data_analyst_1795443041470.jpg';
+import thumbFullstackWeb from '@/src/assets/images/cover_fullstack_web_1795868820524.jpg';
+import thumbCybersecurity from '@/src/assets/images/cover_cybersecurity_analyst_1795868818751.jpg';
+import thumbExcelFinancial from '@/src/assets/images/cover_excel_financial_1795868820219.jpg';
+import thumbAiBusiness from '@/src/assets/images/cover_ai_business_1795868819238.jpg';
+import thumbItSupport from '@/src/assets/images/thumb_it_support_1795443041054.jpg';
+import thumbUiUx from '@/src/assets/images/thumb_ui_ux_1795443042200.jpg';
+import thumbDigitalMktg from '@/src/assets/images/thumb_digital_mktg_1795443041877.jpg';
+import thumbSocialMedia from '@/src/assets/images/thumb_social_media_1795443041757.jpg';
+import thumbAgilePm from '@/src/assets/images/cover_agile_project_mgmt_1795868819283.jpg';
 
 export const HERO_ASSETS = {
   studentLeft: heroStudentOne,

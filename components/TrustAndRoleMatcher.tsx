@@ -313,7 +313,7 @@ export function TrustAndRoleMatcher({
                         className="shrink-0 snap-start w-[72vw] max-w-[260px] md:w-auto rounded-2xl bg-white border border-slate-200 overflow-hidden flex flex-col justify-between shadow-[0_8px_24px_rgba(15,23,42,0.05)] hover:shadow-[0_14px_32px_rgba(0,86,210,0.12)] hover:border-[#0056D2]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0056D2] transition-all cursor-pointer"
                       >
                         <div>
-                          <div className="relative h-32 w-full bg-gradient-to-br from-[#00205B] to-[#0056D2] overflow-hidden">
+                          <div className="relative aspect-[16/9] min-h-[140px] max-h-[164px] w-full bg-[#0056D2] overflow-hidden">
                             <Link
                               href={`/courses/${course.slug}`}
                               className="group/thumb relative block h-full w-full"
@@ -321,11 +321,10 @@ export function TrustAndRoleMatcher({
                               <CourseCoverImage
                                 src={thumb}
                                 alt={course.title}
+                                courseId={course.id}
                                 track={course.track}
-                                sizes="(max-width: 768px) 260px, 240px"
-                                className="object-cover transition-transform duration-300 group-hover/thumb:scale-[1.04]"
+                                sizes="(max-width: 768px) 260px, 260px"
                               />
-                              <div className="absolute inset-0 bg-gradient-to-t from-[#00153D]/60 via-transparent to-transparent" />
                             </Link>
 
                             {onToggleBookmark && (
@@ -338,7 +337,7 @@ export function TrustAndRoleMatcher({
                                     ? `Remove ${course.title} from saved courses`
                                     : `Save ${course.title} to bookmarks`
                                 }
-                                className={`tactile-press absolute top-2.5 left-2.5 w-9 h-9 rounded-full flex items-center justify-center border shadow-xs cursor-pointer transition-colors ${
+                                className={`tactile-press absolute top-2.5 left-2.5 z-30 w-9 h-9 rounded-full flex items-center justify-center border shadow-xs cursor-pointer transition-colors ${
                                   isBookmarked
                                     ? 'bg-[#FFFBEB] border-[#F2A900] text-[#B45309]'
                                     : 'bg-white/90 hover:bg-white border-slate-200 text-[#334155]'

@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { motion } from 'motion/react';
@@ -24,6 +23,7 @@ import {
 import { getSupabaseClient, isSupabaseConfigured } from '@/lib/supabase';
 import { getCourseSummaryById } from '@/lib/catalog-index';
 import { getCourseThumbnail } from '@/lib/course-assets';
+import { CourseCoverImage } from './CourseCoverImage';
 import {
   isSupabaseReachabilityError,
   mapAuthError,
@@ -558,14 +558,14 @@ export function AuthExperience({ mode }: AuthExperienceProps) {
               {/* Contextual Course Enrollment Intent Banner */}
               {enrollCourse && (
                 <div className="mt-6 rounded-2xl bg-white border border-[#0056D2]/25 p-4 flex items-center gap-4 shadow-sm">
-                  <div className="relative w-20 h-16 rounded-xl overflow-hidden shrink-0 bg-[#00205B]">
-                    <Image
+                  <div className="relative w-20 h-14 rounded-xl overflow-hidden shrink-0 bg-[#0056D2]">
+                    <CourseCoverImage
                       src={getCourseThumbnail(enrollCourse)}
                       alt={enrollCourse.title}
-                      fill
+                      courseId={enrollCourse.id}
+                      track={enrollCourse.track}
+                      variant="compact"
                       sizes="80px"
-                      referrerPolicy="no-referrer"
-                      className="object-cover"
                     />
                   </div>
                   <div className="min-w-0 flex-1">

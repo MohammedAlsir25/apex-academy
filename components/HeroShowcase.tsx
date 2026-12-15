@@ -27,29 +27,23 @@ export function HeroShowcase({
   const cohortWindow = useActiveCohortWindow();
 
   return (
-    <section className="relative overflow-hidden bg-[#F8FAFC] bg-architectural-grid pt-10 pb-0 sm:pt-14 md:pt-20 border-b border-slate-200">
-      {/* Subtle Academic Blue daylight halo */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 -top-24 h-[520px] bg-[radial-gradient(ellipse_at_top,rgba(0,86,210,0.09),transparent_68%)]"
-      />
-
-      <div className="relative max-w-[1200px] mx-auto px-4 sm:px-6 text-center">
+    <section className="relative overflow-x-clip [color-scheme:light] bg-[#F8FAFC] dark:bg-[#F8FAFC] md:bg-architectural-grid text-[#0F172A] dark:text-[#0F172A] pt-10 pb-0 sm:pt-14 md:pt-20 border-b border-slate-200">
+      <div className="relative max-w-[1200px] mx-auto px-5 sm:px-6 text-center">
         {/* Clean unboxed editorial kicker (Zero-Pill discipline) */}
-        <p className="text-xs font-semibold tracking-[0.04em] text-[#0056D2] mb-4 sm:mb-5 leading-relaxed">
+        <p className="text-xs font-semibold tracking-[0.03em] text-[#0041A3] dark:text-[#0041A3] sm:text-[#0056D2] mb-4 sm:mb-5 leading-relaxed">
           Ship a Job-Ready Capstone Portfolio Fast · Zero Setup · 30-Day Ship Guarantee
         </p>
 
         {/* Main Display Headline */}
-        <h1 className="max-w-3xl mx-auto text-[32px] sm:text-5xl md:text-[64px] font-extrabold tracking-[-0.03em] leading-[1.08] md:leading-[1.04] text-[#0F172A] text-balance">
+        <h1 className="max-w-3xl mx-auto text-[30px] sm:text-5xl md:text-[64px] font-extrabold tracking-[-0.02em] md:tracking-[-0.03em] leading-[1.14] md:leading-[1.04] text-[#0F172A] dark:text-[#0F172A] sm:text-balance">
           Ship a job-ready capstone{' '}
-          <span className="font-serif italic font-semibold text-[#0056D2] block sm:inline">
+          <span className="block sm:inline mt-1 sm:mt-0 font-sans sm:font-serif not-italic sm:italic font-extrabold sm:font-semibold text-[#0041A3] dark:text-[#0041A3] sm:text-[#0056D2] sm:dark:text-[#0056D2]">
             portfolio in weeks.
           </span>
         </h1>
 
         {/* Subheading */}
-        <p className="mt-5 sm:mt-6 max-w-2xl mx-auto text-base sm:text-lg text-[#334155] leading-relaxed">
+        <p className="mt-5 sm:mt-6 max-w-2xl mx-auto text-base sm:text-lg text-[#1E293B] dark:text-[#1E293B] sm:text-[#334155] leading-relaxed">
           Skip passive videos and setup delays. Build piece-by-piece in live browser
           sandboxes, audit your work with ready-made case study templates, and graduate
           with employer-verifiable capstones backed by a 30-day guarantee.
@@ -61,7 +55,7 @@ export function HeroShowcase({
             <Link
               href="/courses"
               data-testid="hero-try-lesson-free"
-              className="squash-cta inline-flex items-center justify-center gap-2.5 min-h-[48px] px-7 sm:px-8 py-3.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white font-bold text-base shadow-[0_14px_34px_rgba(0,86,210,0.28)] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0056D2]"
+              className="squash-cta inline-flex items-center justify-center gap-2.5 min-h-[48px] px-7 sm:px-8 py-3.5 rounded-full bg-[#0056D2] dark:bg-[#0056D2] hover:bg-[#0041A3] text-white dark:text-white font-bold text-base shadow-[0_14px_34px_rgba(0,86,210,0.28)] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0056D2]"
             >
               <Play className="w-4 h-4 fill-[#F2A900] text-[#F2A900]" />
               <span>Try Lesson 1 Free</span>
@@ -70,19 +64,19 @@ export function HeroShowcase({
             <button
               type="button"
               onClick={onExploreCatalog}
-              className="tactile-press inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-3 rounded-full text-[#1E293B] hover:text-[#0056D2] hover:bg-white/90 font-semibold text-sm whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0056D2] transition-colors"
+              className="tactile-press inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-3 rounded-full bg-white dark:bg-white sm:bg-transparent border border-slate-300 sm:border-transparent text-[#0F172A] dark:text-[#0F172A] sm:text-[#1E293B] hover:text-[#0056D2] hover:bg-white/90 font-semibold text-sm whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0056D2] transition-colors"
             >
               <span>Browse 14 Courses</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
 
-          <p className="text-sm text-[#334155] leading-relaxed">
-            Lesson 01 opens live in your browser · <strong className="font-semibold text-[#0F172A]">14 interactive courses</strong> · $0 to start
+          <p className="text-sm text-[#1E293B] dark:text-[#1E293B] sm:text-[#334155] leading-relaxed">
+            Lesson 01 opens live in your browser · <strong className="font-semibold text-[#0F172A] dark:text-[#0F172A]">14 interactive courses</strong> · $0 to start
           </p>
           <p
             data-testid="hero-because-rationale"
-            className="text-xs text-[#475569] max-w-xl mx-auto leading-relaxed"
+            className="text-xs text-[#334155] dark:text-[#334155] sm:text-[#475569] max-w-xl mx-auto leading-relaxed"
           >
             {BECAUSE_RATIONALES.heroFreeStart}
           </p>
@@ -125,22 +119,22 @@ export function HeroShowcase({
           </motion.div>
 
           {/* Center Interactive Capstone Workspace Frame */}
-          <div className="relative z-10 w-full max-w-[390px] min-h-[340px] sm:h-[385px] rounded-t-[32px] sm:rounded-t-[36px] bg-white text-[#0F172A] shadow-[0_-12px_48px_rgba(15,23,42,0.12)] border-t-4 border-x-4 border-[#0F172A] p-4 sm:p-6 text-left flex flex-col justify-between">
+          <div className="relative z-10 w-full max-w-[390px] min-h-[340px] sm:h-[385px] rounded-t-[32px] sm:rounded-t-[36px] bg-white dark:bg-white text-[#0F172A] dark:text-[#0F172A] shadow-[0_-12px_48px_rgba(15,23,42,0.12)] border-t-4 border-x-4 border-[#0F172A] p-4 sm:p-6 text-left flex flex-col justify-between">
             <div>
               {/* Notch & Header */}
               <div className="w-20 h-4 bg-[#0F172A] rounded-full mx-auto mb-3.5 sm:mb-4" />
-              <div className="flex items-center justify-between gap-2 text-xs text-[#475569] font-medium">
-                <span className="tabular-nums truncate">{cohortWindow.cohortLabel}</span>
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#334155] dark:text-[#334155] sm:text-[#475569] font-medium">
+                <span className="tabular-nums">{cohortWindow.cohortLabel}</span>
                 <span className="tabular-nums font-semibold text-[#0056D2] shrink-0">
                   <RollingNumber value={67} fromValue={42} suffix="% Complete" animateOnMount={true} duration={0.7} />
                 </span>
               </div>
-              <h2 className="mt-1 text-base sm:text-lg font-extrabold tracking-[-0.015em] text-[#0F172A]">
+              <h2 className="mt-1 text-base sm:text-lg font-extrabold tracking-[-0.015em] text-[#0F172A] dark:text-[#0F172A]">
                 Expense &amp; Telemetry CLI
               </h2>
 
               {/* Primary Academic Blue Progress Card */}
-              <div className="mt-3 sm:mt-3.5 rounded-2xl bg-gradient-to-br from-[#0056D2] to-[#00205B] text-white p-3.5 sm:p-4 flex items-center justify-between shadow-sm">
+              <div className="mt-3 sm:mt-3.5 rounded-2xl bg-[#003087] dark:bg-[#003087] md:bg-gradient-to-br md:from-[#0056D2] md:to-[#00205B] text-white dark:text-white p-3.5 sm:p-4 flex items-center justify-between shadow-sm">
                 <div>
                   <p className="text-[11px] tracking-[0.01em] text-white/90">Capstone Readiness</p>
                   <p className="text-xl sm:text-2xl font-extrabold tabular-nums mt-0.5 tracking-tight">
@@ -156,7 +150,7 @@ export function HeroShowcase({
               {/* Milestone Rows */}
               <div className="mt-3.5 sm:mt-4 space-y-2 text-xs">
                 <div className="flex items-center justify-between gap-2 py-1.5 border-b border-slate-200">
-                  <span className="font-semibold text-[#0F172A] truncate">
+                  <span className="font-semibold text-[#0F172A] dark:text-[#0F172A] truncate">
                     07. Strings &amp; Log Parsing
                   </span>
                   <span className="inline-flex items-center gap-1 text-emerald-700 font-semibold shrink-0">
@@ -165,7 +159,7 @@ export function HeroShowcase({
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-2 py-1.5 border-b border-slate-200">
-                  <span className="font-semibold text-[#0F172A] truncate">
+                  <span className="font-semibold text-[#0F172A] dark:text-[#0F172A] truncate">
                     08. Dictionaries &amp; Totals
                   </span>
                   <span className="inline-flex items-center gap-1 text-emerald-700 font-semibold shrink-0">
@@ -174,7 +168,7 @@ export function HeroShowcase({
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-2 pt-1.5 pb-1">
-                  <span className="font-semibold text-[#0F172A] truncate">
+                  <span className="font-semibold text-[#0F172A] dark:text-[#0F172A] truncate">
                     09. Error-Rate Functions
                   </span>
                   <button

@@ -11,6 +11,7 @@ import { useSafeReducedMotion } from './FluidPrimitives';
 interface CourseHeroImagePreviewProps {
   src: StaticImageData | string;
   alt: string;
+  courseId?: string;
   courseTitle: string;
   courseTrack: string;
   courseLevel: string;
@@ -24,6 +25,7 @@ interface CourseHeroImagePreviewProps {
 export function CourseHeroImagePreview({
   src,
   alt,
+  courseId,
   courseTitle,
   courseTrack,
   courseLevel,
@@ -82,18 +84,18 @@ export function CourseHeroImagePreview({
           aria-expanded={isOpen}
           aria-label={`Open full-size cover image preview for ${courseTitle}`}
           data-testid="course-hero-image-trigger"
-          className="group relative block aspect-[4/3] w-full bg-slate-100 overflow-hidden cursor-zoom-in text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0056D2] focus-visible:ring-inset"
+          className="group relative block aspect-[16/9] min-h-[180px] max-h-[240px] sm:max-h-none w-full bg-[#0056D2] overflow-hidden cursor-zoom-in text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFE264] focus-visible:ring-inset"
         >
           <CourseCoverImage
             src={src}
             alt={alt}
+            courseId={courseId}
             track={courseTrack}
+            variant="hero"
             sizes="(max-width: 1024px) 100vw, 480px"
-            className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
             priority
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0F172A]/60 via-transparent to-transparent opacity-75 group-hover:opacity-95 transition-opacity duration-200" />
-          <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/95 border border-slate-200 text-xs font-semibold text-[#0F172A] shadow-sm transition-transform duration-200 group-hover:scale-[1.03]">
+          <span className="z-30 absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/95 border border-slate-200 text-xs font-semibold text-[#0F172A] shadow-sm transition-transform duration-200 group-hover:scale-[1.03]">
             <Maximize2 className="w-3.5 h-3.5 text-[#0056D2] shrink-0" />
             <span>Expand Image</span>
           </span>
@@ -171,13 +173,14 @@ export function CourseHeroImagePreview({
                 </button>
               </div>
 
-              <div className="relative w-full aspect-[4/3] max-h-[72vh] bg-[#000B24]">
+              <div className="relative w-full aspect-[16/9] max-h-[72vh] bg-[#0056D2]">
                 <CourseCoverImage
                   src={src}
                   alt={alt}
+                  courseId={courseId}
                   track={courseTrack}
+                  variant="hero"
                   sizes="(max-width: 1024px) 100vw, 900px"
-                  className="object-contain"
                   priority
                 />
               </div>

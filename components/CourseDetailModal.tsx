@@ -165,14 +165,14 @@ export function CourseDetailModal({
             href={`/courses/${course.slug}`}
             onClick={onClose}
             aria-label={`Open ${course.title} course page`}
-            className="group md:col-span-5 relative aspect-[4/3] rounded-xl overflow-hidden bg-gradient-to-br from-[#00205B] to-[#0056D2] block cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2A900]"
+            className="group md:col-span-5 relative aspect-[16/9] min-h-[150px] rounded-xl overflow-hidden bg-[#0056D2] block cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2A900]"
           >
             <CourseCoverImage
               src={thumb}
-              alt={course.capstoneTitle}
+              alt={course.title}
+              courseId={course.id}
               track={course.track}
               sizes="(max-width: 768px) 100vw, 320px"
-              className="object-cover transition-transform duration-300 group-hover:scale-[1.04]"
             />
           </Link>
 

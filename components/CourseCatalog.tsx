@@ -28,7 +28,6 @@ import {
   SPRING_CRITICALLY_DAMPED,
   useSafeReducedMotion,
 } from './FluidPrimitives';
-import TiltedCard, { TiltedCardLayer } from './ui/tilted-card';
 
 const TRACK_BRIEF_SUMMARIES: Record<'All Tracks' | DisciplineTrack, string> = {
   'All Tracks': 'Every interactive sandbox, lab & capstone certification path.',
@@ -71,6 +70,7 @@ export function CourseCatalog({
   const prefersReducedMotion = useSafeReducedMotion();
   const carouselRef = useRef<HTMLDivElement | null>(null);
   const trackShelfRef = useRef<HTMLDivElement | null>(null);
+  const cardDragOriginRef = useRef<{ x: number; y: number } | null>(null);
   const [selectedTrack, setSelectedTrack] = useState<'All Tracks' | DisciplineTrack>(
     initialTrack
   );
@@ -472,112 +472,113 @@ export function CourseCatalog({
                     key={course.id}
                     className={`shrink-0 snap-start md:shrink ${mobileWidthClass} min-w-0`}
                   >
-                    <TiltedCard
-                      theme="light"
+                    <article
+                      tabIndex={0}
+                      role="link"
+                      aria-label={`Open ${course.title} course`}
                       data-testid={`tilted-course-card-${course.id}`}
-                      captionText={course.track}
-                      altText={`Open ${course.title} course`}
-                      showTooltip={true}
-                      containerWidth="100%"
-                      containerHeight="346px"
-                      imageWidth="100%"
-                      imageHeight="100%"
-                      rotateAmplitude={9}
-                      scaleOnHover={1.03}
-                      perspective={950}
-                      radius={16}
-                      smoothness={0.62}
-                      glare={0.44}
-                      glareColor="#3b82f6"
-                      shadow={0.46}
-                      parallax={0.85}
-                      intro={true}
-                      introDelay={Math.min(index, 7) * 45}
-                      onClick={() => router.push(`/courses/${course.slug}`)}
-                      className="w-full"
+                      onPointerDown={(e) => {
+                        cardDragOriginRef.current = { x: e.clientX, y: e.clientY };
+                      }}
+                      onClick={(e) => {
+                        const targetEl = e.target as HTMLElement | null;
+                        if (targetEl?.closest('button, a')) return;
+                        const origin = cardDragOriginRef.current;
+                        cardDragOriginRef.current = null;
+                        if (
+                          origin &&
+                          Math.hypot(e.clientX - origin.x, e.clientY - origin.y) > 8
+                        ) {
+                          return;
+                        }
+                        router.push(`/courses/${course.slug}`);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.target !== e.currentTarget) return;
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          router.push(`/courses/${course.slug}`);
+                        }
+                      }}
+                      className="h-full w-full flex flex-col justify-between rounded-2xl bg-white text-[#0F172A] border border-slate-200 overflow-hidden shadow-[0_8px_24px_rgba(15,23,42,0.05)] hover:-translate-y-1 hover:shadow-[0_14px_32px_rgba(0,86,210,0.12)] hover:border-[#0056D2]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0056D2] transition-all cursor-pointer"
                     >
-                      <article className="h-full w-full flex flex-col justify-between bg-white text-[#0F172A]">
-                        {/* Top Course Cover Link + Sibling Bookmark Button */}
-                        <div className="relative h-36 shrink-0 w-full bg-gradient-to-br from-[#00205B] to-[#0056D2] overflow-hidden">
-                          <Link
-                            href={`/courses/${course.slug}`}
-                            aria-label={`Open ${course.title} course page`}
-                            data-testid={`course-card-image-link-${course.id}`}
-                            className="group/thumb relative block h-full w-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0056D2] focus-visible:ring-inset"
-                          >
-                            <CourseCoverImage
-                              src={thumb}
-                              alt={course.title}
-                              track={course.track}
-                              sizes="(max-width: 768px) 272px, 300px"
-                              className="object-cover transition-transform duration-300 group-hover/thumb:scale-[1.04]"
-                            />
-                            <div className="absolute inset-0 bg-gradient-to-t from-[#00153D]/60 via-transparent to-transparent" />
-                          </Link>
-
-                          {onToggleBookmark && (
-                            <button
-                              type="button"
-                              onClick={() => onToggleBookmark(course.id)}
-                              aria-pressed={isBookmarked}
-                              aria-label={
-                                isBookmarked
-                                  ? `Remove ${course.title} from saved courses`
-                                  : `Save ${course.title} to bookmarks`
-                              }
-                              data-testid={`bookmark-course-${course.id}`}
-                              className={`tactile-press absolute top-2.5 left-2.5 z-10 w-10 h-10 rounded-full flex items-center justify-center border shadow-sm cursor-pointer transition-colors ${
-                                isBookmarked
-                                  ? 'bg-[#FFFBEB] border-[#F2A900] text-[#92400E]'
-                                  : 'bg-white/95 hover:bg-white border-slate-200 text-[#334155]'
-                              }`}
-                            >
-                              <Bookmark
-                                className={`w-4 h-4 ${
-                                  isBookmarked ? 'fill-[#F2A900] text-[#F2A900]' : ''
-                                }`}
-                              />
-                            </button>
-                          )}
-
-                          {/* Daylight Frosted Glass Circular Progress Indicator */}
-                          {enrollment && !certificate && (
-                            <div className="pointer-events-none absolute top-2.5 right-2.5 glass-daylight-chip text-[#0F172A] px-2.5 py-1 rounded-full flex items-center gap-2 shadow-sm">
-                              <svg
-                                className="w-4 h-4 -rotate-90"
-                                viewBox="0 0 36 36"
-                                aria-hidden="true"
-                              >
-                                <path
-                                  className="text-slate-200"
-                                  strokeWidth="4"
-                                  stroke="currentColor"
-                                  fill="none"
-                                  d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                                />
-                                <path
-                                  className="text-[#0056D2]"
-                                  strokeDasharray={`${percentComplete}, 100`}
-                                  strokeWidth="4"
-                                  strokeLinecap="round"
-                                  stroke="currentColor"
-                                  fill="none"
-                                  d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
-                                />
-                              </svg>
-                              <span className="text-[11px] font-extrabold tabular-nums text-[#0F172A]">
-                                {percentComplete}%
-                              </span>
-                            </div>
-                          )}
-                        </div>
-
-                        {/* Floating Parallax Layer for Metadata, Title & Primary CTA */}
-                        <TiltedCardLayer
-                          depth={8}
-                          className="relative inset-auto flex-1 flex flex-col justify-between min-h-0"
+                      {/* Top Landscape Course Cover Link + Sibling Bookmark Button */}
+                      <div className="relative aspect-[16/9] min-h-[140px] max-h-[164px] shrink-0 w-full bg-[#0056D2] overflow-hidden">
+                        <Link
+                          href={`/courses/${course.slug}`}
+                          aria-label={`Open ${course.title} course page`}
+                          data-testid={`course-card-image-link-${course.id}`}
+                          className="group/thumb relative block h-full w-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFE264] focus-visible:ring-inset"
                         >
-                          <div className="p-3.5 min-w-0">
+                          <CourseCoverImage
+                            src={thumb}
+                            alt={course.title}
+                            courseId={course.id}
+                            track={course.track}
+                            sizes="(max-width: 768px) 272px, 380px"
+                          />
+                        </Link>
+
+                        {onToggleBookmark && (
+                          <button
+                            type="button"
+                            onClick={() => onToggleBookmark(course.id)}
+                            aria-pressed={isBookmarked}
+                            aria-label={
+                              isBookmarked
+                                ? `Remove ${course.title} from saved courses`
+                                : `Save ${course.title} to bookmarks`
+                            }
+                            data-testid={`bookmark-course-${course.id}`}
+                            className={`tactile-press absolute top-2.5 left-2.5 z-30 w-9 h-9 rounded-full flex items-center justify-center border shadow-sm cursor-pointer transition-colors ${
+                              isBookmarked
+                                ? 'bg-[#FFFBEB] border-[#F2A900] text-[#92400E]'
+                                : 'bg-white/95 hover:bg-white border-slate-200 text-[#334155]'
+                            }`}
+                          >
+                            <Bookmark
+                              className={`w-4 h-4 ${
+                                isBookmarked ? 'fill-[#F2A900] text-[#F2A900]' : ''
+                              }`}
+                            />
+                          </button>
+                        )}
+
+                        {/* Daylight Frosted Glass Circular Progress Indicator */}
+                        {enrollment && !certificate && (
+                          <div className="pointer-events-none absolute top-2.5 right-2.5 z-30 glass-daylight-chip text-[#0F172A] px-2.5 py-1 rounded-full flex items-center gap-2 shadow-sm">
+                            <svg
+                              className="w-4 h-4 -rotate-90"
+                              viewBox="0 0 36 36"
+                              aria-hidden="true"
+                            >
+                              <path
+                                className="text-slate-200"
+                                strokeWidth="4"
+                                stroke="currentColor"
+                                fill="none"
+                                d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                              />
+                              <path
+                                className="text-[#0056D2]"
+                                strokeDasharray={`${percentComplete}, 100`}
+                                strokeWidth="4"
+                                strokeLinecap="round"
+                                stroke="currentColor"
+                                fill="none"
+                                d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                              />
+                            </svg>
+                            <span className="text-[11px] font-extrabold tabular-nums text-[#0F172A]">
+                              {percentComplete}%
+                            </span>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Metadata, Title & Primary CTA */}
+                      <div className="flex-1 flex flex-col justify-between min-h-0">
+                        <div className="p-3.5 min-w-0">
                             <p className="text-[11px] font-semibold text-[#64748B] tabular-nums truncate">
                               <span className="text-[#0056D2]">{course.level}</span>
                               <span aria-hidden="true"> · </span>
@@ -650,9 +651,8 @@ export function CourseCatalog({
                               </button>
                             )}
                           </div>
-                        </TiltedCardLayer>
-                      </article>
-                    </TiltedCard>
+                      </div>
+                    </article>
                   </div>
                 );
               })}
