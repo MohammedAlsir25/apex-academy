@@ -166,7 +166,7 @@ export function CourseDetailModal({
             href={`/courses/${course.slug}`}
             onClick={onClose}
             aria-label={`Open ${course.title} course page`}
-            className="group md:col-span-5 relative aspect-[16/9] min-h-[150px] rounded-xl overflow-hidden bg-[#0056D2] block cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2A900]"
+            className="group md:col-span-5 relative aspect-[4/3] rounded-xl overflow-hidden bg-[#0056D2] block cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2A900]"
           >
             <CourseCoverImage
               src={thumb}

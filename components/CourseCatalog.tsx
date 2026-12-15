@@ -533,7 +533,7 @@ export function CourseCatalog({
                       className="h-full w-full flex flex-col justify-between rounded-2xl bg-white text-[#0F172A] border border-slate-200 overflow-hidden shadow-[0_8px_24px_rgba(15,23,42,0.05)] hover:-translate-y-1 hover:shadow-[0_14px_32px_rgba(0,86,210,0.12)] hover:border-[#0056D2]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0056D2] transition-all cursor-pointer"
                     >
                       {/* Top Landscape Course Cover Link + Sibling Bookmark Button */}
-                      <div className="relative aspect-[16/9] min-h-[140px] max-h-[164px] shrink-0 w-full bg-[#0056D2] overflow-hidden">
+                      <div className="relative aspect-[4/3] shrink-0 w-full bg-[#0056D2] overflow-hidden">
                         <Link
                           href={`/courses/${course.slug}`}
                           aria-label={`Open ${course.title} course page`}

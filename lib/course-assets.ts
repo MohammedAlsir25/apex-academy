@@ -6,20 +6,21 @@ import courseSoftwareAi from '@/src/assets/images/course_software_ai_17954060326
 import courseDataCloud from '@/src/assets/images/course_data_cloud_1795406033007.jpg';
 import courseUxProduct from '@/src/assets/images/course_ux_product_1795406033160.jpg';
 
-import thumbPython from '@/src/assets/images/thumb_python_1795443042138.jpg';
-import thumbPromptEng from '@/src/assets/images/thumb_prompt_eng_1795443040694.jpg';
-import thumbMlEngineer from '@/src/assets/images/thumb_ml_engineer_1795443041212.jpg';
-import thumbSqlDb from '@/src/assets/images/thumb_sql_db_1795443041924.jpg';
-import thumbDataAnalyst from '@/src/assets/images/thumb_data_analyst_1795443041470.jpg';
-import thumbFullstackWeb from '@/src/assets/images/cover_fullstack_web_1795868820524.jpg';
-import thumbCybersecurity from '@/src/assets/images/cover_cybersecurity_analyst_1795868818751.jpg';
+import thumbPython from '@/src/assets/images/course-python-2026.jpg';
+import thumbPromptEng from '@/src/assets/images/course-prompt-engineering-2026.jpg';
+import thumbMlEngineer from '@/src/assets/images/course-machine-learning-2026.jpg';
+import thumbSqlDb from '@/src/assets/images/course-sql-2026.jpg';
+import thumbDataAnalyst from '@/src/assets/images/course-data-analyst-2026.jpg';
+import thumbFullstackWeb from '@/src/assets/images/course-fullstack-typescript-2026.jpg';
+import thumbCybersecurity from '@/src/assets/images/course-cybersecurity-2026.jpg';
+// Excel: new image held — its title text wrongly says "Cyber Security Analyst" (2026-12-15)
 import thumbExcelFinancial from '@/src/assets/images/cover_excel_financial_1795868820219.jpg';
-import thumbAiBusiness from '@/src/assets/images/cover_ai_business_1795868819238.jpg';
-import thumbItSupport from '@/src/assets/images/thumb_it_support_1795443041054.jpg';
-import thumbUiUx from '@/src/assets/images/thumb_ui_ux_1795443042200.jpg';
-import thumbDigitalMktg from '@/src/assets/images/thumb_digital_mktg_1795443041877.jpg';
-import thumbSocialMedia from '@/src/assets/images/thumb_social_media_1795443041757.jpg';
-import thumbAgilePm from '@/src/assets/images/cover_agile_project_mgmt_1795868819283.jpg';
+import thumbAiBusiness from '@/src/assets/images/course-ai-business-2026.jpg';
+import thumbItSupport from '@/src/assets/images/course-it-support-2026.jpg';
+import thumbUiUx from '@/src/assets/images/course-ui-ux-2026.jpg';
+import thumbDigitalMktg from '@/src/assets/images/course-digital-marketing-2026.jpg';
+import thumbSocialMedia from '@/src/assets/images/course-social-media-2026.jpg';
+import thumbAgilePm from '@/src/assets/images/course-agile-pm-2026.jpg';
 
 export const HERO_ASSETS = {
   studentLeft: heroStudentOne,

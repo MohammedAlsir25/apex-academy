@@ -314,7 +314,7 @@ export function TrustAndRoleMatcher({
                         className="shrink-0 snap-start w-[72vw] max-w-[260px] md:w-auto rounded-2xl bg-white border border-slate-200 overflow-hidden flex flex-col justify-between shadow-[0_8px_24px_rgba(15,23,42,0.05)] hover:shadow-[0_14px_32px_rgba(0,86,210,0.12)] hover:border-[#0056D2]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0056D2] transition-all cursor-pointer"
                       >
                         <div>
-                          <div className="relative aspect-[16/9] min-h-[140px] max-h-[164px] w-full bg-[#0056D2] overflow-hidden">
+                          <div className="relative aspect-[4/3] w-full bg-[#0056D2] overflow-hidden">
                             <Link
                               href={`/courses/${course.slug}`}
                               className="group/thumb relative block h-full w-full"

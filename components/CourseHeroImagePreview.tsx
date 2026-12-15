@@ -84,7 +84,7 @@ export function CourseHeroImagePreview({
           aria-expanded={isOpen}
           aria-label={`Open full-size cover image preview for ${courseTitle}`}
           data-testid="course-hero-image-trigger"
-          className="group relative block aspect-[16/9] min-h-[180px] max-h-[240px] sm:max-h-none w-full bg-[#0056D2] overflow-hidden cursor-zoom-in text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFE264] focus-visible:ring-inset"
+          className="group relative block aspect-[4/3] w-full bg-[#0056D2] overflow-hidden cursor-zoom-in text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFE264] focus-visible:ring-inset"
         >
           <CourseCoverImage
             src={src}
@@ -173,7 +173,7 @@ export function CourseHeroImagePreview({
                 </button>
               </div>
 
-              <div className="relative w-full aspect-[16/9] max-h-[72vh] bg-[#0056D2]">
+              <div className="relative w-full aspect-[4/3] max-h-[72vh] bg-[#0056D2]">
                 <CourseCoverImage
                   src={src}
                   alt={alt}
