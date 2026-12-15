@@ -36,7 +36,9 @@ const ibmMono = IBM_Plex_Mono({
 });
 
 const resolvedBaseUrl = getSiteBaseUrl();
-const googleSiteVerification = process.env.GOOGLE_SITE_VERIFICATION?.trim();
+const googleSiteVerification =
+  process.env.GOOGLE_SITE_VERIFICATION?.trim() ||
+  '97W_bTYpFS8mlhKbiKp8KDhW6TgpKDrhPaUSi4urmRA';
 
 export const viewport: Viewport = {
   width: 'device-width',
