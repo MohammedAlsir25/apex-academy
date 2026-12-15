@@ -66,9 +66,9 @@ export function SampleCapstoneSection({ onPreviewCourse }: SampleCapstoneSection
     <section
       id="sample-capstone"
       data-testid="sample-capstone-section"
-      className="py-20 bg-white border-b border-slate-200"
+      className="apex-section bg-white border-b border-slate-200"
     >
-      <div className="max-w-[1200px] mx-auto px-5 sm:px-6">
+      <div className="apex-container">
         <ScrollReveal>
           <div className="max-w-2xl">
             <p className="text-xs font-semibold tracking-[0.06em] uppercase text-[#0056D2]">

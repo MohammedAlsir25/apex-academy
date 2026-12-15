@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'motion/react';
@@ -8,8 +8,6 @@ import {
   ArrowRight,
   Bookmark,
   Briefcase,
-  ChevronLeft,
-  ChevronRight,
   Clock,
   Layers,
   Play,
@@ -28,7 +26,6 @@ import {
   ScrollReveal,
   SPRING_CRITICALLY_DAMPED,
   SPRING_SNAPPY,
-  useSafeReducedMotion,
 } from './FluidPrimitives';
 
 interface TrustAndRoleMatcherProps {
@@ -45,10 +42,8 @@ export function TrustAndRoleMatcher({
   onSelectCourse,
 }: TrustAndRoleMatcherProps) {
   const router = useRouter();
-  const prefersReducedMotion = useSafeReducedMotion();
   const [selectedRoleId, setSelectedRoleId] = useState<string>(CAREER_ROLES[0].id);
   const [showAllRoles, setShowAllRoles] = useState(false);
-  const courseListRef = useRef<HTMLDivElement | null>(null);
   const cardDragOriginRef = useRef<{ x: number; y: number } | null>(null);
 
   const visibleRoles = showAllRoles ? CAREER_ROLES : CAREER_ROLES.slice(0, 4);
@@ -60,19 +55,6 @@ export function TrustAndRoleMatcher({
     .map((id) => getCourseSummaryById(id))
     .filter((course): course is CourseSummary => Boolean(course));
 
-  useEffect(() => {
-    courseListRef.current?.scrollTo({ left: 0, behavior: 'auto' });
-  }, [selectedRoleId]);
-
-  const scrollCourses = (direction: -1 | 1) => {
-    const el = courseListRef.current;
-    if (!el) return;
-    el.scrollBy({
-      left: direction * 272,
-      behavior: prefersReducedMotion ? 'auto' : 'smooth',
-    });
-  };
-
   return (
     <>
       {/* Clean 4-Unit Ecosystem Benchmark Strip (Miller's Law) */}
@@ -80,7 +62,7 @@ export function TrustAndRoleMatcher({
         aria-label="Academy Learning Ecosystem"
         className="bg-white border-y border-slate-200 py-5"
       >
-        <div className="max-w-[1200px] mx-auto px-6">
+        <div className="apex-container">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.06em] text-[#0056D2] shrink-0">
               <ShieldCheck className="w-4 h-4 text-[#F2A900] shrink-0" />
@@ -107,10 +89,10 @@ export function TrustAndRoleMatcher({
       </section>
 
       {/* Interactive Career Role Matcher */}
-      <section id="role-matcher" className="py-20 bg-[#F8FAFC] border-b border-slate-200">
-        <div className="max-w-[1200px] mx-auto px-6">
+      <section id="role-matcher" className="apex-section bg-[#F8FAFC] border-b border-slate-200">
+        <div className="apex-container">
           <ScrollReveal>
-            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
               <div className="max-w-2xl">
                 <p className="text-xs font-semibold tracking-[0.06em] uppercase text-[#0056D2]">
                   Career Pathway Matcher
@@ -125,7 +107,7 @@ export function TrustAndRoleMatcher({
 
               <Link
                 href="/courses"
-                className="tactile-press inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-[#0F172A] text-xs font-bold whitespace-nowrap self-start lg:self-auto shadow-xs"
+                className="tactile-press inline-flex min-h-[44px] items-center gap-2 px-5 py-2.5 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-[#0F172A] text-xs font-bold whitespace-nowrap self-start lg:self-auto shadow-xs"
               >
                 <span>Browse All 14 Courses</span>
                 <ArrowRight className="w-3.5 h-3.5 text-[#0056D2]" />
@@ -134,7 +116,7 @@ export function TrustAndRoleMatcher({
           </ScrollReveal>
 
           {/* Role Switcher Tabs with Hick's Law Progressive Disclosure (4 Primary Roles + Reveal) */}
-          <div className="flex flex-wrap items-center gap-2 mb-8">
+          <div className="flex flex-wrap items-center gap-2 mb-6">
             <div
               className="flex flex-wrap items-center gap-2"
               role="tablist"
@@ -250,32 +232,9 @@ export function TrustAndRoleMatcher({
                     Recommended Sequence ({matchedCourses.length} Capstone Courses)
                   </p>
 
-                  {matchedCourses.length > 1 && (
-                    <div className="flex md:hidden items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => scrollCourses(-1)}
-                        aria-label="Scroll recommended courses left"
-                        className="w-11 h-11 rounded-full bg-white border border-slate-200 text-[#0F172A] flex items-center justify-center cursor-pointer"
-                      >
-                        <ChevronLeft className="w-4 h-4" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => scrollCourses(1)}
-                        aria-label="Scroll recommended courses right"
-                        className="w-11 h-11 rounded-full bg-white border border-slate-200 text-[#0F172A] flex items-center justify-center cursor-pointer"
-                      >
-                        <ChevronRight className="w-4 h-4" />
-                      </button>
-                    </div>
-                  )}
                 </div>
 
-                <div
-                  ref={courseListRef}
-                  className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar -mx-6 px-6 gap-4 pb-2 md:mx-0 md:px-0 md:pb-0 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-4"
-                >
+                <div className="grid grid-cols-1 min-[560px]:grid-cols-2 lg:grid-cols-3 gap-4">
                   {matchedCourses.map((course, idx) => {
                     const thumb = getCourseThumbnail(course);
                     const isBookmarked = bookmarkedCourseIds.includes(course.id);
@@ -311,7 +270,7 @@ export function TrustAndRoleMatcher({
                             router.push(`/courses/${course.slug}`);
                           }
                         }}
-                        className="shrink-0 snap-start w-[72vw] max-w-[260px] md:w-auto rounded-2xl bg-white border border-slate-200 overflow-hidden flex flex-col justify-between shadow-[0_8px_24px_rgba(15,23,42,0.05)] hover:shadow-[0_14px_32px_rgba(0,86,210,0.12)] hover:border-[#0056D2]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0056D2] transition-all cursor-pointer"
+                        className="h-full min-w-0 rounded-2xl bg-white border border-slate-200 overflow-hidden flex flex-col justify-between shadow-[0_8px_24px_rgba(15,23,42,0.05)] hover:shadow-[0_14px_32px_rgba(0,86,210,0.12)] hover:border-[#0056D2]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0056D2] transition-all cursor-pointer"
                       >
                         <div>
                           <div className="relative aspect-[4/3] w-full bg-[#0056D2] overflow-hidden">
@@ -324,7 +283,7 @@ export function TrustAndRoleMatcher({
                                 alt={course.title}
                                 courseId={course.id}
                                 track={course.track}
-                                sizes="(max-width: 768px) 260px, 260px"
+                                sizes="(max-width: 559px) 90vw, (max-width: 1024px) 40vw, 260px"
                               />
                             </Link>
 
@@ -338,7 +297,7 @@ export function TrustAndRoleMatcher({
                                     ? `Remove ${course.title} from saved courses`
                                     : `Save ${course.title} to bookmarks`
                                 }
-                                className={`tactile-press absolute top-2.5 left-2.5 z-30 w-11 h-11 rounded-full flex items-center justify-center border shadow-xs cursor-pointer transition-colors ${
+                                className={`tactile-press absolute top-2.5 right-2.5 z-30 w-11 h-11 rounded-full flex items-center justify-center border shadow-xs cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2A900] focus-visible:ring-offset-2 ${
                                   isBookmarked
                                     ? 'bg-[#FFFBEB] border-[#F2A900] text-[#B45309]'
                                     : 'bg-white/90 hover:bg-white border-slate-200 text-[#334155]'
@@ -363,7 +322,7 @@ export function TrustAndRoleMatcher({
                               </span>
                             </div>
 
-                            <h3 className="mt-1.5 text-sm font-extrabold text-[#0F172A] leading-snug line-clamp-2">
+                            <h3 className="mt-1.5 text-sm font-extrabold text-[#0F172A] leading-snug">
                               <Link
                                 href={`/courses/${course.slug}`}
                                 className="hover:text-[#0056D2] transition-colors"
@@ -372,7 +331,7 @@ export function TrustAndRoleMatcher({
                               </Link>
                             </h3>
 
-                            <p className="mt-1.5 text-xs text-[#5B6B82] line-clamp-2">
+                            <p className="mt-1.5 text-xs text-[#5B6B82] leading-relaxed">
                               Capstone: <span className="font-semibold text-[#334155]">{course.capstoneTitle}</span>
                             </p>
                           </div>

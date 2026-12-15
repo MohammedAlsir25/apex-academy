@@ -26,8 +26,8 @@ export function HeroShowcase({
   const cohortWindow = useActiveCohortWindow();
 
   return (
-    <section className="relative overflow-x-clip [color-scheme:light] bg-[#F8FAFC] dark:bg-[#F8FAFC] md:bg-architectural-grid text-[#0F172A] dark:text-[#0F172A] pt-10 pb-0 sm:pt-14 md:pt-20 border-b border-slate-200">
-      <div className="relative max-w-[1200px] mx-auto px-5 sm:px-6 text-center">
+    <section className="relative overflow-x-clip [color-scheme:light] bg-[#F8FAFC] dark:bg-[#F8FAFC] md:bg-architectural-grid text-[#0F172A] dark:text-[#0F172A] pt-8 pb-0 sm:pt-12 md:pt-16 border-b border-slate-200">
+      <div className="relative apex-container text-center">
         {/* Clean unboxed editorial kicker (Zero-Pill discipline) */}
         <p className="text-xs font-semibold tracking-[0.03em] text-[#0041A3] dark:text-[#0041A3] sm:text-[#0056D2] mb-4 sm:mb-5 leading-relaxed">
           Ship a Job-Ready Capstone Portfolio Fast · Zero Setup · Conditional 30-Day Capstone Guarantee
@@ -83,7 +83,7 @@ export function HeroShowcase({
         </div>
 
         {/* Overlapping 3-Card Editorial Visual Stage with Responsive Crisp Lifts */}
-        <div className="relative mt-10 sm:mt-14 md:mt-16 max-w-[1040px] mx-auto min-h-[340px] sm:h-[400px] md:h-[420px] flex items-end justify-center">
+        <div className="relative mt-8 sm:mt-10 md:mt-12 max-w-[1040px] mx-auto min-h-[340px] sm:h-[400px] md:h-[420px] flex items-end justify-center">
           {/* Left Angled Editorial Card */}
           <motion.div
             whileHover={{ y: -8, rotate: -4.5 }}

@@ -9,7 +9,6 @@ import {
   ChevronLeft,
   ChevronRight,
   GraduationCap,
-  Play,
   ShieldCheck,
 } from 'lucide-react';
 import type { CertificateRecord } from '@/lib/storage';
@@ -104,9 +103,9 @@ export function CertificationShowcaseSection({
   return (
     <section
       id="certifications"
-      className="py-20 bg-gradient-to-b from-white to-[#F8FAFC] border-t border-slate-200 overflow-x-clip"
+      className="apex-section bg-gradient-to-b from-white to-[#F8FAFC] border-t border-slate-200 overflow-x-clip"
     >
-      <div className="max-w-[1200px] mx-auto px-6 grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+      <div className="apex-container grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
         {/* Left Column: Coursera Plus-Inspired Value Proposition & Conversion CTAs */}
         <ScrollReveal className="lg:col-span-5 space-y-6">
           <div>
@@ -155,14 +154,6 @@ export function CertificationShowcaseSection({
                 <ArrowRight className="w-4 h-4" />
               </Link>
 
-              <Link
-                href="/courses"
-                data-testid="cert-try-lesson-free"
-                className="tactile-press inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-3 rounded-full bg-white hover:bg-slate-50 border border-slate-200 text-[#0F172A] text-sm font-bold shadow-xs"
-              >
-                <Play className="w-3.5 h-3.5 fill-current text-[#0056D2]" />
-                <span>Try Lesson 1 Free</span>
-              </Link>
             </div>
 
             <p className="text-xs text-[#5B6B82] tabular-nums">

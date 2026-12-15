@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { motion } from 'motion/react';
@@ -9,10 +9,10 @@ import {
   ArrowUpRight,
   Bookmark,
   CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
+  Loader2,
   Play,
   Search,
+  SearchX,
   X,
 } from 'lucide-react';
 import { COURSE_CATALOG, TRACK_FILTERS } from '@/lib/catalog-index';
@@ -33,7 +33,6 @@ import {
   RollingNumber,
   ScrollReveal,
   SPRING_CRITICALLY_DAMPED,
-  useSafeReducedMotion,
 } from './FluidPrimitives';
 
 const TRACK_BRIEF_SUMMARIES: Record<'All Pathways' | DisciplineTrack, string> = {
@@ -74,9 +73,6 @@ export function CourseCatalog({
   onPreviewCourse,
 }: CourseCatalogProps) {
   const router = useRouter();
-  const prefersReducedMotion = useSafeReducedMotion();
-  const carouselRef = useRef<HTMLDivElement | null>(null);
-  const trackShelfRef = useRef<HTMLDivElement | null>(null);
   const cardDragOriginRef = useRef<{ x: number; y: number } | null>(null);
   const [selectedTrack, setSelectedTrack] = useState<'All Pathways' | DisciplineTrack>(
     initialTrack
@@ -161,28 +157,6 @@ export function CourseCatalog({
     return filteredCourses.slice(0, 3);
   }, [filteredCourses, selectedTrack, variant, isSearchingOrSaved]);
 
-  useEffect(() => {
-    carouselRef.current?.scrollTo({ left: 0, behavior: 'auto' });
-  }, [selectedTrack, selectedLevel, searchQuery, savedOnly]);
-
-  const scrollCarouselBy = (direction: -1 | 1) => {
-    const el = carouselRef.current;
-    if (!el) return;
-    el.scrollBy({
-      left: direction * 264,
-      behavior: prefersReducedMotion ? 'auto' : 'smooth',
-    });
-  };
-
-  const scrollTrackShelfBy = (direction: -1 | 1) => {
-    const el = trackShelfRef.current;
-    if (!el) return;
-    el.scrollBy({
-      left: direction * 270,
-      behavior: prefersReducedMotion ? 'auto' : 'smooth',
-    });
-  };
-
   const trackCatalogHref =
     selectedTrack === 'All Pathways'
       ? '/courses'
@@ -195,9 +169,9 @@ export function CourseCatalog({
   return (
     <section
       id="catalog"
-      className={variant === 'featured' ? 'py-16 md:py-20 bg-[#F8FAFC]' : 'py-8 md:py-10 bg-[#F8FAFC]'}
+      className={variant === 'featured' ? 'apex-section bg-[#F8FAFC]' : 'py-8 md:py-10 bg-[#F8FAFC]'}
     >
-      <div className="max-w-[1200px] mx-auto px-5 sm:px-6">
+      <div className="apex-container">
         {/* Catalog Header + Search & Saved Filter */}
         <ScrollReveal>
           <div className={`flex flex-col lg:flex-row lg:items-end justify-between gap-4 ${variant === 'featured' ? 'mb-6' : 'mb-5'}`}>
@@ -324,30 +298,11 @@ export function CourseCatalog({
                 )}
               </p>
             </AttentionPulse>
-            <div className="flex lg:hidden items-center gap-1.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => scrollTrackShelfBy(-1)}
-                aria-label="Previous pathways"
-                className="tactile-press w-11 h-11 rounded-full bg-white border border-slate-200 text-[#0F172A] hover:border-[#0056D2] flex items-center justify-center cursor-pointer shadow-2xs"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollTrackShelfBy(1)}
-                aria-label="Next pathways"
-                className="tactile-press w-11 h-11 rounded-full bg-white border border-slate-200 text-[#0F172A] hover:border-[#0056D2] flex items-center justify-center cursor-pointer shadow-2xs"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
           </div>
 
           <div
-            ref={trackShelfRef}
             data-testid="snap-track-shelf"
-            className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar -mx-5 px-5 gap-3 pb-1 lg:mx-0 lg:px-0 lg:grid lg:grid-cols-4"
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"
           >
             {trackSummaries.map((item) => {
               const active = selectedTrack === item.track;
@@ -357,7 +312,7 @@ export function CourseCatalog({
                   type="button"
                   onClick={() => setSelectedTrack(item.track)}
                   data-testid={`track-shelf-card-${item.track}`}
-                  className={`tactile-press relative shrink-0 snap-start w-[72vw] max-w-[260px] sm:w-[250px] lg:w-auto lg:max-w-none text-left rounded-2xl p-4 border transition-colors cursor-pointer ${
+                  className={`tactile-press relative h-full text-left rounded-2xl p-4 border transition-colors cursor-pointer ${
                     active
                       ? 'bg-[#EFF6FF] border-[#0056D2] shadow-xs'
                       : 'bg-white border-slate-200 hover:border-[#0056D2]/50'
@@ -371,10 +326,10 @@ export function CourseCatalog({
                       {item.totalLessons} Lessons
                     </span>
                   </div>
-                  <p className="mt-1.5 text-xs sm:text-[13px] font-extrabold text-[#0F172A] truncate">
+                  <p className="mt-1.5 text-xs sm:text-[13px] font-extrabold text-[#0F172A] leading-snug">
                     {item.track}
                   </p>
-                  <p className="mt-0.5 text-[11px] text-[#5B6B82] line-clamp-1">
+                  <p className="mt-1 text-[11px] text-[#5B6B82] leading-relaxed">
                     {item.tagline}
                   </p>
                 </button>
@@ -388,8 +343,8 @@ export function CourseCatalog({
           role="group"
           aria-label="Filter courses by pathway"
           data-testid="catalog-track-filter-bar"
-          className={`flex items-center gap-2 overflow-x-auto no-scrollbar -mx-5 px-5 sm:mx-0 sm:px-0 py-1.5 pb-3 border-b border-slate-200 ${
-            variant === 'featured' ? 'mb-7' : 'mb-5'
+          className={`flex flex-wrap items-center gap-2 py-1.5 pb-3 border-b border-slate-200 ${
+            variant === 'featured' ? 'mb-6' : 'mb-5'
           }`}
         >
           {TRACK_FILTERS.map((track) => {
@@ -419,9 +374,10 @@ export function CourseCatalog({
           })}
         </div>
 
-        {/* Course Carousel (Mobile) & Row/Grid (Desktop) */}
+        {/* Responsive course grid: full card text at every width, no carousel truncation */}
         {displayedCourses.length === 0 ? (
-          <div className="rounded-2xl bg-white border border-slate-200 p-12 text-center shadow-sm">
+          <div className="rounded-2xl bg-white border border-dashed border-slate-300 px-6 py-12 text-center shadow-sm">
+            <span className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#EFF6FF] text-[#0056D2]"><SearchX className="h-5 w-5" aria-hidden="true" /></span>
             <p className="text-lg font-bold text-[#0F172A]">
               {savedOnly && bookmarkedCourseIds.length === 0
                 ? 'No saved courses yet'
@@ -447,40 +403,11 @@ export function CourseCatalog({
           </div>
         ) : (
           <>
-            {displayedCourses.length > 1 && (
-              <div className="flex md:hidden items-center justify-between gap-3 mb-3.5">
-                <p className="text-xs font-semibold text-[#475569] tabular-nums">
-                  {variant === 'featured' && !isSearchingOrSaved
-                    ? `${displayedCourses.length} top picks · Swipe sideways`
-                    : `${displayedCourses.length} courses · Swipe sideways`}
-                </p>
-                <div className="flex items-center gap-2 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => scrollCarouselBy(-1)}
-                    aria-label="Previous courses"
-                    className="tactile-press inline-flex items-center justify-center w-11 h-11 rounded-full bg-white border border-slate-200 text-[#0F172A] hover:border-[#0056D2] cursor-pointer shadow-xs"
-                  >
-                    <ChevronLeft className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => scrollCarouselBy(1)}
-                    aria-label="Next courses"
-                    className="tactile-press inline-flex items-center justify-center w-11 h-11 rounded-full bg-white border border-slate-200 text-[#0F172A] hover:border-[#0056D2] cursor-pointer shadow-xs"
-                  >
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-            )}
-
             <div
-              ref={carouselRef}
               data-testid="course-catalog-list"
-              className={`flex overflow-x-auto snap-x snap-mandatory no-scrollbar -mx-5 px-5 gap-3.5 py-2 md:mx-0 md:px-0 md:py-0 md:grid md:grid-cols-2 ${gridColumnsClass} md:gap-3.5 md:overflow-visible`}
+              className={`grid grid-cols-1 min-[560px]:grid-cols-2 ${gridColumnsClass} gap-4`}
             >
-              {displayedCourses.map((course, index) => {
+              {displayedCourses.map((course) => {
                 const enrollment = enrollments[course.id];
                 const certificate = certificates[course.id];
                 const isBookmarked = savedSet.has(course.id);
@@ -492,16 +419,8 @@ export function CourseCatalog({
                   (completedCount / Math.max(1, course.moduleCount)) * 100
                 );
                 const thumb = getCourseThumbnail(course);
-                const mobileWidthClass =
-                  displayedCourses.length === 1
-                    ? 'w-full md:w-auto'
-                    : 'w-[72vw] max-w-[264px] sm:w-[272px] md:w-auto md:max-w-none';
-
                 return (
-                  <div
-                    key={course.id}
-                    className={`shrink-0 snap-start md:shrink ${mobileWidthClass} min-w-0`}
-                  >
+                  <div key={course.id} className="min-w-0 h-full">
                     <article
                       tabIndex={0}
                       role="link"
@@ -545,7 +464,7 @@ export function CourseCatalog({
                             alt={course.title}
                             courseId={course.id}
                             track={course.track}
-                            sizes="(max-width: 768px) 272px, 380px"
+                            sizes="(max-width: 559px) 90vw, (max-width: 1024px) 45vw, 380px"
                           />
                         </Link>
 
@@ -560,7 +479,7 @@ export function CourseCatalog({
                                 : `Save ${course.title} to bookmarks`
                             }
                             data-testid={`bookmark-course-${course.id}`}
-                            className={`tactile-press absolute top-2.5 left-2.5 z-30 w-11 h-11 rounded-full flex items-center justify-center border shadow-sm cursor-pointer transition-colors ${
+                            className={`tactile-press absolute top-2.5 right-2.5 z-30 w-11 h-11 rounded-full flex items-center justify-center border shadow-sm cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2A900] focus-visible:ring-offset-2 ${
                               isBookmarked
                                 ? 'bg-[#FFFBEB] border-[#F2A900] text-[#92400E]'
                                 : 'bg-white/95 hover:bg-white border-slate-200 text-[#334155]'
@@ -576,7 +495,7 @@ export function CourseCatalog({
 
                         {/* Daylight Frosted Glass Circular Progress Indicator */}
                         {enrollment && !certificate && (
-                          <div className="pointer-events-none absolute top-2.5 right-2.5 z-30 glass-daylight-chip text-[#0F172A] px-2.5 py-1 rounded-full flex items-center gap-2 shadow-sm">
+                          <div className="pointer-events-none absolute bottom-2.5 right-2.5 z-30 glass-daylight-chip text-[#0F172A] px-2.5 py-1 rounded-full flex items-center gap-2 shadow-sm">
                             <svg
                               className="w-4 h-4 -rotate-90"
                               viewBox="0 0 36 36"
@@ -609,7 +528,7 @@ export function CourseCatalog({
                       {/* Metadata, Title & Primary CTA */}
                       <div className="flex-1 flex flex-col justify-between min-h-0">
                         <div className="p-3.5 min-w-0">
-                            <p className="text-[11px] font-semibold text-[#5B6B82] tabular-nums truncate">
+                            <p className="text-[11px] font-semibold text-[#5B6B82] tabular-nums leading-relaxed">
                               <span className="text-[#0056D2]">{course.level}</span>
                               <span aria-hidden="true"> · </span>
                               <span>{formatDuration(courseDurationMinutes(course))}</span>
@@ -617,7 +536,7 @@ export function CourseCatalog({
                               <span>{course.moduleCount} Lessons</span>
                             </p>
 
-                            <h3 className="mt-1 text-sm sm:text-[15px] font-extrabold tracking-[-0.015em] text-[#0F172A] leading-snug line-clamp-2">
+                            <h3 className="mt-1 text-sm sm:text-[15px] font-extrabold tracking-[-0.015em] text-[#0F172A] leading-snug">
                               <Link
                                 href={`/courses/${course.slug}`}
                                 className="hover:text-[#0056D2] transition-colors"
@@ -626,22 +545,19 @@ export function CourseCatalog({
                               </Link>
                             </h3>
 
-                            <p className="mt-1 text-xs text-[#5B6B82] truncate">
+                            <p className="mt-1.5 text-xs text-[#5B6B82] leading-relaxed">
                               Capstone:{' '}
                               <span className="font-semibold text-[#334155]">
                                 {course.capstoneTitle}
                               </span>
                             </p>
-                            <p className="mt-1.5 text-xs text-[#5B6B82] leading-snug line-clamp-2">
+                            <p className="mt-1.5 text-xs text-[#5B6B82] leading-relaxed">
                               <span className="font-semibold text-[#334155]">Skills: </span>
                               {course.outcomes.slice(0, 2).join(' · ')}
                             </p>
                           </div>
 
-                          <div className="px-3.5 pb-3.5 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
-                            <div className="text-xs font-semibold text-[#475569] tabular-nums truncate min-w-0">
-                              {course.moduleCount} Lessons · {formatDuration(courseDurationMinutes(course))}
-                            </div>
+                          <div className="px-3.5 pb-3.5 pt-2.5 border-t border-slate-100 flex items-center justify-end gap-2">
 
                             {certificate ? (
                               <button
@@ -650,7 +566,7 @@ export function CourseCatalog({
                                 onClick={() => onResumeCourse(course)}
                                 className="tactile-press min-h-[44px] inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-[#00205B] text-white text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer hover:bg-[#003087] disabled:opacity-60"
                               >
-                                <CheckCircle2 className="w-3.5 h-3.5 text-[#F2A900]" />
+                                {isLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" /> : <CheckCircle2 className="w-3.5 h-3.5 text-[#F2A900]" />}
                                 <span>{isLoading ? 'Opening...' : 'Certified'}</span>
                               </button>
                             ) : enrollment ? (
@@ -660,12 +576,13 @@ export function CourseCatalog({
                                 onClick={() => onResumeCourse(course)}
                                 className="tactile-press squash-cta min-h-[44px] inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-[#F2A900] hover:bg-[#FFE264] text-[#00205B] text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
                               >
+                                {isLoading && <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />}
                                 <span>
                                   {isLoading
                                     ? 'Opening...'
                                     : `Resume (${completedCount}/${course.moduleCount})`}
                                 </span>
-                                <ArrowUpRight className="w-3.5 h-3.5" />
+                                {!isLoading && <ArrowUpRight className="w-3.5 h-3.5" />}
                               </button>
                             ) : (
                               <button
@@ -674,7 +591,7 @@ export function CourseCatalog({
                                 onClick={() => onPreviewCourse(course)}
                                 className="tactile-press squash-cta min-h-[44px] inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
                               >
-                                <Play className="w-3 h-3 fill-current" />
+                                {isLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" /> : <Play className="w-3 h-3 fill-current" />}
                                 <span>
                                   {isLoading
                                     ? 'Opening...'

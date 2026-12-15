@@ -24,7 +24,7 @@ export function TwentyAnswersPromoSection({
       data-testid={`twenty-answers-promo-${variant}`}
       className="bg-[#F8FAFC]"
     >
-      <div className="mx-auto max-w-[1200px] px-5 py-10 sm:px-6 sm:py-12">
+      <div className="apex-container py-8 sm:py-10">
         <div className="flex flex-col gap-5 rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 md:flex-row md:items-center md:justify-between">
           <div className="min-w-0 max-w-2xl">
             <p className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#0056D2]">

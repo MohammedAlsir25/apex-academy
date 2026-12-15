@@ -104,7 +104,17 @@ export function ApexAcademyApp() {
   const [lessonChunkLoading, setLessonChunkLoading] = useState(false);
   const [catalogSavedOnly, setCatalogSavedOnly] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [pastHero, setPastHero] = useState(false);
   const lastUserIdRef = useRef<string | null>(null);
+
+  // Mobile sticky CTA appears only once the hero CTA has scrolled away,
+  // so the same action is never duplicated in one viewport.
+  useEffect(() => {
+    const onScroll = () => setPastHero(window.scrollY > 720);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const isAuthenticated = Boolean(state.profile.userId);
   const bookmarkedCourseIds = state.bookmarkedCourseIds ?? [];
@@ -851,7 +861,7 @@ export function ApexAcademyApp() {
       </motion.div>
 
       {/* Fitts's Law Mobile Thumb-Zone Bar (Compact 56px, combined <=15% mobile viewport cap) */}
-      {activeView === 'home' && !hasOpenSheet && (
+      {activeView === 'home' && !hasOpenSheet && pastHero && (
         <div
           aria-label="Quick actions"
           className="md:hidden fixed inset-x-0 bottom-0 z-30 h-[calc(3.5rem+env(safe-area-inset-bottom))] pb-[env(safe-area-inset-bottom)] bg-white border-t border-slate-200 px-4 flex items-center justify-between gap-3 shadow-[0_-8px_24px_rgba(15,23,42,0.08)] no-print"

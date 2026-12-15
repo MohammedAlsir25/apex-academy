@@ -101,10 +101,10 @@ export function ScaffoldingSection() {
   const active = MODES.find((m) => m.id === selectedMode) ?? MODES[0];
 
   return (
-    <section id="scaffolding" className="py-20 bg-white border-b border-slate-200">
-      <div className="max-w-[1200px] mx-auto px-6">
+    <section id="scaffolding" className="apex-section bg-white border-b border-slate-200">
+      <div className="apex-container">
         <ScrollReveal>
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-12">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
             <div className="max-w-2xl">
               <p className="text-xs font-semibold tracking-[0.06em] uppercase text-[#0056D2]">
                 How Apex Academy Works

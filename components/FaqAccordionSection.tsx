@@ -188,9 +188,9 @@ export function FaqAccordionSection({
       id="faq"
       aria-labelledby={`${baseId}-heading`}
       data-testid="landing-faq-section"
-      className={`py-20 border-t border-slate-200 ${sectionBgClass}`}
+      className={`apex-section border-t border-slate-200 ${sectionBgClass}`}
     >
-      <div className="max-w-[1200px] mx-auto px-6 grid lg:grid-cols-12 gap-10 items-start">
+      <div className="apex-container grid lg:grid-cols-12 gap-8 items-start">
         {/* Left Context & Category Filter Column */}
         <div className="lg:col-span-4 min-w-0">
           <p className="text-xs font-semibold tracking-[0.06em] uppercase text-[#0056D2]">

@@ -104,6 +104,14 @@
   }
 }
 
+/* Shared homepage design system: one section rhythm, container and
+   heading scale so sections read as one product (blue #0056D2 / gold
+   #F2A900 pathway identity). */
+.apex-section { padding-block: 3rem; }
+@media (min-width: 768px) { .apex-section { padding-block: 4rem; } }
+.apex-container { max-width: 1200px; margin-inline: auto; padding-inline: 1.25rem; }
+@media (min-width: 640px) { .apex-container { padding-inline: 1.5rem; } }
+
 /* Soft daylight paper grid */
 .bg-architectural-grid {
   background-image:

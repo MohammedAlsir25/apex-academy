@@ -60,9 +60,9 @@ export function WhatsIncludedSection() {
     <section
       id="whats-included"
       data-testid="whats-included-section"
-      className="py-20 bg-[#F8FAFC] border-t border-slate-200"
+      className="apex-section bg-[#F8FAFC] border-t border-slate-200"
     >
-      <div className="max-w-[1200px] mx-auto px-6 space-y-12">
+      <div className="apex-container space-y-8">
         {/* Section header */}
         <ScrollReveal>
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
@@ -225,7 +225,7 @@ export function WhatsIncludedSection() {
                 <p className="text-[11px] font-bold uppercase tracking-[0.05em] text-[#0056D2]">
                   Template preview · {activeTemplate.number}
                 </p>
-                <h3 className="mt-0.5 text-base font-extrabold text-[#0F172A] truncate">
+                <h3 className="mt-0.5 text-base font-extrabold text-[#0F172A] leading-snug">
                   {activeTemplate.previewTitle}
                 </h3>
               </div>
@@ -273,9 +273,9 @@ export function WhatsIncludedSection() {
               <Link
                 href="/courses"
                 data-testid="offer-try-lesson-free"
-                className="tactile-press inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-sm font-bold whitespace-nowrap shadow-[0_8px_22px_rgba(0,86,210,0.22)]"
+                className="tactile-press inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-3 rounded-full bg-white hover:bg-[#EFF6FF] border border-slate-300 hover:border-[#0056D2] text-[#0F172A] text-sm font-bold whitespace-nowrap"
               >
-                <Play className="w-4 h-4 fill-[#F2A900] text-[#F2A900]" />
+                <Play className="w-4 h-4 fill-[#F2A900] text-[#0056D2]" />
                 <span>Browse courses and try Lesson 1 free</span>
               </Link>
 
