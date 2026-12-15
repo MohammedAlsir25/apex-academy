@@ -1183,7 +1183,7 @@ function ModuleWorkspace({
   ]);
 
   return (
-    <main className="flex-1 min-w-0 bg-[#F8FAFC] pl-14 pr-4 sm:px-14 pt-6 sm:pt-8 pb-24 md:pb-8">
+    <main className="flex-1 min-w-0 bg-[#F8FAFC] pl-14 pr-4 sm:px-14 pt-6 sm:pt-8 pb-28 md:pb-8">
       <div className="max-w-[960px] mx-auto w-full space-y-8">
         {/* STAGE 1: LESSON HANDBOOK & STUDY COMPANION (Read Above) */}
         <section
@@ -3081,7 +3081,7 @@ function ModuleWorkspace({
       {/* Mobile Sticky 56px Thumb-Zone Workspace Action Bar (Fitts's Law) */}
       <div
         aria-label="Quick workspace actions"
-        className="md:hidden fixed bottom-0 inset-x-0 z-30 h-14 bg-white/95 backdrop-blur-md border-t border-slate-200 px-3 flex items-center justify-between gap-2 shadow-[0_-6px_20px_rgba(15,23,42,0.08)]"
+        className="md:hidden fixed bottom-0 inset-x-0 z-30 h-[calc(3.5rem+env(safe-area-inset-bottom))] pb-[env(safe-area-inset-bottom)] bg-white border-t border-slate-200 px-3 flex items-center justify-between gap-2 shadow-[0_-6px_20px_rgba(15,23,42,0.08)]"
       >
         {activeModule.mode === 'sandbox' ? (
           <button

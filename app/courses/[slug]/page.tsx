@@ -172,7 +172,7 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
         </div>
       </header>
 
-      <main className="flex-1 pb-24 md:pb-0">
+      <main className="flex-1 pb-28 md:pb-0">
         {/* Hero Overview Band */}
         <section className="border-b border-slate-200 bg-white bg-architectural-grid py-14 md:py-20">
           <div className="max-w-[1200px] mx-auto px-6 grid lg:grid-cols-12 gap-10 items-center">
@@ -448,7 +448,7 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
       {/* Mobile Sticky 56px Action Bar (Fitts's Law, <= 15% Viewport Height) */}
       <div
         aria-label="Course quick actions"
-        className="md:hidden fixed inset-x-0 bottom-0 z-30 h-14 bg-white/95 backdrop-blur-md border-t border-slate-200 px-4 flex items-center justify-between gap-2.5 shadow-[0_-8px_24px_rgba(15,23,42,0.08)]"
+        className="md:hidden fixed inset-x-0 bottom-0 z-30 h-[calc(3.5rem+env(safe-area-inset-bottom))] pb-[env(safe-area-inset-bottom)] bg-white border-t border-slate-200 px-4 flex items-center justify-between gap-2.5 shadow-[0_-8px_24px_rgba(15,23,42,0.08)]"
       >
         <CourseBookmarkButton
           courseId={course.id}

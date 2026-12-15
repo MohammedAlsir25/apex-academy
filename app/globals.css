@@ -37,6 +37,15 @@
     font-size: 100%;
     background-color: #f8fafc;
     color: #0f172a;
+    /* Keep anchored/focused content clear of the sticky header (APEX-08) */
+    scroll-padding-top: 5.5rem;
+  }
+
+  @media (max-width: 767px) {
+    html {
+      /* Keep content clear of the fixed mobile bottom CTA bar (APEX-08) */
+      scroll-padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+    }
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -136,11 +145,12 @@
   }
 }
 
-/* Frosted Daylight Glass surfaces */
+/* Solid daylight header surface (APEX-08: no page content may show through
+   the sticky header while scrolling, so this is fully opaque) */
 .glass-daylight {
-  background: rgba(255, 255, 255, 0.98);
-  backdrop-filter: blur(16px) saturate(140%);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  background: #ffffff;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 1),
     0 8px 24px rgba(15, 23, 42, 0.06);
