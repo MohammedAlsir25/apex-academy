@@ -416,21 +416,35 @@ export function CertificateDisplay({
               <ApexLogo variant="light" size={compact ? 'sm' : 'md'} />
 
               <div className="text-left sm:text-right">
+                {promotional && (
+                  <span
+                    data-testid="sample-credential-badge"
+                    className={`inline-block rounded-md bg-amber-50 border border-amber-300 text-[#92400E] font-bold uppercase tracking-[0.08em] mb-1 ${
+                      compact ? 'px-2 py-0.5 text-[9px]' : 'px-2.5 py-0.5 text-[10px]'
+                    }`}
+                  >
+                    Sample Credential
+                  </span>
+                )}
                 <p
                   className={`${
                     compact ? 'text-[9px]' : 'text-[11px]'
                   } font-bold tracking-[0.14em] uppercase text-[#003087]`}
                 >
-                  {isDiploma
-                    ? 'Track Specialization Diploma'
-                    : 'Verified Capstone Credential'}
+                  {promotional
+                    ? isDiploma
+                      ? 'Sample Diploma Preview'
+                      : 'Sample Certificate Preview'
+                    : isDiploma
+                      ? 'Track Specialization Diploma'
+                      : 'Verified Capstone Credential'}
                 </p>
                 <p
                   className={`${
                     compact ? 'text-[10px]' : 'text-xs'
                   } font-mono font-semibold text-[#00205B]/70 tabular-nums mt-0.5`}
                 >
-                  ID: {cert.verificationCode}
+                  {promotional ? 'Sample ID' : 'ID'}: {cert.verificationCode}
                 </p>
               </div>
             </div>
@@ -621,7 +635,7 @@ export function CertificateDisplay({
                 >
                   <div className="flex items-center gap-1 text-[9px] font-bold uppercase tracking-[0.08em] text-[#003087]">
                     <ShieldCheck className="w-3 h-3 text-[#F2A900]" />
-                    <span>Apex Verified Registry</span>
+                    <span>{promotional ? 'Sample Preview ID' : 'Apex Verified Registry'}</span>
                   </div>
                   <p
                     className={`${
@@ -635,7 +649,7 @@ export function CertificateDisplay({
                       compact ? 'text-[9px]' : 'text-[10px]'
                     } text-[#00205B]/65`}
                   >
-                    Issued {formattedIssueDate}
+                    {promotional ? 'Demo / Preview Format' : `Issued ${formattedIssueDate}`}
                   </p>
                 </div>
 
@@ -656,13 +670,25 @@ export function CertificateDisplay({
               }`}
             >
               <div className="min-w-0">
-                <p
-                  className={`${
-                    compact ? 'text-[9px]' : 'text-[11px]'
-                  } font-bold uppercase tracking-[0.14em] text-[#003087]`}
-                >
-                  Official Academic &amp; Rubric Transcript
-                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  {promotional && (
+                    <span
+                      data-testid="sample-transcript-badge"
+                      className="inline-block rounded-md bg-amber-50 border border-amber-300 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.08em] text-[#92400E]"
+                    >
+                      Sample Credential
+                    </span>
+                  )}
+                  <p
+                    className={`${
+                      compact ? 'text-[9px]' : 'text-[11px]'
+                    } font-bold uppercase tracking-[0.14em] text-[#003087]`}
+                  >
+                    {promotional
+                      ? 'Sample Rubric & Syllabus Transcript'
+                      : 'Official Academic & Rubric Transcript'}
+                  </p>
+                </div>
                 <h3
                   className={`${
                     compact ? 'text-base sm:text-lg' : 'text-xl sm:text-2xl'
@@ -677,8 +703,8 @@ export function CertificateDisplay({
                     compact ? 'text-[10px]' : 'text-xs'
                   } font-mono text-[#00205B]/75 tabular-nums mt-0.5`}
                 >
-                  ID: {cert.verificationCode} · {details.durationHours} Hours ·{' '}
-                  {details.moduleCount} Lessons
+                  {promotional ? 'Sample ID' : 'ID'}: {cert.verificationCode} ·{' '}
+                  {details.durationHours} Hours · {details.moduleCount} Lessons
                 </p>
               </div>
 
@@ -818,7 +844,7 @@ export function CertificateDisplay({
                 >
                   <div className="flex items-center gap-1 text-[9px] font-bold uppercase tracking-[0.08em] text-[#003087]">
                     <ShieldCheck className="w-3 h-3 text-[#F2A900]" />
-                    <span>Verified Transcript</span>
+                    <span>{promotional ? 'Sample Transcript' : 'Verified Transcript'}</span>
                   </div>
                   <p
                     className={`${

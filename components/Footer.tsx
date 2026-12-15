@@ -13,7 +13,7 @@ interface FooterProps {
 export function Footer({ onNavigate }: FooterProps) {
   const currentYear = useCurrentUtcYear();
   return (
-    <footer className="bg-[#00153D] border-t border-white/10 py-12 no-print">
+    <footer className="bg-[#00153D] border-t border-white/10 pt-12 pb-24 md:py-12 no-print">
       <div className="max-w-[1200px] mx-auto px-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
         <div>
           <ApexLogo variant="dark" size="sm" />
@@ -62,9 +62,6 @@ export function Footer({ onNavigate }: FooterProps) {
           >
             FAQ
           </button>
-          <Link href="/admin" className="tactile-press hover:text-white">
-            Admin Console
-          </Link>
         </div>
 
         <p className="text-xs text-white/55">

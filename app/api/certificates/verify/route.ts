@@ -4,6 +4,7 @@ import {
   createServiceRoleSupabaseClient,
 } from '@/lib/supabase/server';
 import { isValidVerificationCode } from '@/lib/security';
+import { getSampleCertificateByCode } from '@/lib/sample-credentials';
 import { guardApiRoute, jsonWithCors } from '@/lib/server/api-guard';
 import { captureServerError } from '@/lib/server/error-tracker';
 
@@ -43,6 +44,16 @@ export async function GET(request: NextRequest) {
       { error: 'Please provide a valid credential verification ID.' },
       { status: 400 }
     );
+  }
+
+  const sampleMatch = getSampleCertificateByCode(code);
+  if (sampleMatch) {
+    return jsonWithCors(request, {
+      configured: true,
+      found: true,
+      isSampleDemo: true,
+      certificate: sampleMatch.record,
+    });
   }
 
   const supabase = await createServerSupabaseClient();

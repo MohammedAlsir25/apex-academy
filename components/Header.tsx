@@ -163,7 +163,7 @@ export function Header({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={SPRING_SNAPPY}
-            className="md:hidden border-t border-slate-200 bg-white/95 backdrop-blur-xl px-6 py-4 space-y-3 shadow-lg"
+            className="md:hidden border-t border-slate-200 bg-white px-6 py-4 space-y-3 shadow-lg"
           >
             <div className="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
               <Link

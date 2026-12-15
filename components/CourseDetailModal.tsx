@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'motion/react';
 import {
@@ -15,13 +14,13 @@ import {
   ClipboardCheck,
   Play,
   ShieldAlert,
-  Star,
   X,
 } from 'lucide-react';
 import type { Course, ScaffoldingMode } from '@/lib/curriculum-types';
 import { COURSE_CAREER_OUTCOMES } from '@/lib/career-outcomes';
 import { getCourseThumbnail } from '@/lib/course-assets';
 import type { EnrollmentRecord } from '@/lib/storage';
+import { CourseCoverImage } from './CourseCoverImage';
 import { FluidSheet, RollingNumber, SPRING_SNAPPY } from './FluidPrimitives';
 
 interface CourseDetailModalProps {
@@ -110,17 +109,12 @@ export function CourseDetailModal({
             </p>
 
             <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#475569]">
-              <div className="flex items-center gap-1.5 tabular-nums">
-                <Star className="w-4 h-4 fill-[#F2A900] text-[#F2A900]" />
-                <span className="font-bold text-[#0F172A]">{course.rating.toFixed(1)}</span>
-                <span>({course.reviewCount.toLocaleString('en-US')} reviews)</span>
-              </div>
               <span>
                 Offered by <strong className="text-[#0F172A]">Apex Academy</strong>
               </span>
               {outcome && (
-                <span className="text-[#0056D2] font-semibold tabular-nums">
-                  {outcome.roleTitle} · {outcome.salaryBand}
+                <span className="text-[#0056D2] font-semibold">
+                  Target Role: {outcome.roleTitle}
                 </span>
               )}
               <Link
@@ -171,14 +165,13 @@ export function CourseDetailModal({
             href={`/courses/${course.slug}`}
             onClick={onClose}
             aria-label={`Open ${course.title} course page`}
-            className="group md:col-span-5 relative aspect-[4/3] rounded-xl overflow-hidden bg-slate-900 block cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2A900]"
+            className="group md:col-span-5 relative aspect-[4/3] rounded-xl overflow-hidden bg-gradient-to-br from-[#00205B] to-[#0056D2] block cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2A900]"
           >
-            <Image
+            <CourseCoverImage
               src={thumb}
               alt={course.capstoneTitle}
-              fill
+              track={course.track}
               sizes="(max-width: 768px) 100vw, 320px"
-              referrerPolicy="no-referrer"
               className="object-cover transition-transform duration-300 group-hover:scale-[1.04]"
             />
           </Link>

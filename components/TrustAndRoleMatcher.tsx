@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowRight,
@@ -11,14 +11,14 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
+  Layers,
   Play,
   ShieldCheck,
-  Star,
-  TrendingUp,
 } from 'lucide-react';
 import { getCourseSummaryById } from '@/lib/catalog-index';
 import type { CourseSummary } from '@/lib/curriculum-types';
 import { getCourseThumbnail } from '@/lib/course-assets';
+import { CourseCoverImage } from './CourseCoverImage';
 import {
   CAREER_ROLES,
   ECOSYSTEM_BENCHMARKS,
@@ -43,10 +43,12 @@ export function TrustAndRoleMatcher({
   onPreviewCourse,
   onSelectCourse,
 }: TrustAndRoleMatcherProps) {
+  const router = useRouter();
   const prefersReducedMotion = useSafeReducedMotion();
   const [selectedRoleId, setSelectedRoleId] = useState<string>(CAREER_ROLES[0].id);
   const [showAllRoles, setShowAllRoles] = useState(false);
   const courseListRef = useRef<HTMLDivElement | null>(null);
+  const cardDragOriginRef = useRef<{ x: number; y: number } | null>(null);
 
   const visibleRoles = showAllRoles ? CAREER_ROLES : CAREER_ROLES.slice(0, 4);
 
@@ -116,7 +118,7 @@ export function TrustAndRoleMatcher({
                   Choose your target role, see the exact capstones
                 </h2>
                 <p className="mt-3 text-base text-[#475569] leading-relaxed">
-                  Select a career specialization below to inspect real salary bands, verified technical competencies, and the exact project courses required to break in.
+                  Select a target career role below to inspect the core technical competencies, completion timeline, and exact project courses in each track.
                 </p>
               </div>
 
@@ -146,17 +148,17 @@ export function TrustAndRoleMatcher({
                     role="tab"
                     aria-selected={active}
                     onClick={() => setSelectedRoleId(role.id)}
-                    className={`tactile-press relative min-h-[44px] px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                    className={`tactile-press relative min-h-[44px] px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer border transition-colors ${
                       active
-                        ? 'text-white'
-                        : 'bg-white text-[#334155] hover:text-[#0F172A] border border-slate-200'
+                        ? 'bg-[#0056D2] border-[#0056D2] text-white shadow-[0_6px_16px_rgba(0,86,210,0.22)]'
+                        : 'bg-white text-[#0F172A] hover:text-[#0056D2] border-slate-300 hover:border-[#0056D2]'
                     }`}
                   >
                     {active && (
                       <motion.span
                         layoutId="role-matcher-pill"
                         transition={SPRING_CRITICALLY_DAMPED}
-                        className="absolute inset-0 rounded-xl bg-[#0056D2] shadow-[0_6px_16px_rgba(0,86,210,0.22)]"
+                        className="absolute inset-0 rounded-[11px] bg-[#0056D2]"
                       />
                     )}
                     <span className="relative z-10">{role.shortLabel}</span>
@@ -195,8 +197,8 @@ export function TrustAndRoleMatcher({
                     <Briefcase className="w-4 h-4 shrink-0" />
                     <span>{activeRole.roleTitle}</span>
                   </span>
-                  <span className="text-xs font-extrabold text-[#0F172A] tabular-nums">
-                    {activeRole.salaryBand}
+                  <span className="text-xs font-bold text-[#475569] tabular-nums">
+                    {matchedCourses.length} Courses
                   </span>
                 </div>
 
@@ -210,17 +212,17 @@ export function TrustAndRoleMatcher({
 
                 <div className="mt-6 grid grid-cols-2 gap-4 pt-5 border-t border-slate-100">
                   <div>
-                    <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.04em] text-[#64748B]">
-                      <TrendingUp className="w-3.5 h-3.5 text-[#0056D2]" />
-                      <span>Market Demand</span>
+                    <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.04em] text-[#475569]">
+                      <Layers className="w-3.5 h-3.5 text-[#0056D2]" />
+                      <span>Curriculum Focus</span>
                     </div>
                     <p className="mt-1 text-xs font-bold text-[#0F172A]">
-                      {activeRole.jobGrowth}
+                      {activeRole.focusArea}
                     </p>
                   </div>
 
                   <div>
-                    <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.04em] text-[#64748B]">
+                    <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.04em] text-[#475569]">
                       <Clock className="w-3.5 h-3.5 text-[#F2A900]" />
                       <span>Timeline</span>
                     </div>
@@ -279,22 +281,48 @@ export function TrustAndRoleMatcher({
                     return (
                       <motion.article
                         key={course.id}
+                        tabIndex={0}
+                        role="link"
+                        aria-label={`Open ${course.title} course`}
+                        data-testid={`role-course-card-${course.id}`}
                         whileHover={{ y: -4 }}
                         transition={SPRING_CRITICALLY_DAMPED}
-                        className="shrink-0 snap-start w-[72vw] max-w-[260px] md:w-auto rounded-2xl bg-white border border-slate-200 overflow-hidden flex flex-col justify-between shadow-[0_8px_24px_rgba(15,23,42,0.05)] hover:shadow-[0_14px_32px_rgba(0,86,210,0.1)] transition-shadow"
+                        onPointerDown={(e) => {
+                          cardDragOriginRef.current = { x: e.clientX, y: e.clientY };
+                        }}
+                        onClick={(e) => {
+                          const targetEl = e.target as HTMLElement | null;
+                          if (targetEl?.closest('button, a')) return;
+                          const origin = cardDragOriginRef.current;
+                          cardDragOriginRef.current = null;
+                          if (
+                            origin &&
+                            Math.hypot(e.clientX - origin.x, e.clientY - origin.y) > 8
+                          ) {
+                            return;
+                          }
+                          router.push(`/courses/${course.slug}`);
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.target !== e.currentTarget) return;
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            router.push(`/courses/${course.slug}`);
+                          }
+                        }}
+                        className="shrink-0 snap-start w-[72vw] max-w-[260px] md:w-auto rounded-2xl bg-white border border-slate-200 overflow-hidden flex flex-col justify-between shadow-[0_8px_24px_rgba(15,23,42,0.05)] hover:shadow-[0_14px_32px_rgba(0,86,210,0.12)] hover:border-[#0056D2]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0056D2] transition-all cursor-pointer"
                       >
                         <div>
-                          <div className="relative h-32 w-full bg-[#00205B] overflow-hidden">
+                          <div className="relative h-32 w-full bg-gradient-to-br from-[#00205B] to-[#0056D2] overflow-hidden">
                             <Link
                               href={`/courses/${course.slug}`}
                               className="group/thumb relative block h-full w-full"
                             >
-                              <Image
+                              <CourseCoverImage
                                 src={thumb}
                                 alt={course.title}
-                                fill
+                                track={course.track}
                                 sizes="(max-width: 768px) 260px, 240px"
-                                referrerPolicy="no-referrer"
                                 className="object-cover transition-transform duration-300 group-hover/thumb:scale-[1.04]"
                               />
                               <div className="absolute inset-0 bg-gradient-to-t from-[#00153D]/60 via-transparent to-transparent" />
@@ -326,13 +354,12 @@ export function TrustAndRoleMatcher({
                           </div>
 
                           <div className="p-4">
-                            <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-[#64748B]">
+                            <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-[#475569]">
                               <span className="text-[#0056D2]">
                                 Step 0{idx + 1} · {course.level}
                               </span>
-                              <span className="inline-flex items-center gap-1 text-[#0F172A] tabular-nums">
-                                <Star className="w-3 h-3 fill-[#F2A900] text-[#F2A900]" />
-                                {course.rating.toFixed(1)}
+                              <span className="text-[#475569] tabular-nums">
+                                {course.durationHours}h
                               </span>
                             </div>
 

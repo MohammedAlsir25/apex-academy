@@ -9,13 +9,11 @@ import {
   CheckCircle2,
   Play,
   ShieldCheck,
-  Star,
 } from 'lucide-react';
 import { getCourseBySlug } from '@/lib/curriculum';
 import { COURSE_CATALOG } from '@/lib/catalog-index';
 import { COURSE_CAREER_OUTCOMES } from '@/lib/career-outcomes';
 import { getCourseThumbnail } from '@/lib/course-assets';
-import { getCourseTestimonials } from '@/lib/course-testimonials';
 import {
   CAPSTONE_SHIP_GUARANTEE,
   TOTAL_BONUS_STACK_VALUE_USD,
@@ -25,7 +23,6 @@ import { ApexLogo } from '@/components/ApexLogo';
 import { CourseBookmarkButton } from '@/components/CourseBookmarkButton';
 import { CourseHeroImagePreview } from '@/components/CourseHeroImagePreview';
 import { CourseSyllabusExplorer } from '@/components/CourseSyllabusExplorer';
-import { CourseTestimonialsSection } from '@/components/CourseTestimonialsSection';
 import { FaqAccordionSection } from '@/components/FaqAccordionSection';
 import { ScrollReveal } from '@/components/FluidPrimitives';
 
@@ -96,7 +93,6 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
 
   const outcome = COURSE_CAREER_OUTCOMES[course.id];
   const thumb = getCourseThumbnail(course);
-  const testimonials = getCourseTestimonials(course.id);
   const relatedCourses = COURSE_CATALOG.filter(
     (c) => c.track === course.track && c.id !== course.id
   ).slice(0, 2);
@@ -124,11 +120,6 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
     publisher: {
       '@type': 'Organization',
       name: 'Apex Academy',
-    },
-    aggregateRating: {
-      '@type': 'AggregateRating',
-      ratingValue: course.rating,
-      reviewCount: course.reviewCount,
     },
     offers: {
       '@type': 'Offer',
@@ -181,7 +172,7 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
         </div>
       </header>
 
-      <main className="flex-1 pb-20 md:pb-0">
+      <main className="flex-1 pb-24 md:pb-0">
         {/* Hero Overview Band */}
         <section className="border-b border-slate-200 bg-white bg-architectural-grid py-14 md:py-20">
           <div className="max-w-[1200px] mx-auto px-6 grid lg:grid-cols-12 gap-10 items-center">
@@ -211,11 +202,9 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
               </p>
 
               <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-[#475569]">
-                <div className="flex items-center gap-1.5 tabular-nums">
-                  <Star className="w-4 h-4 fill-[#F2A900] text-[#F2A900]" />
-                  <span className="font-bold text-[#0F172A]">{course.rating.toFixed(1)}</span>
-                  <span>({course.reviewCount.toLocaleString('en-US')} reviews)</span>
-                </div>
+                <span className="tabular-nums font-medium text-[#0F172A]">
+                  Interactive Sandbox · Zero Local Setup
+                </span>
                 <span className="tabular-nums">
                   Self-paced lessons · Verify fit free in Lessons 01–03
                 </span>
@@ -250,7 +239,7 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
                 previewHref={`/?preview=${encodeURIComponent(course.id)}`}
                 outcome={
                   outcome
-                    ? { roleTitle: outcome.roleTitle, salaryBand: outcome.salaryBand }
+                    ? { roleTitle: outcome.roleTitle, completionWeeks: outcome.completionWeeks }
                     : undefined
                 }
               />
@@ -307,9 +296,9 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
                 </div>
 
                 {outcome && (
-                  <div className="mt-6 pt-5 border-t border-slate-200 text-xs text-[#64748B] flex flex-wrap items-center justify-between gap-2">
+                  <div className="mt-6 pt-5 border-t border-slate-200 text-xs text-[#475569] flex flex-wrap items-center justify-between gap-2">
                     <span>Pace: <strong className="text-[#0F172A]">{outcome.completionWeeks}</strong></span>
-                    <span className="font-semibold text-[#0056D2]">{outcome.jobDemand}</span>
+                    <span className="font-semibold text-[#0056D2]">{outcome.focusArea}</span>
                   </div>
                 )}
               </div>
@@ -412,14 +401,6 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
             />
           </div>
         </section>
-
-        {/* Previous Learner Testimonials */}
-        <CourseTestimonialsSection
-          courseTitle={course.title}
-          courseRating={course.rating}
-          reviewCount={course.reviewCount}
-          testimonials={testimonials}
-        />
 
         {/* Course Curriculum, Grading & Certification FAQ */}
         <FaqAccordionSection

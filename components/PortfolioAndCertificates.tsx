@@ -27,7 +27,12 @@ import {
 } from '@/lib/grand-slam-offer';
 import { isSafeHttpUrl, isValidVerificationCode } from '@/lib/security';
 import type { CertificateRecord, EnrollmentRecord } from '@/lib/storage';
+import {
+  getSampleCertificateByCode,
+  SAMPLE_COURSE_CERT,
+} from '@/lib/sample-credentials';
 import { CertificateCard } from './CertificateCredential';
+import { CertificateDisplay } from './CertificateDisplay';
 import {
   AWSMD_EASE,
   RollingNumber,
@@ -74,9 +79,11 @@ export function PortfolioAndCertificates({
   const [portfolioQuery, setPortfolioQuery] = useState<string>('');
   const [portfolioTrackFilter, setPortfolioTrackFilter] = useState<'ALL' | DisciplineTrack>('ALL');
   const [copiedShareCode, setCopiedShareCode] = useState<string | null>(null);
+  const [showSamplePreview, setShowSamplePreview] = useState<boolean>(false);
   const [remoteCertResult, setRemoteCertResult] = useState<{
     code: string;
     record: CertificateRecord | null;
+    isSampleDemo?: boolean;
     loading: boolean;
   } | null>(null);
 
@@ -190,13 +197,29 @@ export function PortfolioAndCertificates({
       (c) => c.verificationCode.toUpperCase() === q
     );
     if (matchedCourseCert) {
-      return { record: matchedCourseCert, isDiploma: false };
+      return {
+        record: matchedCourseCert,
+        isDiploma: false,
+        isSampleDemo: false,
+      };
     }
     const matchedDiploma = trackProgress.find(
       (t) => t.diplomaRecord && t.diplomaRecord.verificationCode.toUpperCase() === q
     );
     if (matchedDiploma?.diplomaRecord) {
-      return { record: matchedDiploma.diplomaRecord, isDiploma: true };
+      return {
+        record: matchedDiploma.diplomaRecord,
+        isDiploma: true,
+        isSampleDemo: false,
+      };
+    }
+    const sampleMatch = getSampleCertificateByCode(q);
+    if (sampleMatch) {
+      return {
+        record: sampleMatch.record,
+        isDiploma: sampleMatch.isDiploma,
+        isSampleDemo: true,
+      };
     }
     return null;
   }, [verifyQuery, certificateList, trackProgress]);
@@ -215,12 +238,14 @@ export function PortfolioAndCertificates({
         if (!res.ok) throw new Error('Verification lookup failed');
         const payload = (await res.json()) as {
           found?: boolean;
+          isSampleDemo?: boolean;
           certificate?: CertificateRecord;
         };
         if (cancelled) return;
         setRemoteCertResult({
           code,
           record: payload.found && payload.certificate ? payload.certificate : null,
+          isSampleDemo: Boolean(payload.isSampleDemo),
           loading: false,
         });
       } catch {
@@ -244,7 +269,11 @@ export function PortfolioAndCertificates({
     : activeRemoteLookup?.loading
       ? 'LOADING'
       : activeRemoteLookup?.record
-        ? { record: activeRemoteLookup.record, isDiploma: false }
+        ? {
+            record: activeRemoteLookup.record,
+            isDiploma: false,
+            isSampleDemo: Boolean(activeRemoteLookup.isSampleDemo),
+          }
         : trimmedCodeUpper.length > 0
           ? ('NOT_FOUND' as const)
           : null;
@@ -373,29 +402,28 @@ export function PortfolioAndCertificates({
                   of a course to issue a verifiable credential ID.
                 </p>
               ) : (
-                verifiedLookupResult && (
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                verifiedLookupResult && verifiedLookupResult.isSampleDemo ? (
+                  <div
+                    data-testid="sample-demo-lookup-notice"
+                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                  >
                     <div className="flex items-start gap-3">
-                      <ShieldCheck className="w-6 h-6 text-[#0056D2] shrink-0 mt-0.5" />
+                      <Award className="w-6 h-6 text-[#B45309] shrink-0 mt-0.5" />
                       <div>
-                        <p className="text-xs font-bold uppercase tracking-wider text-[#0056D2]">
-                          Authentic Credential Confirmed
+                        <p className="text-xs font-bold uppercase tracking-wider text-[#92400E]">
+                          Sample Demo Credential (Not Issued)
                         </p>
                         <p className="mt-1 text-base font-extrabold text-[#0F172A]">
-                          {verifiedLookupResult.record.learnerName} —{' '}
+                          {verifiedLookupResult.record.courseTitle} —{' '}
                           {verifiedLookupResult.record.capstoneTitle}
                         </p>
-                        <p className="mt-0.5 text-xs text-[#64748B]">
-                          {verifiedLookupResult.record.track} · Rubric{' '}
-                          <RollingNumber
-                            value={verifiedLookupResult.record.rubricScore}
-                            duration={0.45}
-                            suffix="/100"
-                          />{' '}
-                          · Issued{' '}
-                          {new Date(
-                            verifiedLookupResult.record.issuedAt
-                          ).toLocaleDateString()}
+                        <p className="mt-1 text-xs text-[#475569] max-w-2xl leading-relaxed">
+                          <span className="font-mono font-semibold text-[#0F172A]">
+                            {verifiedLookupResult.record.verificationCode}
+                          </span>{' '}
+                          is a public sample preview ID used to demonstrate Apex Academy&apos;s
+                          certificate and rubric transcript layout. It is not an issued graduate
+                          record.
                         </p>
                       </div>
                     </div>
@@ -407,6 +435,42 @@ export function PortfolioAndCertificates({
                       Clear Lookup
                     </button>
                   </div>
+                ) : (
+                  verifiedLookupResult && (
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                      <div className="flex items-start gap-3">
+                        <ShieldCheck className="w-6 h-6 text-[#0056D2] shrink-0 mt-0.5" />
+                        <div>
+                          <p className="text-xs font-bold uppercase tracking-wider text-[#0056D2]">
+                            Authentic Credential Confirmed
+                          </p>
+                          <p className="mt-1 text-base font-extrabold text-[#0F172A]">
+                            {verifiedLookupResult.record.learnerName} —{' '}
+                            {verifiedLookupResult.record.capstoneTitle}
+                          </p>
+                          <p className="mt-0.5 text-xs text-[#64748B]">
+                            {verifiedLookupResult.record.track} · Rubric{' '}
+                            <RollingNumber
+                              value={verifiedLookupResult.record.rubricScore}
+                              duration={0.45}
+                              suffix="/100"
+                            />{' '}
+                            · Issued{' '}
+                            {new Date(
+                              verifiedLookupResult.record.issuedAt
+                            ).toLocaleDateString()}
+                          </p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setVerifyQuery('')}
+                        className="text-xs font-bold text-[#0056D2] hover:underline self-start sm:self-center cursor-pointer"
+                      >
+                        Clear Lookup
+                      </button>
+                    </div>
+                  )
                 )
               )}
             </div>
@@ -414,23 +478,58 @@ export function PortfolioAndCertificates({
 
           {/* Course Certificates Section */}
           {certificateList.length === 0 ? (
-            <div className="rounded-3xl bg-white border border-slate-200 p-12 text-center shadow-sm">
-              <Award className="w-10 h-10 text-[#F2A900] mx-auto mb-4" />
-              <h2 className="text-xl font-extrabold text-[#0F172A]">
-                No Capstone Certificates Issued Yet
-              </h2>
-              <p className="mt-2 text-sm text-[#475569] max-w-md mx-auto">
-                Complete all 12 progressive lessons and pass the final Mentor Rubric
-                (&ge; 80/100) in any course to mint your verified credential with official
-                Board seal, rubric transcript, and PNG/PDF export.
-              </p>
-              <button
-                type="button"
-                onClick={onBrowseCatalog}
-                className="tactile-press mt-6 px-6 py-3 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-sm font-bold cursor-pointer"
-              >
-                Browse Courses
-              </button>
+            <div className="space-y-6">
+              <div className="rounded-3xl bg-white border border-slate-200 p-8 sm:p-12 text-center shadow-sm">
+                <Award className="w-10 h-10 text-[#F2A900] mx-auto mb-4" />
+                <h2 className="text-xl font-extrabold text-[#0F172A]">
+                  No Capstone Certificates Issued Yet
+                </h2>
+                <p className="mt-2 text-sm text-[#475569] max-w-lg mx-auto leading-relaxed">
+                  Once a learner completes all 12 lessons and scores &ge; 80/100 on the
+                  final capstone rubric, Apex Academy issues a verifiable record with a unique
+                  registry ID, official Academic Board seal, rubric transcript, and PNG/PDF
+                  export.
+                </p>
+                <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                  <button
+                    type="button"
+                    onClick={onBrowseCatalog}
+                    className="tactile-press min-h-[44px] px-6 py-2.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-sm font-bold cursor-pointer"
+                  >
+                    Browse Courses
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="toggle-sample-credential-preview"
+                    onClick={() => setShowSamplePreview((prev) => !prev)}
+                    className="tactile-press min-h-[44px] px-5 py-2.5 rounded-full bg-white hover:bg-slate-50 border border-slate-300 text-[#0F172A] text-sm font-bold cursor-pointer"
+                  >
+                    {showSamplePreview ? 'Hide Sample Format' : 'Preview Sample Format'}
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="test-sample-lookup-id"
+                    onClick={() => setVerifyQuery(SAMPLE_COURSE_CERT.verificationCode)}
+                    className="tactile-press min-h-[44px] px-4 py-2.5 rounded-full bg-[#F8FAFC] hover:bg-slate-100 border border-slate-200 text-[#0056D2] text-xs font-mono font-bold cursor-pointer"
+                  >
+                    Try Lookup: {SAMPLE_COURSE_CERT.verificationCode}
+                  </button>
+                </div>
+              </div>
+
+              {showSamplePreview && (
+                <div className="space-y-3" data-testid="registry-sample-preview">
+                  <p className="text-xs font-bold uppercase tracking-[0.06em] text-[#92400E] text-center">
+                    Sample Credential Preview (Format Demonstration Only)
+                  </p>
+                  <CertificateDisplay
+                    cert={SAMPLE_COURSE_CERT}
+                    page="front"
+                    compact={true}
+                    promotional={true}
+                  />
+                </div>
+              )}
             </div>
           ) : (
             <div className="space-y-6">
@@ -483,61 +582,66 @@ export function PortfolioAndCertificates({
             </div>
           )}
 
-          {/* Multi-Course Track Specialization Diplomas */}
-          <div className="pt-8 border-t border-slate-200 no-print">
-            <div className="flex items-center gap-2.5 mb-5">
-              <GraduationCap className="w-5 h-5 text-[#0056D2]" />
-              <h2 className="text-xl font-extrabold text-[#0F172A]">
-                Multi-Course Track Specialization Diplomas
-              </h2>
-            </div>
+          {/* Multi-Course Track Specialization Diplomas (Authenticated Learners Only) */}
+          {isAuthenticated && (
+            <div
+              data-testid="authenticated-track-diplomas"
+              className="pt-8 border-t border-slate-200 no-print"
+            >
+              <div className="flex items-center gap-2.5 mb-5">
+                <GraduationCap className="w-5 h-5 text-[#0056D2]" />
+                <h2 className="text-xl font-extrabold text-[#0F172A]">
+                  Multi-Course Track Specialization Diplomas
+                </h2>
+              </div>
 
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {trackProgress.map((item) => (
-                <div
-                  key={item.track}
-                  className={`rounded-2xl p-5 border flex flex-col justify-between gap-4 shadow-xs ${
-                    item.completed
-                      ? 'bg-[#EFF6FF] border-[#0056D2]/40'
-                      : 'bg-white border-slate-200'
-                  }`}
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#0056D2] tabular-nums">
-                      <span>
-                        <RollingNumber value={item.earnedCount} duration={0.4} /> /{' '}
-                        {item.totalCourses} Courses Certified
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {trackProgress.map((item) => (
+                  <div
+                    key={item.track}
+                    className={`rounded-2xl p-5 border flex flex-col justify-between gap-4 shadow-xs ${
+                      item.completed
+                        ? 'bg-[#EFF6FF] border-[#0056D2]/40'
+                        : 'bg-white border-slate-200'
+                    }`}
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#0056D2] tabular-nums">
+                        <span>
+                          <RollingNumber value={item.earnedCount} duration={0.4} /> /{' '}
+                          {item.totalCourses} Courses Certified
+                        </span>
+                        <RollingNumber value={item.readinessPct} duration={0.45} suffix="%" />
+                      </div>
+                      <h3 className="mt-1.5 text-sm font-extrabold text-[#0F172A] leading-snug">
+                        {item.track}
+                      </h3>
+                      <div className="mt-2.5 w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                        <div
+                          className="h-full bg-[#0056D2] transition-all duration-300"
+                          style={{ width: `${item.readinessPct}%` }}
+                        />
+                      </div>
+                    </div>
+
+                    {item.completed && item.diplomaRecord ? (
+                      <button
+                        type="button"
+                        onClick={() => setActiveDiplomaTrack(item.track)}
+                        className="tactile-press px-4 py-2 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold cursor-pointer self-start"
+                      >
+                        View Track Diploma
+                      </button>
+                    ) : (
+                      <span className="text-[11px] text-[#64748B]">
+                        Complete all courses in this track to unlock diploma
                       </span>
-                      <RollingNumber value={item.readinessPct} duration={0.45} suffix="%" />
-                    </div>
-                    <h3 className="mt-1.5 text-sm font-extrabold text-[#0F172A] leading-snug">
-                      {item.track}
-                    </h3>
-                    <div className="mt-2.5 w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
-                      <div
-                        className="h-full bg-[#0056D2] transition-all duration-300"
-                        style={{ width: `${item.readinessPct}%` }}
-                      />
-                    </div>
+                    )}
                   </div>
-
-                  {item.completed && item.diplomaRecord ? (
-                    <button
-                      type="button"
-                      onClick={() => setActiveDiplomaTrack(item.track)}
-                      className="tactile-press px-4 py-2 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold cursor-pointer self-start"
-                    >
-                      View Track Diploma
-                    </button>
-                  ) : (
-                    <span className="text-[11px] text-[#64748B]">
-                      Complete all courses in this track to unlock diploma
-                    </span>
-                  )}
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </section>
     );
@@ -553,21 +657,27 @@ export function PortfolioAndCertificates({
               Learner Showcase
             </p>
             <h1 className="mt-2 text-3xl sm:text-4xl font-extrabold tracking-[-0.02em] leading-[1.1] text-[#0F172A]">
-              {learnerName}
+              {isAuthenticated ? learnerName : 'Capstone Portfolio Preview'}
             </h1>
-            <p className="mt-1 text-sm text-[#475569]">
-              {learnerHeadline} ·{' '}
-              <span className="tabular-nums">
-                <RollingNumber value={certificateList.length} duration={0.45} /> Verified Capstones ·{' '}
-                <RollingNumber value={enrolledList.length} duration={0.45} /> Active Courses
-                {bookmarkedCourses.length > 0 ? (
-                  <>
-                    {' '}
-                    · <RollingNumber value={bookmarkedCourses.length} duration={0.4} /> Saved
-                  </>
-                ) : null}
-              </span>
-            </p>
+            {isAuthenticated ? (
+              <p className="mt-1 text-sm text-[#475569]">
+                {learnerHeadline} ·{' '}
+                <span className="tabular-nums">
+                  <RollingNumber value={certificateList.length} duration={0.45} /> Verified Capstones ·{' '}
+                  <RollingNumber value={enrolledList.length} duration={0.45} /> Active Courses
+                  {bookmarkedCourses.length > 0 ? (
+                    <>
+                      {' '}
+                      · <RollingNumber value={bookmarkedCourses.length} duration={0.4} /> Saved
+                    </>
+                  ) : null}
+                </span>
+              </p>
+            ) : (
+              <p className="mt-1 text-sm text-[#475569]">
+                Sign in to track active courses, scored capstone rubrics, and verified credentials.
+              </p>
+            )}
           </div>
 
           <button
@@ -842,47 +952,49 @@ export function PortfolioAndCertificates({
           )}
         </div>
 
-        {/* Track Specialization Readiness */}
-        <div>
-          <div className="flex items-center gap-2 mb-5">
-            <GraduationCap className="w-5 h-5 text-[#0056D2]" />
-            <h2 className="text-xl font-extrabold text-[#0F172A]">
-              Track Specialization Readiness
-            </h2>
-          </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {trackProgress.map((item) => (
-              <div
-                key={item.track}
-                className={`rounded-2xl p-5 border space-y-2.5 shadow-xs ${
-                  item.completed
-                    ? 'bg-[#EFF6FF] border-[#0056D2]/40'
-                    : 'bg-white border-slate-200'
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#0056D2] tabular-nums">
-                  <span>{item.track}</span>
-                  <span>
-                    {item.earnedCount}/{item.totalCourses}
-                  </span>
+        {/* Track Specialization Readiness (Authenticated Learners Only) */}
+        {isAuthenticated && (
+          <div>
+            <div className="flex items-center gap-2 mb-5">
+              <GraduationCap className="w-5 h-5 text-[#0056D2]" />
+              <h2 className="text-xl font-extrabold text-[#0F172A]">
+                Track Specialization Readiness
+              </h2>
+            </div>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {trackProgress.map((item) => (
+                <div
+                  key={item.track}
+                  className={`rounded-2xl p-5 border space-y-2.5 shadow-xs ${
+                    item.completed
+                      ? 'bg-[#EFF6FF] border-[#0056D2]/40'
+                      : 'bg-white border-slate-200'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#0056D2] tabular-nums">
+                    <span>{item.track}</span>
+                    <span>
+                      {item.earnedCount}/{item.totalCourses}
+                    </span>
+                  </div>
+                  <div className="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                    <div
+                      className="h-full bg-[#0056D2] transition-all duration-300"
+                      style={{ width: `${item.readinessPct}%` }}
+                    />
+                  </div>
+                  <p className="text-[11px] text-[#64748B] tabular-nums">
+                    {item.completed
+                      ? 'Specialization diploma unlocked'
+                      : `${item.enrolledCount} active · ${item.totalCourses - item.earnedCount} capstone${
+                          item.totalCourses - item.earnedCount === 1 ? '' : 's'
+                        } remaining`}
+                  </p>
                 </div>
-                <div className="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
-                  <div
-                    className="h-full bg-[#0056D2] transition-all duration-300"
-                    style={{ width: `${item.readinessPct}%` }}
-                  />
-                </div>
-                <p className="text-[11px] text-[#64748B] tabular-nums">
-                  {item.completed
-                    ? 'Specialization diploma unlocked'
-                    : `${item.enrolledCount} active · ${item.totalCourses - item.earnedCount} capstone${
-                        item.totalCourses - item.earnedCount === 1 ? '' : 's'
-                      } remaining`}
-                </p>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Verified Capstone Case Studies */}
         <div>

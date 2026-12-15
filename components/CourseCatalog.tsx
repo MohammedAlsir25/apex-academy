@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { motion } from 'motion/react';
 import {
   ArrowRight,
@@ -13,7 +13,6 @@ import {
   ChevronRight,
   Play,
   Search,
-  Star,
   X,
 } from 'lucide-react';
 import { COURSE_CATALOG, TRACK_FILTERS } from '@/lib/catalog-index';
@@ -21,6 +20,7 @@ import type { CourseSummary, DisciplineTrack, SkillLevel } from '@/lib/curriculu
 import { getCourseThumbnail } from '@/lib/course-assets';
 import type { CertificateRecord, EnrollmentRecord } from '@/lib/storage';
 import { CURATED_STARTER_IDS, JAM_CURATION_NOTE } from '@/lib/marketing-principles';
+import { CourseCoverImage } from './CourseCoverImage';
 import {
   AttentionPulse,
   RollingNumber,
@@ -67,6 +67,7 @@ export function CourseCatalog({
   onResumeCourse,
   onPreviewCourse,
 }: CourseCatalogProps) {
+  const router = useRouter();
   const prefersReducedMotion = useSafeReducedMotion();
   const carouselRef = useRef<HTMLDivElement | null>(null);
   const trackShelfRef = useRef<HTMLDivElement | null>(null);
@@ -93,17 +94,12 @@ export function CourseCatalog({
             ? COURSE_CATALOG
             : COURSE_CATALOG.filter((course) => course.track === track);
         const totalHours = items.reduce((sum, c) => sum + c.durationHours, 0);
-        const avgRating =
-          items.length > 0
-            ? Number(
-                (items.reduce((sum, c) => sum + c.rating, 0) / items.length).toFixed(1)
-              )
-            : 4.9;
+        const totalLessons = items.reduce((sum, c) => sum + c.moduleCount, 0);
         return {
           track,
           count: items.length,
           totalHours,
-          avgRating,
+          totalLessons,
           tagline: TRACK_BRIEF_SUMMARIES[track],
         };
       }),
@@ -196,7 +192,7 @@ export function CourseCatalog({
               </p>
               <h2 className="mt-1.5 text-3xl sm:text-4xl font-extrabold tracking-[-0.02em] leading-[1.12] text-[#0F172A]">
                 {variant === 'featured'
-                  ? 'Explore Top-Rated Tracks'
+                  ? 'Explore Project Tracks'
                   : 'Explore Every Capstone Course'}
               </h2>
             </div>
@@ -338,12 +334,11 @@ export function CourseCatalog({
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2 text-[11px] font-bold tabular-nums">
-                    <span className={active ? 'text-[#0056D2]' : 'text-[#64748B]'}>
+                    <span className={active ? 'text-[#0056D2]' : 'text-[#475569]'}>
                       <RollingNumber value={item.count} /> Courses · <RollingNumber value={item.totalHours} suffix="h" />
                     </span>
-                    <span className="inline-flex items-center gap-1 text-[#0F172A]">
-                      <Star className="w-3 h-3 fill-[#F2A900] text-[#F2A900]" />
-                      {item.avgRating.toFixed(1)}
+                    <span className="text-[#475569]">
+                      {item.totalLessons} Lessons
                     </span>
                   </div>
                   <p className="mt-1.5 text-xs sm:text-[13px] font-extrabold text-[#0F172A] truncate">
@@ -360,7 +355,10 @@ export function CourseCatalog({
 
         {/* Interactive Track Filter Tabs (4 Core Choices = Miller/Hick Sweet Spot) */}
         <div
-          className={`scroll-edge-mask flex items-center gap-2 overflow-x-auto pb-2.5 pr-8 border-b border-slate-200 ${
+          role="group"
+          aria-label="Filter courses by track"
+          data-testid="catalog-track-filter-bar"
+          className={`flex items-center gap-2 overflow-x-auto no-scrollbar -mx-5 px-5 sm:mx-0 sm:px-0 py-1.5 pb-3 border-b border-slate-200 ${
             variant === 'featured' ? 'mb-7' : 'mb-5'
           }`}
         >
@@ -370,18 +368,19 @@ export function CourseCatalog({
               <button
                 key={track}
                 type="button"
+                aria-pressed={active}
                 onClick={() => setSelectedTrack(track)}
-                className={`tactile-press relative min-h-[40px] px-4 py-2 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`tactile-press relative min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer border transition-colors ${
                   active
-                    ? 'text-white'
-                    : 'bg-white text-[#475569] hover:text-[#0F172A] border border-slate-200'
+                    ? 'bg-[#0056D2] border-[#0056D2] text-white shadow-[0_6px_16px_rgba(0,86,210,0.2)]'
+                    : 'bg-white text-[#0F172A] hover:text-[#0056D2] border-slate-300 hover:border-[#0056D2]'
                 }`}
               >
                 {active && (
                   <motion.span
                     layoutId={`catalog-track-pill-${variant}`}
                     transition={SPRING_CRITICALLY_DAMPED}
-                    className="absolute inset-0 rounded-lg bg-[#0056D2] shadow-[0_6px_16px_rgba(0,86,210,0.2)]"
+                    className="absolute inset-0 rounded-[11px] bg-[#0056D2]"
                   />
                 )}
                 <span className="relative z-10">{track}</span>
@@ -477,6 +476,7 @@ export function CourseCatalog({
                       theme="light"
                       data-testid={`tilted-course-card-${course.id}`}
                       captionText={course.track}
+                      altText={`Open ${course.title} course`}
                       showTooltip={true}
                       containerWidth="100%"
                       containerHeight="346px"
@@ -493,23 +493,23 @@ export function CourseCatalog({
                       parallax={0.85}
                       intro={true}
                       introDelay={Math.min(index, 7) * 45}
+                      onClick={() => router.push(`/courses/${course.slug}`)}
                       className="w-full"
                     >
                       <article className="h-full w-full flex flex-col justify-between bg-white text-[#0F172A]">
                         {/* Top Course Cover Link + Sibling Bookmark Button */}
-                        <div className="relative h-36 shrink-0 w-full bg-[#00205B] overflow-hidden">
+                        <div className="relative h-36 shrink-0 w-full bg-gradient-to-br from-[#00205B] to-[#0056D2] overflow-hidden">
                           <Link
                             href={`/courses/${course.slug}`}
                             aria-label={`Open ${course.title} course page`}
                             data-testid={`course-card-image-link-${course.id}`}
                             className="group/thumb relative block h-full w-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0056D2] focus-visible:ring-inset"
                           >
-                            <Image
+                            <CourseCoverImage
                               src={thumb}
                               alt={course.title}
-                              fill
+                              track={course.track}
                               sizes="(max-width: 768px) 272px, 300px"
-                              referrerPolicy="no-referrer"
                               className="object-cover transition-transform duration-300 group-hover/thumb:scale-[1.04]"
                             />
                             <div className="absolute inset-0 bg-gradient-to-t from-[#00153D]/60 via-transparent to-transparent" />
@@ -604,14 +604,8 @@ export function CourseCatalog({
                           </div>
 
                           <div className="px-3.5 pb-3.5 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
-                            <div className="flex items-center gap-1 text-xs text-[#64748B] tabular-nums min-w-0">
-                              <Star className="w-3.5 h-3.5 fill-[#F2A900] text-[#F2A900] shrink-0" />
-                              <span className="font-bold text-[#0F172A]">
-                                {course.rating.toFixed(1)}
-                              </span>
-                              <span className="truncate">
-                                ({course.reviewCount.toLocaleString('en-US')})
-                              </span>
+                            <div className="text-xs font-semibold text-[#475569] tabular-nums truncate min-w-0">
+                              {course.moduleCount} Lessons · {course.durationHours}h
                             </div>
 
                             {certificate ? (

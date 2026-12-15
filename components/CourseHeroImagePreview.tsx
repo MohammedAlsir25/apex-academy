@@ -1,10 +1,11 @@
 'use client';
 
 import React, { useEffect, useId, useRef, useState } from 'react';
-import Image, { type StaticImageData } from 'next/image';
+import { type StaticImageData } from 'next/image';
 import Link from 'next/link';
 import { Briefcase, Maximize2, Play, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
+import { CourseCoverImage } from './CourseCoverImage';
 import { useSafeReducedMotion } from './FluidPrimitives';
 
 interface CourseHeroImagePreviewProps {
@@ -16,7 +17,7 @@ interface CourseHeroImagePreviewProps {
   previewHref: string;
   outcome?: {
     roleTitle: string;
-    salaryBand: string;
+    completionWeeks: string;
   };
 }
 
@@ -83,12 +84,11 @@ export function CourseHeroImagePreview({
           data-testid="course-hero-image-trigger"
           className="group relative block aspect-[4/3] w-full bg-slate-100 overflow-hidden cursor-zoom-in text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0056D2] focus-visible:ring-inset"
         >
-          <Image
+          <CourseCoverImage
             src={src}
             alt={alt}
-            fill
+            track={courseTrack}
             sizes="(max-width: 1024px) 100vw, 480px"
-            referrerPolicy="no-referrer"
             className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
             priority
           />
@@ -111,11 +111,11 @@ export function CourseHeroImagePreview({
               </p>
             </div>
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#64748B]">
-                Typical Compensation
+              <p className="text-[11px] font-semibold uppercase tracking-[0.04em] text-[#475569]">
+                Suggested Pace
               </p>
               <p className="mt-1 text-base font-extrabold text-[#0056D2] tabular-nums">
-                {outcome.salaryBand}
+                {outcome.completionWeeks}
               </p>
             </div>
           </div>
@@ -172,12 +172,11 @@ export function CourseHeroImagePreview({
               </div>
 
               <div className="relative w-full aspect-[4/3] max-h-[72vh] bg-[#000B24]">
-                <Image
+                <CourseCoverImage
                   src={src}
                   alt={alt}
-                  fill
+                  track={courseTrack}
                   sizes="(max-width: 1024px) 100vw, 900px"
-                  referrerPolicy="no-referrer"
                   className="object-contain"
                   priority
                 />

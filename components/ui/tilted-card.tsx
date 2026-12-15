@@ -686,6 +686,14 @@ export function TiltedCard({
   };
 
   const activate = (event: React.MouseEvent<HTMLElement>) => {
+    const targetEl = event.target as HTMLElement | null;
+    if (
+      targetEl &&
+      targetEl !== figureRef.current &&
+      targetEl.closest('button, a, input, select, textarea')
+    ) {
+      return;
+    }
     if (flipRef.current && !flipRef.current()) return;
     if (flippable) toggle();
     onClick?.(event);
@@ -729,9 +737,9 @@ export function TiltedCard({
       data-interactive={interactive ? '' : undefined}
       data-flipped={isFlipped ? '' : undefined}
       tabIndex={interactive ? 0 : undefined}
-      role={interactive ? 'button' : undefined}
+      role={interactive ? (flippable ? 'button' : 'link') : undefined}
       aria-pressed={flippable ? isFlipped : undefined}
-      aria-label={interactive ? captionText || altText : undefined}
+      aria-label={interactive ? (onClick && !flippable ? altText || captionText : captionText || altText) : undefined}
       onClick={interactive ? activate : undefined}
       onKeyDown={interactive ? onKeyDown : undefined}
     >

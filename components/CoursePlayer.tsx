@@ -1217,12 +1217,13 @@ function ModuleWorkspace({
           {/* Goal-Gradient 3-Step Lesson Proximity Strip */}
           <div
             aria-label="Lesson completion steps"
-            className="mt-4 grid grid-cols-3 gap-2"
+            data-testid="lesson-step-pills"
+            className="mt-4 flex flex-wrap sm:grid sm:grid-cols-3 gap-2"
           >
             <button
               type="button"
               onClick={() => setStudyTab('handbook')}
-              className={`min-h-[44px] px-3 py-2 rounded-xl border text-left flex items-center gap-2 transition-colors cursor-pointer ${
+              className={`min-h-[44px] flex-1 min-w-[92px] sm:min-w-0 px-3 py-2 rounded-xl border text-left flex items-center gap-2 transition-colors cursor-pointer ${
                 studyTab === 'handbook'
                   ? 'bg-[#EFF6FF] border-[#0056D2] text-[#0F172A]'
                   : 'bg-[#F8FAFC] border-slate-200 text-[#475569] hover:border-[#0056D2]/40'
@@ -1231,13 +1232,16 @@ function ModuleWorkspace({
               <span className="w-5 h-5 rounded-full bg-[#0056D2] text-white text-[11px] font-bold flex items-center justify-center shrink-0 tabular-nums">
                 1
               </span>
-              <span className="text-xs font-bold truncate">Read Guide</span>
+              <span className="text-xs font-bold whitespace-nowrap">
+                <span className="sm:hidden">Read</span>
+                <span className="hidden sm:inline">Read Guide</span>
+              </span>
             </button>
 
             <button
               type="button"
               onClick={() => setStudyTab('quiz')}
-              className={`min-h-[44px] px-3 py-2 rounded-xl border text-left flex items-center gap-2 transition-colors cursor-pointer ${
+              className={`min-h-[44px] flex-1 min-w-[92px] sm:min-w-0 px-3 py-2 rounded-xl border text-left flex items-center gap-2 transition-colors cursor-pointer ${
                 savedModule?.quizPassed
                   ? 'bg-emerald-50 border-emerald-300 text-emerald-950'
                   : studyTab === 'quiz'
@@ -1252,15 +1256,18 @@ function ModuleWorkspace({
                   2
                 </span>
               )}
-              <span className="text-xs font-bold truncate">
-                {savedModule?.quizPassed ? 'Quiz Passed' : 'Pass Quiz'}
+              <span className="text-xs font-bold whitespace-nowrap">
+                <span className="sm:hidden">{savedModule?.quizPassed ? 'Passed' : 'Quiz'}</span>
+                <span className="hidden sm:inline">
+                  {savedModule?.quizPassed ? 'Quiz Passed' : 'Pass Quiz'}
+                </span>
               </span>
             </button>
 
             <button
               type="button"
               onClick={handleJumpToPractice}
-              className={`min-h-[44px] px-3 py-2 rounded-xl border text-left flex items-center gap-2 transition-colors cursor-pointer ${
+              className={`min-h-[44px] flex-1 min-w-[96px] sm:min-w-0 px-3 py-2 rounded-xl border text-left flex items-center gap-2 transition-colors cursor-pointer ${
                 savedModule?.completed
                   ? 'bg-emerald-50 border-emerald-300 text-emerald-950'
                   : 'bg-[#F8FAFC] border-slate-200 text-[#475569] hover:border-[#0056D2]/40'
@@ -1273,12 +1280,21 @@ function ModuleWorkspace({
                   3
                 </span>
               )}
-              <span className="text-xs font-bold truncate">
-                {savedModule?.completed
-                  ? 'Verified'
-                  : activeModule.mode === 'sandbox'
-                    ? 'Verify Code'
-                    : 'Complete Lab'}
+              <span className="text-xs font-bold whitespace-nowrap">
+                <span className="sm:hidden">
+                  {savedModule?.completed
+                    ? 'Done'
+                    : activeModule.mode === 'sandbox'
+                      ? 'Verify'
+                      : 'Lab'}
+                </span>
+                <span className="hidden sm:inline">
+                  {savedModule?.completed
+                    ? 'Verified'
+                    : activeModule.mode === 'sandbox'
+                      ? 'Verify Code'
+                      : 'Complete Lab'}
+                </span>
               </span>
             </button>
           </div>
