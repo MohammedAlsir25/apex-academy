@@ -14,41 +14,9 @@ import {
   Zap,
 } from 'lucide-react';
 import type { SandboxTestResult } from '@/lib/sandbox-engines';
+import { InlineMarkdown, renderInlineFormattedText } from './InlineMarkdown';
 
-export function renderInlineFormattedText(
-  text: string,
-  variant: 'light' | 'dark' = 'dark'
-): React.ReactNode {
-  const parts = text.split(/(`[^`]+`|\*\*[^*]+\*\*)/g);
-  return parts.map((part, idx) => {
-    if (part.startsWith('`') && part.endsWith('`') && part.length >= 2) {
-      const code = part.slice(1, -1);
-      return (
-        <code
-          key={`code-${idx}`}
-          className={
-            variant === 'dark'
-              ? 'mx-0.5 inline-block rounded-md bg-white border border-[#0056D2]/30 px-1.5 py-0.5 font-mono text-[12px] font-semibold text-[#0F172A]'
-              : 'mx-0.5 inline-block rounded-md bg-[#FEF3C7] border border-[#F2A900]/55 px-1.5 py-0.5 font-mono text-[12px] font-semibold text-[#0F172A]'
-          }
-        >
-          {code}
-        </code>
-      );
-    }
-    if (part.startsWith('**') && part.endsWith('**') && part.length >= 4) {
-      return (
-        <strong
-          key={`bold-${idx}`}
-          className={variant === 'dark' ? 'font-bold text-[#0F172A]' : 'font-bold text-[#0F172A]'}
-        >
-          {part.slice(2, -2)}
-        </strong>
-      );
-    }
-    return <React.Fragment key={`txt-${idx}`}>{part}</React.Fragment>;
-  });
-}
+export { renderInlineFormattedText };
 
 interface TheoryCardProps {
   badgeLabel: string;
@@ -77,7 +45,7 @@ export function TheoryCard({
             {badgeLabel}
           </p>
           <h3 className="mt-0.5 text-base sm:text-[17px] font-extrabold text-[#0F172A] leading-snug">
-            {heading}
+            <InlineMarkdown text={heading} />
           </h3>
         </div>
       </div>
@@ -163,7 +131,7 @@ export function ActivePracticeCard({
             <p className="text-[10px] font-extrabold uppercase tracking-widest text-[#0056D2]">
               Active Practice
             </p>
-            <p className="text-xs font-bold text-[#0F172A] mt-0.5">{taskLabel}</p>
+            <p className="text-xs font-bold text-[#0F172A] mt-0.5"><InlineMarkdown text={taskLabel} /></p>
           </div>
         </div>
 

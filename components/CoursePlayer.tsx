@@ -308,12 +308,15 @@ function ModuleWorkspace({
   // Q&A State
   const [qaInput, setQaInput] = useState('');
   const combinedQa = useMemo(() => {
-    const customMap = new Map((moduleQaPosts ?? []).map((q) => [q.id, q]));
+    // Sample questions are illustrative only: they are never merged with
+    // stored posts, so old saved upvotes cannot resurrect a fake like count.
     const starterIds = new Set(studyPack.initialQa.map((q) => q.id));
-    const userAdded = (moduleQaPosts ?? []).filter((q) => !starterIds.has(q.id));
-    const starterWithUpdates = studyPack.initialQa.map((q) => customMap.get(q.id) ?? q);
-    return [...userAdded, ...starterWithUpdates];
+    const userAdded = (moduleQaPosts ?? []).filter(
+      (q) => !starterIds.has(q.id) && !q.sample
+    );
+    return [...userAdded, ...studyPack.initialQa];
   }, [moduleQaPosts, studyPack.initialQa]);
+  const ownQaCount = combinedQa.filter((q) => !q.sample).length;
 
   // Progressive Hints & Reference Solution State
   const [revealedHints, setRevealedHints] = useState<number>(
@@ -1362,7 +1365,7 @@ function ModuleWorkspace({
                 />
               )}
               <MessageSquare className="w-3.5 h-3.5 relative z-10" />
-              <span className="relative z-10">Q&amp;A ({combinedQa.length})</span>
+              <span className="relative z-10">Q&amp;A{ownQaCount > 0 ? ` (${ownQaCount})` : ''}</span>
             </button>
           </div>
 
@@ -1375,7 +1378,7 @@ function ModuleWorkspace({
                   <div className="rounded-2xl bg-[#EFF6FF] border border-[#0056D2]/15 p-4 space-y-1.5">
                     <div className="flex items-center gap-2 text-xs font-bold text-[#0056D2]">
                       <Puzzle className="w-4 h-4 text-[#F2A900] shrink-0" />
-                      <span>{handbook.puzzlePiece}</span>
+                      <span>{renderInlineFormattedText(handbook.puzzlePiece, 'light')}</span>
                     </div>
                     <p className="text-sm text-[#334155] leading-relaxed">
                       {renderInlineFormattedText(activeModule.lessonSummary, 'light')}
@@ -1417,7 +1420,7 @@ function ModuleWorkspace({
                           Walkthrough Example
                         </p>
                         <h3 className="text-sm font-extrabold text-[#0F172A] mt-0.5">
-                          {handbook.liveExample.title}
+                          {renderInlineFormattedText(handbook.liveExample.title, 'light')}
                         </h3>
                       </div>
 
@@ -1464,7 +1467,7 @@ function ModuleWorkspace({
                   <div className="rounded-2xl border border-amber-200 bg-amber-50/75 p-4 sm:p-5 space-y-3">
                     <div className="flex items-center gap-2 text-xs font-bold text-[#0F172A]">
                       <AlertTriangle className="w-4 h-4 text-[#F2A900] shrink-0" />
-                      <span>Common Beginner Mistake: {handbook.commonMistake.title}</span>
+                      <span>Common Beginner Mistake: {renderInlineFormattedText(handbook.commonMistake.title, 'light')}</span>
                     </div>
 
                     <div className="grid sm:grid-cols-2 gap-3">
@@ -1513,7 +1516,7 @@ function ModuleWorkspace({
                     {activeModule.title}
                   </h3>
                   <p className="text-xs text-[#475569] leading-relaxed">
-                    {activeModule.lessonSummary}
+                    {renderInlineFormattedText(activeModule.lessonSummary, 'light')}
                   </p>
                 </div>
               )}
@@ -1562,7 +1565,7 @@ function ModuleWorkspace({
                     </p>
                   )}
                 <p className="text-sm font-bold text-[#0F172A] leading-snug">
-                  {studyPack.knowledgeCheck.question}
+                  {renderInlineFormattedText(studyPack.knowledgeCheck.question, 'light')}
                 </p>
 
                 <div className="space-y-2">
@@ -1587,7 +1590,7 @@ function ModuleWorkspace({
                                 : 'bg-white border-slate-200 text-[#0F172A] hover:border-[#0056D2]'
                         }`}
                       >
-                        {opt}
+                        {renderInlineFormattedText(opt, 'light')}
                       </button>
                     );
                   })}
@@ -1623,7 +1626,7 @@ function ModuleWorkspace({
                         <span>Quiz Passed — Great Understanding!</span>
                       </div>
                       <p className="leading-relaxed">
-                        {studyPack.knowledgeCheck.explanation}
+                        {renderInlineFormattedText(studyPack.knowledgeCheck.explanation, 'light')}
                       </p>
                     </motion.div>
                   ) : (
@@ -1633,7 +1636,7 @@ function ModuleWorkspace({
                       transition={{ duration: 0.3 }}
                       className="mt-2 rounded-xl bg-red-50 border border-red-300 p-3 text-xs text-red-950 leading-relaxed"
                     >
-                      <strong>Review:</strong> {studyPack.knowledgeCheck.explanation}
+                      <strong>Review:</strong> {renderInlineFormattedText(studyPack.knowledgeCheck.explanation, 'light')}
                     </motion.div>
                   )
                 )}
@@ -1715,29 +1718,50 @@ function ModuleWorkspace({
                 </button>
               </form>
 
+              <p className="text-[11px] text-[#5B6B82] leading-relaxed">
+                Questions you post are saved in your account. The two sample
+                questions below are written by Apex Academy to show the kind
+                of thing learners ask — they are not posts from real
+                learners, and they have no like counts.
+              </p>
+
               <div className="space-y-3 max-h-64 overflow-y-auto pr-1">
                 {combinedQa.map((q) => (
                   <div
                     key={q.id}
                     className="rounded-xl bg-[#F8FAFC] border border-slate-200 p-3.5 text-xs space-y-2"
                   >
-                    <div className="flex items-center justify-between text-[11px] text-[#5B6B82]">
-                      <span className="font-bold text-[#0F172A]">
-                        {q.author} · {q.role}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => onUpvoteQaPost(activeModule.id, q)}
-                        className="inline-flex items-center gap-1 font-bold text-[#0056D2] hover:text-[#0041A3] cursor-pointer tabular-nums"
-                      >
-                        <ThumbsUp className="w-3 h-3" />
-                        <span>{q.upvotes}</span>
-                      </button>
+                    <div className="flex items-center justify-between gap-2 text-[11px] text-[#5B6B82]">
+                      {q.sample ? (
+                        <span className="inline-flex items-center rounded-full bg-[#FFFBEB] border border-[#F2A900]/60 px-2 py-0.5 font-extrabold uppercase tracking-[0.04em] text-[#92400E]">
+                          Sample question — not a real learner
+                        </span>
+                      ) : (
+                        <>
+                          <span className="font-bold text-[#0F172A]">
+                            {q.author} · {q.role}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => onUpvoteQaPost(activeModule.id, q)}
+                            aria-label={`Mark question helpful (${q.upvotes} so far)`}
+                            className="inline-flex items-center gap-1 font-bold text-[#0056D2] hover:text-[#0041A3] cursor-pointer tabular-nums"
+                          >
+                            <ThumbsUp className="w-3 h-3" />
+                            <span>{q.upvotes}</span>
+                          </button>
+                        </>
+                      )}
                     </div>
-                    <p className="font-semibold text-[#0F172A]">{q.question}</p>
+                    <p className="font-semibold text-[#0F172A]">
+                      {renderInlineFormattedText(q.question, 'light')}
+                    </p>
                     {q.reply && (
                       <p className="text-[#475569] leading-relaxed pt-1 border-t border-slate-200">
-                        {q.reply}
+                        {q.sample && (
+                          <strong className="text-[#0F172A]">Sample answer: </strong>
+                        )}
+                        {renderInlineFormattedText(q.reply, 'light')}
                       </p>
                     )}
                   </div>
@@ -2067,7 +2091,7 @@ function ModuleWorkspace({
                         {getRuntimeLabel(activeModule)}
                       </p>
                       <h3 className="text-lg sm:text-xl font-extrabold text-[#0F172A] mt-0.5">
-                        {activeModule.deliverableTitle}
+                        {renderInlineFormattedText(activeModule.deliverableTitle, 'light')}
                       </h3>
                     </div>
 
@@ -2563,7 +2587,7 @@ function ModuleWorkspace({
                                 htmlFor={`field-${field.id}`}
                                 className="block text-xs font-bold text-[#0F172A]"
                               >
-                                {field.label}
+                                {renderInlineFormattedText(field.label, 'light')}
                               </label>
                               {liveValid && (
                                 <motion.span
@@ -2640,7 +2664,7 @@ function ModuleWorkspace({
                               />
                             )}
 
-                            <p className="text-[11px] text-[#5B6B82]">{field.helperText}</p>
+                            <p className="text-[11px] text-[#5B6B82]">{renderInlineFormattedText(field.helperText, 'light')}</p>
                             {error && (
                               <p className="flex items-center gap-1.5 text-xs text-red-600 font-medium">
                                 <AlertCircle className="w-3.5 h-3.5 shrink-0" />
@@ -2825,8 +2849,8 @@ function ModuleWorkspace({
                               className="pt-2 border-t border-slate-200 flex items-start justify-between gap-3 text-xs"
                             >
                               <div>
-                                <p className="font-semibold text-[#0F172A]">{crit.criterion}</p>
-                                <p className="text-[#475569] mt-0.5">{crit.targetDescription}</p>
+                                <p className="font-semibold text-[#0F172A]">{renderInlineFormattedText(crit.criterion, 'light')}</p>
+                                <p className="text-[#475569] mt-0.5">{renderInlineFormattedText(crit.targetDescription, 'light')}</p>
                               </div>
                               <span className="font-mono font-bold tabular-nums shrink-0 text-[#0056D2]">
                                 {row ? `${row.earned}/${row.max}` : `${crit.weight} pts`}

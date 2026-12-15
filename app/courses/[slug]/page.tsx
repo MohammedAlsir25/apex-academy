@@ -15,11 +15,15 @@ import { COURSE_CAREER_OUTCOMES } from '@/lib/career-outcomes';
 import { getCourseThumbnail } from '@/lib/course-assets';
 import {
   COURSE_FORMAT_NOTE,
+  LEVEL_DESCRIPTIONS,
   courseDurationMinutes,
   formatDuration,
   formatDurationLong,
   isoDuration,
 } from '@/lib/course-metrics';
+import { FREE_TIER_SUMMARY, PRICING_PLANS, formatPlanPrice } from '@/lib/pricing';
+import { stripInlineMarkdown } from '@/lib/inline-markdown';
+import { InlineMarkdown } from '@/components/InlineMarkdown';
 import {
   CAPSTONE_SHIP_GUARANTEE,
   INCLUDED_TEMPLATES,
@@ -56,7 +60,7 @@ export async function generateMetadata({ params }: CoursePageProps): Promise<Met
   const thumb = getCourseThumbnail(course);
   const thumbUrl = typeof thumb === 'string' ? thumb : thumb.src;
   const title = `${course.title} Course`;
-  const rawDescription = `${course.subtitle} Build "${course.capstoneTitle}" across ${course.modules.length} step-by-step lessons${
+  const rawDescription = `${stripInlineMarkdown(course.subtitle)} Build "${course.capstoneTitle}" across ${course.modules.length} step-by-step lessons${
     outcome ? ` for ${outcome.roleTitle} roles.` : '.'
   }`;
   const description =
@@ -114,11 +118,26 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
     lessonSummary: mod.lessonSummary,
   }));
 
+  const finalLesson = course.modules[course.modules.length - 1];
+  const rubricCriteria = finalLesson?.rubricCriteria ?? [];
+  const rubricTotal = rubricCriteria.reduce((sum, c) => sum + c.weight, 0);
+  // Illustrative sample scores only (same deductions as the homepage sample
+  // scoresheet) so learners can see how a scoresheet reads. Not a real student.
+  const sampleDeductions = [1, 2, 1, 2];
+  const sampleScores = rubricCriteria.map((c, i) => ({
+    criterion: c,
+    earned: Math.max(0, c.weight - (sampleDeductions[i] ?? 1)),
+  }));
+  const sampleTotal = sampleScores.reduce((sum, row) => sum + row.earned, 0);
+  const singleCoursePlan = PRICING_PLANS.single_course;
+  const plusMonthlyPlan = PRICING_PLANS.pro_monthly;
+  const plusAnnualPlan = PRICING_PLANS.pro_annual;
+
   const courseJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Course',
     name: course.title,
-    description: course.subtitle,
+    description: stripInlineMarkdown(course.subtitle),
     educationalLevel: course.level,
     timeRequired: isoDuration(courseDurationMinutes(course)),
     provider: {
@@ -131,7 +150,15 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
     },
     url: `/courses/${course.slug}`,
     inLanguage: 'en',
-    teaches: course.outcomes,
+    offers: {
+      '@type': 'Offer',
+      category: 'Single Course Lifetime',
+      price: PRICING_PLANS.single_course.priceUsd,
+      priceCurrency: 'USD',
+      availability: 'https://schema.org/InStock',
+      url: `/pricing?course=${course.id}`,
+    },
+    teaches: course.outcomes.map(stripInlineMarkdown),
   };
 
   return (
@@ -172,7 +199,7 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
               </h1>
 
               <p className="mt-4 text-base sm:text-lg text-[#475569] leading-relaxed max-w-2xl">
-                {course.subtitle}
+                <InlineMarkdown text={course.subtitle} />
               </p>
 
               <p className="mt-3 text-sm text-[#475569] leading-relaxed max-w-2xl">
@@ -181,9 +208,10 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
 
               <p className="mt-3 text-sm text-[#475569] leading-relaxed max-w-2xl">
                 <strong className="font-semibold text-[#0F172A]">Level: {course.level}.</strong>{' '}
+                {LEVEL_DESCRIPTIONS[course.level]}{' '}
                 {course.level === 'Beginner'
-                  ? 'No prior experience is assumed — Lesson 1 starts from zero.'
-                  : 'It starts with the basics but moves faster, so some familiarity with the subject helps. Lesson 1 is free with no sign-up, so you can check the level before paying.'}
+                  ? 'Prerequisites: none.'
+                  : 'Prerequisites: no specific course is required first, but Lesson 1 is free with no sign-up, so you can check the level before paying.'}
               </p>
 
               <p className="mt-3 text-sm font-semibold text-[#0F172A] max-w-2xl leading-relaxed">
@@ -201,6 +229,47 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
                 <span className="tabular-nums">
                   Self-paced · Lesson 1 free, no sign-up · Lessons 2–3 free with an account · Lessons 4–12 paid
                 </span>
+              </div>
+
+              <div
+                data-testid="course-price"
+                className="mt-6 max-w-2xl rounded-2xl border border-slate-200 bg-[#F8FAFC] p-4 sm:p-5"
+              >
+                <p className="text-xs font-extrabold uppercase tracking-[0.04em] text-[#0056D2]">
+                  Price — Lessons 4–12
+                </p>
+                <ul className="mt-2.5 space-y-1.5 text-sm text-[#334155] leading-relaxed">
+                  <li>
+                    <strong className="text-[#0F172A]">
+                      {formatPlanPrice(singleCoursePlan, 'USD')} (
+                      {formatPlanPrice(singleCoursePlan, 'AED')})
+                    </strong>{' '}
+                    one-time for this course for life, including its templates
+                    and verified certificate.
+                  </li>
+                  <li>
+                    Or Apex Plus for all 14 courses:{' '}
+                    <strong className="text-[#0F172A]">
+                      {formatPlanPrice(plusMonthlyPlan, 'USD')}/month (
+                      {formatPlanPrice(plusMonthlyPlan, 'AED')}/month)
+                    </strong>{' '}
+                    after a 7-day free trial, or{' '}
+                    <strong className="text-[#0F172A]">
+                      {formatPlanPrice(plusAnnualPlan, 'USD')}/year (
+                      {formatPlanPrice(plusAnnualPlan, 'AED')}/year)
+                    </strong>
+                    . Cancel anytime.
+                  </li>
+                </ul>
+                <p className="mt-2.5 text-xs text-[#475569] leading-relaxed">
+                  {FREE_TIER_SUMMARY}{' '}
+                  <Link
+                    href={`/pricing?course=${encodeURIComponent(course.id)}`}
+                    className="font-bold text-[#0056D2] hover:underline"
+                  >
+                    See all plans
+                  </Link>
+                </p>
               </div>
 
               <div className="mt-8 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
@@ -254,7 +323,7 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
                   {course.capstoneTitle}
                 </h2>
                 <p className="mt-3 text-sm text-[#475569] leading-relaxed">
-                  {course.capstoneSummary}
+                  <InlineMarkdown text={course.capstoneSummary} />
                 </p>
 
                 <h3 className="mt-6 text-xs font-bold uppercase tracking-[0.05em] text-[#0056D2]">
@@ -264,19 +333,15 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
                   {course.capstoneDeliverables.map((item) => (
                     <li key={item} className="flex items-start gap-2">
                       <CheckCircle2 className="w-4 h-4 text-[#0056D2] mt-0.5 shrink-0" />
-                      <span>{item}</span>
+                      <span><InlineMarkdown text={item} /></span>
                     </li>
                   ))}
                 </ul>
                 <p className="mt-5 text-sm text-[#475569] leading-relaxed">
-                  Graded against a published 100-point scoring checklist — 80/100 or more to pass.{' '}
-                  <Link
-                    href="/#sample-capstone"
-                    className="font-bold text-[#0056D2] hover:underline"
-                  >
-                    See a sample final project and its scoring sheet
-                  </Link>{' '}
-                  (sample only, not a real student) before you pay.
+                  Graded against this course&apos;s published {rubricTotal}-point scoring
+                  checklist below — 80/100 or more to pass. The sample scoresheet
+                  there shows how grading reads before you pay (sample only, not
+                  a real student).
                 </p>
               </div>
 
@@ -293,11 +358,29 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
                     {course.outcomes.map((item) => (
                       <li key={item} className="flex items-start gap-2.5">
                         <CheckCircle2 className="w-4 h-4 text-[#F2A900] mt-0.5 shrink-0" />
-                        <span>{item}</span>
+                        <span><InlineMarkdown text={item} /></span>
                       </li>
                     ))}
                   </ul>
                 </div>
+
+                {outcome && outcome.stackTags.length > 0 && (
+                  <div className="mt-5">
+                    <h3 className="text-xs font-bold uppercase tracking-[0.05em] text-[#0056D2]">
+                      Tools &amp; topics
+                    </h3>
+                    <ul className="mt-2.5 flex flex-wrap gap-1.5">
+                      {outcome.stackTags.map((tag) => (
+                        <li
+                          key={tag}
+                          className="rounded-full bg-[#EFF6FF] border border-[#0056D2]/20 px-2.5 py-1 text-[11px] font-semibold text-[#0F172A]"
+                        >
+                          {tag}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
 
                 {outcome && (
                   <div className="mt-6 pt-5 border-t border-slate-200 text-xs text-[#475569] flex flex-wrap items-center justify-between gap-2">
@@ -366,6 +449,130 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
           </ScrollReveal>
         </section>
 
+        {/* Per-course scoring checklist + sample scoresheet */}
+        {rubricCriteria.length > 0 && (
+          <section
+            data-testid="course-scoring-checklist"
+            className="py-16 bg-white border-b border-slate-200"
+          >
+            <div className="max-w-[1200px] mx-auto px-6">
+              <ScrollReveal>
+                <p className="text-xs font-semibold tracking-[0.06em] uppercase text-[#0056D2]">
+                  How Lesson 12 is graded
+                </p>
+                <h2 className="mt-1.5 text-2xl sm:text-3xl font-extrabold tracking-[-0.02em] text-[#0F172A]">
+                  {course.title} scoring checklist — pass mark 80/100
+                </h2>
+                <p className="mt-3 max-w-3xl text-sm sm:text-base text-[#475569] leading-relaxed">
+                  Your final project, &ldquo;{course.capstoneTitle}&rdquo;, is graded
+                  against the {rubricCriteria.length} criteria below, worth{' '}
+                  {rubricTotal} points in total. You need{' '}
+                  <strong className="text-[#0F172A]">80/100 or more</strong> to pass
+                  and earn the verified certificate. Nothing about the standard is
+                  hidden until after you pay.
+                </p>
+              </ScrollReveal>
+
+              <div className="mt-8 grid lg:grid-cols-12 gap-8 items-start">
+                <div className="lg:col-span-7 rounded-2xl border border-slate-200 bg-[#F8FAFC] p-6 sm:p-7">
+                  <h3 className="text-base font-extrabold text-[#0F172A]">
+                    The checklist for this course
+                  </h3>
+                  <ol className="mt-4 space-y-4">
+                    {rubricCriteria.map((criterion, idx) => (
+                      <li key={criterion.id} className="flex items-start gap-3">
+                        <span className="w-8 h-8 rounded-lg bg-[#EFF6FF] border border-[#0056D2]/15 font-mono text-xs font-bold text-[#0056D2] flex items-center justify-center shrink-0 tabular-nums">
+                          {idx + 1}
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-sm font-bold text-[#0F172A] leading-snug">
+                            <InlineMarkdown text={criterion.criterion} />{' '}
+                            <span className="whitespace-nowrap font-extrabold text-[#0056D2] tabular-nums">
+                              {criterion.weight} pts
+                            </span>
+                          </p>
+                          <p className="mt-1 text-sm text-[#475569] leading-relaxed">
+                            <InlineMarkdown text={criterion.targetDescription} />
+                          </p>
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                  {finalLesson && finalLesson.acceptanceCriteria.length > 0 && (
+                    <>
+                      <h3 className="mt-7 text-xs font-bold uppercase tracking-[0.05em] text-[#0056D2]">
+                        Lesson 12 acceptance criteria
+                      </h3>
+                      <ul className="mt-3 space-y-2 text-sm text-[#334155]">
+                        {finalLesson.acceptanceCriteria.map((item) => (
+                          <li key={item} className="flex items-start gap-2">
+                            <CheckCircle2 className="w-4 h-4 text-[#F2A900] mt-0.5 shrink-0" />
+                            <span>
+                              <InlineMarkdown text={item} />
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
+                </div>
+
+                <div className="lg:col-span-5 rounded-2xl border border-slate-200 bg-white p-6 sm:p-7 shadow-[0_14px_34px_rgba(15,23,42,0.06)]">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-base font-extrabold text-[#0F172A]">
+                      Sample scoresheet
+                    </h3>
+                    <span className="rounded-full bg-[#FFFBEB] border border-[#F2A900]/60 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.04em] text-[#92400E]">
+                      Sample — not a real student
+                    </span>
+                  </div>
+                  <p className="mt-2 text-sm text-[#475569] leading-relaxed">
+                    Illustrative scores against this course&apos;s own checklist, so
+                    you can see exactly how your result will be reported.
+                  </p>
+                  <div className="mt-4 divide-y divide-slate-200 border-y border-slate-200">
+                    {sampleScores.map(({ criterion, earned }) => (
+                      <div key={criterion.id} className="py-3.5">
+                        <div className="flex items-start justify-between gap-3">
+                          <p className="text-sm font-semibold text-[#0F172A] leading-snug">
+                            <InlineMarkdown text={criterion.criterion} />
+                          </p>
+                          <p className="text-sm font-extrabold text-[#0056D2] tabular-nums shrink-0">
+                            {earned}
+                            <span className="text-[#5B6B82] font-semibold">
+                              /{criterion.weight}
+                            </span>
+                          </p>
+                        </div>
+                        <div
+                          className="mt-2 h-2 rounded-full bg-slate-100 overflow-hidden"
+                          role="img"
+                          aria-label={`Sample score ${earned} of ${criterion.weight} for ${stripInlineMarkdown(criterion.criterion)}`}
+                        >
+                          <div
+                            className="h-full rounded-full bg-[#0056D2]"
+                            style={{
+                              width: `${Math.round((earned / criterion.weight) * 100)}%`,
+                            }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-sm">
+                    <span className="font-semibold text-[#475569]">
+                      Sample total (illustrative only)
+                    </span>
+                    <span className="font-extrabold text-[#0F172A] tabular-nums">
+                      {sampleTotal}/{rubricTotal} · Pass mark 80/100
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
+
         {/* Full 12-Lesson Syllabus */}
         <section className="py-16 bg-white border-b border-slate-200">
           <div className="max-w-[1200px] mx-auto px-6">
@@ -432,8 +639,11 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
                       <h3 className="mt-1 text-lg font-extrabold text-[#0F172A] truncate">
                         {rel.title}
                       </h3>
+                      <p className="mt-1 text-xs font-semibold text-[#0F172A] tabular-nums">
+                        {formatPlanPrice(singleCoursePlan, 'USD')} one-time · Lesson 1 free
+                      </p>
                       <p className="mt-1 text-xs text-[#5B6B82] line-clamp-1">
-                        Final project: {rel.capstoneTitle}
+                        Final project: <InlineMarkdown text={rel.capstoneTitle} />
                       </p>
                     </div>
                     <ArrowRight className="w-5 h-5 text-[#0056D2] shrink-0" />

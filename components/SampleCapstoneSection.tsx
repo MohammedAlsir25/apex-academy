@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { InlineMarkdown } from './InlineMarkdown';
 import Link from 'next/link';
 import { ArrowRight, CheckCircle2, ClipboardCheck, FileText, Play } from 'lucide-react';
 import { getCourseSummaryById } from '@/lib/catalog-index';
@@ -99,15 +100,15 @@ export function SampleCapstoneSection({ onPreviewCourse }: SampleCapstoneSection
             </div>
 
             <h3 className="mt-4 text-xl font-extrabold text-[#0F172A] leading-snug">
-              Sample final project: {course.capstoneTitle}
+              Sample final project: <InlineMarkdown text={course.capstoneTitle} />
             </h3>
-            <p className="mt-2 text-sm text-[#475569] leading-relaxed">{course.capstoneSummary}</p>
+            <p className="mt-2 text-sm text-[#475569] leading-relaxed"><InlineMarkdown text={course.capstoneSummary} /></p>
 
             <h4 className="mt-6 text-xs font-bold uppercase tracking-[0.05em] text-[#0056D2]">
               The brief you are given
             </h4>
             <blockquote className="mt-2 rounded-xl bg-white border border-slate-200 px-4 py-3 text-sm text-[#334155] leading-relaxed">
-              {SAMPLE_BRIEF}
+              <InlineMarkdown text={SAMPLE_BRIEF} />
             </blockquote>
 
             <h4 className="mt-6 text-xs font-bold uppercase tracking-[0.05em] text-[#0056D2]">
@@ -117,7 +118,7 @@ export function SampleCapstoneSection({ onPreviewCourse }: SampleCapstoneSection
               {course.capstoneDeliverables.map((item) => (
                 <li key={item} className="flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 text-[#0056D2] mt-0.5 shrink-0" />
-                  <span>{item}</span>
+                  <span><InlineMarkdown text={item} /></span>
                 </li>
               ))}
             </ul>
@@ -129,7 +130,7 @@ export function SampleCapstoneSection({ onPreviewCourse }: SampleCapstoneSection
               {SAMPLE_ACCEPTANCE_CRITERIA.map((item) => (
                 <li key={item} className="flex items-start gap-2">
                   <CheckCircle2 className="w-4 h-4 text-[#F2A900] mt-0.5 shrink-0" />
-                  <span>{item}</span>
+                  <span><InlineMarkdown text={item} /></span>
                 </li>
               ))}
             </ul>
@@ -157,7 +158,7 @@ export function SampleCapstoneSection({ onPreviewCourse }: SampleCapstoneSection
                 <div key={row.criterion} className="py-4">
                   <div className="flex items-start justify-between gap-3">
                     <p className="text-sm font-bold text-[#0F172A] leading-snug">
-                      {row.criterion}
+                      <InlineMarkdown text={row.criterion} />
                     </p>
                     <p className="text-sm font-extrabold text-[#0056D2] tabular-nums shrink-0">
                       {row.earned}
@@ -165,7 +166,7 @@ export function SampleCapstoneSection({ onPreviewCourse }: SampleCapstoneSection
                     </p>
                   </div>
                   <p className="mt-1 text-xs sm:text-sm text-[#475569] leading-relaxed">
-                    {row.target}
+                    <InlineMarkdown text={row.target} />
                   </p>
                   <div
                     className="mt-2.5 h-2 rounded-full bg-slate-100 overflow-hidden"

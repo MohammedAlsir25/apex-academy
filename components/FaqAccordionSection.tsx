@@ -4,6 +4,8 @@ import React, { useId, useMemo, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useSafeReducedMotion } from './FluidPrimitives';
+import { LEVEL_DESCRIPTIONS } from '@/lib/course-metrics';
+import { PRICING_PLANS, formatPlanPrice } from '@/lib/pricing';
 
 export type FaqCategory = 'all' | 'curriculum' | 'grading' | 'certification' | 'guarantee';
 
@@ -62,9 +64,8 @@ export function FaqAccordionSection({
         number: '02',
         category: 'curriculum',
         categoryLabel: 'Curriculum',
-        question: 'What is free, and do I need an account?',
-        answer:
-          'Lesson 1 of every course is free with no sign-up and no payment, and runs in a practice workspace in your browser. Lessons 2–3 are free with a free account. Lessons 4–12, including the graded final project and certificate, are paid (Apex Plus or a single-course purchase). Your Lesson 1 work is kept in this browser only until you create a free account, which moves it into your account.',
+        question: 'What is free, what does it cost, and do I need an account?',
+        answer: `Lesson 1 of every course is free with no sign-up and no payment, and runs in a practice workspace in your browser. Lessons 2–3 are free with a free account. Lessons 4–12, including the graded final project and certificate, are paid: ${formatPlanPrice(PRICING_PLANS.single_course, 'USD')} (${formatPlanPrice(PRICING_PLANS.single_course, 'AED')}) one-time for one course for life, or Apex Plus at ${formatPlanPrice(PRICING_PLANS.pro_monthly, 'USD')}/month (${formatPlanPrice(PRICING_PLANS.pro_monthly, 'AED')}/month) or ${formatPlanPrice(PRICING_PLANS.pro_annual, 'USD')}/year for all 14 courses, after a 7-day free trial. The price is shown on every course page. Your Lesson 1 work is kept in this browser only until you create a free account, which moves it into your account.`, 
       },
       {
         id: 'faq-grading-checks',
@@ -81,7 +82,7 @@ export function FaqAccordionSection({
         category: 'grading',
         categoryLabel: 'Grading',
         question: 'How is the final project (Lesson 12) graded?',
-        answer: `Lesson ${moduleCount} grades ${capstonePhrase} against a published 100-point scoring checklist — a list of criteria covering whether it works, how it handles edge cases, how it is structured, and how clearly you explain it. You need 80/100 or more to pass and earn the certificate. The homepage shows a clearly labelled sample final project with its scoring sheet, so you can see the standard before you pay.`,
+        answer: `Lesson ${moduleCount} grades ${capstonePhrase} against a published 100-point scoring checklist — a list of criteria covering whether it works, how it handles edge cases, how it is structured, and how clearly you explain it. You need 80/100 or more to pass and earn the certificate. Each course page publishes that course's own checklist with a clearly labelled sample scoresheet, and the homepage shows a sample final project, so you can see the standard before you pay.`,
       },
       {
         id: 'faq-cert-minting',
@@ -108,7 +109,7 @@ export function FaqAccordionSection({
         categoryLabel: 'Guarantee',
         question: 'How do the 7-day free trial and the conditional 30-day guarantee work?',
         answer:
-          'Apex Plus starts with a 7-day free trial (nothing due today) covering Lessons 4–12 in all 14 courses; cancel anytime. The conditional 30-day final-project guarantee: if you pay, complete all 12 lessons and submit your Lesson 12 final project within 30 days of purchase, and still have not passed after priority coaching, email hello.apexacademyofficial@gmail.com for a full refund. Either way, Lesson 1 stays free with no sign-up and Lessons 2–3 stay free with a free account. Current prices are on the pricing page.',
+          'Apex Plus starts with a 7-day free trial (nothing due today) covering Lessons 4–12 in all 14 courses; cancel anytime. The conditional 30-day final-project guarantee: if you pay, complete all 12 lessons and submit your Lesson 12 final project within 30 days of purchase, and still have not passed after priority coaching, email hello.apexacademyofficial@gmail.com for a full refund. Either way, Lesson 1 stays free with no sign-up and Lessons 2–3 stay free with a free account. Prices are shown on every course page and on the pricing page.',
       },
       {
         id: 'faq-bonus-stack',
@@ -153,7 +154,7 @@ export function FaqAccordionSection({
         categoryLabel: 'Curriculum',
         question: 'What level do I need to start?',
         answer:
-          'Beginner courses (8 of the 14) assume no prior experience. Intermediate courses (6 of the 14) start with the basics but move faster and assume some familiarity — the level is shown on every course card. Either way, Lesson 1 is free with no sign-up, so you can check the level yourself first.',
+          `Beginner courses (8 of the 14): ${LEVEL_DESCRIPTIONS.Beginner} Intermediate courses (6 of the 14): ${LEVEL_DESCRIPTIONS.Intermediate} No specific prerequisite course is required for either level, and the level is shown on every course card and course page. Either way, Lesson 1 is free with no sign-up, so you can check the level yourself first.`, 
       },
       {
         id: 'faq-getting-help',

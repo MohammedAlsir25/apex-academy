@@ -1,4 +1,4 @@
-import type { Course, CourseSummary, DisciplineTrack } from './curriculum-types';
+import type { Course, CourseSummary, DisciplineTrack, SkillLevel } from './curriculum-types';
 
 /**
  * Apex Academy taxonomy (single source of truth for public copy):
@@ -60,3 +60,20 @@ export function isoDuration(totalMinutes: number): string {
   const minutes = totalMinutes % 60;
   return `PT${hours > 0 ? `${hours}H` : ''}${minutes > 0 ? `${minutes}M` : ''}` || 'PT0M';
 }
+
+/**
+ * Canonical Beginner/Intermediate wording, used on the catalogue, every
+ * course page and the 20 Answers role list so the two levels always mean
+ * the same thing. There is no per-course prerequisite data beyond the
+ * level itself, so nothing more specific is claimed.
+ */
+export const LEVEL_DESCRIPTIONS: Record<SkillLevel, string> = {
+  Beginner: 'No prior experience needed — Lesson 1 starts from zero.',
+  Intermediate:
+    'Starts with the basics but moves faster, so some familiarity with the subject helps.',
+};
+
+export const LEVEL_SHORT_LABELS: Record<SkillLevel, string> = {
+  Beginner: 'Beginner — no experience needed',
+  Intermediate: 'Intermediate — some familiarity helps',
+};

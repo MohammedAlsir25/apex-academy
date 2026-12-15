@@ -16,6 +16,7 @@ import {
   Lightbulb,
   Play,
   RotateCcw,
+  Search,
   ShieldCheck,
   Trash2,
   X,
@@ -39,6 +40,9 @@ import {
   twentyAnswersQuestion,
   type TwentyAnswersDraft,
 } from '@/lib/twenty-answers';
+import { LEVEL_DESCRIPTIONS } from '@/lib/course-metrics';
+import { FREE_TIER_SUMMARY, PRICING_PLANS, formatPlanPrice } from '@/lib/pricing';
+import { InlineMarkdown } from './InlineMarkdown';
 
 /**
  * APEX-27/28: the "20 Answers" exercise. One question, answered 20 ways in
@@ -97,6 +101,7 @@ export function TwentyAnswersExercise({
   const resumed =
     draftOverride === null && countFilledAnswers(initialDraft.answers) > 0;
   const [openHint, setOpenHint] = useState<string | null>(null);
+  const [roleQuery, setRoleQuery] = useState('');
   const [exported, setExported] = useState(false);
   const firedRef = useRef<Set<string>>(new Set());
 
@@ -208,6 +213,27 @@ export function TwentyAnswersExercise({
     return PATHWAYS;
   }, [initialTrack]);
 
+  const roleGroups = useMemo(() => {
+    const q = roleQuery.trim().toLowerCase();
+    return visiblePathways
+      .map((pathway) => ({
+        pathway,
+        courses: COURSE_CATALOG.filter((c) => c.track === pathway).filter(
+          (c) =>
+            !q ||
+            roleTitleForCourse(c).toLowerCase().includes(q) ||
+            c.title.toLowerCase().includes(q) ||
+            c.level.toLowerCase().includes(q) ||
+            c.track.toLowerCase().includes(q)
+        ),
+      }))
+      .filter((group) => group.courses.length > 0);
+  }, [visiblePathways, roleQuery]);
+  const roleMatchCount = roleGroups.reduce(
+    (sum, group) => sum + group.courses.length,
+    0
+  );
+
   if (!hydrated) {
     return (
       <p role="status" className="py-16 text-center text-sm text-[#475569]">
@@ -261,16 +287,50 @@ export function TwentyAnswersExercise({
             1. Which role are you aiming for?
           </h2>
           <p className="mt-1 text-sm text-[#475569]">
-            Pick the closest match from Apex Academy&apos;s three pathways.
-            This also decides which course we recommend at the end.
+            Pick the closest match from Apex Academy&apos;s three pathways
+            (14 roles). This also decides which course we recommend at the
+            end. <strong className="text-[#0F172A]">Beginner</strong> means{' '}
+            {LEVEL_DESCRIPTIONS.Beginner.toLowerCase()}{' '}
+            <strong className="text-[#0F172A]">Intermediate</strong> means{' '}
+            {LEVEL_DESCRIPTIONS.Intermediate.toLowerCase()}
           </p>
-          {visiblePathways.map((pathway) => (
+          <div className="relative mt-4">
+            <Search
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5B6B82]"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={roleQuery}
+              onChange={(event) => setRoleQuery(event.target.value)}
+              placeholder="Search roles, courses or levels — e.g. data, designer, beginner"
+              aria-label="Search target roles"
+              data-testid="twenty-answers-role-search"
+              className="min-h-[44px] w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-10 pr-4 text-base text-[#0F172A] outline-none focus:border-[#0056D2] focus:ring-2 focus:ring-[#0056D2]/30"
+            />
+          </div>
+          <p className="mt-2 text-xs text-[#475569]" aria-live="polite">
+            {roleQuery.trim()
+              ? `${roleMatchCount} of 14 roles match “${roleQuery.trim()}”.`
+              : 'Showing all 14 roles, grouped by pathway.'}
+            {course && roleQuery.trim() && !roleGroups.some((g) => g.courses.some((c) => c.id === course.id))
+              ? ` Your selected role (${roleTitleForCourse(course)}) is hidden by this search but stays selected.`
+              : ''}
+          </p>
+          {roleGroups.length === 0 && (
+            <p className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-white px-4 py-6 text-center text-sm text-[#475569]">
+              No roles match that search. Try a shorter word, or clear the
+              search to see all 14 roles.
+            </p>
+          )}
+          {roleGroups.map(({ pathway, courses }) => (
             <fieldset key={pathway} className="mt-6">
               <legend className="text-xs font-extrabold uppercase tracking-wider text-[#0056D2]">
-                {pathway} pathway
+                {pathway} pathway · {courses.length}{' '}
+                {courses.length === 1 ? 'role' : 'roles'}
               </legend>
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                {COURSE_CATALOG.filter((c) => c.track === pathway).map((c) => {
+                {courses.map((c) => {
                   const selected = draft.courseId === c.id;
                   return (
                     <label
@@ -294,7 +354,8 @@ export function TwentyAnswersExercise({
                           {roleTitleForCourse(c)}
                         </span>
                         <span className="mt-0.5 block text-xs text-[#475569]">
-                          {c.title} course · {c.level}
+                          {c.title} course · {c.level} —{' '}
+                          {LEVEL_DESCRIPTIONS[c.level]}
                         </span>
                       </span>
                     </label>
@@ -614,17 +675,28 @@ export function TwentyAnswersExercise({
                 {course.title}
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-[#475569]">
-                {course.subtitle}
+                <InlineMarkdown text={course.subtitle} />
+              </p>
+              <p className="mt-2 text-sm text-[#334155]">
+                <strong className="text-[#0F172A]">{course.level}</strong> ·{' '}
+                {course.moduleCount} lessons ·{' '}
+                <strong className="text-[#0F172A]">
+                  {formatPlanPrice(PRICING_PLANS.single_course, 'USD')} (
+                  {formatPlanPrice(PRICING_PLANS.single_course, 'AED')})
+                </strong>{' '}
+                one-time, or Apex Plus{' '}
+                {formatPlanPrice(PRICING_PLANS.pro_monthly, 'USD')}/month for
+                all 14 courses after a 7-day free trial.
               </p>
               <div className="mt-5 rounded-2xl bg-[#F8FAFC] px-4 py-4">
                 <p className="text-xs font-extrabold uppercase tracking-wider text-[#475569]">
                   What you finish by Lesson 12
                 </p>
                 <p className="mt-1.5 text-base font-bold text-[#0F172A]">
-                  {course.capstoneTitle}
+                  <InlineMarkdown text={course.capstoneTitle} />
                 </p>
                 <p className="mt-1 text-sm leading-relaxed text-[#475569]">
-                  {course.capstoneSummary}
+                  <InlineMarkdown text={course.capstoneSummary} />
                 </p>
                 <ul className="mt-3 space-y-1.5">
                   {course.capstoneDeliverables.map((item) => (
@@ -633,7 +705,7 @@ export function TwentyAnswersExercise({
                       className="flex items-start gap-2 text-sm text-[#0F172A]"
                     >
                       <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0056D2]" />
-                      <span>{item}</span>
+                      <span><InlineMarkdown text={item} /></span>
                     </li>
                   ))}
                 </ul>
@@ -659,10 +731,7 @@ export function TwentyAnswersExercise({
                   See the full course
                 </Link>
               </div>
-              <p className="mt-3 text-xs text-[#475569]">
-                Lesson 1 is free with no sign-up. A free account unlocks
-                Lessons 2–3; Apex Plus covers Lessons 4–12.
-              </p>
+              <p className="mt-3 text-xs text-[#475569]">{FREE_TIER_SUMMARY}</p>
             </div>
 
             <div className="mt-6 rounded-3xl border border-slate-200 bg-white p-5 sm:p-6">

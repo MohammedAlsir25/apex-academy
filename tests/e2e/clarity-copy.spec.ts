@@ -75,7 +75,12 @@ test.describe('Clarity of offer copy', () => {
 
     await page.goto('/courses');
     await page.waitForLoadState('networkidle');
+    // One level terminology everywhere (Section 4): no per-course special
+    // case on the card; the catalogue explains what Intermediate means.
     await expect(page.locator('body')).toContainText(
+      'Intermediate: Starts with the basics but moves faster'
+    );
+    await expect(page.locator('body')).not.toContainText(
       'Intermediate · starts with basics'
     );
     await expect(page.locator('body')).toContainText('Beginner');

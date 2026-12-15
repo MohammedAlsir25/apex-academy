@@ -12,11 +12,15 @@ export type KnowledgeCheck = KnowledgeCheckSpec;
 export interface QaEntry {
   id: string;
   author: string;
-  role: 'Learner' | 'Instructor';
+  role: 'Learner' | 'Instructor' | 'Sample';
   question: string;
   reply?: string;
   upvotes: number;
   createdAt: string;
+  /** True for the built-in starter questions: illustrative samples written
+   * by Apex Academy, not posts from real learners. Samples never carry a
+   * person-like name or a like count. */
+  sample?: boolean;
 }
 
 export interface ModuleStudyPack {
@@ -262,24 +266,29 @@ ${mod.architectureNote}
 ${mod.acceptanceCriteria.map((a) => `- [ ] ${a}`).join('\n')}
 `;
 
+  // Starter Q&A is honestly labelled sample content: no invented learner
+  // names, no fake like counts, no backdated timestamps. Real questions a
+  // learner posts are stored separately and shown above these samples.
   const initialQa: QaEntry[] = [
     {
       id: `${mod.id}-qa-1`,
-      author: 'Cohort Mentor',
-      role: 'Instructor',
+      author: 'Sample question',
+      role: 'Sample',
+      sample: true,
       question: `How does Lesson ${mod.number} connect to the final project?`,
       reply: `${handbook?.puzzlePiece ? `${handbook.puzzlePiece} — ` : ''}Every piece verified in ${mod.scaffoldingStage} snaps directly into your Lesson 12 Capstone: ${mod.architectureNote}`,
-      upvotes: 14,
-      createdAt: '2026-10-12T10:00:00Z',
+      upvotes: 0,
+      createdAt: '',
     },
     {
       id: `${mod.id}-qa-2`,
-      author: 'Amina K.',
-      role: 'Learner',
+      author: 'Sample question',
+      role: 'Sample',
+      sample: true,
       question: `What causes Lesson ${mod.number} checks to trip beginners on attempt #1?`,
       reply: commonPitfalls[0],
-      upvotes: 9,
-      createdAt: '2026-11-02T14:30:00Z',
+      upvotes: 0,
+      createdAt: '',
     },
   ];
 

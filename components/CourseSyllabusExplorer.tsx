@@ -5,6 +5,13 @@ import Link from 'next/link';
 import { Clock, Code2, Play, Puzzle } from 'lucide-react';
 import { getCourseSummaryById } from '@/lib/catalog-index';
 import { lessonOnePath } from '@/lib/routes';
+import { InlineMarkdown } from './InlineMarkdown';
+
+function lessonAccessLabel(idx: number): string {
+  if (idx === 0) return 'Free · no sign-up';
+  if (idx < 3) return 'Free with an account';
+  return 'Paid';
+}
 
 export interface SyllabusModuleSummary {
   id: string;
@@ -73,17 +80,17 @@ export function CourseSyllabusExplorer({
             <span>Inside Lesson 01 · Free Interactive Preview</span>
           </div>
           <h3 className="text-lg sm:text-xl font-extrabold text-[#0F172A]">
-            {lessonOnePreview.deliverableTitle}
+            <InlineMarkdown text={lessonOnePreview.deliverableTitle} />
           </h3>
           {lessonOnePreview.puzzlePiece && (
             <p className="text-xs sm:text-sm font-medium text-[#334155] leading-relaxed">
-              {lessonOnePreview.puzzlePiece}
+              <InlineMarkdown text={lessonOnePreview.puzzlePiece} />
             </p>
           )}
           {lessonOnePreview.tryItMission && (
             <p className="text-xs text-[#475569] leading-relaxed">
               <strong className="text-[#0F172A]">Hands-On Mission:</strong>{' '}
-              {lessonOnePreview.tryItMission}
+              <InlineMarkdown text={lessonOnePreview.tryItMission} />
             </p>
           )}
           <div className="pt-1">
@@ -165,14 +172,25 @@ export function CourseSyllabusExplorer({
                 </span>
                 <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#5B6B82] tabular-nums">
                   <Clock className="w-3 h-3" />
-                  {mod.durationMinutes}m
+                  {mod.durationMinutes} min
                 </span>
               </div>
               <h3 className="mt-1 text-base font-extrabold text-[#0F172A]">
-                {mod.title}
+                <InlineMarkdown text={mod.title} />
               </h3>
               <p className="mt-1 text-xs text-[#475569] leading-relaxed">
-                {mod.lessonSummary}
+                <InlineMarkdown text={mod.lessonSummary} />
+              </p>
+              <p className="mt-2">
+                <span
+                  className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                    idx < 3
+                      ? 'bg-[#EFF6FF] border border-[#0056D2]/25 text-[#0056D2]'
+                      : 'bg-white border border-slate-300 text-[#475569]'
+                  }`}
+                >
+                  {lessonAccessLabel(idx)}
+                </span>
               </p>
               {idx === 0 && (
                 <Link

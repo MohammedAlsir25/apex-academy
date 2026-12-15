@@ -20,6 +20,8 @@ import type { CourseSummary, DisciplineTrack, SkillLevel } from '@/lib/curriculu
 import { getCourseThumbnail } from '@/lib/course-assets';
 import {
   COURSE_FORMAT_NOTE,
+  LEVEL_DESCRIPTIONS,
+  LEVEL_SHORT_LABELS,
   TAXONOMY_SUMMARY,
   courseDurationMinutes,
   formatDuration,
@@ -28,6 +30,8 @@ import {
 import type { CertificateRecord, EnrollmentRecord } from '@/lib/storage';
 import { CURATED_STARTER_IDS, JAM_CURATION_NOTE } from '@/lib/marketing-principles';
 import { CourseCoverImage } from './CourseCoverImage';
+import { InlineMarkdown } from './InlineMarkdown';
+import { PRICING_PLANS, formatPlanPrice } from '@/lib/pricing';
 import {
   AttentionPulse,
   RollingNumber,
@@ -194,6 +198,12 @@ export function CourseCatalog({
                 {TAXONOMY_SUMMARY}. A pathway is a group of related courses;
                 completing every course in a pathway earns its diploma. {COURSE_FORMAT_NOTE}
               </p>
+              <p className="mt-2 max-w-2xl text-xs text-[#475569] leading-relaxed">
+                <strong className="text-[#0F172A]">Beginner:</strong>{' '}
+                {LEVEL_DESCRIPTIONS.Beginner}{' '}
+                <strong className="text-[#0F172A]">Intermediate:</strong>{' '}
+                {LEVEL_DESCRIPTIONS.Intermediate}
+              </p>
             </div>
 
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
@@ -228,8 +238,8 @@ export function CourseCatalog({
                   className="tactile-press min-h-[44px] px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-sm text-[#0F172A] focus:outline-none focus:border-[#0056D2] cursor-pointer shadow-xs"
                 >
                   <option value="All">All Levels</option>
-                  <option value="Beginner">Beginner</option>
-                  <option value="Intermediate">Intermediate</option>
+                  <option value="Beginner">{LEVEL_SHORT_LABELS.Beginner}</option>
+                  <option value="Intermediate">{LEVEL_SHORT_LABELS.Intermediate}</option>
                 </select>
               )}
 
@@ -517,7 +527,7 @@ export function CourseCatalog({
                       <div className="flex-1 flex flex-col justify-between min-h-0">
                         <div className="p-3.5 min-w-0">
                             <p className="text-[11px] font-semibold text-[#5B6B82] tabular-nums leading-relaxed">
-                              <span className="text-[#0056D2]">{course.level}{course.id === 'cybersecurity-analyst-defense' ? ' · starts with basics' : ''}</span>
+                              <span className="text-[#0056D2]">{course.level}</span>
                               <span aria-hidden="true"> · </span>
                               <span>{formatDuration(courseDurationMinutes(course))}</span>
                               <span aria-hidden="true"> · </span>
@@ -536,12 +546,23 @@ export function CourseCatalog({
                             <p className="mt-1.5 text-xs text-[#5B6B82] leading-relaxed">
                               Final project:{' '}
                               <span className="font-semibold text-[#334155]">
-                                {course.capstoneTitle}
+                                <InlineMarkdown text={course.capstoneTitle} />
                               </span>
                             </p>
                             <p className="mt-1.5 text-xs text-[#5B6B82] leading-relaxed">
                               <span className="font-semibold text-[#334155]">Skills: </span>
-                              {course.outcomes.slice(0, 2).join(' · ')}
+                              {course.outcomes.slice(0, 2).map((skill, skillIdx) => (
+                                <span key={skill}>
+                                  {skillIdx > 0 ? ' · ' : ''}
+                                  <InlineMarkdown text={skill} />
+                                </span>
+                              ))}
+                            </p>
+                            <p className="mt-2 text-xs font-bold text-[#0F172A] tabular-nums">
+                              {formatPlanPrice(PRICING_PLANS.single_course, 'USD')} one-time
+                              <span className="font-semibold text-[#5B6B82]">
+                                {' '}· or Apex Plus {formatPlanPrice(PRICING_PLANS.pro_monthly, 'USD')}/mo · Lesson 1 free
+                              </span>
                             </p>
                           </div>
 

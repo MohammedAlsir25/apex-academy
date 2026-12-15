@@ -19,7 +19,9 @@ import {
 import type { Course, ScaffoldingMode } from '@/lib/curriculum-types';
 import { COURSE_CAREER_OUTCOMES } from '@/lib/career-outcomes';
 import { getCourseThumbnail } from '@/lib/course-assets';
-import { courseDurationMinutes, formatDurationLong } from '@/lib/course-metrics';
+import { LEVEL_DESCRIPTIONS, courseDurationMinutes, formatDurationLong } from '@/lib/course-metrics';
+import { FREE_TIER_SUMMARY, PRICING_PLANS, formatPlanPrice } from '@/lib/pricing';
+import { InlineMarkdown } from './InlineMarkdown';
 import type { EnrollmentRecord } from '@/lib/storage';
 import { CourseCoverImage } from './CourseCoverImage';
 import { FluidSheet, RollingNumber, SPRING_SNAPPY } from './FluidPrimitives';
@@ -95,7 +97,7 @@ export function CourseDetailModal({
               <span aria-hidden="true">·</span>
               <span className="tabular-nums">{formatDurationLong(courseDurationMinutes(course))}</span>
               <span aria-hidden="true">·</span>
-              <span>{course.modules.length} Progressive Lessons</span>
+              <span>{course.modules.length} lessons</span>
             </div>
 
             <h2
@@ -106,7 +108,20 @@ export function CourseDetailModal({
             </h2>
 
             <p className="mt-2 text-sm sm:text-base text-[#475569] max-w-2xl leading-relaxed">
-              {course.subtitle}
+              <InlineMarkdown text={course.subtitle} />
+            </p>
+            <p className="mt-2 text-xs text-[#475569] leading-relaxed">
+              <strong className="text-[#0F172A]">Level: {course.level}.</strong>{' '}
+              {LEVEL_DESCRIPTIONS[course.level]}
+            </p>
+            <p data-testid="course-detail-price" className="mt-3 text-sm text-[#334155] leading-relaxed">
+              <strong className="text-[#0F172A]">
+                {formatPlanPrice(PRICING_PLANS.single_course, 'USD')} (
+                {formatPlanPrice(PRICING_PLANS.single_course, 'AED')})
+              </strong>{' '}
+              one-time for this course, or Apex Plus{' '}
+              {formatPlanPrice(PRICING_PLANS.pro_monthly, 'USD')}/month for all 14
+              courses after a 7-day free trial. {FREE_TIER_SUMMARY}
             </p>
 
             <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#475569]">
@@ -187,7 +202,7 @@ export function CourseDetailModal({
                 {course.capstoneTitle}
               </h3>
               <p className="mt-2 text-sm text-[#475569] leading-relaxed">
-                {course.capstoneSummary}
+                <InlineMarkdown text={course.capstoneSummary} />
               </p>
             </div>
 
@@ -195,7 +210,7 @@ export function CourseDetailModal({
               {course.capstoneDeliverables.slice(0, 4).map((item) => (
                 <li key={item} className="flex items-start gap-2">
                   <CheckCircle2 className="w-3.5 h-3.5 text-[#0056D2] mt-0.5 shrink-0" />
-                  <span>{item}</span>
+                  <span><InlineMarkdown text={item} /></span>
                 </li>
               ))}
             </ul>
@@ -225,7 +240,7 @@ export function CourseDetailModal({
                 className="flex items-start gap-2.5 text-sm text-[#334155]"
               >
                 <CheckCircle2 className="w-4 h-4 text-[#F2A900] mt-0.5 shrink-0" />
-                <span>{item}</span>
+                <span><InlineMarkdown text={item} /></span>
               </div>
             ))}
           </div>
@@ -314,13 +329,13 @@ export function CourseDetailModal({
                                       {mod.title}
                                     </p>
                                     <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-[#5B6B82]">
-                                      <span>{mod.handbook?.puzzlePiece ?? mod.scaffoldingStage}</span>
+                                      <span><InlineMarkdown text={mod.handbook?.puzzlePiece ?? mod.scaffoldingStage} /></span>
                                       <span aria-hidden="true">·</span>
                                       <span>{modeMeta.label}</span>
                                       <span aria-hidden="true">·</span>
                                       <span className="inline-flex items-center gap-1 tabular-nums">
                                         <Clock className="w-3 h-3" />
-                                        {mod.durationMinutes}m
+                                        {mod.durationMinutes} min
                                       </span>
                                     </div>
                                   </div>
@@ -352,16 +367,16 @@ export function CourseDetailModal({
                                     className="overflow-hidden"
                                   >
                                     <div className="px-5 pb-5 pt-2.5 bg-slate-50/70 border-t border-slate-100 text-sm text-[#334155] space-y-3">
-                                      <p className="leading-relaxed">{mod.lessonSummary}</p>
+                                      <p className="leading-relaxed"><InlineMarkdown text={mod.lessonSummary} /></p>
                                       <div className="pt-2">
                                         <p className="text-xs font-bold uppercase tracking-[0.04em] text-[#0056D2]">
-                                          Lesson Goal: {mod.deliverableTitle}
+                                          Lesson Goal: <InlineMarkdown text={mod.deliverableTitle} />
                                         </p>
                                         <ul className="mt-2 space-y-1 text-xs">
                                           {mod.acceptanceCriteria.map((ac) => (
                                             <li key={ac} className="flex items-start gap-2">
                                               <CheckCircle2 className="w-3.5 h-3.5 text-[#0056D2] mt-0.5 shrink-0" />
-                                              <span>{ac}</span>
+                                              <span><InlineMarkdown text={ac} /></span>
                                             </li>
                                           ))}
                                         </ul>
@@ -392,7 +407,7 @@ export function CourseDetailModal({
             </span>
           ) : !isAuthenticated ? (
             <span>
-              Try Lesson 1 live with no sign-up. A free account saves your work and unlocks Lessons 2–3 free; Lessons 4–12 and certificates are part of Apex Plus.
+              {FREE_TIER_SUMMARY}
             </span>
           ) : (
             <span>

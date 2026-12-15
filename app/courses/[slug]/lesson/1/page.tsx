@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { COURSE_CATALOG, getCourseSummaryBySlug } from '@/lib/catalog-index';
 import { getCourseThumbnail } from '@/lib/course-assets';
 import { LessonOneClient } from '@/components/LessonOneClient';
+import { stripInlineMarkdown } from '@/lib/inline-markdown';
 
 interface LessonOnePageProps {
   params: Promise<{ slug: string }>;
@@ -24,7 +25,9 @@ export async function generateMetadata({ params }: LessonOnePageProps): Promise<
   }
   const lessonOne = course.modulesMeta[0];
   const title = `Lesson 1 (Free): ${lessonOne?.title ?? course.title} — ${course.title}`;
-  const description = `Try Lesson 1 of ${course.title} free, no sign-up. ${lessonOne?.lessonSummary ?? course.subtitle}`;
+  const description = stripInlineMarkdown(
+    `Try Lesson 1 of ${course.title} free, no sign-up. ${lessonOne?.lessonSummary ?? course.subtitle}`
+  );
   const thumb = getCourseThumbnail(course);
   const thumbUrl = typeof thumb === 'string' ? thumb : thumb.src;
   return {

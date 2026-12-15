@@ -2,12 +2,19 @@
 
 import React from 'react';
 import type { LessonDiagramSpec } from '@/lib/curriculum-types';
+import { stripInlineMarkdown } from '@/lib/inline-markdown';
 
 interface LessonDiagramProps {
   spec: LessonDiagramSpec;
 }
 
-export function LessonDiagram({ spec }: LessonDiagramProps) {
+export function LessonDiagram({ spec: rawSpec }: LessonDiagramProps) {
+  const spec = {
+    ...rawSpec,
+    title: stripInlineMarkdown(rawSpec.title),
+    caption: stripInlineMarkdown(rawSpec.caption),
+    nodes: rawSpec.nodes.map(stripInlineMarkdown),
+  };
   const nodes = spec.nodes.slice(0, 4);
 
   return (

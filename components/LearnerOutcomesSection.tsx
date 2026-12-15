@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { InlineMarkdown } from './InlineMarkdown';
 import Link from 'next/link';
 import { Award, Play } from 'lucide-react';
 import { getCourseSummaryById } from '@/lib/catalog-index';
@@ -63,11 +64,11 @@ export function LearnerOutcomesSection({ onPreviewCourse }: LearnerOutcomesSecti
                   </div>
 
                   <h3 className="mt-4 text-lg font-extrabold text-[#0F172A] leading-snug">
-                    {course.capstoneTitle}
+                    <InlineMarkdown text={course.capstoneTitle} />
                   </h3>
 
                   <p className="mt-2.5 text-sm text-[#334155] leading-relaxed">
-                    {course.capstoneSummary}
+                    <InlineMarkdown text={course.capstoneSummary} />
                   </p>
                 </div>
 
