@@ -14,15 +14,18 @@ import type { EntitlementGrant } from '@/lib/pricing';
 import { getSupabaseClient, isSupabaseConfigured } from '@/lib/supabase';
 import {
   DEFAULT_STATE,
+  clearGuestPreviewProgress,
   clearUserLocalCache,
   computeNextStudyStreak,
   fetchUserEntitlements,
   loadGuestBookmarks,
+  loadGuestPreviewProgress,
   persistCertificateToSupabase,
   persistEnrollmentToSupabase,
   persistMilestoneToSupabase,
   persistProfileToSupabase,
   saveGuestBookmarks,
+  saveGuestPreviewProgress,
   saveLocalState,
   syncStateFromSupabase,
   type AcademyState,
@@ -222,6 +225,9 @@ export function CoursesDirectoryClient({
       }
       if (!full) return;
 
+      // APEX-12: carry guest Lesson 1 work saved in this browser into the
+      // account enrollment instead of discarding it at signup.
+      const guestProgress = loadGuestPreviewProgress(full.id);
       updateState((prev) => {
         if (!prev.profile.userId) return prev;
         if (prev.enrollments[full.id]) {
@@ -232,7 +238,7 @@ export function CoursesDirectoryClient({
           studyStreak: computeNextStudyStreak(prev.studyStreak),
           enrollments: {
             ...prev.enrollments,
-            [full.id]: {
+            [full.id]: guestProgress ?? {
               courseId: full.id,
               enrolledAt: new Date().toISOString(),
               currentModuleIndex: 0,
@@ -241,7 +247,16 @@ export function CoursesDirectoryClient({
           },
         };
       });
-      void persistEnrollmentToSupabase(full.id, 0);
+      void persistEnrollmentToSupabase(
+        full.id,
+        guestProgress?.currentModuleIndex ?? 0
+      );
+      if (guestProgress) {
+        for (const [moduleId, record] of Object.entries(guestProgress.modules)) {
+          void persistMilestoneToSupabase(full.id, moduleId, record);
+        }
+        clearGuestPreviewProgress(full.id);
+      }
       setPlayerCourseId(full.id);
       window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
     },
@@ -276,12 +291,14 @@ export function CoursesDirectoryClient({
       }
       if (!full) return;
 
-      setPreviewEnrollment({
-        courseId: full.id,
-        enrolledAt: new Date().toISOString(),
-        currentModuleIndex: 0,
-        modules: {},
-      });
+      setPreviewEnrollment(
+        loadGuestPreviewProgress(full.id) ?? {
+          courseId: full.id,
+          enrolledAt: new Date().toISOString(),
+          currentModuleIndex: 0,
+          modules: {},
+        }
+      );
       setPreviewCourseId(full.id);
       window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
     },
@@ -311,7 +328,7 @@ export function CoursesDirectoryClient({
                 currentModuleIndex: 0,
                 modules: {},
               };
-        return {
+        const next: EnrollmentRecord = {
           ...base,
           currentModuleIndex:
             nextModuleIndex !== undefined ? nextModuleIndex : base.currentModuleIndex,
@@ -320,6 +337,10 @@ export function CoursesDirectoryClient({
             [moduleId]: nextRecord,
           },
         };
+        // APEX-12: guest work persists in this browser only (localStorage)
+        // until a free account is created, when it is merged in above.
+        saveGuestPreviewProgress(next);
+        return next;
       });
     },
     []

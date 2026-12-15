@@ -13,19 +13,19 @@ export const SAMPLE_COURSE_CERT: CertificateRecord = {
   rubricScore: 96,
   rubricBreakdown: [
     {
-      criterion: 'Modular CLI Architecture & Type Safety',
+      criterion: 'Input Sanitization & Dictionary Aggregation',
       earned: 34,
       max: 35,
       passed: true,
     },
     {
-      criterion: 'Automated Edge-Case & Unit Test Suite',
+      criterion: 'Zero-Division Guards & Strict TTL Boundaries',
       earned: 33,
       max: 35,
       passed: true,
     },
     {
-      criterion: 'Data Validation & Error Boundary Handling',
+      criterion: 'Sequence Deduplication & Bounded Retry Backoff',
       earned: 29,
       max: 30,
       passed: true,

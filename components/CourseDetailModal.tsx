@@ -392,7 +392,7 @@ export function CourseDetailModal({
             </span>
           ) : !isAuthenticated ? (
             <span>
-              Try Lesson 01 live with zero sign-up. Free account saves Lessons 02–12 &amp; certificates.
+              Try Lesson 1 live with no sign-up. A free account saves your work and unlocks Lessons 2–3 free; Lessons 4–12 and certificates are part of Apex Plus.
             </span>
           ) : (
             <span>

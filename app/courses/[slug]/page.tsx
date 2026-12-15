@@ -285,6 +285,16 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
                     </li>
                   ))}
                 </ul>
+                <p className="mt-5 text-sm text-[#475569] leading-relaxed">
+                  Graded on a published 100-point rubric — at least 80/100 to pass.{' '}
+                  <Link
+                    href="/#sample-capstone"
+                    className="font-bold text-[#0056D2] hover:underline"
+                  >
+                    See a sample capstone and rubric scoresheet
+                  </Link>{' '}
+                  (sample only, not a real student) before you pay.
+                </p>
               </div>
 
               <div className="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-7 shadow-sm flex flex-col justify-between">

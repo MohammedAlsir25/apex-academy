@@ -24,7 +24,7 @@ export function LearnerOutcomesSection({ onPreviewCourse }: LearnerOutcomesSecti
   );
 
   return (
-    <section className="py-20 bg-white border-t border-slate-200">
+    <section id="product-proof" data-testid="product-proof-section" className="py-20 bg-white border-t border-slate-200">
       <div className="max-w-[1200px] mx-auto px-6">
         <ScrollReveal>
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
@@ -36,15 +36,20 @@ export function LearnerOutcomesSection({ onPreviewCourse }: LearnerOutcomesSecti
                 Concrete projects you can walk through live
               </h2>
               <p className="mt-3 text-base text-[#475569] leading-relaxed">
-                Every course culminates in a runnable sandbox deliverable evaluated against a transparent 100-point rubric (&ge; 80/100 required to graduate).
+                Every course culminates in one concrete artefact you ship in Lesson 12, graded against a published 100-point rubric (&ge; 80/100 required to pass). Judge the standard before paying: try Lesson 1 free, then inspect the{' '}
+                <Link href="/#sample-capstone" className="font-semibold text-[#0056D2] hover:underline">
+                  sample capstone and rubric scoresheet
+                </Link>
+                .
               </p>
             </div>
 
             <Link
-              href="/signup"
+              href="/?preview=python-programming-mastery"
+              data-testid="product-proof-try-lesson-free"
               className="squash-cta inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold whitespace-nowrap self-start md:self-auto shadow-[0_6px_18px_rgba(0,86,210,0.22)]"
             >
-              <span>Start Lesson 1 Free</span>
+              <span>Try Lesson 1 free — no signup</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>

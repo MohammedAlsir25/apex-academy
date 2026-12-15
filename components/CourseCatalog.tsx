@@ -115,27 +115,37 @@ export function CourseCatalog({
 
   const filteredCourses = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
+    // APEX-10: rank by where the query matches — exact title first, then
+    // title, capstone, lesson titles, skills/outcomes, then description.
+    // The pathway name is deliberately NOT searched: searching "SQL" used
+    // to return every course in the "Data, SQL & IT Operations" pathway
+    // (including IT Support) even when the course never teaches SQL.
+    const scoreCourse = (course: CourseSummary): number => {
+      if (!q) return 0;
+      const count = (text: string) =>
+        text.toLowerCase().split(q).length - 1;
+      let score = 0;
+      if (course.title.toLowerCase() === q) score += 100;
+      else if (course.title.toLowerCase().includes(q)) score += 50;
+      score += count(course.capstoneTitle) * 10;
+      score +=
+        course.modulesMeta.reduce((sum, m) => sum + count(m.title), 0) * 5;
+      score += course.outcomes.reduce((sum, o) => sum + count(o), 0) * 3;
+      score += count(course.subtitle);
+      return score;
+    };
     return COURSE_CATALOG.filter((course) => {
       if (selectedTrack !== 'All Pathways' && course.track !== selectedTrack) return false;
       if (variant === 'full' && selectedLevel !== 'All' && course.level !== selectedLevel) {
         return false;
       }
       if (savedOnly && !savedSet.has(course.id)) return false;
-      if (q) {
-        const haystack = [
-          course.title,
-          course.subtitle,
-          course.capstoneTitle,
-          course.track,
-          ...course.outcomes,
-          ...course.modulesMeta.map((m) => m.title),
-        ]
-          .join(' ')
-          .toLowerCase();
-        if (!haystack.includes(q)) return false;
-      }
+      if (q && scoreCourse(course) === 0) return false;
       return true;
-    });
+    })
+      .map((course, index) => ({ course, index, score: scoreCourse(course) }))
+      .sort((a, b) => b.score - a.score || a.index - b.index)
+      .map(({ course }) => course);
   }, [selectedTrack, selectedLevel, searchQuery, savedOnly, savedSet, variant]);
 
   const isSearchingOrSaved = Boolean(searchQuery.trim()) || savedOnly;
@@ -291,7 +301,10 @@ export function CourseCatalog({
         <div className="mb-5">
           <div className="flex items-center justify-between gap-3 mb-2.5">
             <AttentionPulse changeKey={`${selectedTrack}-${selectedLevel}-${searchQuery}-${filteredCourses.length}`}>
-              <p className="text-xs font-semibold text-[#475569] tabular-nums">
+              <p
+                className="text-xs font-semibold text-[#475569] tabular-nums"
+                data-testid="catalog-result-count"
+              >
                 {isCuratedThreeMode ? (
                   <>
                     <strong className="text-[#0F172A]">3</strong> curated picks in{' '}
@@ -300,7 +313,8 @@ export function CourseCatalog({
                   </>
                 ) : (
                   <>
-                    Showing <strong className="text-[#0F172A]"><RollingNumber value={filteredCourses.length} /></strong> matching courses across{' '}
+                    Showing <strong className="text-[#0F172A]"><RollingNumber value={displayedCourses.length} /></strong>{' '}
+                    {displayedCourses.length === 1 ? 'matching course' : 'matching courses'} across{' '}
                     <strong className="text-[#0056D2]">{selectedTrack}</strong>
                   </>
                 )}

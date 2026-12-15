@@ -117,58 +117,6 @@ export function WhatsIncludedSection() {
           ))}
         </div>
 
-        {/* Pricing in plain terms + credential standard */}
-        <div
-          data-testid="offer-pricing-plain"
-          className="rounded-2xl bg-white border border-slate-200 p-6 sm:p-7 shadow-xs space-y-6"
-        >
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-slate-200">
-            <div className="max-w-xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#0056D2]">
-                What it costs
-              </p>
-              <h3 className="mt-1.5 text-2xl font-extrabold text-[#0F172A] tracking-[-0.02em]">
-                Apex Plus Annual is {formatPlanPrice(PRICING_PLANS.pro_annual, 'USD')} a year
-              </h3>
-              <p className="mt-1.5 text-xs sm:text-sm text-[#475569]">
-                That is {annualSavings('USD')} less than paying monthly for a year. Start with
-                a 7-day free trial; nothing is charged today. {BECAUSE_RATIONALES.annualInterval}
-              </p>
-            </div>
-
-            <div className="grid grid-cols-2 gap-4 sm:gap-6 shrink-0 tabular-nums">
-              <div>
-                <p className="text-[11px] font-semibold text-[#64748B]">Monthly</p>
-                <p className="mt-0.5 text-lg font-bold text-[#0F172A]">
-                  {formatPlanPrice(PRICING_PLANS.pro_monthly, 'USD')}
-                  <span className="text-xs font-medium text-[#64748B]">/mo</span>
-                </p>
-              </div>
-              <div>
-                <p className="text-[11px] font-bold text-[#0056D2]">Annual</p>
-                <p className="mt-0.5 text-xl font-extrabold text-[#0F172A]">
-                  {formatPlanPrice(PRICING_PLANS.pro_annual, 'USD')}
-                  <span className="text-xs font-medium text-[#64748B]">/yr</span>
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-5">
-            {CREDENTIAL_RIGOR_PILLARS.map((pillar) => (
-              <div key={pillar.id} className="space-y-1.5">
-                <p className="text-xs sm:text-sm font-extrabold text-[#0F172A] flex items-start gap-2">
-                  <ShieldCheck className="w-4 h-4 text-[#F2A900] mt-0.5 shrink-0" />
-                  <span>{pillar.title}</span>
-                </p>
-                <p className="text-xs text-[#475569] leading-relaxed pl-6">
-                  {pillar.detail}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-
         {/* Included templates + guarantee + Live Bonus Preview + Guarantee */}
         <div className="grid lg:grid-cols-12 gap-8 items-start">
           {/* Left 6 Cols: Core System + Selectable 3-Bonus Stack */}
@@ -237,6 +185,7 @@ export function WhatsIncludedSection() {
 
             {/* Conditional 30-Day Capstone Ship Guarantee Card */}
             <div
+              id="guarantee"
               data-testid="capstone-ship-guarantee-card"
               className="rounded-2xl bg-white border-2 border-[#F2A900]/70 p-6 shadow-xs space-y-3"
             >
@@ -338,6 +287,59 @@ export function WhatsIncludedSection() {
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
+          </div>
+        </div>
+
+        {/* Pricing in plain terms + credential standard */}
+        <div
+          id="pricing"
+          data-testid="offer-pricing-plain"
+          className="rounded-2xl bg-white border border-slate-200 p-6 sm:p-7 shadow-xs space-y-6"
+        >
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-slate-200">
+            <div className="max-w-xl">
+              <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#0056D2]">
+                What it costs
+              </p>
+              <h3 className="mt-1.5 text-2xl font-extrabold text-[#0F172A] tracking-[-0.02em]">
+                Apex Plus Annual is {formatPlanPrice(PRICING_PLANS.pro_annual, 'USD')} a year
+              </h3>
+              <p className="mt-1.5 text-xs sm:text-sm text-[#475569]">
+                That is {annualSavings('USD')} less than paying monthly for a year. Start with
+                a 7-day free trial; nothing is charged today. {BECAUSE_RATIONALES.annualInterval}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4 sm:gap-6 shrink-0 tabular-nums">
+              <div>
+                <p className="text-[11px] font-semibold text-[#64748B]">Monthly</p>
+                <p className="mt-0.5 text-lg font-bold text-[#0F172A]">
+                  {formatPlanPrice(PRICING_PLANS.pro_monthly, 'USD')}
+                  <span className="text-xs font-medium text-[#64748B]">/mo</span>
+                </p>
+              </div>
+              <div>
+                <p className="text-[11px] font-bold text-[#0056D2]">Annual</p>
+                <p className="mt-0.5 text-xl font-extrabold text-[#0F172A]">
+                  {formatPlanPrice(PRICING_PLANS.pro_annual, 'USD')}
+                  <span className="text-xs font-medium text-[#64748B]">/yr</span>
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-5">
+            {CREDENTIAL_RIGOR_PILLARS.map((pillar) => (
+              <div key={pillar.id} className="space-y-1.5">
+                <p className="text-xs sm:text-sm font-extrabold text-[#0F172A] flex items-start gap-2">
+                  <ShieldCheck className="w-4 h-4 text-[#F2A900] mt-0.5 shrink-0" />
+                  <span>{pillar.title}</span>
+                </p>
+                <p className="text-xs text-[#475569] leading-relaxed pl-6">
+                  {pillar.detail}
+                </p>
+              </div>
+            ))}
           </div>
         </div>
 

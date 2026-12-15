@@ -24,13 +24,16 @@ import {
   DEFAULT_STATE,
   clearUserLocalCache,
   computeNextStudyStreak,
+  clearGuestPreviewProgress,
   fetchUserEntitlements,
   loadGuestBookmarks,
+  loadGuestPreviewProgress,
   persistCertificateToSupabase,
   persistEnrollmentToSupabase,
   persistMilestoneToSupabase,
   persistProfileToSupabase,
   saveGuestBookmarks,
+  saveGuestPreviewProgress,
   saveLocalState,
   syncStateFromSupabase,
 } from '@/lib/storage';
@@ -39,6 +42,7 @@ import { HeroShowcase } from './HeroShowcase';
 import { TrustAndRoleMatcher } from './TrustAndRoleMatcher';
 import { ResumeAndSavedBanner } from './ResumeAndSavedBanner';
 import { ScaffoldingSection } from './ScaffoldingSection';
+import { SampleCapstoneSection } from './SampleCapstoneSection';
 import { CourseCatalog } from './CourseCatalog';
 import { CertificationShowcaseSection } from './CertificationShowcaseSection';
 import { WhatsIncludedSection } from './WhatsIncludedSection';
@@ -178,6 +182,9 @@ export function ApexAcademyApp() {
       }
       if (!full) return;
 
+      // APEX-12: carry any guest Lesson 1 work saved in this browser into
+      // the new account enrollment instead of discarding it at signup.
+      const guestProgress = loadGuestPreviewProgress(full.id);
       updateState((prev) => {
         if (!prev.profile.userId) return prev;
         if (prev.enrollments[full.id]) {
@@ -188,7 +195,7 @@ export function ApexAcademyApp() {
           studyStreak: computeNextStudyStreak(prev.studyStreak),
           enrollments: {
             ...prev.enrollments,
-            [full.id]: {
+            [full.id]: guestProgress ?? {
               courseId: full.id,
               enrolledAt: new Date().toISOString(),
               currentModuleIndex: 0,
@@ -197,7 +204,16 @@ export function ApexAcademyApp() {
           },
         };
       });
-      void persistEnrollmentToSupabase(full.id, 0);
+      void persistEnrollmentToSupabase(
+        full.id,
+        guestProgress?.currentModuleIndex ?? 0
+      );
+      if (guestProgress) {
+        for (const [moduleId, record] of Object.entries(guestProgress.modules)) {
+          void persistMilestoneToSupabase(full.id, moduleId, record);
+        }
+        clearGuestPreviewProgress(full.id);
+      }
       setPlayerCourseId(full.id);
       window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
     },
@@ -269,6 +285,7 @@ export function ApexAcademyApp() {
               .then((targetCourse) => {
                 if (!active || !targetCourse) return;
                 setLoadedCourses((prev) => ({ ...prev, [targetCourse.id]: targetCourse }));
+                const guestProgress = loadGuestPreviewProgress(targetCourse.id);
                 setState((prev) => {
                   if (prev.enrollments[targetCourse.id]) return prev;
                   const next: AcademyState = {
@@ -276,7 +293,7 @@ export function ApexAcademyApp() {
                     studyStreak: computeNextStudyStreak(prev.studyStreak),
                     enrollments: {
                       ...prev.enrollments,
-                      [targetCourse.id]: {
+                      [targetCourse.id]: guestProgress ?? {
                         courseId: targetCourse.id,
                         enrolledAt: new Date().toISOString(),
                         currentModuleIndex: 0,
@@ -287,7 +304,18 @@ export function ApexAcademyApp() {
                   saveLocalState(next);
                   return next;
                 });
-                void persistEnrollmentToSupabase(targetCourse.id, 0);
+                void persistEnrollmentToSupabase(
+                  targetCourse.id,
+                  guestProgress?.currentModuleIndex ?? 0
+                );
+                if (guestProgress) {
+                  for (const [moduleId, record] of Object.entries(
+                    guestProgress.modules
+                  )) {
+                    void persistMilestoneToSupabase(targetCourse.id, moduleId, record);
+                  }
+                  clearGuestPreviewProgress(targetCourse.id);
+                }
                 setPlayerCourseId(targetCourse.id);
               })
               .finally(() => {
@@ -309,12 +337,14 @@ export function ApexAcademyApp() {
               if (synced.profile.userId) {
                 setPlayerCourseId(targetCourse.id);
               } else {
-                setPreviewEnrollment({
-                  courseId: targetCourse.id,
-                  enrolledAt: new Date().toISOString(),
-                  currentModuleIndex: 0,
-                  modules: {},
-                });
+                setPreviewEnrollment(
+                  loadGuestPreviewProgress(targetCourse.id) ?? {
+                    courseId: targetCourse.id,
+                    enrolledAt: new Date().toISOString(),
+                    currentModuleIndex: 0,
+                    modules: {},
+                  }
+                );
                 setPreviewCourseId(targetCourse.id);
               }
             })
@@ -429,12 +459,14 @@ export function ApexAcademyApp() {
       }
       if (!full) return;
 
-      setPreviewEnrollment({
-        courseId: full.id,
-        enrolledAt: new Date().toISOString(),
-        currentModuleIndex: 0,
-        modules: {},
-      });
+      setPreviewEnrollment(
+        loadGuestPreviewProgress(full.id) ?? {
+          courseId: full.id,
+          enrolledAt: new Date().toISOString(),
+          currentModuleIndex: 0,
+          modules: {},
+        }
+      );
       setPreviewCourseId(full.id);
       window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
     },
@@ -464,7 +496,7 @@ export function ApexAcademyApp() {
                 currentModuleIndex: 0,
                 modules: {},
               };
-        return {
+        const next: EnrollmentRecord = {
           ...base,
           currentModuleIndex:
             nextModuleIndex !== undefined ? nextModuleIndex : base.currentModuleIndex,
@@ -473,6 +505,10 @@ export function ApexAcademyApp() {
             [moduleId]: nextRecord,
           },
         };
+        // APEX-12: guest work persists in this browser only (localStorage)
+        // until a free account is created, when it is merged in above.
+        saveGuestPreviewProgress(next);
+        return next;
       });
     },
     []
@@ -726,15 +762,12 @@ export function ApexAcademyApp() {
         <main className="flex-1">
           {activeView === 'home' && (
             <>
+              {/* APEX-26 order: hero (free Lesson 1) -> product proof ->
+                  how it works -> sample capstone -> trust/guarantee ->
+                  pricing -> FAQ. Instructor section deferred (APEX-24). */}
               <HeroShowcase
                 onExploreCatalog={() => handleNavigate('home', 'catalog')}
                 onLaunchDemoCourse={() => void handlePreviewLessonOne(flagshipCourse)}
-              />
-              <TrustAndRoleMatcher
-                bookmarkedCourseIds={bookmarkedCourseIds}
-                onToggleBookmark={handleToggleBookmark}
-                onPreviewCourse={(course) => void handlePreviewLessonOne(course)}
-                onSelectCourse={(course) => void handleOpenCourseDetail(course)}
               />
               <ResumeAndSavedBanner
                 enrollments={state.enrollments}
@@ -751,7 +784,16 @@ export function ApexAcademyApp() {
                   handleNavigate('home', 'catalog');
                 }}
               />
-              <ScaffoldingSection />
+              {/* Product proof: the concrete artefact each course ships */}
+              <LearnerOutcomesSection
+                onPreviewCourse={(course) => void handlePreviewLessonOne(course)}
+              />
+              <TrustAndRoleMatcher
+                bookmarkedCourseIds={bookmarkedCourseIds}
+                onToggleBookmark={handleToggleBookmark}
+                onPreviewCourse={(course) => void handlePreviewLessonOne(course)}
+                onSelectCourse={(course) => void handleOpenCourseDetail(course)}
+              />
               <CourseCatalog
                 variant="featured"
                 enrollments={state.enrollments}
@@ -766,13 +808,18 @@ export function ApexAcademyApp() {
                 onResumeCourse={handleEnrollAndOpen}
                 onPreviewCourse={(course) => void handlePreviewLessonOne(course)}
               />
+              {/* How it works */}
+              <ScaffoldingSection />
+              {/* Sample capstone + rubric scoresheet (APEX-19) */}
+              <SampleCapstoneSection
+                onPreviewCourse={(course) => void handlePreviewLessonOne(course)}
+              />
+              {/* Trust: sample credential + public verification */}
               <CertificationShowcaseSection
                 onOpenCertificatesView={() => handleNavigate('certificates')}
               />
+              {/* Guarantee, then pricing in plain terms */}
               <WhatsIncludedSection />
-              <LearnerOutcomesSection
-                onPreviewCourse={(course) => void handlePreviewLessonOne(course)}
-              />
               <FaqAccordionSection />
             </>
           )}

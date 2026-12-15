@@ -88,6 +88,7 @@ const LEGACY_STORAGE_KEY = 'apex_academy_state_v1';
 const LOCAL_PREVIEW_SESSION_KEY = 'apex_preview_session_v1';
 const LOCAL_PREVIEW_USERS_KEY = 'apex_preview_users_v1';
 const GUEST_BOOKMARKS_KEY = 'apex_guest_bookmarks_v1';
+const GUEST_PREVIEW_PROGRESS_KEY = 'apex_guest_preview_progress_v1';
 export const CURRENT_CURRICULUM_VERSION = 2;
 
 export function loadGuestBookmarks(): string[] {
@@ -111,6 +112,69 @@ export function saveGuestBookmarks(courseIds: string[]): void {
     window.localStorage.setItem(GUEST_BOOKMARKS_KEY, JSON.stringify(unique));
   } catch {
     // Ignore storage quota errors
+  }
+}
+
+/**
+ * Guest Lesson 1 preview progress (APEX-12). Stored only in this browser's
+ * localStorage, keyed by course, until the visitor creates a free account —
+ * at which point the saved record is merged into their enrollment and the
+ * guest copy is cleared. Copy shown to guests must say exactly this.
+ */
+function readGuestPreviewProgressMap(): Record<string, EnrollmentRecord> {
+  if (typeof window === 'undefined') return {};
+  try {
+    const raw = window.localStorage.getItem(GUEST_PREVIEW_PROGRESS_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as Record<string, Partial<EnrollmentRecord>>;
+    if (!parsed || typeof parsed !== 'object') return {};
+    const map: Record<string, EnrollmentRecord> = {};
+    for (const [courseId, record] of Object.entries(parsed)) {
+      if (!record || typeof record !== 'object') continue;
+      map[courseId] = {
+        courseId,
+        enrolledAt:
+          typeof record.enrolledAt === 'string'
+            ? record.enrolledAt
+            : new Date().toISOString(),
+        currentModuleIndex:
+          typeof record.currentModuleIndex === 'number'
+            ? Math.max(0, Math.floor(record.currentModuleIndex))
+            : 0,
+        modules:
+          record.modules && typeof record.modules === 'object' ? record.modules : {},
+      };
+    }
+    return map;
+  } catch {
+    return {};
+  }
+}
+
+export function loadGuestPreviewProgress(courseId: string): EnrollmentRecord | null {
+  return readGuestPreviewProgressMap()[courseId] ?? null;
+}
+
+export function saveGuestPreviewProgress(enrollment: EnrollmentRecord): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const map = readGuestPreviewProgressMap();
+    map[enrollment.courseId] = enrollment;
+    window.localStorage.setItem(GUEST_PREVIEW_PROGRESS_KEY, JSON.stringify(map));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function clearGuestPreviewProgress(courseId: string): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const map = readGuestPreviewProgressMap();
+    if (!(courseId in map)) return;
+    delete map[courseId];
+    window.localStorage.setItem(GUEST_PREVIEW_PROGRESS_KEY, JSON.stringify(map));
+  } catch {
+    // Ignore storage errors
   }
 }
 

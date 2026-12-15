@@ -3296,6 +3296,34 @@ export function CoursePlayer({
   };
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [achievement, setAchievement] = useState<AchievementEvent | null>(null);
+  // APEX-12: once a guest dismisses the save-progress prompt, do not show
+  // that prompt again in the same browser session (celebrations still show).
+  const [savePromptDismissed, setSavePromptDismissed] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    try {
+      return (
+        window.sessionStorage.getItem(
+          `apex_save_prompt_dismissed_${course.id}`
+        ) === '1'
+      );
+    } catch {
+      return false;
+    }
+  });
+  const dismissAchievement = () => {
+    if (previewMode) {
+      setSavePromptDismissed(true);
+      try {
+        window.sessionStorage.setItem(
+          `apex_save_prompt_dismissed_${course.id}`,
+          '1'
+        );
+      } catch {
+        // Ignore storage errors; state still suppresses it this mount.
+      }
+    }
+    setAchievement(null);
+  };
   const [paywallState, setPaywallState] = useState<{
     reason: 'lessons' | 'certificate';
     lockedLessonNumber?: string;
@@ -3752,7 +3780,7 @@ export function CoursePlayer({
 
                 <button
                   type="button"
-                  onClick={() => setAchievement(null)}
+                  onClick={dismissAchievement}
                   className="tactile-press w-9 h-9 rounded-lg text-slate-400 hover:text-[#0F172A] hover:bg-slate-100 flex items-center justify-center shrink-0 cursor-pointer"
                   aria-label="Dismiss achievement notification"
                 >
@@ -3779,20 +3807,39 @@ export function CoursePlayer({
                 )}
               </div>
 
-              {(achievement.isCapstone || achievement.nextIndex !== undefined || previewMode) && (
-                <div className="mt-3.5 pt-3 border-t border-slate-200 flex items-center justify-end gap-2.5">
-                  {previewMode ? (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setAchievement(null);
-                        onSignUpToSave?.();
-                      }}
-                      className="tactile-press squash-cta inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold cursor-pointer"
-                    >
-                      <span>Save Progress &amp; Unlock Lesson 02</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
+              {(achievement.isCapstone ||
+                achievement.nextIndex !== undefined ||
+                (previewMode && !savePromptDismissed)) && (
+                <div className="mt-3.5 pt-3 border-t border-slate-200 flex flex-col">
+                  {previewMode && !savePromptDismissed ? (
+                    <div data-testid="save-progress-prompt" className="w-full">
+                      <p className="text-xs text-[#475569] leading-relaxed">
+                        Your Lesson 1 work is saved in{' '}
+                        <strong className="text-[#0F172A]">this browser only</strong> for
+                        now. Create a free account to move it into your account and unlock
+                        Lessons 2–3 free.
+                      </p>
+                      <div className="mt-2.5 flex flex-wrap items-center justify-end gap-2.5">
+                        <button
+                          type="button"
+                          onClick={dismissAchievement}
+                          className="tactile-press inline-flex items-center min-h-[44px] px-4 py-2 rounded-full bg-white hover:bg-slate-50 border border-slate-300 text-[#334155] text-xs font-bold cursor-pointer"
+                        >
+                          Not now — keep exploring
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setAchievement(null);
+                            onSignUpToSave?.();
+                          }}
+                          className="tactile-press squash-cta inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold cursor-pointer"
+                        >
+                          <span>Create free account to save</span>
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
                   ) : achievement.isCapstone ? (
                     <button
                       type="button"
@@ -3800,7 +3847,7 @@ export function CoursePlayer({
                         setAchievement(null);
                         onViewCertificate();
                       }}
-                      className="tactile-press squash-cta inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold cursor-pointer"
+                      className="tactile-press squash-cta inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold cursor-pointer self-end"
                     >
                       <Award className="w-3.5 h-3.5" />
                       <span>View Verified Certificate</span>
@@ -3814,7 +3861,7 @@ export function CoursePlayer({
                           setAchievement(null);
                           setPaywallState({ reason: 'lessons', lockedLessonNumber: nextNum });
                         }}
-                        className="tactile-press squash-cta inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold cursor-pointer"
+                        className="tactile-press squash-cta inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold cursor-pointer self-end"
                       >
                         <Lock className="w-3.5 h-3.5" />
                         <span>Unlock Lessons 04–12</span>
@@ -3827,7 +3874,7 @@ export function CoursePlayer({
                           setAchievement(null);
                           if (nextIdx !== undefined) selectLessonIndex(nextIdx);
                         }}
-                        className="tactile-press squash-cta inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold cursor-pointer"
+                        className="tactile-press squash-cta inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold cursor-pointer self-end"
                       >
                         <span>
                           Continue to Lesson {course.modules[achievement.nextIndex]?.number}
@@ -3962,7 +4009,7 @@ export function CoursePlayer({
           <div className="max-w-[1520px] mx-auto flex flex-wrap items-center justify-between gap-3 text-xs">
             <p className="text-[#334155] font-medium">
               <strong className="text-[#0056D2]">Free Lesson 01 Preview:</strong>{' '}
-              Read the handbook, run the sandbox below, and pass the quiz freely. Sign up free to unlock Lessons 02–03 and save progress.
+              Read the handbook, run the sandbox below, and pass the quiz freely. Your work is saved in this browser only until you create a free account, which moves it into your account and unlocks Lessons 2–3 free.
             </p>
             {onSignUpToSave && (
               <button

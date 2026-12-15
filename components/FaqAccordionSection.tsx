@@ -64,7 +64,7 @@ export function FaqAccordionSection({
         categoryLabel: 'Curriculum',
         question: 'Can I test Lesson 01 in the sandbox before creating an account?',
         answer:
-          'Yes. Lesson 01 on every course opens immediately in an interactive browser sandbox with zero sign-up or payment required. Creating a free learner account saves your milestone code across sessions and unlocks Modules 02 through 12 sequentially.',
+          'Yes. Lesson 1 on every course opens immediately in an interactive browser sandbox with no sign-up or payment. Your Lesson 1 work is kept in this browser only until you create a free account, which moves it into your account and unlocks Lessons 2–3 free. Lessons 4–12 and the graded capstone are part of Apex Plus.',
       },
       {
         id: 'faq-grading-checks',
@@ -81,7 +81,7 @@ export function FaqAccordionSection({
         category: 'grading',
         categoryLabel: 'Grading',
         question: 'What rubric criteria must pass on Module 12 to earn credit?',
-        answer: `Module ${moduleCount} evaluates ${capstonePhrase} against a transparent 100-point engineering rubric covering system correctness, edge-case resilience, code structure, and documentation clarity alongside a linkable deliverable summary. All prerequisite lessons must be verified before final capstone submission.`,
+        answer: `Lesson ${moduleCount} evaluates ${capstonePhrase} against a published 100-point rubric covering system correctness, edge-case resilience, code structure, and documentation clarity. You need at least 80/100 to pass and earn the certificate. All prerequisite lessons must be verified before final capstone submission, and the homepage shows a clearly labelled sample capstone with its rubric scoresheet so you can see the standard first.`,
       },
       {
         id: 'faq-cert-minting',
@@ -108,7 +108,7 @@ export function FaqAccordionSection({
         categoryLabel: 'Guarantee',
         question: 'How do the 7-day free trial and 30-day Capstone Ship Guarantee work?',
         answer:
-          'Start with a 7-day free Apex Plus trial (nothing due today) to explore all 14 courses and sandboxes. When you continue on Apex Plus, complete all 12 progressive milestones, and submit your Module 12 capstone brief within 30 days, you receive priority rubric coaching until you pass—or a full 100% refund. Current prices are on the pricing page.',
+          'Start with a 7-day free Apex Plus trial (nothing due today) to explore all 14 courses and sandboxes, and cancel anytime. If you continue on Apex Plus, complete all 12 milestones, and submit your Lesson 12 capstone brief within 30 days of purchase, you receive priority rubric coaching until you pass at 80/100 or above—or a full 100% refund. If it is not for you, Lesson 1 stays free with no signup, and Lessons 2–3 stay free with a free account. Current prices are on the pricing page.',
       },
       {
         id: 'faq-bonus-stack',
@@ -135,7 +135,34 @@ export function FaqAccordionSection({
         categoryLabel: 'Course Format',
         question: 'Why is every course exactly 12 lessons? What is a pathway?',
         answer:
-          'By design: every course is a 12-milestone build — eleven guided lessons that each add one piece, then a graded capstone in Lesson 12 — so you always know where you are. Apex Academy has 14 courses grouped into 3 career pathways; complete every course in a pathway to earn its Pathway Diploma. Course durations shown on the site are the sum of the actual lesson times.',
+          'By design: every course is a 12-milestone build — eleven guided lessons that each add one piece, then a graded capstone in Lesson 12 — so you always know where you are. Apex Academy has 14 courses grouped into 3 career pathways; complete every course in a pathway to earn its Pathway Diploma. Course durations shown on the site are the sum of the actual lesson times (lessons run 20–50 minutes each).',
+      },
+      {
+        id: 'faq-what-you-build',
+        number: '11',
+        category: 'curriculum',
+        categoryLabel: 'Curriculum',
+        question: 'What will I actually build?',
+        answer:
+          'One concrete artefact per course, named on every course page before you pay — for example, the Python course ships a Smart Personal Expense & CLI Operations Assistant, and the SQL course ships a SaaS Revenue, Retention & Executive Warehouse. Lessons 1–11 each add one working piece, and Lesson 12 assembles them into the graded capstone. The homepage sample capstone shows the brief, the finished artefact, and the rubric scoresheet.',
+      },
+      {
+        id: 'faq-starting-level',
+        number: '12',
+        category: 'curriculum',
+        categoryLabel: 'Curriculum',
+        question: 'What level do I need to start?',
+        answer:
+          'Foundational courses (8 of the 14) start from first principles with no prior experience assumed. Intermediate courses (6 of the 14) build on basics and say so on the course card. Either way, Lesson 1 is free with no signup, so you can check the level yourself before creating an account.',
+      },
+      {
+        id: 'faq-getting-help',
+        number: '13',
+        category: 'guarantee',
+        categoryLabel: 'Support',
+        question: "How do I get help when I'm stuck?",
+        answer:
+          'Inside each lesson you get hints, a reference pattern, and concept checks that explain why an answer failed. For anything else, email hello.apexacademyofficial@gmail.com and include the course and lesson number so we can find the exact step you are on.',
       },
     ];
   }, [capstoneTitle, courseTitle, moduleCount]);
@@ -176,8 +203,15 @@ export function FaqAccordionSection({
             Frequently asked questions
           </h2>
           <p className="mt-3 text-sm sm:text-base text-[#475569] leading-relaxed">
-            Clear answers on how incremental lessons progress, how automated and rubric grading
-            work, and how employers verify your final certificate.
+            Clear answers on what you will build, how grading works, how employers verify your
+            certificate, and how the trial and guarantee work. Still stuck? Email{' '}
+            <a
+              href="mailto:hello.apexacademyofficial@gmail.com"
+              className="font-semibold text-[#0056D2] hover:underline break-all"
+            >
+              hello.apexacademyofficial@gmail.com
+            </a>
+            .
           </p>
 
           <div
