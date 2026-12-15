@@ -70,7 +70,7 @@ export function ApexLogo({
           style={{ color: apexTextColor }}
         >
           APEX
-        </span>
+        </span>{' '}
         <span
           className={`${dimensions.academy} font-semibold uppercase mt-0.5`}
           style={{ color: academyTextColor }}

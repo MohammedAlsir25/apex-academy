@@ -143,9 +143,9 @@ export function Header({
           href="/"
           onClick={handleHome}
           className="tactile-press min-h-[44px] flex items-center whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0056D2] rounded-sm"
-          aria-label="Apex Academy Home"
         >
           <ApexLogo variant="light" size="sm" />
+          <span className="sr-only">home</span>
         </Link>
 
         <nav

@@ -18,7 +18,7 @@ export function CheckoutCancelView() {
     <div className="min-h-screen flex flex-col bg-[#F8FAFC] bg-architectural-grid text-[#0F172A]">
       <Header />
 
-      <main id="main-content" className="flex-1 flex items-center justify-center px-6 py-16">
+      <main id="main-content" tabIndex={-1} className="flex-1 flex items-center justify-center px-6 py-16">
         <div className="w-full max-w-lg rounded-3xl bg-white border border-slate-200 text-[#0F172A] p-8 shadow-xl space-y-5">
           <p className="text-xs font-bold uppercase tracking-[0.05em] text-[#0056D2]">
             Ziina Checkout Canceled

@@ -133,7 +133,7 @@ export function WhatsIncludedSection() {
                 </div>
               </div>
 
-              <div className="space-y-2.5" role="tablist" aria-label="Inspect included templates">
+              <div className="space-y-2.5" role="group" aria-label="Inspect included templates">
                 {INCLUDED_TEMPLATES.map((bonus) => {
                   const Icon = TEMPLATE_ICON_MAP[bonus.id];
                   const isActive = bonus.id === activeTemplate.id;
@@ -141,8 +141,7 @@ export function WhatsIncludedSection() {
                     <button
                       key={bonus.id}
                       type="button"
-                      role="tab"
-                      aria-selected={isActive}
+                      aria-pressed={isActive}
                       onClick={() => setSelectedTemplateId(bonus.id)}
                       className={`tactile-press w-full text-left rounded-xl border p-4 transition-colors cursor-pointer flex items-start justify-between gap-3 ${
                         isActive

@@ -46,7 +46,7 @@ function ApiVolumeTooltip({ active, payload }: CustomTooltipProps) {
       ? 'text-[#DC2626]'
       : point.totalApiCalls >= point.warningThreshold
         ? 'text-[#D97706]'
-        : 'text-[#16A34A]';
+        : 'text-[#15803D]';
 
   return (
     <div className="bg-white text-[#00205B] border border-slate-200 rounded-xl p-3.5 shadow-lg text-xs min-w-[220px]">
@@ -225,7 +225,7 @@ export function AdminApiVolumeChart({ spend }: AdminApiVolumeChartProps) {
                 ? 'bg-red-50 border-red-200 text-[#DC2626]'
                 : thresholdState === 'warning'
                   ? 'bg-amber-50 border-amber-200 text-[#D97706]'
-                  : 'bg-emerald-50 border-emerald-200 text-[#16A34A]'
+                  : 'bg-emerald-50 border-emerald-200 text-[#15803D]'
             }`}
           >
             {thresholdState === 'exceeded' ? (
@@ -282,7 +282,7 @@ export function AdminApiVolumeChart({ spend }: AdminApiVolumeChartProps) {
 
         <div className="px-6 py-4">
           <p className="text-xs font-medium text-[#00205B]/65">Remaining Headroom Today</p>
-          <p className="mt-1 text-2xl font-extrabold font-mono tabular-nums text-[#16A34A]">
+          <p className="mt-1 text-2xl font-extrabold font-mono tabular-nums text-[#15803D]">
             {remainingHeadroom.toLocaleString()}
           </p>
           <p className="mt-0.5 text-[11px] text-[#00205B]/65">

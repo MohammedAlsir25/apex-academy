@@ -31,6 +31,9 @@ interface CourseCoverImageProps {
   loading?: 'eager' | 'lazy';
   variant?: 'card' | 'hero' | 'compact';
   className?: string;
+  /** Cover sits inside a link/button that already names the course:
+      keep the designed-cover title visible, hide the image from AT. */
+  decorative?: boolean;
 }
 
 interface CourseVisualMeta {
@@ -355,6 +358,7 @@ export function CourseCoverImage({
   loading,
   variant = 'card',
   className,
+  decorative = false,
 }: CourseCoverImageProps) {
   const meta = resolveVisualMeta(courseId, track);
   const [imageFailed, setImageFailed] = React.useState(false);
@@ -368,7 +372,7 @@ export function CourseCoverImage({
       {showPhoto && src ? (
         <Image
           src={src}
-          alt={alt}
+          alt={decorative ? '' : alt}
           fill
           sizes={sizes ?? '(max-width: 768px) 100vw, 400px'}
           priority={priority}
@@ -383,7 +387,7 @@ export function CourseCoverImage({
             imageLoaded ? 'opacity-100' : 'opacity-0'
           }`}
         />
-      ) : (
+      ) : decorative ? null : (
         <span role="img" aria-label={alt} className="sr-only" />
       )}
     </div>

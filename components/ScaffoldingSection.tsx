@@ -121,7 +121,7 @@ export function ScaffoldingSection() {
             {/* Segmented Mode Switcher with Gliding Spring Pill */}
             <div
               className="inline-flex flex-wrap items-center gap-1 p-1.5 rounded-xl bg-[#F1F5F9] border border-slate-200 shrink-0"
-              role="tablist"
+              role="group"
               aria-label="How lessons work"
             >
               {MODES.map((mode) => {
@@ -130,8 +130,7 @@ export function ScaffoldingSection() {
                   <button
                     key={mode.id}
                     type="button"
-                    role="tab"
-                    aria-selected={isSelected}
+                    aria-pressed={isSelected}
                     onClick={() => setSelectedMode(mode.id)}
                     className={`tactile-press relative px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
                       isSelected ? 'text-white' : 'text-[#475569] hover:text-[#0F172A]'

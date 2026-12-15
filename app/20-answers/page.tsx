@@ -41,7 +41,7 @@ export default async function TwentyAnswersPage({
     <div className="flex min-h-screen flex-col bg-[#F8FAFC] text-[#0F172A] overflow-x-clip">
       <Header />
 
-      <main id="main-content" className="flex-1">
+      <main id="main-content" tabIndex={-1} className="flex-1">
         <div className="mx-auto max-w-[820px] px-5 py-10 sm:px-6 sm:py-14">
           <TwentyAnswersExercise
             initialCourseId={course ?? null}

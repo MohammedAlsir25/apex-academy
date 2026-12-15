@@ -236,7 +236,7 @@ export function ResumeAndSavedBanner({
                             aria-label={`Remove ${course.title} from saved courses`}
                             className="w-9 h-9 rounded-lg border border-slate-200 hover:border-slate-300 bg-[#F8FAFC] text-[#B45309] flex items-center justify-center cursor-pointer"
                           >
-                            <Bookmark className="w-3.5 h-3.5 fill-[#F2A900] text-[#F2A900]" />
+                            <Bookmark className="w-3.5 h-3.5 fill-[#D97706] text-[#D97706]" />
                           </button>
 
                           <button

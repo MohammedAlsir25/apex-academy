@@ -124,7 +124,7 @@ export function CourseSyllabusExplorer({
 
       {/* Phase-Grouped Filter Controls */}
       <div
-        role="tablist"
+        role="group"
         aria-label="Filter syllabus by course phase"
         className="flex flex-wrap items-center gap-2"
       >
@@ -134,8 +134,7 @@ export function CourseSyllabusExplorer({
             <button
               key={tab.id}
               type="button"
-              role="tab"
-              aria-selected={isActive}
+              aria-pressed={isActive}
               onClick={() => setPhaseFilter(tab.id)}
               className={`tactile-press min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer border ${
                 isActive

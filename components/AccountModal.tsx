@@ -316,7 +316,7 @@ export function AccountModal({
               {/* Interactive Tier Ladder */}
               <div className="pt-3 border-t border-[#00205B]/10 space-y-3">
                 <div
-                  role="tablist"
+                  role="group"
                   aria-label="Learner rank tiers"
                   className="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[#00205B]/[0.06]"
                 >
@@ -327,8 +327,7 @@ export function AccountModal({
                       <button
                         key={tier.id}
                         type="button"
-                        role="tab"
-                        aria-selected={selected}
+                        aria-pressed={selected}
                         onClick={() => setInspectedTierId(tier.id)}
                         className={`relative min-h-[44px] px-2.5 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 sm:flex-1 flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
                           selected

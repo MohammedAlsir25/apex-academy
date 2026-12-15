@@ -664,7 +664,7 @@ export function ApexAcademyApp() {
             { label: `Lesson ${(enrollment.currentModuleIndex ?? 0) + 1}` },
           ]}
         />
-        <main id="main-content" className="flex-1">
+        <main id="main-content" tabIndex={-1} className="flex-1">
       <CoursePlayer
         course={activePlayerCourse}
         enrollment={enrollment}
@@ -744,7 +744,7 @@ export function ApexAcademyApp() {
           isAuthenticated={isAuthenticated}
         />
 
-        <main id="main-content" className="flex-1">
+        <main id="main-content" tabIndex={-1} className="flex-1">
           {activeView === 'home' && (
             <>
               {/* APEX-26 order: hero (free Lesson 1) -> product proof ->

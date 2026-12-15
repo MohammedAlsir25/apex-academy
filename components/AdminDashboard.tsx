@@ -317,7 +317,7 @@ export function AdminDashboard() {
         </div>
       </header>
 
-      <main className="flex-1 w-full max-w-[1200px] mx-auto px-6 py-10">
+      <main id="main-content" tabIndex={-1} className="flex-1 w-full max-w-[1200px] mx-auto px-6 py-10">
         {loading && !status ? (
           <div className="rounded-3xl bg-white border border-slate-200 p-12 text-center text-sm text-[#475569] shadow-sm">
             Verifying admin session...
@@ -488,7 +488,7 @@ export function AdminDashboard() {
             {/* 3-Tab Console Navigation */}
             <div
               className="inline-flex flex-wrap items-center gap-1.5 p-1.5 rounded-xl bg-white border border-slate-200 shadow-sm"
-              role="tablist"
+              role="group"
               aria-label="Admin Console Sections"
             >
               {(
@@ -503,8 +503,7 @@ export function AdminDashboard() {
                   <button
                     key={tab.id}
                     type="button"
-                    role="tab"
-                    aria-selected={selected}
+                    aria-pressed={selected}
                     onClick={() => setActiveTab(tab.id)}
                     className={`tactile-press px-4 py-2 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer ${
                       selected
@@ -585,7 +584,7 @@ export function AdminDashboard() {
                       <CheckCircle2
                         className={`w-3.5 h-3.5 ${
                           emailStudio.providerStatus.resendConfigured
-                            ? 'text-[#16A34A]'
+                            ? 'text-[#15803D]'
                             : 'text-slate-300'
                         }`}
                       />
@@ -598,7 +597,7 @@ export function AdminDashboard() {
                       <CheckCircle2
                         className={`w-3.5 h-3.5 ${
                           emailStudio.providerStatus.postmarkConfigured
-                            ? 'text-[#16A34A]'
+                            ? 'text-[#15803D]'
                             : 'text-slate-300'
                         }`}
                       />

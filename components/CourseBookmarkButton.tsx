@@ -76,7 +76,7 @@ export function CourseBookmarkButton({
         }`}
       >
         <Bookmark
-          className={`w-4 h-4 ${isBookmarked ? 'fill-[#F2A900] text-[#F2A900]' : ''}`}
+          className={`w-4 h-4 ${isBookmarked ? 'fill-[#D97706] text-[#D97706]' : ''}`}
         />
       </button>
     );
@@ -89,8 +89,8 @@ export function CourseBookmarkButton({
       aria-pressed={isBookmarked}
       aria-label={
         isBookmarked
-          ? `Remove ${courseTitle} from saved courses`
-          : `Save ${courseTitle} to bookmarks`
+          ? `Saved — remove ${courseTitle} from saved courses`
+          : `Save Course — save ${courseTitle} to bookmarks`
       }
       data-testid={`course-page-bookmark-${courseId}`}
       className={`tactile-press inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-3 rounded-full border font-semibold text-sm transition-colors cursor-pointer whitespace-nowrap ${
@@ -101,7 +101,7 @@ export function CourseBookmarkButton({
     >
       <Bookmark
         className={`w-4 h-4 shrink-0 ${
-          isBookmarked ? 'fill-[#F2A900] text-[#F2A900]' : 'text-[#0056D2]'
+          isBookmarked ? 'fill-[#D97706] text-[#D97706]' : 'text-[#0056D2]'
         }`}
       />
       <span>{isBookmarked ? 'Saved' : 'Save Course'}</span>

@@ -51,7 +51,7 @@ export function JoltHesitationCheckIn({
         </div>
 
         <div
-          role="tablist"
+          role="group"
           aria-label="Common hesitations before starting"
           className="flex flex-wrap gap-1.5"
         >
@@ -61,8 +61,7 @@ export function JoltHesitationCheckIn({
               <button
                 key={item.id}
                 type="button"
-                role="tab"
-                aria-selected={active}
+                aria-pressed={active}
                 onClick={() => setHesitationId(item.id)}
                 data-testid={`jolt-hesitation-tab-${item.id}`}
                 className={`tactile-press min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap cursor-pointer transition-colors ${
@@ -123,7 +122,7 @@ export function JoltHesitationCheckIn({
       </div>
 
       <div
-        role="tablist"
+        role="group"
         aria-label="Select your hesitation"
         className="grid sm:grid-cols-2 gap-2.5"
       >
@@ -133,8 +132,7 @@ export function JoltHesitationCheckIn({
             <button
               key={item.id}
               type="button"
-              role="tab"
-              aria-selected={active}
+              aria-pressed={active}
               onClick={() => setHesitationId(item.id)}
               data-testid={`jolt-hesitation-tab-${item.id}`}
               className={`tactile-press text-left min-h-[44px] rounded-xl border p-3.5 transition-colors cursor-pointer ${

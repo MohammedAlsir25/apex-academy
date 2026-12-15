@@ -770,6 +770,20 @@
 
 /* Reduced motion & accessibility fallbacks */
 @media (prefers-reduced-motion: reduce) {
+  /* Section 8: honour reduced motion globally, not just tactile buttons.
+     Loading spinners keep a slow rotation so status stays visible. */
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .animate-spin {
+    animation-duration: 2.4s !important;
+    animation-iteration-count: infinite !important;
+  }
   .tactile-press,
   .squash-cta {
     transition:
@@ -868,6 +882,11 @@ select:focus-visible,
 textarea:focus-visible {
   outline: 2px solid #0056d2;
   outline-offset: 1px;
+}
+
+/* Skip-link target receives programmatic focus; no ring around the page. */
+main#main-content:focus {
+  outline: none;
 }
 
 /* Section 7: <16px field text makes iOS Safari zoom on focus. Unlayered

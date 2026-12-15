@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowLeft,
@@ -21,6 +21,7 @@ import {
 import {
   AWSMD_EASE,
   SPRING_CRITICALLY_DAMPED,
+  useDialogFocus,
   useSafeReducedMotion,
 } from './FluidPrimitives';
 
@@ -53,6 +54,8 @@ export function WorkspaceOnboardingModal({
   const shouldReduceMotion = useSafeReducedMotion();
   const [stepIndex, setStepIndex] = useState(0);
   const [direction, setDirection] = useState<1 | -1>(1);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  useDialogFocus(dialogRef);
 
   const slides: OnboardingSlide[] = [
     {
@@ -143,6 +146,8 @@ export function WorkspaceOnboardingModal({
       />
 
       <motion.div
+        ref={dialogRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="workspace-onboarding-title"
@@ -196,7 +201,7 @@ export function WorkspaceOnboardingModal({
         </div>
 
         {/* Scrollable Slide Body */}
-        <div className="flex-1 overflow-y-auto px-5 sm:px-7 py-6">
+        <div tabIndex={0} role="region" aria-label="Guide content" className="flex-1 overflow-y-auto px-5 sm:px-7 py-6">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={currentSlide.id}
@@ -398,15 +403,14 @@ export function WorkspaceOnboardingModal({
         {/* Modal Footer Carousel Controls */}
         <div className="px-5 sm:px-6 py-4 bg-[#F8FAFC] border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 shrink-0">
           {/* Interactive Step Indicators */}
-          <div className="flex items-center" role="tablist" aria-label="Onboarding steps">
+          <div className="flex items-center" role="group" aria-label="Onboarding steps">
             {slides.map((slide, idx) => {
               const active = idx === stepIndex;
               return (
                 <button
                   key={slide.id}
                   type="button"
-                  role="tab"
-                  aria-selected={active}
+                  aria-current={active ? 'step' : undefined}
                   aria-label={`Go to step ${idx + 1} of ${TOTAL_SLIDES}`}
                   onClick={() => goToStep(idx)}
                   className="relative flex h-11 w-11 items-center justify-center cursor-pointer"

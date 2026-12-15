@@ -238,7 +238,7 @@ export function LessonOneClient({ slug }: { slug: string }) {
           { label: 'Lesson 1 (free)' },
         ]}
       />
-      <main id="main-content" className="flex-1">
+      <main id="main-content" tabIndex={-1} className="flex-1">
         {!ready || !course ? (
           <div
             role="status"

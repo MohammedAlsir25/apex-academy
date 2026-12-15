@@ -135,7 +135,7 @@ export function CheckoutSuccessView() {
     <div className="min-h-screen flex flex-col bg-[#F8FAFC] bg-architectural-grid text-[#0F172A]">
       <Header />
 
-      <main id="main-content" className="flex-1 flex items-center justify-center px-6 py-16">
+      <main id="main-content" tabIndex={-1} className="flex-1 flex items-center justify-center px-6 py-16">
         <div className="w-full max-w-lg rounded-3xl bg-white border border-slate-200 text-[#0F172A] p-8 shadow-xl space-y-6">
           {state.loading ? (
             <div className="py-8 text-center space-y-4">

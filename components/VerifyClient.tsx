@@ -79,7 +79,7 @@ export function VerifyClient({ initialCode }: { initialCode: string | null }) {
         isAuthenticated={Boolean(state.profile.userId)}
       />
       <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Verify a certificate' }]} />
-      <main id="main-content" className="flex-1">
+      <main id="main-content" tabIndex={-1} className="flex-1">
         <PortfolioAndCertificates
           mode="certificates"
           isAuthenticated={Boolean(state.profile.userId)}

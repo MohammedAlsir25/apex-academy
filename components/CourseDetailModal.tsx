@@ -160,7 +160,7 @@ export function CourseDetailModal({
                 }`}
               >
                 <Bookmark
-                  className={`w-4 h-4 ${isBookmarked ? 'fill-[#F2A900] text-[#F2A900]' : ''}`}
+                  className={`w-4 h-4 ${isBookmarked ? 'fill-[#D97706] text-[#D97706]' : ''}`}
                 />
               </button>
             )}
@@ -183,16 +183,17 @@ export function CourseDetailModal({
           <Link
             href={`/courses/${course.slug}`}
             onClick={onClose}
-            aria-label={`Open ${course.title} course page`}
             className="group md:col-span-5 relative aspect-[4/3] rounded-xl overflow-hidden bg-[#0056D2] block cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2A900]"
           >
             <CourseCoverImage
               src={thumb}
               alt={course.title}
+              decorative
               courseId={course.id}
               track={course.track}
               sizes="(max-width: 768px) 100vw, 320px"
             />
+            <span className="sr-only">{course.title} course page</span>
           </Link>
 
           <div className="md:col-span-7 flex flex-col justify-between">

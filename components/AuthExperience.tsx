@@ -82,6 +82,13 @@ export function AuthExperience({ mode }: AuthExperienceProps) {
   const [hasRecoverySession, setHasRecoverySession] = useState<boolean>(mode !== 'reset-password');
 
   const passwordStrength = useMemo(() => validatePasswordStrength(password), [password]);
+  const submittedRef = React.useRef(false);
+  React.useEffect(() => {
+    if (errorMsg && submittedRef.current) {
+      submittedRef.current = false;
+      document.getElementById('auth-error')?.focus();
+    }
+  }, [errorMsg]);
 
   // Build destination URL after successful sign in
   const postAuthDestination = useMemo(() => {
@@ -256,6 +263,7 @@ export function AuthExperience({ mode }: AuthExperienceProps) {
 
   const handleEmailSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    submittedRef.current = true;
     setErrorMsg(null);
     setInfoMsg(null);
     setNeedsConfirmationEmail(null);
@@ -514,7 +522,7 @@ export function AuthExperience({ mode }: AuthExperienceProps) {
       <Header />
 
       {/* Main 2-column balanced auth split */}
-      <main id="main-content" className="flex-1 w-full max-w-[1200px] mx-auto px-6 py-6 md:py-10 flex items-center">
+      <main id="main-content" tabIndex={-1} className="flex-1 w-full max-w-[1200px] mx-auto px-6 py-6 md:py-10 flex items-center">
         <div className="w-full grid lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
           {/* Left Academic Brand & Security Context Column */}
           <motion.div
@@ -694,6 +702,8 @@ export function AuthExperience({ mode }: AuthExperienceProps) {
             {/* Status / Error Alerts */}
             {errorMsg && (
               <div
+                id="auth-error"
+                tabIndex={-1}
                 role="alert"
                 className="mb-5 rounded-xl bg-red-50 border border-red-200 p-3.5 flex items-start gap-2.5 text-xs text-red-800"
               >
@@ -772,9 +782,11 @@ export function AuthExperience({ mode }: AuthExperienceProps) {
                       Full Name (Printed on Certificates)
                     </label>
                     <div className="relative">
-                      <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <User className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                       <input
                         id="auth-fullname"
+                        aria-invalid={errorMsg ? true : undefined}
+                        aria-describedby={errorMsg ? 'auth-error' : undefined}
                         type="text"
                         required
                         autoComplete="name"
@@ -796,9 +808,11 @@ export function AuthExperience({ mode }: AuthExperienceProps) {
                       Email Address
                     </label>
                     <div className="relative">
-                      <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <Mail className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                       <input
                         id="auth-email"
+                        aria-invalid={errorMsg ? true : undefined}
+                        aria-describedby={errorMsg ? 'auth-error' : undefined}
                         type="email"
                         required
                         autoComplete="email"
@@ -830,9 +844,11 @@ export function AuthExperience({ mode }: AuthExperienceProps) {
                       )}
                     </div>
                     <div className="relative">
-                      <KeyRound className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <KeyRound className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                       <input
                         id="auth-password"
+                        aria-invalid={errorMsg ? true : undefined}
+                        aria-describedby={errorMsg ? 'auth-error' : undefined}
                         type={showPassword ? 'text' : 'password'}
                         required
                         autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
@@ -880,7 +896,7 @@ export function AuthExperience({ mode }: AuthExperienceProps) {
                               />
                             );
                           })}
-                          <span className="ml-2 text-[11px] font-bold text-[#334155]">
+                          <span className="ml-2 text-[11px] font-bold text-[#334155]" aria-live="polite">
                             {passwordStrength.label}
                           </span>
                         </div>
@@ -901,9 +917,11 @@ export function AuthExperience({ mode }: AuthExperienceProps) {
                       Confirm Password
                     </label>
                     <div className="relative">
-                      <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <Lock className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                       <input
                         id="auth-confirm-password"
+                        aria-invalid={errorMsg ? true : undefined}
+                        aria-describedby={errorMsg ? 'auth-error' : undefined}
                         type={showPassword ? 'text' : 'password'}
                         required
                         autoComplete="new-password"

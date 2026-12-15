@@ -67,6 +67,7 @@ import {
   SPRING_MOMENTUM,
   SPRING_SNAPPY,
   ScrollReveal,
+  useDialogFocus,
   useSafeReducedMotion,
   type LaborStep,
 } from './FluidPrimitives';
@@ -389,6 +390,8 @@ function ModuleWorkspace({
   >(null);
   const [scratchCopied, setScratchCopied] = useState(false);
   const [shortcutsModalOpen, setShortcutsModalOpen] = useState(false);
+  const shortcutsDialogRef = useRef<HTMLDivElement | null>(null);
+  useDialogFocus(shortcutsDialogRef, shortcutsModalOpen);
 
   // Finished work Form State
   const [deliverableValues, setDeliverableValues] = useState<Record<string, string>>(
@@ -1147,8 +1150,22 @@ function ModuleWorkspace({
         return;
       }
 
-      // ArrowLeft / ArrowRight navigates lessons when focus is not inside a text input/editor
-      if (isEditable || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) {
+      // ArrowLeft / ArrowRight navigates lessons only from non-interactive
+      // focus, so arrows still work on buttons, radios, sliders and dialogs.
+      const inInteractive = Boolean(
+        target?.closest(
+          'button, a, [role="radio"], [role="region"], [role="dialog"], [role="slider"]'
+        )
+      );
+      if (
+        isEditable ||
+        inInteractive ||
+        shortcutsModalOpen ||
+        e.ctrlKey ||
+        e.metaKey ||
+        e.altKey ||
+        e.shiftKey
+      ) {
         return;
       }
 
@@ -1188,7 +1205,7 @@ function ModuleWorkspace({
   ]);
 
   return (
-    <main className="flex-1 min-w-0 bg-[#F8FAFC] px-4 sm:px-6 pt-6 sm:pt-8 pb-28 md:pb-8">
+    <div className="flex-1 min-w-0 bg-[#F8FAFC] px-4 sm:px-6 pt-6 sm:pt-8 pb-28 md:pb-8">
       <div className="max-w-[960px] mx-auto w-full space-y-8">
         {/* STAGE 1: LESSON HANDBOOK & STUDY COMPANION (Read Above) */}
         <section
@@ -1221,12 +1238,14 @@ function ModuleWorkspace({
 
           {/* Goal-Gradient 3-Step Lesson Proximity Strip */}
           <div
+            role="group"
             aria-label="Lesson completion steps"
             data-testid="lesson-step-pills"
             className="mt-4 flex flex-wrap sm:grid sm:grid-cols-3 gap-2"
           >
             <button
               type="button"
+              aria-pressed={studyTab === 'handbook'}
               onClick={() => setStudyTab('handbook')}
               className={`min-h-[44px] flex-1 min-w-[92px] sm:min-w-0 px-3 py-2 rounded-xl border text-left flex items-center gap-2 transition-colors cursor-pointer ${
                 studyTab === 'handbook'
@@ -1242,6 +1261,7 @@ function ModuleWorkspace({
 
             <button
               type="button"
+              aria-pressed={studyTab === 'quiz'}
               onClick={() => setStudyTab('quiz')}
               className={`min-h-[44px] flex-1 min-w-[92px] sm:min-w-0 px-3 py-2 rounded-xl border text-left flex items-center gap-2 transition-colors cursor-pointer ${
                 savedModule?.quizPassed
@@ -1286,9 +1306,10 @@ function ModuleWorkspace({
           </div>
 
           {/* Study Companion Navigation Tabs */}
-          <div className="mt-4 inline-flex flex-wrap gap-1 p-1 rounded-xl bg-[#F1F5F9] border border-slate-200">
+          <div role="group" aria-label="Study companion" className="mt-4 inline-flex flex-wrap gap-1 p-1 rounded-xl bg-[#F1F5F9] border border-slate-200">
             <button
               type="button"
+              aria-pressed={studyTab === 'handbook'}
               onClick={() => setStudyTab('handbook')}
               className={`relative inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 studyTab === 'handbook'
@@ -1308,6 +1329,7 @@ function ModuleWorkspace({
             </button>
             <button
               type="button"
+              aria-pressed={studyTab === 'quiz'}
               onClick={() => setStudyTab('quiz')}
               className={`relative inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 studyTab === 'quiz'
@@ -1331,6 +1353,7 @@ function ModuleWorkspace({
             </button>
             <button
               type="button"
+              aria-pressed={studyTab === 'notes'}
               onClick={() => setStudyTab('notes')}
               className={`relative inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 studyTab === 'notes'
@@ -1350,6 +1373,7 @@ function ModuleWorkspace({
             </button>
             <button
               type="button"
+              aria-pressed={studyTab === 'qa'}
               onClick={() => setStudyTab('qa')}
               className={`relative inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 studyTab === 'qa'
@@ -1449,7 +1473,7 @@ function ModuleWorkspace({
                       {renderInlineFormattedText(handbook.liveExample.description, 'dark')}
                     </p>
 
-                    <pre className="rounded-xl bg-[#FFFDF7] border border-[#0056D2]/25 p-3.5 font-mono text-xs text-[#0F172A] overflow-x-auto whitespace-pre-wrap break-words leading-relaxed">
+                    <pre tabIndex={0} role="region" aria-label="Code example" className="rounded-xl bg-[#FFFDF7] border border-[#0056D2]/25 p-3.5 font-mono text-xs text-[#0F172A] overflow-x-auto whitespace-pre-wrap break-words leading-relaxed">
                       {handbook.liveExample.code}
                     </pre>
 
@@ -1568,7 +1592,7 @@ function ModuleWorkspace({
                   {renderInlineFormattedText(studyPack.knowledgeCheck.question, 'light')}
                 </p>
 
-                <div className="space-y-2">
+                <div className="space-y-2" role="radiogroup" aria-label="Quiz answer options">
                   {studyPack.knowledgeCheck.options.map((opt, idx) => {
                     const selected = selectedQuizOption === idx;
                     const isCorrect = idx === studyPack.knowledgeCheck.correctIndex;
@@ -1576,6 +1600,8 @@ function ModuleWorkspace({
                       <button
                         key={opt}
                         type="button"
+                        role="radio"
+                        aria-checked={selected}
                         onClick={() => {
                           setSelectedQuizOption(idx);
                           setQuizSubmitted(false);
@@ -1591,6 +1617,12 @@ function ModuleWorkspace({
                         }`}
                       >
                         {renderInlineFormattedText(opt, 'light')}
+                        {quizSubmitted && isCorrect && (
+                          <span className="ml-2 font-extrabold">(correct answer)</span>
+                        )}
+                        {quizSubmitted && selected && !isCorrect && (
+                          <span className="ml-2 font-extrabold">(your answer — incorrect)</span>
+                        )}
                       </button>
                     );
                   })}
@@ -1605,6 +1637,7 @@ function ModuleWorkspace({
                   Check Answer
                 </button>
 
+                <div aria-live="polite">
                 {quizSubmitted && (
                   selectedQuizOption === studyPack.knowledgeCheck.correctIndex ? (
                     <motion.div
@@ -1640,6 +1673,7 @@ function ModuleWorkspace({
                     </motion.div>
                   )
                 )}
+                </div>
               </div>
             </div>
           )}
@@ -2153,7 +2187,7 @@ function ModuleWorkspace({
                   </p>
                 </div>
 
-                <pre className="rounded-xl bg-[#FFFDF7] border border-[#0056D2]/30 p-4 font-mono text-xs sm:text-sm text-[#0F172A] overflow-x-auto whitespace-pre-wrap leading-relaxed">
+                <pre tabIndex={0} role="region" aria-label="Expected output" className="rounded-xl bg-[#FFFDF7] border border-[#0056D2]/30 p-4 font-mono text-xs sm:text-sm text-[#0F172A] overflow-x-auto whitespace-pre-wrap leading-relaxed">
                   {studyPack.referenceSolution}
                 </pre>
               </div>
@@ -2197,7 +2231,7 @@ function ModuleWorkspace({
                     {/* Active Editor OR Read-Only Fixture Viewer */}
                     <div className="flex flex-col space-y-2.5">
                       {activeInspectFile?.readOnly ? (
-                        <pre className="w-full min-h-[260px] rounded-xl bg-white border border-[#0056D2]/25 p-4 font-mono text-xs text-[#0F172A] overflow-auto whitespace-pre-wrap leading-relaxed">
+                        <pre tabIndex={0} role="region" aria-label="Read-only file contents" className="w-full min-h-[260px] rounded-xl bg-white border border-[#0056D2]/25 p-4 font-mono text-xs text-[#0F172A] overflow-auto whitespace-pre-wrap leading-relaxed">
                           {activeInspectFile.content}
                         </pre>
                       ) : (
@@ -2217,7 +2251,7 @@ function ModuleWorkspace({
                           className="flex flex-col rounded-xl"
                         >
                           <label htmlFor="sandbox-editor" className="sr-only">
-                            Code editor
+                            Code editor. Tab inserts indentation; press Shift+Tab to move out of the editor.
                           </label>
                           <textarea
                             ref={editorRef}
@@ -2230,6 +2264,11 @@ function ModuleWorkspace({
                                 if (!isRunningSandbox) {
                                   void handleRunSandbox();
                                 }
+                                return;
+                              }
+                              if (e.key === 'Tab' && e.shiftKey) {
+                                // Shift+Tab leaves the editor (no keyboard trap);
+                                // plain Tab inserts indentation.
                                 return;
                               }
                               if (e.key === 'Tab') {
@@ -3185,6 +3224,8 @@ function ModuleWorkspace({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16 }}
+            ref={shortcutsDialogRef}
+            tabIndex={-1}
             role="dialog"
             aria-modal="true"
             aria-label="Workspace Keyboard Shortcuts"
@@ -3211,7 +3252,7 @@ function ModuleWorkspace({
                   type="button"
                   onClick={() => setShortcutsModalOpen(false)}
                   aria-label="Close keyboard shortcuts"
-                  className="w-8 h-8 rounded-lg text-slate-400 hover:text-[#0F172A] hover:bg-slate-200/60 flex items-center justify-center cursor-pointer"
+                  className="w-8 h-8 rounded-lg text-slate-600 hover:text-[#0F172A] hover:bg-slate-200/60 flex items-center justify-center cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -3242,7 +3283,7 @@ function ModuleWorkspace({
           </motion.div>
         )}
       </AnimatePresence>
-    </main>
+    </div>
   );
 }
 
@@ -3306,6 +3347,8 @@ export function CoursePlayer({
     setSidebarOpen(false);
   };
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const drawerRef = useRef<HTMLElement | null>(null);
+  useDialogFocus(drawerRef, sidebarOpen);
   const [achievement, setAchievement] = useState<AchievementEvent | null>(null);
   // APEX-12: once a guest dismisses the save-progress prompt, do not show
   // that prompt again in the same browser session (celebrations still show).
@@ -3984,7 +4027,7 @@ export function CoursePlayer({
             onClick={() => setSidebarOpen(true)}
             aria-expanded={sidebarOpen}
             aria-controls="course-module-sidebar"
-            aria-label={`Open module roadmap (${completedCount} of ${course.modules.length} completed)`}
+            aria-label={`Modules ${completedCount}/${course.modules.length} — open module roadmap (${completedCount} of ${course.modules.length} completed)`}
             data-testid="toggle-module-sidebar"
             className="tactile-press inline-flex items-center gap-1.5 min-h-[44px] px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 hover:border-[#0056D2] text-xs font-semibold text-[#334155] hover:text-[#0F172A] shrink-0 cursor-pointer whitespace-nowrap"
           >
@@ -4001,7 +4044,7 @@ export function CoursePlayer({
             type="button"
             onClick={() => setManualGuideOpen(true)}
             data-testid="open-workspace-guide-btn"
-            aria-label="Open workspace guide"
+            aria-label="Guide — open workspace guide"
             className="tactile-press inline-flex items-center gap-1.5 min-h-[44px] px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 hover:border-[#0056D2] text-xs font-semibold text-[#334155] hover:text-[#0056D2] shrink-0 cursor-pointer whitespace-nowrap"
           >
             <HelpCircle className="w-3.5 h-3.5 text-[#0056D2]" />
@@ -4087,6 +4130,8 @@ export function CoursePlayer({
 
             <motion.aside
               key="module-drawer-panel"
+              ref={drawerRef}
+              tabIndex={-1}
               id="course-module-sidebar"
               role="dialog"
               aria-modal="true"

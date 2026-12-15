@@ -167,7 +167,7 @@ export function CertificationShowcaseSection({
         <ScrollReveal delay={0.1} className="lg:col-span-7">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div
-              role="tablist"
+              role="group"
               aria-label="Preview credential format"
               className="inline-flex flex-wrap items-center p-1 rounded-xl bg-[#F1F5F9] border border-slate-200"
             >
@@ -177,8 +177,7 @@ export function CertificationShowcaseSection({
                   <button
                     key={tab.id}
                     type="button"
-                    role="tab"
-                    aria-selected={active}
+                    aria-pressed={active}
                     onClick={() => {
                       if (idx !== activeIndex) {
                         goToIndex(idx, idx > activeIndex ? 1 : -1);
@@ -209,6 +208,7 @@ export function CertificationShowcaseSection({
           <div
             className="select-none"
             tabIndex={0}
+            role="region"
             aria-roledescription="carousel"
             aria-label="Swipeable credential preview deck"
             onKeyDown={(e) => {

@@ -179,7 +179,7 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
         ]}
       />
 
-      <main id="main-content" className="flex-1 pb-28 md:pb-0">
+      <main id="main-content" tabIndex={-1} className="flex-1 pb-28 md:pb-0">
         {/* Hero Overview Band */}
         <section className="border-b border-slate-200 bg-white bg-architectural-grid py-14 md:py-20">
           <div className="max-w-[1200px] mx-auto px-6 grid lg:grid-cols-12 gap-10 items-center">
@@ -296,7 +296,7 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
             <div className="lg:col-span-5 min-w-0">
               <CourseHeroImagePreview
                 src={thumb}
-                alt={course.title}
+                alt={`${course.title} course cover — ${course.track} pathway, ${course.level} level`}
                 courseId={course.id}
                 courseTitle={course.title}
                 courseTrack={course.track}

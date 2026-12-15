@@ -475,6 +475,67 @@ export function ScrollReveal({
   );
 }
 
+
+/**
+ * Modal focus management (Section 8): moves focus into the dialog on open,
+ * traps Tab/Shift+Tab inside it, locks body scroll, and returns focus to
+ * the element that opened it on close. Escape handling stays with callers.
+ */
+export function useDialogFocus(
+  containerRef: React.RefObject<HTMLElement | null>,
+  active: boolean = true
+) {
+  useEffect(() => {
+    if (!active) return;
+    const container = containerRef.current;
+    if (!container) return;
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const focusable = () =>
+      Array.from(
+        container.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter((el) => el.getClientRects().length > 0);
+
+    const focusTimer = window.setTimeout(() => {
+      const items = focusable();
+      (items[0] ?? container).focus();
+    }, 30);
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Tab') return;
+      const items = focusable();
+      if (items.length === 0) {
+        e.preventDefault();
+        container.focus();
+        return;
+      }
+      const first = items[0];
+      const last = items[items.length - 1];
+      const current = document.activeElement as HTMLElement | null;
+      if (e.shiftKey && (current === first || !container.contains(current))) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (current === last || !container.contains(current))) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', onKeyDown, true);
+    return () => {
+      window.clearTimeout(focusTimer);
+      document.removeEventListener('keydown', onKeyDown, true);
+      document.body.style.overflow = previousOverflow;
+      if (previouslyFocused && document.contains(previouslyFocused)) {
+        previouslyFocused.focus();
+      }
+    };
+  }, [containerRef, active]);
+}
+
 interface FluidSheetProps {
   children: React.ReactNode;
   onClose: () => void;
@@ -506,6 +567,8 @@ export function FluidSheet({
   const startOffsetYRef = useRef(0);
   const historyRef = useRef<Array<{ y: number; t: number }>>([]);
   const closingRef = useRef(false);
+  const sheetRef = useRef<HTMLDivElement | null>(null);
+  useDialogFocus(sheetRef);
 
   const dismissSmoothly = useCallback(
     (velocity = 0) => {
@@ -614,6 +677,8 @@ export function FluidSheet({
       exit={{ opacity: 0 }}
       transition={{ duration: 0.22, ease: AWSMD_EASE }}
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-6 overflow-y-auto"
+      ref={sheetRef}
+      tabIndex={-1}
       role="dialog"
       aria-modal="true"
       aria-labelledby={ariaLabelledBy}

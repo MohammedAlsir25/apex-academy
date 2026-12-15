@@ -119,7 +119,7 @@ export function TrustAndRoleMatcher({
           <div className="flex flex-wrap items-center gap-2 mb-6">
             <div
               className="flex flex-wrap items-center gap-2"
-              role="tablist"
+              role="group"
               aria-label="Target career roles"
             >
               {visibleRoles.map((role) => {
@@ -128,8 +128,7 @@ export function TrustAndRoleMatcher({
                   <button
                     key={role.id}
                     type="button"
-                    role="tab"
-                    aria-selected={active}
+                    aria-pressed={active}
                     onClick={() => setSelectedRoleId(role.id)}
                     className={`tactile-press relative min-h-[44px] px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer border transition-colors ${
                       active
@@ -271,10 +270,12 @@ export function TrustAndRoleMatcher({
                               <CourseCoverImage
                                 src={thumb}
                                 alt={course.title}
+                                decorative
                                 courseId={course.id}
                                 track={course.track}
                                 sizes="(max-width: 559px) 90vw, (max-width: 1024px) 40vw, 260px"
                               />
+                              <span className="sr-only">{course.title} course page</span>
                             </Link>
 
                             {onToggleBookmark && (
@@ -295,7 +296,7 @@ export function TrustAndRoleMatcher({
                               >
                                 <Bookmark
                                   className={`w-3.5 h-3.5 ${
-                                    isBookmarked ? 'fill-[#F2A900] text-[#F2A900]' : ''
+                                    isBookmarked ? 'fill-[#D97706] text-[#D97706]' : ''
                                   }`}
                                 />
                               </button>

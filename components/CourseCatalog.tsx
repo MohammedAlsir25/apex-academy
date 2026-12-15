@@ -259,7 +259,7 @@ export function CourseCatalog({
                     <Bookmark
                       className={`w-3.5 h-3.5 ${
                         savedOnly || bookmarkedCourseIds.length > 0
-                          ? 'fill-[#F2A900] text-[#F2A900]'
+                          ? 'fill-[#D97706] text-[#D97706]'
                           : ''
                       }`}
                     />
@@ -318,6 +318,7 @@ export function CourseCatalog({
                 <button
                   key={item.track}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => setSelectedTrack(item.track)}
                   data-testid={`track-shelf-card-${item.track}`}
                   className={`tactile-press relative h-full text-left rounded-2xl p-4 border transition-colors cursor-pointer ${
@@ -381,6 +382,10 @@ export function CourseCatalog({
             );
           })}
         </div>
+
+        <p className="sr-only" aria-live="polite">
+          {displayedCourses.length} {displayedCourses.length === 1 ? 'course' : 'courses'} shown
+        </p>
 
         {/* Responsive course grid: full card text at every width, no carousel truncation */}
         {displayedCourses.length === 0 ? (
@@ -453,17 +458,18 @@ export function CourseCatalog({
                       <div className="relative aspect-[4/3] shrink-0 w-full bg-[#0056D2] overflow-hidden">
                         <Link
                           href={`/courses/${course.slug}`}
-                          aria-label={`Open ${course.title} course page`}
                           data-testid={`course-card-image-link-${course.id}`}
                           className="group/thumb relative block h-full w-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFE264] focus-visible:ring-inset"
                         >
                           <CourseCoverImage
                             src={thumb}
                             alt={course.title}
+                            decorative
                             courseId={course.id}
                             track={course.track}
                             sizes="(max-width: 559px) 90vw, (max-width: 1024px) 45vw, 380px"
                           />
+                          <span className="sr-only">{course.title} course page</span>
                         </Link>
 
                         {onToggleBookmark && (
@@ -485,7 +491,7 @@ export function CourseCatalog({
                           >
                             <Bookmark
                               className={`w-4 h-4 ${
-                                isBookmarked ? 'fill-[#F2A900] text-[#F2A900]' : ''
+                                isBookmarked ? 'fill-[#D97706] text-[#D97706]' : ''
                               }`}
                             />
                           </button>
@@ -534,14 +540,25 @@ export function CourseCatalog({
                               <span>{course.moduleCount} Lessons</span>
                             </p>
 
-                            <h3 className="mt-1 text-sm sm:text-[15px] font-extrabold tracking-[-0.015em] text-[#0F172A] leading-snug">
-                              <Link
-                                href={`/courses/${course.slug}`}
-                                className="tap-link hover:text-[#0056D2] transition-colors"
-                              >
-                                {course.title}
-                              </Link>
-                            </h3>
+                            {variant === 'full' ? (
+                              <h2 className="mt-1 text-sm sm:text-[15px] font-extrabold tracking-[-0.015em] text-[#0F172A] leading-snug">
+                                <Link
+                                  href={`/courses/${course.slug}`}
+                                  className="tap-link hover:text-[#0056D2] transition-colors"
+                                >
+                                  {course.title}
+                                </Link>
+                              </h2>
+                            ) : (
+                              <h3 className="mt-1 text-sm sm:text-[15px] font-extrabold tracking-[-0.015em] text-[#0F172A] leading-snug">
+                                <Link
+                                  href={`/courses/${course.slug}`}
+                                  className="tap-link hover:text-[#0056D2] transition-colors"
+                                >
+                                  {course.title}
+                                </Link>
+                              </h3>
+                            )}
 
                             <p className="mt-1.5 text-xs text-[#5B6B82] leading-relaxed">
                               Final project:{' '}

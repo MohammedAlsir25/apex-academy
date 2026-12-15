@@ -566,7 +566,7 @@ export function AdminOperationsPanel({ bearerToken }: AdminOperationsPanelProps)
                       <span
                         className={
                           job.status === 'completed'
-                            ? 'text-[#16A34A]'
+                            ? 'text-[#15803D]'
                             : job.status === 'dead_letter'
                               ? 'text-[#DC2626]'
                               : 'text-[#D97706]'
@@ -631,7 +631,7 @@ export function AdminOperationsPanel({ bearerToken }: AdminOperationsPanelProps)
                       <span
                         className={`font-bold uppercase text-[11px] ${
                           err.resolved
-                            ? 'text-[#16A34A]'
+                            ? 'text-[#15803D]'
                             : err.severity === 'critical'
                               ? 'text-[#DC2626]'
                               : 'text-[#D97706]'
@@ -690,7 +690,7 @@ export function AdminOperationsPanel({ bearerToken }: AdminOperationsPanelProps)
                     <span
                       className={`font-bold capitalize ${
                         wh.status === 'processed'
-                          ? 'text-[#16A34A]'
+                          ? 'text-[#15803D]'
                           : wh.status === 'rejected'
                             ? 'text-[#DC2626]'
                             : 'text-[#D97706]'

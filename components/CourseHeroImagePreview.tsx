@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { Briefcase, Maximize2, Play, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { CourseCoverImage } from './CourseCoverImage';
-import { useSafeReducedMotion } from './FluidPrimitives';
+import { useDialogFocus, useSafeReducedMotion } from './FluidPrimitives';
 
 interface CourseHeroImagePreviewProps {
   src: StaticImageData | string;
@@ -35,6 +35,8 @@ export function CourseHeroImagePreview({
   const [isOpen, setIsOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  useDialogFocus(dialogRef, isOpen);
   const titleId = useId();
   const prefersReducedMotion = useSafeReducedMotion();
 
@@ -82,13 +84,13 @@ export function CourseHeroImagePreview({
           onClick={() => setIsOpen(true)}
           aria-haspopup="dialog"
           aria-expanded={isOpen}
-          aria-label={`Open full-size cover image preview for ${courseTitle}`}
           data-testid="course-hero-image-trigger"
           className="group relative block aspect-[4/3] w-full bg-[#0056D2] overflow-hidden cursor-zoom-in text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFE264] focus-visible:ring-inset"
         >
           <CourseCoverImage
             src={src}
             alt={alt}
+            decorative
             courseId={courseId}
             track={courseTrack}
             variant="hero"
@@ -98,6 +100,7 @@ export function CourseHeroImagePreview({
           <span className="z-30 absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/95 border border-slate-200 text-xs font-semibold text-[#0F172A] shadow-sm transition-transform duration-200 group-hover:scale-[1.03]">
             <Maximize2 className="w-3.5 h-3.5 text-[#0056D2] shrink-0" />
             <span>Expand Image</span>
+            <span className="sr-only">— full-size cover preview for {courseTitle}</span>
           </span>
         </button>
 
@@ -132,6 +135,8 @@ export function CourseHeroImagePreview({
             animate={{ opacity: 1 }}
             exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0 }}
             transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+            ref={dialogRef}
+            tabIndex={-1}
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}

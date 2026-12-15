@@ -217,7 +217,7 @@ export function FaqAccordionSection({
 
           <div
             className="mt-6 inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[#F1F5F9] border border-slate-200"
-            role="tablist"
+            role="group"
             aria-label="Filter FAQ topics"
           >
             {CATEGORY_TABS.map((tab) => {
@@ -226,8 +226,7 @@ export function FaqAccordionSection({
                 <button
                   key={tab.id}
                   type="button"
-                  role="tab"
-                  aria-selected={selected}
+                  aria-pressed={selected}
                   onClick={() => setActiveCategory(tab.id)}
                   className={`min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     selected

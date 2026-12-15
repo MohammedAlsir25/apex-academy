@@ -556,7 +556,7 @@ export function CertificateCard({
       {/* Segmented Page Switcher & Action Toolbar */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 no-print">
         <div
-          role="tablist"
+          role="group"
           aria-label="Certificate page view"
           className="inline-flex items-center p-1 rounded-xl bg-[#00153D] border border-white/15 self-start"
         >
@@ -572,8 +572,7 @@ export function CertificateCard({
               <button
                 key={tab.id}
                 type="button"
-                role="tab"
-                aria-selected={active}
+                aria-pressed={active}
                 onClick={() => setActivePage(tab.id)}
                 className={`tactile-press relative inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
                   active ? 'text-[#00205B]' : 'text-white/75 hover:text-white'

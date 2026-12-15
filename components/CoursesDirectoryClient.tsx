@@ -498,7 +498,7 @@ export function CoursesDirectoryClient({
             { label: `Lesson ${(enrollment.currentModuleIndex ?? 0) + 1}` },
           ]}
         />
-        <main id="main-content" className="flex-1">
+        <main id="main-content" tabIndex={-1} className="flex-1">
       <CoursePlayer
         course={activePlayerCourse}
         enrollment={enrollment}
@@ -577,7 +577,7 @@ export function CoursesDirectoryClient({
           isAuthenticated={isAuthenticated}
         />
 
-        <main id="main-content" className="flex-1">
+        <main id="main-content" tabIndex={-1} className="flex-1">
           <div className="bg-white border-b border-slate-200">
             <div className="max-w-[1200px] mx-auto px-5 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
               <Link
