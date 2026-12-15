@@ -19,6 +19,7 @@ import {
 import type { Course, ScaffoldingMode } from '@/lib/curriculum-types';
 import { COURSE_CAREER_OUTCOMES } from '@/lib/career-outcomes';
 import { getCourseThumbnail } from '@/lib/course-assets';
+import { courseDurationMinutes, formatDurationLong } from '@/lib/course-metrics';
 import type { EnrollmentRecord } from '@/lib/storage';
 import { CourseCoverImage } from './CourseCoverImage';
 import { FluidSheet, RollingNumber, SPRING_SNAPPY } from './FluidPrimitives';
@@ -92,7 +93,7 @@ export function CourseDetailModal({
               <span aria-hidden="true">·</span>
               <span>{course.level}</span>
               <span aria-hidden="true">·</span>
-              <span className="tabular-nums">{course.durationHours} Hours</span>
+              <span className="tabular-nums">{formatDurationLong(courseDurationMinutes(course))}</span>
               <span aria-hidden="true">·</span>
               <span>{course.modules.length} Progressive Lessons</span>
             </div>

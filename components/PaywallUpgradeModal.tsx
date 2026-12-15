@@ -180,7 +180,7 @@ export function PaywallUpgradeModal({
                 : `Unlock Lesson ${lockedLessonNumber ?? '04'} & all 14 courses free for ${APEX_PLUS_TRIAL_DAYS} days`}
             </h2>
             <p className="mt-2 text-sm text-[#475569] leading-relaxed">
-              Get immediate access to all 14 capstone tracks, ${TOTAL_BONUS_STACK_VALUE_USD} in
+              Get immediate access to all 14 capstone courses, ${TOTAL_BONUS_STACK_VALUE_USD} in
               portfolio templates, and unlimited verified certificates. Cancel anytime before day 7.
             </p>
           </div>
@@ -266,7 +266,7 @@ export function PaywallUpgradeModal({
             className="inline-flex items-center gap-1.5 text-xs text-[#64748B]"
           >
             <ShieldCheck className="w-3.5 h-3.5 text-[#F2A900]" />
-            <span>Self-paced · Switch tracks or cancel in 1 click anytime</span>
+            <span>Self-paced · Switch courses or cancel in 1 click anytime</span>
           </span>
         </div>
       </div>

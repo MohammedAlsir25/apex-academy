@@ -68,7 +68,7 @@ import {
 
 const TRIAL_ACTIVATION_STEPS = [
   { id: 'verify', label: 'Verifying account & trial eligibility' },
-  { id: 'provision', label: 'Unlocking all 14 track sandboxes' },
+  { id: 'provision', label: 'Unlocking all 14 course sandboxes' },
   { id: 'grant', label: 'Issuing 7-day Apex Plus access ($0 today)' },
 ];
 
@@ -393,7 +393,7 @@ export function PricingHub() {
               Apex Plus Membership · 7-Day Free Trial · Ziina Checkout
             </p>
             <h1 className="mt-2.5 text-3xl sm:text-5xl font-extrabold tracking-[-0.025em] leading-[1.08] text-[#0F172A] text-balance max-w-3xl mx-auto">
-              One membership. All 14 capstone tracks free for 7 days.
+              One membership. All 14 capstone courses free for 7 days.
             </h1>
             <p className="mt-4 text-base text-[#475569] max-w-2xl mx-auto leading-relaxed">
               Start your {APEX_PLUS_TRIAL_DAYS}-day free trial to build across every interactive
@@ -418,7 +418,7 @@ export function PricingHub() {
               <span aria-hidden="true" className="text-slate-300">
                 ·
               </span>
-              <span>Verify fit in Lessons 01–03 first · Switch tracks or cancel anytime</span>
+              <span>Verify fit in Lessons 01–03 first · Switch courses or cancel anytime</span>
             </div>
 
             {/* Controls: Billing Interval & Currency */}
@@ -672,7 +672,7 @@ export function PricingHub() {
                     Save{' '}
                     {billingInterval === 'annual'
                       ? `${PRICE_REFERENCE_ANCHORS.savingsVsStandalonePct}%`
-                      : 'on all 14 tracks'}{' '}
+                      : 'on all 14 courses'}{' '}
                     vs. individual purchases
                   </p>
                 </div>
@@ -775,7 +775,7 @@ export function PricingHub() {
                   <li className="flex items-start justify-between gap-3 pb-2.5 border-b border-slate-100">
                     <span className="flex items-start gap-2">
                       <CheckCircle2 className="w-4 h-4 text-[#0056D2] mt-0.5 shrink-0" />
-                      <span>All 14 Capstone Courses &amp; Track Diplomas</span>
+                      <span>All 14 Capstone Courses &amp; Pathway Diplomas</span>
                     </span>
                     <span className="font-bold text-[#0F172A] tabular-nums shrink-0">$1,106</span>
                   </li>
@@ -893,7 +893,7 @@ export function PricingHub() {
                   Additional Plans · One-Time, Teams &amp; Hiring Verification
                 </p>
                 <h2 className="mt-1 text-xl sm:text-2xl font-extrabold tracking-[-0.02em] text-[#0F172A] text-balance">
-                  Need a single course, career track bundle, team seats, or employer verification?
+                  Need a single course, career pathway bundle, team seats, or employer verification?
                 </h2>
                 <p className="mt-1 text-xs sm:text-sm text-[#475569]">
                   Kept tucked away so individual learners can evaluate Apex Plus clearly without clutter.
@@ -930,7 +930,7 @@ export function PricingHub() {
                   transition={SPRING_CRITICALLY_DAMPED}
                   className="mt-8 space-y-8"
                 >
-                  {/* One-Time Individual Options: Single Course & Career Track Bundle */}
+                  {/* One-Time Individual Options: Single Course & Career Pathway Bundle */}
                   <div className="grid md:grid-cols-2 gap-6">
                     <div className="rounded-2xl bg-[#F8FAFC] border border-slate-200 p-6 flex flex-col justify-between gap-4">
                       <div className="space-y-2.5">
@@ -995,7 +995,7 @@ export function PricingHub() {
                         <p className="text-xs text-[#475569]">{trackBundlePlan.tagline}</p>
                         <div>
                           <label htmlFor="track-bundle-select" className="block text-[11px] font-bold text-[#334155] mb-1">
-                            Select Career Track
+                            Select Career Pathway
                           </label>
                           <select
                             id="track-bundle-select"
@@ -1022,7 +1022,7 @@ export function PricingHub() {
                       >
                         {loadingSku === 'track_bundle'
                           ? 'Redirecting...'
-                          : `Unlock Track Bundle · ${formatPlanPrice(trackBundlePlan, currency)}`}
+                          : `Unlock Pathway Bundle · ${formatPlanPrice(trackBundlePlan, currency)}`}
                       </button>
                     </div>
                   </div>
@@ -1256,7 +1256,7 @@ export function PricingHub() {
                     rows={2}
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
-                    placeholder="Target tracks, onboarding timeline, or recruiting roles..."
+                    placeholder="Target pathways, onboarding timeline, or recruiting roles..."
                     className="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-xs text-[#0F172A] focus:outline-none focus:border-[#0056D2]"
                   />
                 </div>

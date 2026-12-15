@@ -80,7 +80,7 @@ export async function POST(request: NextRequest) {
     if (!validBundle) {
       return jsonWithCors(
         request,
-        { error: 'Please select a valid career track bundle.' },
+        { error: 'Please select a valid career pathway bundle.' },
         { status: 400 }
       );
     }

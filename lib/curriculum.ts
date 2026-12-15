@@ -34,8 +34,8 @@ import { AGILE_PROJECT_MANAGEMENT_COURSE } from './courses/agile-project-managem
 import { DIGITAL_MARKETING_COURSE } from './courses/digital-marketing';
 import { SOCIAL_MEDIA_COURSE } from './courses/social-media';
 
-export const TRACK_FILTERS: Array<'All Tracks' | DisciplineTrack> = [
-  'All Tracks',
+export const TRACK_FILTERS: Array<'All Pathways' | DisciplineTrack> = [
+  'All Pathways',
   'Engineering, AI & Automation',
   'Data, SQL & IT Operations',
   'Design, Growth & Social',

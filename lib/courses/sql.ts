@@ -8,9 +8,6 @@ export const SQL_COURSE: Course = {
   title: 'SQL',
   subtitle:
     'Start from your very first SELECT query on a single table and assemble piece by piece—WHERE, NULL safety, sorting, math aliases, INNER/LEFT JOINs, GROUP BY, HAVING, CTEs, and window functions—into a SaaS Revenue Warehouse.',
-  durationHours: 22,
-  rating: 4.9,
-  reviewCount: 5340,
   instructor: {
     name: 'Apex Academic Board',
     role: 'Curriculum Review Council',

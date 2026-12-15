@@ -8,9 +8,6 @@ export const FULLSTACK_WEB_COURSE: Course = {
   title: 'Full-Stack Web & TypeScript',
   subtitle:
     'Start from clean typed UI state and immutable array transforms, then build REST API validation, cursor pagination, SQL relational queries, RBAC authorization guards, sliding-window rate limiters, idempotent webhooks, and a Full-Stack SaaS API Capstone.',
-  durationHours: 26,
-  rating: 4.9,
-  reviewCount: 4890,
   instructor: {
     name: 'Apex Academic Board',
     role: 'Curriculum Review Council',

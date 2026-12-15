@@ -90,7 +90,7 @@ export function FaqAccordionSection({
         categoryLabel: 'Certification',
         question: 'What is included on an Apex Academy verified certificate?',
         answer:
-          'Completing the capstone rubric mints a permanent credential bearing your registered name, course track, capstone title, earned rubric score, verified skill matrix, Apex Academic Board endorsement, and a unique verification code (for example, APEX-2026-PYTH-...). Certificates are printable and stored in your Portfolio & Certificates tab.',
+          'Completing the capstone rubric mints a permanent credential bearing your registered name, course pathway, capstone title, earned rubric score, verified skill matrix, Apex Academic Board endorsement, and a unique verification code (for example, APEX-2026-PYTH-...). Certificates are printable and stored in your Portfolio & Certificates tab.',
       },
       {
         id: 'faq-cert-verification',
@@ -126,7 +126,16 @@ export function FaqAccordionSection({
         categoryLabel: 'Flexibility',
         question: 'Do I lose access or miss deadlines if work gets busy?',
         answer:
-          'Never. There are no expiring enrollment countdowns or rigid batch cutoffs. Every course is self-paced with 20–35 minute browser lessons, you can switch across all 14 tracks anytime, and your saved code stays intact whenever you return.',
+          'Never. There are no expiring enrollment countdowns or rigid batch cutoffs. Every course is self-paced with 20–50 minute browser lessons, you can switch across all 14 courses anytime, and your saved code stays intact whenever you return.',
+      },
+      {
+        id: 'faq-course-format',
+        number: '10',
+        category: 'curriculum',
+        categoryLabel: 'Course Format',
+        question: 'Why is every course exactly 12 lessons? What is a pathway?',
+        answer:
+          'By design: every course is a 12-milestone build — eleven guided lessons that each add one piece, then a graded capstone in Lesson 12 — so you always know where you are. Apex Academy has 14 courses grouped into 3 career pathways; complete every course in a pathway to earn its Pathway Diploma. Course durations shown on the site are the sum of the actual lesson times.',
       },
     ];
   }, [capstoneTitle, courseTitle, moduleCount]);

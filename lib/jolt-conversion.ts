@@ -154,7 +154,7 @@ export function computeJoltRecommendation(
       headline: `Recommended: Apex Plus Monthly + ${recommendedCourse.title}`,
       honestRationale:
         'At 5+ hours per week focused on one skill, Monthly saves you money over Annual—you can finish all 12 lessons inside 1–2 months without paying for unused months.',
-      scopeSummary: `12 interactive browser lessons · ~${estimatedWeeks} weeks at your pace · Switch tracks or cancel anytime.`,
+      scopeSummary: `12 interactive browser lessons · ~${estimatedWeeks} weeks at your pace · Switch courses or cancel anytime.`,
     };
   }
 
@@ -167,7 +167,7 @@ export function computeJoltRecommendation(
     honestRationale:
       profile.weeklyHours === 'steady_2_4'
         ? 'At a steady 2–4 hrs/week alongside work, completing multiple capstones takes 4+ months—Annual cuts your effective rate by 49% ($24.92/mo) with zero rush.'
-        : 'For role switches and multi-track upskilling, Annual unlocks all 14 tracks and Track Diplomas at nearly half the cost of Monthly billing.',
+        : 'For role switches and multi-course upskilling, Annual unlocks all 14 courses and Pathway Diplomas at nearly half the cost of Monthly billing.',
     scopeSummary: `Start with ${recommendedCourse.title} (~${estimatedWeeks} weeks), then stack verified capstones across all 14 courses.`,
   };
 }
@@ -175,14 +175,14 @@ export function computeJoltRecommendation(
 export const JOLT_HESITATIONS: JoltHesitationSpec[] = [
   {
     id: 'wrong_track',
-    shortLabel: 'Wrong track',
-    question: '"What if I pick the wrong track or course?"',
+    shortLabel: 'Wrong course',
+    question: '"What if I pick the wrong course?"',
     rootFear: 'Fear of locking into a curriculum that does not fit your goal.',
-    safetyHeadline: 'Switch tracks anytime + test Lessons 01–03 free first',
+    safetyHeadline: 'Switch courses anytime + test Lessons 01–03 free first',
     protections: [
-      'Try Lesson 01 in any track right now with zero sign-up, and Lessons 01–03 free on every course.',
-      'Your Apex Plus membership unlocks all 14 courses—switch tracks in one click without extra fees.',
-      'Your code checkpoints and notes remain saved if you ever return to an earlier track.',
+      'Try Lesson 01 in any course right now with zero sign-up, and Lessons 01–03 free on every course.',
+      'Your Apex Plus membership unlocks all 14 courses—switch courses in one click without extra fees.',
+      'Your code checkpoints and notes remain saved if you ever return to an earlier course.',
     ],
     recommendedActionLabel: 'Test Lesson 01 Free First',
     recommendedActionMode: 'preview',
@@ -194,7 +194,7 @@ export const JOLT_HESITATIONS: JoltHesitationSpec[] = [
     rootFear: 'Fear of paying for another course you run out of time to finish.',
     safetyHeadline: '25-minute micro-milestones · Zero rigid deadlines · Priority coaching',
     protections: [
-      'Every module runs straight in your browser in 20–35 minute steps—zero setup friction.',
+      'Every module runs straight in your browser in 20–50 minute steps—zero setup friction.',
       'No cohort expiration timers: pause during busy weeks and resume at your exact milestone.',
       'Backed by our Conditional 30-Day Capstone Ship Guarantee with priority rubric guidance.',
     ],
@@ -234,7 +234,7 @@ export const JOLT_HESITATIONS: JoltHesitationSpec[] = [
 export const JOLT_CALM_CONFIDENCE_PILLARS = [
   'Test Lessons 01–03 free in-browser before paying a dollar',
   '7-day trial at $0 today with 1-click self-serve cancellation',
-  'Switch between all 14 career tracks anytime—never locked in',
+  'Switch between all 14 courses anytime—never locked in',
   'Backed by our Conditional 30-Day Capstone Ship Guarantee',
 ];
 

@@ -6,6 +6,7 @@ import { ArrowUpRight, Bookmark, BookmarkCheck, Play, Sparkles } from 'lucide-re
 import { getCourseSummaryById } from '@/lib/catalog-index';
 import type { CourseSummary } from '@/lib/curriculum-types';
 import { computeAcademyEndowment } from '@/lib/marketing-principles';
+import { courseDurationMinutes, formatDuration } from '@/lib/course-metrics';
 import type { CertificateRecord, EnrollmentRecord } from '@/lib/storage';
 import { RollingNumber, ScrollReveal } from './FluidPrimitives';
 
@@ -224,7 +225,7 @@ export function ResumeAndSavedBanner({
                             {course.title}
                           </Link>
                           <p className="text-[11px] text-[#64748B] truncate tabular-nums">
-                            {course.level} · {course.durationHours}h · {course.moduleCount} Lessons
+                            {course.level} · {formatDuration(courseDurationMinutes(course))} · {course.moduleCount} Lessons
                           </p>
                         </div>
 

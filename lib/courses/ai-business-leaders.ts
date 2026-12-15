@@ -8,9 +8,6 @@ export const AI_BUSINESS_LEADERS_COURSE: Course = {
   title: 'AI for Business Leaders',
   subtitle:
     'Start from separating real AI leverage from hype, then master workflow opportunity audits, executive prompt templates, AI ROI payback calculators, RAG vs fine-tuning choices, hallucination & PII guardrails, pilot adoption tracking, and an Enterprise AI Charter.',
-  durationHours: 16,
-  rating: 4.9,
-  reviewCount: 5340,
   instructor: {
     name: 'Apex Academic Board',
     role: 'Curriculum Review Council',

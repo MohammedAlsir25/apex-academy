@@ -1,6 +1,7 @@
 import { type NextRequest } from 'next/server';
 import { verifyAdminRequest } from '@/lib/admin-auth';
 import { COURSES } from '@/lib/curriculum';
+import { courseDurationMinutes, formatDuration } from '@/lib/course-metrics';
 import { isServerSupabaseConfigured } from '@/lib/supabase/server';
 import { guardApiRoute, jsonWithCors } from '@/lib/server/api-guard';
 
@@ -35,7 +36,7 @@ export async function GET(request: NextRequest) {
         track: course.track,
         level: course.level,
         lessons: course.modules.length,
-        durationHours: course.durationHours,
+        duration: formatDuration(courseDurationMinutes(course)),
         capstoneTitle: course.capstoneTitle,
         instructor: 'Apex Academy',
       })),

@@ -187,7 +187,7 @@ export function downloadCertificatePng(
       ribbonX + ribbonW / 2,
       320,
       68,
-      isDiploma ? 'TRACK' : 'COURSE',
+      isDiploma ? 'PATHWAY' : 'COURSE',
       isDiploma ? 'DIPLOMA' : 'MASTERY',
       true
     );
@@ -209,7 +209,7 @@ export function downloadCertificatePng(
     ctx.fillStyle = '#003087';
     ctx.font = '700 18px sans-serif';
     ctx.fillText(
-      isDiploma ? 'TRACK SPECIALIZATION DIPLOMA' : 'VERIFIED CAPSTONE CREDENTIAL',
+      isDiploma ? 'PATHWAY DIPLOMA' : 'VERIFIED CAPSTONE CREDENTIAL',
       contentRight,
       106
     );
@@ -239,7 +239,7 @@ export function downloadCertificatePng(
     ctx.font = '400 25px sans-serif';
     ctx.fillText(
       isDiploma
-        ? `has completed every capstone course in the ${cert.track} track:`
+        ? `has completed every capstone course in the ${cert.track} pathway:`
         : `has completed all ${details.moduleCount} incremental milestones and passed capstone evaluation for:`,
       contentX,
       405,
@@ -262,7 +262,7 @@ export function downloadCertificatePng(
     ctx.fillStyle = '#00205B';
     ctx.font = '700 20px sans-serif';
     ctx.fillText(
-      `Completed ${formattedDate}   ·   ${details.durationHours} Study Hours   ·   Rubric Score ${cert.rubricScore} / 100`,
+      `Completed ${formattedDate}   ·   ${details.durationLabel} of lessons   ·   Rubric Score ${cert.rubricScore} / 100`,
       contentX,
       654,
       contentW
@@ -370,7 +370,7 @@ export function downloadCertificatePng(
     ctx.fillStyle = '#475569';
     ctx.font = '600 16px monospace';
     ctx.fillText(
-      `ID: ${cert.verificationCode}  ·  ${details.durationHours} Hours  ·  ${details.moduleCount} Lessons`,
+      `ID: ${cert.verificationCode}  ·  ${details.durationLabel}  ·  ${details.moduleCount} Lessons`,
       contentX,
       172
     );
@@ -545,7 +545,7 @@ export function CertificateCard({
 
   const linkedInAddUrl = `https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name=${encodeURIComponent(
     isDiploma
-      ? `${cert.track} Specialization Diploma`
+      ? `${cert.track} Pathway Diploma`
       : `${cert.courseTitle} — ${cert.capstoneTitle}`
   )}&organizationName=${encodeURIComponent('Apex Academy')}&issueYear=${issueYear}&issueMonth=${issueMonth}&certUrl=${encodeURIComponent(
     verifyUrl

@@ -5,7 +5,7 @@ import { SITE_OG_IMAGE } from '@/lib/seo';
 import BoxLoader from '@/components/ui/box-loader';
 
 const SIGNIN_DESCRIPTION =
-  'Sign in to Apex Academy to continue your 14 capstone tracks, save sandbox progress, and verify earned credentials.';
+  'Sign in to Apex Academy to continue your 14 capstone courses, save sandbox progress, and verify earned credentials.';
 
 export const metadata: Metadata = {
   title: 'Sign In',

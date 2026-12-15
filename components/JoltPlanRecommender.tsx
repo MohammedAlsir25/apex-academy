@@ -67,7 +67,7 @@ export function JoltPlanRecommender({
             Skip Guesswork · Narrow Your Choice in 3 Clicks
           </p>
           <h3 className="mt-1.5 text-2xl sm:text-3xl font-extrabold tracking-[-0.02em] text-[#0F172A] text-balance">
-            Get one clear track and subscription recommendation
+            Get one clear course and subscription recommendation
           </h3>
           <p className="mt-2 text-sm text-[#475569] leading-relaxed">
             Instead of comparing 14 courses and multiple plans on your own, answer three quick
@@ -243,7 +243,7 @@ export function JoltPlanRecommender({
               <div className="flex items-start gap-2 text-[#334155]">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 mt-0.5 shrink-0" />
                 <span>
-                  Lesson 01–03 open free first · 7-day $0 trial · Switch tracks anytime
+                  Lesson 01–03 open free first · 7-day $0 trial · Switch courses anytime
                 </span>
               </div>
             </div>

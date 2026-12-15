@@ -8,9 +8,6 @@ export const PROMPT_ENGINEERING_COURSE: Course = {
   title: 'Prompt Engineering',
   subtitle:
     'Start from how LLMs predict text and write your first clear directive, then layer roles, {{variables}}, strict JSON, few-shot examples, grounding, Chain-of-Thought, and injection defense into a Guardrailed Copilot.',
-  durationHours: 18,
-  rating: 4.9,
-  reviewCount: 4890,
   instructor: {
     name: 'Apex Academic Board',
     role: 'Curriculum Review Council',

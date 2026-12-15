@@ -8,9 +8,6 @@ export const MACHINE_LEARNING_COURSE: Course = {
   title: 'Machine Learning Engineer',
   subtitle:
     'Start from what Machine Learning actually is and build every piece in pure Python—averages, variance, Z-score scaling, linear predictions, gradient descent, sigmoid risk, precision/recall/F1, and cosine similarity—into a Fraud Scoring Engine.',
-  durationHours: 28,
-  rating: 4.9,
-  reviewCount: 5180,
   instructor: {
     name: 'Apex Academic Board',
     role: 'Curriculum Review Council',

@@ -8,9 +8,6 @@ export const DIGITAL_MARKETING_COURSE: Course = {
   title: 'Digital Marketing Specialist',
   subtitle:
     'Start from full-funnel customer journeys and value propositions, then master search intent SEO, landing page CRO, CTR/CPC/CPA unit economics, ROAS & CAC payback calculators, clean UTM builders, paid bid ceilings, and lifecycle automation.',
-  durationHours: 20,
-  rating: 4.8,
-  reviewCount: 3420,
   instructor: {
     name: 'Apex Academic Board',
     role: 'Curriculum Review Council',

@@ -53,7 +53,7 @@ const PREVIEW_TABS: Array<{
   },
   {
     id: 'diploma',
-    label: 'Track Diploma',
+    label: 'Pathway Diploma',
     cert: SAMPLE_DIPLOMA_CERT,
     page: 'front',
     isDiploma: true,
@@ -75,9 +75,9 @@ const PROOF_PILLARS = [
   },
   {
     icon: GraduationCap,
-    title: 'Single Course & Track Specialization Diplomas',
+    title: 'Single Course & Pathway Diplomas',
     description:
-      'Collect unlimited verified course certificates across all 14 tracks plus full Multi-Course Specialization Diplomas.',
+      'Earn a verified certificate for each course you pass, plus a Pathway Diploma when you complete every course in one of the 3 career pathways.',
   },
 ];
 
@@ -118,7 +118,7 @@ export function CertificationShowcaseSection({
             </h2>
             <p className="mt-4 text-base text-[#475569] leading-relaxed">
               Try Lesson 1 free on any course, or start a 7-day free trial on Apex Plus to unlock
-              all 14 tracks, graded capstone rubrics, downloadable case study templates, and
+              all 14 courses, graded capstone rubrics, downloadable case study templates, and
               unlimited verified credentials covered by our 30-day guarantee.
             </p>
           </div>

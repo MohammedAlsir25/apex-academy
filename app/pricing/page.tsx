@@ -5,7 +5,7 @@ import { SITE_OG_IMAGE } from '@/lib/seo';
 import BoxLoader from '@/components/ui/box-loader';
 
 const PRICING_DESCRIPTION =
-  'Start a 7-day free trial on Apex Plus for all 14 capstone courses and unlimited verified certificates, or choose team seats.';
+  'Start a 7-day free trial on Apex Plus for all 14 capstone courses across 3 career pathways, with unlimited verified certificates, or choose team seats.';
 
 export const metadata: Metadata = {
   title: 'Apex Plus & Pricing',

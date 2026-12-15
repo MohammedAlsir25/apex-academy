@@ -126,7 +126,7 @@ export function PortfolioAndCertificates({
     downloadMarkdownFile(`${cert.courseId}-case-study.md`, md);
   };
 
-  // Compute Multi-Course Track Specialization Diplomas
+  // Compute Pathway Diplomas
   const trackProgress = useMemo(() => {
     const tracks = Array.from(new Set(COURSE_CATALOG.map((c) => c.track))) as DisciplineTrack[];
     return tracks.map((track) => {
@@ -146,14 +146,14 @@ export function PortfolioAndCertificates({
       const diplomaRecord: CertificateRecord | null = completed
         ? {
             courseId: `diploma-${track}`,
-            courseTitle: `${track} Specialization`,
+            courseTitle: `${track} Pathway Diploma`,
             track,
             verificationCode: `APEX-DIPLOMA-${track
               .replace(/[^A-Z]/gi, '')
               .slice(0, 6)
               .toUpperCase()}`,
             learnerName: earnedCerts[0]?.learnerName || learnerName,
-            capstoneTitle: `${track} Multi-Course Capstone Specialization`,
+            capstoneTitle: `${track} Pathway Capstone Portfolio`,
             capstoneSummary: `Completed all ${trackCourses.length} capstone courses (${trackCourses
               .map((c) => c.title)
               .join(', ')}) with an average Mentor Rubric score of ${avgScore}/100.`,
@@ -166,7 +166,7 @@ export function PortfolioAndCertificates({
               )
             ).slice(0, 8),
             instructorName: 'Apex Academic Board',
-            instructorRole: 'Track Curriculum Chair',
+            instructorRole: 'Pathway Curriculum Chair',
             instructorOrg: 'Apex Academy',
             issuedAt: earnedCerts[earnedCerts.length - 1]?.issuedAt ?? new Date().toISOString(),
           }
@@ -582,7 +582,7 @@ export function PortfolioAndCertificates({
             </div>
           )}
 
-          {/* Multi-Course Track Specialization Diplomas (Authenticated Learners Only) */}
+          {/* Pathway Diplomas (Authenticated Learners Only) */}
           {isAuthenticated && (
             <div
               data-testid="authenticated-track-diplomas"
@@ -591,7 +591,7 @@ export function PortfolioAndCertificates({
               <div className="flex items-center gap-2.5 mb-5">
                 <GraduationCap className="w-5 h-5 text-[#0056D2]" />
                 <h2 className="text-xl font-extrabold text-[#0F172A]">
-                  Multi-Course Track Specialization Diplomas
+                  Pathway Diplomas
                 </h2>
               </div>
 
@@ -630,11 +630,11 @@ export function PortfolioAndCertificates({
                         onClick={() => setActiveDiplomaTrack(item.track)}
                         className="tactile-press px-4 py-2 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold cursor-pointer self-start"
                       >
-                        View Track Diploma
+                        View Pathway Diploma
                       </button>
                     ) : (
                       <span className="text-[11px] text-[#64748B]">
-                        Complete all courses in this track to unlock diploma
+                        Complete all courses in this pathway to unlock its diploma
                       </span>
                     )}
                   </div>
@@ -809,7 +809,7 @@ export function PortfolioAndCertificates({
                     className="absolute inset-0 rounded-[7px] bg-[#0056D2]"
                   />
                 )}
-                <span className="relative z-10">All Tracks</span>
+                <span className="relative z-10">All Pathways</span>
               </button>
               {trackProgress.map((tp) => {
                 const isSelected = portfolioTrackFilter === tp.track;
@@ -875,7 +875,7 @@ export function PortfolioAndCertificates({
                 You haven&apos;t enrolled in a course yet
               </p>
               <p className="mt-1.5 text-sm text-[#475569]">
-                Pick any track from our {COURSE_CATALOG.length} flagship capstone courses to start building.
+                Pick any course from our {COURSE_CATALOG.length} flagship capstone courses to start building.
               </p>
               <button
                 type="button"
@@ -887,7 +887,7 @@ export function PortfolioAndCertificates({
             </div>
           ) : filteredEnrolledList.length === 0 ? (
             <div className="rounded-2xl bg-white border border-slate-200 p-6 text-sm text-[#475569]">
-              No active workspaces match your search or track filter.{' '}
+              No active workspaces match your search or pathway filter.{' '}
               <button
                 type="button"
                 onClick={() => {
@@ -952,13 +952,13 @@ export function PortfolioAndCertificates({
           )}
         </div>
 
-        {/* Track Specialization Readiness (Authenticated Learners Only) */}
+        {/* Pathway Diploma Readiness (Authenticated Learners Only) */}
         {isAuthenticated && (
           <div>
             <div className="flex items-center gap-2 mb-5">
               <GraduationCap className="w-5 h-5 text-[#0056D2]" />
               <h2 className="text-xl font-extrabold text-[#0F172A]">
-                Track Specialization Readiness
+                Pathway Diploma Readiness
               </h2>
             </div>
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">

@@ -6,7 +6,7 @@ import { SITE_OG_IMAGE } from '@/lib/seo';
 import { CoursesDirectoryClient } from '@/components/CoursesDirectoryClient';
 
 const COURSES_DESCRIPTION =
-  'Explore 14 interactive capstone courses across Engineering, AI, Data, and Design. Start Lesson 1 free and earn verified credentials.';
+  'Explore 14 interactive capstone courses across 3 career pathways. Start Lesson 1 free, earn a verified certificate per course and a diploma per pathway.';
 
 export const metadata: Metadata = {
   title: 'All Courses',
@@ -36,8 +36,8 @@ interface CoursesPageProps {
 export default async function CoursesPage({ searchParams }: CoursesPageProps) {
   const { track } = await searchParams;
   const matchedTrack = TRACK_FILTERS.find(
-    (filter): filter is 'All Tracks' | DisciplineTrack => filter === track
+    (filter): filter is 'All Pathways' | DisciplineTrack => filter === track
   );
 
-  return <CoursesDirectoryClient initialTrack={matchedTrack ?? 'All Tracks'} />;
+  return <CoursesDirectoryClient initialTrack={matchedTrack ?? 'All Pathways'} />;
 }

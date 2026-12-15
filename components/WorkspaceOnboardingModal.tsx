@@ -61,7 +61,7 @@ export function WorkspaceOnboardingModal({
       title: `Welcome to Lesson ${firstLessonNumber}: Read · Practice · Verify`,
       description: previewMode
         ? `Explore "${firstLessonTitle}" step by step—read the illustrated guide, test your solution in the workspace below, and pass the quick concept check freely.`
-        : `Every lesson in this ${totalModules}-module track follows a focused loop: study the visual guide, pass the live workspace checks, and complete the concept quiz to unlock the next lesson.`,
+        : `Every lesson in this ${totalModules}-lesson course follows a focused loop: study the visual guide, pass the live workspace checks, and complete the concept quiz to unlock the next lesson.`,
     },
     {
       id: 'companion',

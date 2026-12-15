@@ -18,6 +18,13 @@ import {
 import { COURSE_CATALOG, TRACK_FILTERS } from '@/lib/catalog-index';
 import type { CourseSummary, DisciplineTrack, SkillLevel } from '@/lib/curriculum-types';
 import { getCourseThumbnail } from '@/lib/course-assets';
+import {
+  COURSE_FORMAT_NOTE,
+  TAXONOMY_SUMMARY,
+  courseDurationMinutes,
+  formatDuration,
+  totalDurationMinutes,
+} from '@/lib/course-metrics';
 import type { CertificateRecord, EnrollmentRecord } from '@/lib/storage';
 import { CURATED_STARTER_IDS, JAM_CURATION_NOTE } from '@/lib/marketing-principles';
 import { CourseCoverImage } from './CourseCoverImage';
@@ -29,16 +36,16 @@ import {
   useSafeReducedMotion,
 } from './FluidPrimitives';
 
-const TRACK_BRIEF_SUMMARIES: Record<'All Tracks' | DisciplineTrack, string> = {
-  'All Tracks': 'Every interactive sandbox, lab & capstone certification path.',
-  'Engineering, AI & Automation': 'Python, Prompt Systems, ML, TypeScript & Cybersecurity.',
-  'Data, SQL & IT Operations': 'Relational SQL, BI Funnels, Excel Finance & IT Support.',
+const TRACK_BRIEF_SUMMARIES: Record<'All Pathways' | DisciplineTrack, string> = {
+  'All Pathways': '14 courses across 3 career pathways — finish a pathway to earn its diploma.',
+  'Engineering, AI & Automation': 'Python, Prompt Engineering, ML, Full-Stack TypeScript & AI for Business Leaders.',
+  'Data, SQL & IT Operations': 'SQL, Data Analyst BI, Cybersecurity, Excel Finance & IT Support.',
   'Design, Growth & Social': 'UI/UX Product Design, Agile PM, Growth & Social Strategy.',
 };
 
 interface CourseCatalogProps {
   variant?: 'featured' | 'full';
-  initialTrack?: 'All Tracks' | DisciplineTrack;
+  initialTrack?: 'All Pathways' | DisciplineTrack;
   enrollments: Record<string, EnrollmentRecord>;
   certificates: Record<string, CertificateRecord>;
   bookmarkedCourseIds?: string[];
@@ -54,7 +61,7 @@ interface CourseCatalogProps {
 
 export function CourseCatalog({
   variant = 'featured',
-  initialTrack = 'All Tracks',
+  initialTrack = 'All Pathways',
   enrollments,
   certificates,
   bookmarkedCourseIds = [],
@@ -71,7 +78,7 @@ export function CourseCatalog({
   const carouselRef = useRef<HTMLDivElement | null>(null);
   const trackShelfRef = useRef<HTMLDivElement | null>(null);
   const cardDragOriginRef = useRef<{ x: number; y: number } | null>(null);
-  const [selectedTrack, setSelectedTrack] = useState<'All Tracks' | DisciplineTrack>(
+  const [selectedTrack, setSelectedTrack] = useState<'All Pathways' | DisciplineTrack>(
     initialTrack
   );
   const [selectedLevel, setSelectedLevel] = useState<'All' | SkillLevel>('All');
@@ -90,15 +97,15 @@ export function CourseCatalog({
     () =>
       TRACK_FILTERS.map((track) => {
         const items =
-          track === 'All Tracks'
+          track === 'All Pathways'
             ? COURSE_CATALOG
             : COURSE_CATALOG.filter((course) => course.track === track);
-        const totalHours = items.reduce((sum, c) => sum + c.durationHours, 0);
+        const totalMinutes = totalDurationMinutes(items);
         const totalLessons = items.reduce((sum, c) => sum + c.moduleCount, 0);
         return {
           track,
           count: items.length,
-          totalHours,
+          totalMinutes,
           totalLessons,
           tagline: TRACK_BRIEF_SUMMARIES[track],
         };
@@ -109,7 +116,7 @@ export function CourseCatalog({
   const filteredCourses = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return COURSE_CATALOG.filter((course) => {
-      if (selectedTrack !== 'All Tracks' && course.track !== selectedTrack) return false;
+      if (selectedTrack !== 'All Pathways' && course.track !== selectedTrack) return false;
       if (variant === 'full' && selectedLevel !== 'All' && course.level !== selectedLevel) {
         return false;
       }
@@ -135,7 +142,7 @@ export function CourseCatalog({
 
   const displayedCourses = useMemo(() => {
     if (variant === 'full' || isSearchingOrSaved) return filteredCourses;
-    if (selectedTrack === 'All Tracks') {
+    if (selectedTrack === 'All Pathways') {
       const curated = CURATED_STARTER_IDS.map((id) =>
         filteredCourses.find((course) => course.id === id)
       ).filter((course): course is CourseSummary => Boolean(course));
@@ -167,7 +174,7 @@ export function CourseCatalog({
   };
 
   const trackCatalogHref =
-    selectedTrack === 'All Tracks'
+    selectedTrack === 'All Pathways'
       ? '/courses'
       : `/courses?track=${encodeURIComponent(selectedTrack)}`;
 
@@ -188,13 +195,18 @@ export function CourseCatalog({
               <p className="text-xs font-semibold tracking-[0.06em] uppercase text-[#0056D2]">
                 {variant === 'featured'
                   ? 'Multi-Discipline Curriculum'
-                  : `All Academy Tracks (${COURSE_CATALOG.length} Courses)`}
+                  : TAXONOMY_SUMMARY}
               </p>
               <h2 className="mt-1.5 text-3xl sm:text-4xl font-extrabold tracking-[-0.02em] leading-[1.12] text-[#0F172A]">
                 {variant === 'featured'
-                  ? 'Explore Project Tracks'
+                  ? 'Explore Courses by Pathway'
                   : 'Explore Every Capstone Course'}
               </h2>
+              <p className="mt-2 max-w-2xl text-sm text-[#475569] leading-relaxed">
+                {TAXONOMY_SUMMARY}. A course is one 12-milestone build ending in a graded
+                capstone; a pathway groups related courses, and completing every course in a
+                pathway earns its diploma. {COURSE_FORMAT_NOTE}
+              </p>
             </div>
 
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
@@ -298,7 +310,7 @@ export function CourseCatalog({
               <button
                 type="button"
                 onClick={() => scrollTrackShelfBy(-1)}
-                aria-label="Previous tracks"
+                aria-label="Previous pathways"
                 className="tactile-press w-9 h-9 rounded-full bg-white border border-slate-200 text-[#0F172A] hover:border-[#0056D2] flex items-center justify-center cursor-pointer shadow-2xs"
               >
                 <ChevronLeft className="w-4 h-4" />
@@ -306,7 +318,7 @@ export function CourseCatalog({
               <button
                 type="button"
                 onClick={() => scrollTrackShelfBy(1)}
-                aria-label="Next tracks"
+                aria-label="Next pathways"
                 className="tactile-press w-9 h-9 rounded-full bg-white border border-slate-200 text-[#0F172A] hover:border-[#0056D2] flex items-center justify-center cursor-pointer shadow-2xs"
               >
                 <ChevronRight className="w-4 h-4" />
@@ -335,7 +347,7 @@ export function CourseCatalog({
                 >
                   <div className="flex items-center justify-between gap-2 text-[11px] font-bold tabular-nums">
                     <span className={active ? 'text-[#0056D2]' : 'text-[#475569]'}>
-                      <RollingNumber value={item.count} /> Courses · <RollingNumber value={item.totalHours} suffix="h" />
+                      <RollingNumber value={item.count} /> Courses · {formatDuration(item.totalMinutes)}
                     </span>
                     <span className="text-[#475569]">
                       {item.totalLessons} Lessons
@@ -356,7 +368,7 @@ export function CourseCatalog({
         {/* Interactive Track Filter Tabs (4 Core Choices = Miller/Hick Sweet Spot) */}
         <div
           role="group"
-          aria-label="Filter courses by track"
+          aria-label="Filter courses by pathway"
           data-testid="catalog-track-filter-bar"
           className={`flex items-center gap-2 overflow-x-auto no-scrollbar -mx-5 px-5 sm:mx-0 sm:px-0 py-1.5 pb-3 border-b border-slate-200 ${
             variant === 'featured' ? 'mb-7' : 'mb-5'
@@ -399,13 +411,13 @@ export function CourseCatalog({
             </p>
             <p className="mt-2 text-sm text-[#475569] max-w-md mx-auto">
               {savedOnly && bookmarkedCourseIds.length === 0
-                ? 'Click the bookmark button on any course card to shortlist tracks you want to revisit.'
-                : 'Clear your search query or switch back to All Tracks to view the full academy catalog.'}
+                ? 'Click the bookmark button on any course card to shortlist courses you want to revisit.'
+                : 'Clear your search query or switch back to All Pathways to view the full academy catalog.'}
             </p>
             <button
               type="button"
               onClick={() => {
-                setSelectedTrack('All Tracks');
+                setSelectedTrack('All Pathways');
                 setSelectedLevel('All');
                 setSearchQuery('');
                 setSavedOnly(false);
@@ -582,7 +594,7 @@ export function CourseCatalog({
                             <p className="text-[11px] font-semibold text-[#64748B] tabular-nums truncate">
                               <span className="text-[#0056D2]">{course.level}</span>
                               <span aria-hidden="true"> · </span>
-                              <span>{course.durationHours}h</span>
+                              <span>{formatDuration(courseDurationMinutes(course))}</span>
                               <span aria-hidden="true"> · </span>
                               <span>{course.moduleCount} Lessons</span>
                             </p>
@@ -602,11 +614,15 @@ export function CourseCatalog({
                                 {course.capstoneTitle}
                               </span>
                             </p>
+                            <p className="mt-1.5 text-xs text-[#64748B] leading-snug line-clamp-2">
+                              <span className="font-semibold text-[#334155]">Skills: </span>
+                              {course.outcomes.slice(0, 2).join(' · ')}
+                            </p>
                           </div>
 
                           <div className="px-3.5 pb-3.5 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
                             <div className="text-xs font-semibold text-[#475569] tabular-nums truncate min-w-0">
-                              {course.moduleCount} Lessons · {course.durationHours}h
+                              {course.moduleCount} Lessons · {formatDuration(courseDurationMinutes(course))}
                             </div>
 
                             {certificate ? (

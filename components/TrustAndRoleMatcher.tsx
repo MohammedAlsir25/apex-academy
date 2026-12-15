@@ -18,6 +18,7 @@ import {
 import { getCourseSummaryById } from '@/lib/catalog-index';
 import type { CourseSummary } from '@/lib/curriculum-types';
 import { getCourseThumbnail } from '@/lib/course-assets';
+import { courseDurationMinutes, formatDuration } from '@/lib/course-metrics';
 import { CourseCoverImage } from './CourseCoverImage';
 import {
   CAREER_ROLES,
@@ -112,13 +113,13 @@ export function TrustAndRoleMatcher({
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
               <div className="max-w-2xl">
                 <p className="text-xs font-semibold tracking-[0.06em] uppercase text-[#0056D2]">
-                  Career Track Matcher
+                  Career Pathway Matcher
                 </p>
                 <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold tracking-[-0.02em] leading-[1.12] text-[#0F172A] text-balance">
                   Choose your target role, see the exact capstones
                 </h2>
                 <p className="mt-3 text-base text-[#475569] leading-relaxed">
-                  Select a target career role below to inspect the core technical competencies, completion timeline, and exact project courses in each track.
+                  Select a target career role below to inspect the core technical competencies, completion timeline, and exact project courses in each pathway.
                 </p>
               </div>
 
@@ -358,7 +359,7 @@ export function TrustAndRoleMatcher({
                                 Step 0{idx + 1} · {course.level}
                               </span>
                               <span className="text-[#475569] tabular-nums">
-                                {course.durationHours}h
+                                {formatDuration(courseDurationMinutes(course))}
                               </span>
                             </div>
 

@@ -71,10 +71,10 @@ const MODES: ScaffoldingPreview[] = [
   {
     id: 'rubric',
     label: 'Mentor Rubric & Certification',
-    discipline: 'All 9 Career Courses · Multi-Course Track Diplomas',
+    discipline: '14 Courses · 3 Career Pathways · Pathway Diplomas',
     headline: '12-lesson progression from zero experience to verified credential',
     description:
-      'Every 12-lesson course culminates in a Lesson 12 Capstone Portfolio graded against explicit rubric weights—issuing a QR-verified certificate, high-res PNG/PDF export, and 3-course Track Diplomas.',
+      'Every 12-lesson course culminates in a Lesson 12 Capstone Portfolio graded against explicit rubric weights—issuing a QR-verified certificate, high-res PNG/PDF export, and a pathway diploma when you complete every course in a pathway.',
     stages: [
       {
         step: '04',
@@ -215,7 +215,7 @@ export function ScaffoldingSection() {
               <div className="rounded-xl bg-[#FEF3C7]/60 border border-[#F2A900]/30 px-4 py-3 text-xs text-[#0F172A] flex flex-wrap items-center justify-between gap-2">
                 <span className="font-bold">Lesson 12 · Final Capstone</span>
                 <span className="font-semibold text-[#0056D2]">
-                  Unlocks Verified Certificate &amp; Track Diploma
+                  Unlocks Verified Certificate &amp; Counts Toward a Pathway Diploma
                 </span>
               </div>
             </div>

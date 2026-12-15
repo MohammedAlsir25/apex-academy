@@ -59,11 +59,11 @@ const AccountModal = dynamic(
 );
 
 interface CoursesDirectoryClientProps {
-  initialTrack?: 'All Tracks' | DisciplineTrack;
+  initialTrack?: 'All Pathways' | DisciplineTrack;
 }
 
 export function CoursesDirectoryClient({
-  initialTrack = 'All Tracks',
+  initialTrack = 'All Pathways',
 }: CoursesDirectoryClientProps) {
   const prefersReducedMotion = useSafeReducedMotion();
   const router = useRouter();

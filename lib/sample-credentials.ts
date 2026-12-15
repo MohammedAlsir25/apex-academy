@@ -40,13 +40,13 @@ export const SAMPLE_COURSE_CERT: CertificateRecord = {
 
 export const SAMPLE_DIPLOMA_CERT: CertificateRecord = {
   courseId: 'diploma-Engineering, AI & Automation',
-  courseTitle: 'Engineering, AI & Automation Specialization',
+  courseTitle: 'Engineering, AI & Automation Pathway Diploma',
   track: 'Engineering, AI & Automation',
   verificationCode: 'APEX-DIPLOMA-ENGIN',
   learnerName: '',
-  capstoneTitle: 'Full-Stack AI Systems, ML Pipelines & AppSec Portfolio',
+  capstoneTitle: 'Python, Prompt Engineering, ML, Full-Stack TypeScript & AI Strategy Portfolio',
   capstoneSummary:
-    'Completed all 6 capstone courses across the Engineering, AI & Automation track with an average rubric score of 95/100.',
+    'Sample diploma: completed all 5 capstone courses in the Engineering, AI & Automation pathway.',
   artifactUrl: '',
   rubricScore: 95,
   rubricBreakdown: [],

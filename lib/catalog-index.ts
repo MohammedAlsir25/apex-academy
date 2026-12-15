@@ -1,7 +1,7 @@
 import type { CourseSummary, DisciplineTrack } from './curriculum-types';
 
-export const TRACK_FILTERS: Array<'All Tracks' | DisciplineTrack> = [
-  "All Tracks",
+export const TRACK_FILTERS: Array<'All Pathways' | DisciplineTrack> = [
+  "All Pathways",
   "Engineering, AI & Automation",
   "Data, SQL & IT Operations",
   "Design, Growth & Social"
@@ -15,9 +15,6 @@ export const COURSE_CATALOG: CourseSummary[] = [
     "level": "Foundational",
     "title": "Python",
     "subtitle": "Start from your very first print(\"Hello, World!\") and build piece by piece—variables, math, logic, lists, loops, dictionaries, and functions—into a complete Expense & CLI Operations Assistant.",
-    "durationHours": 24,
-    "rating": 4.9,
-    "reviewCount": 6420,
     "instructor": {
       "name": "Apex Academic Board",
       "role": "Curriculum Review Council",
@@ -159,9 +156,6 @@ export const COURSE_CATALOG: CourseSummary[] = [
     "level": "Intermediate",
     "title": "Prompt Engineering",
     "subtitle": "Start from how LLMs predict text and write your first clear directive, then layer roles, {{variables}}, strict JSON, few-shot examples, grounding, Chain-of-Thought, and injection defense into a Guardrailed Copilot.",
-    "durationHours": 18,
-    "rating": 4.9,
-    "reviewCount": 4890,
     "instructor": {
       "name": "Apex Academic Board",
       "role": "Curriculum Review Council",
@@ -303,9 +297,6 @@ export const COURSE_CATALOG: CourseSummary[] = [
     "level": "Intermediate",
     "title": "Machine Learning Engineer",
     "subtitle": "Start from what Machine Learning actually is and build every piece in pure Python—averages, variance, Z-score scaling, linear predictions, gradient descent, sigmoid risk, precision/recall/F1, and cosine similarity—into a Fraud Scoring Engine.",
-    "durationHours": 28,
-    "rating": 4.9,
-    "reviewCount": 5180,
     "instructor": {
       "name": "Apex Academic Board",
       "role": "Curriculum Review Council",
@@ -447,9 +438,6 @@ export const COURSE_CATALOG: CourseSummary[] = [
     "level": "Intermediate",
     "title": "Full-Stack Web & TypeScript",
     "subtitle": "Start from clean typed UI state and immutable array transforms, then build REST API validation, cursor pagination, SQL relational queries, RBAC authorization guards, sliding-window rate limiters, idempotent webhooks, and a Full-Stack SaaS API Capstone.",
-    "durationHours": 26,
-    "rating": 4.9,
-    "reviewCount": 4890,
     "instructor": {
       "name": "Apex Academic Board",
       "role": "Curriculum Review Council",
@@ -591,9 +579,6 @@ export const COURSE_CATALOG: CourseSummary[] = [
     "level": "Foundational",
     "title": "AI for Business Leaders",
     "subtitle": "Start from separating real AI leverage from hype, then master workflow opportunity audits, executive prompt templates, AI ROI payback calculators, RAG vs fine-tuning choices, hallucination & PII guardrails, pilot adoption tracking, and an Enterprise AI Charter.",
-    "durationHours": 16,
-    "rating": 4.9,
-    "reviewCount": 5340,
     "instructor": {
       "name": "Apex Academic Board",
       "role": "Curriculum Review Council",
@@ -735,9 +720,6 @@ export const COURSE_CATALOG: CourseSummary[] = [
     "level": "Foundational",
     "title": "SQL",
     "subtitle": "Start from your very first SELECT query on a single table and assemble piece by piece—WHERE, NULL safety, sorting, math aliases, INNER/LEFT JOINs, GROUP BY, HAVING, CTEs, and window functions—into a SaaS Revenue Warehouse.",
-    "durationHours": 22,
-    "rating": 4.9,
-    "reviewCount": 5340,
     "instructor": {
       "name": "Apex Academic Board",
       "role": "Curriculum Review Council",
@@ -879,9 +861,6 @@ export const COURSE_CATALOG: CourseSummary[] = [
     "level": "Intermediate",
     "title": "Data Analyst",
     "subtitle": "Learn how analysts turn raw events into executive decisions—starting from table grain and clear metric definitions, through SQL funnel math, CASE tiers, Python null/outlier cleaning, and A/B lift validation.",
-    "durationHours": 22,
-    "rating": 4.8,
-    "reviewCount": 4110,
     "instructor": {
       "name": "Apex Academic Board",
       "role": "Curriculum Review Council",
@@ -1023,9 +1002,6 @@ export const COURSE_CATALOG: CourseSummary[] = [
     "level": "Intermediate",
     "title": "Cybersecurity Analyst",
     "subtitle": "Start from the CIA Triad and Zero-Trust identity controls, then build hands-on SIEM SQL detections, regex IOC parsers, firewall ACL validators, phishing detectors, CVSS patch scoring, and an Incident Containment Capstone.",
-    "durationHours": 24,
-    "rating": 4.9,
-    "reviewCount": 4120,
     "instructor": {
       "name": "Apex Academic Board",
       "role": "Curriculum Review Council",
@@ -1167,9 +1143,6 @@ export const COURSE_CATALOG: CourseSummary[] = [
     "level": "Foundational",
     "title": "Excel & Financial Modeling",
     "subtitle": "Start from clean gross margin formulas and conditional volume pricing, then build SUMIFS rollups, SQL pivot aggregations, ARR compound growth projections, CAC/LTV payback math, runway calculators, DCF NPV models, and a 3-Statement SaaS Model.",
-    "durationHours": 20,
-    "rating": 4.8,
-    "reviewCount": 3940,
     "instructor": {
       "name": "Apex Academic Board",
       "role": "Curriculum Review Council",
@@ -1311,9 +1284,6 @@ export const COURSE_CATALOG: CourseSummary[] = [
     "level": "Foundational",
     "title": "Computer Support Specialist",
     "subtitle": "Start from how CPU, RAM, storage, and POST boot a computer—then build step-by-step through binary/IPv4, CIDR subnet math, OSI layers, DNS/DHCP outages, ticket triage, SLA routing, and Zero-Trust MFA recovery.",
-    "durationHours": 20,
-    "rating": 4.8,
-    "reviewCount": 3650,
     "instructor": {
       "name": "Apex Academic Board",
       "role": "Curriculum Review Council",
@@ -1455,9 +1425,6 @@ export const COURSE_CATALOG: CourseSummary[] = [
     "level": "Foundational",
     "title": "UI/UX Designer",
     "subtitle": "Start from what separates UX from UI and empathy-first user flows, then master visual hierarchy, WCAG contrast math, typography measures, 8pt nested spacing, interactive states, 60-30-10 tokens, and Nielsen heuristics into an Accessible SaaS Checkout.",
-    "durationHours": 22,
-    "rating": 4.9,
-    "reviewCount": 4480,
     "instructor": {
       "name": "Apex Academic Board",
       "role": "Curriculum Review Council",
@@ -1599,9 +1566,6 @@ export const COURSE_CATALOG: CourseSummary[] = [
     "level": "Foundational",
     "title": "Agile Project Management",
     "subtitle": "Start from clear project charters and Waterfall vs Agile trade-offs, then build WBS task breakdowns, PERT & critical-path calculators, sprint velocity forecasters, RICE prioritization engines, risk reserves, and a SaaS Launch Playbook.",
-    "durationHours": 18,
-    "rating": 4.9,
-    "reviewCount": 5180,
     "instructor": {
       "name": "Apex Academic Board",
       "role": "Curriculum Review Council",
@@ -1743,9 +1707,6 @@ export const COURSE_CATALOG: CourseSummary[] = [
     "level": "Intermediate",
     "title": "Digital Marketing Specialist",
     "subtitle": "Start from full-funnel customer journeys and value propositions, then master search intent SEO, landing page CRO, CTR/CPC/CPA unit economics, ROAS & CAC payback calculators, clean UTM builders, paid bid ceilings, and lifecycle automation.",
-    "durationHours": 20,
-    "rating": 4.8,
-    "reviewCount": 3420,
     "instructor": {
       "name": "Apex Academic Board",
       "role": "Curriculum Review Council",
@@ -1887,9 +1848,6 @@ export const COURSE_CATALOG: CourseSummary[] = [
     "level": "Foundational",
     "title": "Social Media Specialist",
     "subtitle": "Start from how discovery feeds differ from community channels and define 4 sustainable content pillars—then craft 3-second hooks, short-form retention scripts, content repurposing, weighted engagement calculators, creator ROI attribution, and crisis SLAs.",
-    "durationHours": 18,
-    "rating": 4.8,
-    "reviewCount": 3890,
     "instructor": {
       "name": "Apex Academic Board",
       "role": "Curriculum Review Council",

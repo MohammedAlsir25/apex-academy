@@ -81,11 +81,11 @@ export const BECAUSE_RATIONALES = {
   heroFreeStart:
     'Start in 30 seconds with $0 required—because testing a live browser sandbox proves more than a sales pitch.',
   annualInterval:
-    'Recommended because learners average 3.5 months to ship 3 verified track capstones—annual saves 49% over monthly.',
+    'Recommended because learners average 3.5 months to ship 3 verified course capstones—annual saves 49% over monthly.',
   freeTrialCta:
     '$0 charged today because you should build through Lessons 04–12 inside your browser before paying anything.',
   paywallLessonsGate:
-    'Lessons 04–12 require Apex Plus because multi-milestone sandboxes, pre-flight rubric audits, and bonus kits unlock across all 14 tracks.',
+    'Lessons 04–12 require Apex Plus because multi-milestone sandboxes, pre-flight rubric audits, and bonus kits unlock across all 14 courses.',
   paywallCertificateGate:
     'Minting requires Apex Plus because server-signed verification IDs, PDF rubric transcripts, and permanent employer lookup hosting run continuously.',
   guaranteeNote:

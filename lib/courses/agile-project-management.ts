@@ -8,9 +8,6 @@ export const AGILE_PROJECT_MANAGEMENT_COURSE: Course = {
   title: 'Agile Project Management',
   subtitle:
     'Start from clear project charters and Waterfall vs Agile trade-offs, then build WBS task breakdowns, PERT & critical-path calculators, sprint velocity forecasters, RICE prioritization engines, risk reserves, and a SaaS Launch Playbook.',
-  durationHours: 18,
-  rating: 4.9,
-  reviewCount: 5180,
   instructor: {
     name: 'Apex Academic Board',
     role: 'Curriculum Review Council',

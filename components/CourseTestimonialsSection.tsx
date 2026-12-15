@@ -1,19 +1,15 @@
 import React from 'react';
-import { CheckCircle2, ShieldCheck, Star } from 'lucide-react';
+import { CheckCircle2, ShieldCheck } from 'lucide-react';
 import type { CourseTestimonial } from '@/lib/course-testimonials';
 import { ScrollReveal } from './FluidPrimitives';
 
 interface CourseTestimonialsSectionProps {
   courseTitle: string;
-  courseRating: number;
-  reviewCount: number;
   testimonials: CourseTestimonial[];
 }
 
 export function CourseTestimonialsSection({
   courseTitle,
-  courseRating,
-  reviewCount,
   testimonials,
 }: CourseTestimonialsSectionProps) {
   if (testimonials.length === 0) {
@@ -45,12 +41,6 @@ export function CourseTestimonialsSection({
               </p>
             </div>
 
-            <div className="flex items-center gap-2 text-xs text-[#475569] tabular-nums shrink-0">
-              <Star className="w-4 h-4 fill-[#F2A900] text-[#F2A900] shrink-0" />
-              <span className="font-bold text-[#0F172A]">{courseRating.toFixed(1)}</span>
-              <span aria-hidden="true">·</span>
-              <span>{reviewCount.toLocaleString('en-US')} graduate reviews</span>
-            </div>
           </div>
         </ScrollReveal>
 

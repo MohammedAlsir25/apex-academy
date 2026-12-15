@@ -4,6 +4,11 @@ import React, { useId, useMemo } from 'react';
 import { Award, ExternalLink, ShieldCheck } from 'lucide-react';
 import { COURSE_CATALOG, getCourseSummaryById } from '@/lib/catalog-index';
 import { isSafeHttpUrl } from '@/lib/security';
+import {
+  courseDurationMinutes,
+  formatDurationLong,
+  totalDurationMinutes,
+} from '@/lib/course-metrics';
 import type { CertificateRecord } from '@/lib/storage';
 import { ApexLogo } from './ApexLogo';
 
@@ -17,7 +22,7 @@ export interface RubricRow {
 }
 
 export interface ResolvedTranscriptDetails {
-  durationHours: number;
+  durationLabel: string;
   moduleCount: number;
   levelLabel: string;
   rubricRows: RubricRow[];
@@ -32,11 +37,12 @@ export function resolveTranscriptDetails(
   const directCourse = getCourseSummaryById(cert.courseId);
   const trackCourses = COURSE_CATALOG.filter((c) => c.track === cert.track);
 
-  const durationHours = directCourse
-    ? directCourse.durationHours
+  const durationMinutes = directCourse
+    ? courseDurationMinutes(directCourse)
     : isDiploma && trackCourses.length > 0
-      ? trackCourses.reduce((sum, c) => sum + c.durationHours, 0)
-      : 36;
+      ? totalDurationMinutes(trackCourses)
+      : 0;
+  const durationLabel = durationMinutes > 0 ? formatDurationLong(durationMinutes) : '';
 
   const moduleCount = directCourse
     ? directCourse.moduleCount
@@ -47,7 +53,7 @@ export function resolveTranscriptDetails(
   const levelLabel = directCourse
     ? directCourse.level
     : isDiploma
-      ? 'Specialization Track'
+      ? 'Career Pathway'
       : 'Capstone';
 
   let rubricRows: RubricRow[] = [];
@@ -121,7 +127,7 @@ export function resolveTranscriptDetails(
   const skills = (cert.skillsVerified ?? []).slice(0, 6);
 
   return {
-    durationHours,
+    durationLabel,
     moduleCount,
     levelLabel,
     rubricRows,
@@ -335,7 +341,7 @@ export function CertificateDisplay({
           {page === 'front' ? (
             <ApexRibbonMedalSvg
               size={compact ? 52 : 82}
-              topText={isDiploma ? 'TRACK' : 'COURSE'}
+              topText={isDiploma ? 'PATHWAY' : 'COURSE'}
               bottomText={isDiploma ? 'DIPLOMA' : 'MASTERY'}
             />
           ) : (
@@ -436,7 +442,7 @@ export function CertificateDisplay({
                       ? 'Sample Diploma Preview'
                       : 'Sample Certificate Preview'
                     : isDiploma
-                      ? 'Track Specialization Diploma'
+                      ? 'Pathway Diploma'
                       : 'Verified Capstone Credential'}
                 </p>
                 <p
@@ -492,7 +498,7 @@ export function CertificateDisplay({
                       compact ? 'text-[11px]' : 'text-xs sm:text-sm'
                     } flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[#00205B]/80 font-medium tabular-nums pt-1`}
                   >
-                    <span>{details.durationHours} Study Hours</span>
+                    <span>{details.durationLabel} of lessons</span>
                     <span aria-hidden="true">·</span>
                     <span>{details.moduleCount} Lessons</span>
                     <span aria-hidden="true">·</span>
@@ -535,7 +541,7 @@ export function CertificateDisplay({
                   >
                     {isDiploma ? (
                       <>
-                        has mastered every required capstone track within the{' '}
+                        has mastered every required capstone course within the{' '}
                         <strong className="font-bold text-[#00205B]">{cert.track}</strong>{' '}
                         specialization:
                       </>
@@ -577,7 +583,7 @@ export function CertificateDisplay({
                   >
                     <span>Completed {formattedIssueDate}</span>
                     <span aria-hidden="true">·</span>
-                    <span>{details.durationHours} Study Hours</span>
+                    <span>{details.durationLabel} of lessons</span>
                     <span aria-hidden="true">·</span>
                     <span className="font-bold text-[#00205B]">
                       Rubric {cert.rubricScore} / 100
@@ -704,7 +710,7 @@ export function CertificateDisplay({
                   } font-mono text-[#00205B]/75 tabular-nums mt-0.5`}
                 >
                   {promotional ? 'Sample ID' : 'ID'}: {cert.verificationCode} ·{' '}
-                  {details.durationHours} Hours · {details.moduleCount} Lessons
+                  {details.durationLabel} · {details.moduleCount} Lessons
                 </p>
               </div>
 

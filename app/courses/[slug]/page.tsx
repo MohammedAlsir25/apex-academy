@@ -15,6 +15,13 @@ import { COURSE_CATALOG } from '@/lib/catalog-index';
 import { COURSE_CAREER_OUTCOMES } from '@/lib/career-outcomes';
 import { getCourseThumbnail } from '@/lib/course-assets';
 import {
+  COURSE_FORMAT_NOTE,
+  courseDurationMinutes,
+  formatDuration,
+  formatDurationLong,
+  isoDuration,
+} from '@/lib/course-metrics';
+import {
   CAPSTONE_SHIP_GUARANTEE,
   TOTAL_BONUS_STACK_VALUE_USD,
   VALUE_STACK_BONUSES,
@@ -112,7 +119,7 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
     name: course.title,
     description: course.subtitle,
     educationalLevel: course.level,
-    timeRequired: `PT${course.durationHours}H`,
+    timeRequired: isoDuration(courseDurationMinutes(course)),
     provider: {
       '@type': 'Organization',
       name: 'Apex Academy',
@@ -176,13 +183,13 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
         {/* Hero Overview Band */}
         <section className="border-b border-slate-200 bg-white bg-architectural-grid py-14 md:py-20">
           <div className="max-w-[1200px] mx-auto px-6 grid lg:grid-cols-12 gap-10 items-center">
-            <div className="lg:col-span-7">
+            <div className="lg:col-span-7 min-w-0">
               <div className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-[0.04em] text-[#0056D2]">
-                <span>{course.track}</span>
+                <span>{course.track} pathway</span>
                 <span aria-hidden="true" className="text-slate-300">·</span>
                 <span>{course.level}</span>
                 <span aria-hidden="true" className="text-slate-300">·</span>
-                <span className="tabular-nums">{course.durationHours} Hours</span>
+                <span className="tabular-nums">{formatDurationLong(courseDurationMinutes(course))}</span>
                 <span aria-hidden="true" className="text-slate-300">·</span>
                 <span className="tabular-nums">{course.modules.length} Scaffolded Lessons</span>
               </div>
@@ -193,6 +200,10 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
 
               <p className="mt-4 text-base sm:text-lg text-[#475569] leading-relaxed max-w-2xl">
                 {course.subtitle}
+              </p>
+
+              <p className="mt-3 text-sm text-[#475569] leading-relaxed max-w-2xl">
+                {COURSE_FORMAT_NOTE}
               </p>
 
               <p className="mt-3 text-sm font-semibold text-[#0F172A] max-w-2xl leading-relaxed">
@@ -213,14 +224,14 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
               <div className="mt-8 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
                 <Link
                   href={`/?preview=${encodeURIComponent(course.id)}`}
-                  className="tactile-press inline-flex items-center justify-center gap-2 min-h-[44px] px-7 py-3.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white font-bold text-sm shadow-[0_10px_28px_rgba(0,86,210,0.22)] whitespace-nowrap"
+                  className="tactile-press inline-flex items-center justify-center gap-2 min-h-[44px] px-7 py-3.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white font-bold text-sm shadow-[0_10px_28px_rgba(0,86,210,0.22)] text-center"
                 >
                   <Play className="w-4 h-4 fill-current" />
                   <span>Try Lesson 1 Free (No Sign-Up)</span>
                 </Link>
                 <Link
                   href={`/signup?enroll=${encodeURIComponent(course.id)}`}
-                  className="tactile-press inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-3.5 rounded-full bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-slate-300 text-[#0F172A] font-semibold text-sm whitespace-nowrap"
+                  className="tactile-press inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-3.5 rounded-full bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-slate-300 text-[#0F172A] font-semibold text-sm text-center"
                 >
                   <span>Create Free Account &amp; Enroll</span>
                   <ArrowRight className="w-4 h-4 text-[#0056D2]" />
@@ -229,7 +240,7 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
               </div>
             </div>
 
-            <div className="lg:col-span-5">
+            <div className="lg:col-span-5 min-w-0">
               <CourseHeroImagePreview
                 src={thumb}
                 alt={course.title}
@@ -411,12 +422,12 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
           surfaceVariant="deep"
         />
 
-        {/* Related Courses in Track */}
+        {/* Related courses in the same pathway */}
         {relatedCourses.length > 0 && (
           <section className="py-14 bg-[#F8FAFC] border-t border-slate-200">
             <div className="max-w-[1200px] mx-auto px-6">
               <h2 className="text-xl font-extrabold text-[#0F172A] mb-6">
-                More Capstone Courses in {course.track}
+                More courses in the {course.track} pathway
               </h2>
               <div className="grid md:grid-cols-2 gap-6">
                 {relatedCourses.map((rel) => (
@@ -427,7 +438,7 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
                   >
                     <div className="min-w-0">
                       <p className="text-xs font-semibold text-[#0056D2]">
-                        {rel.level} · {rel.durationHours}h · {rel.moduleCount} Lessons
+                        {rel.level} · {formatDuration(courseDurationMinutes(rel))} · {rel.moduleCount} Lessons
                       </p>
                       <h3 className="mt-1 text-lg font-extrabold text-[#0F172A] truncate">
                         {rel.title}

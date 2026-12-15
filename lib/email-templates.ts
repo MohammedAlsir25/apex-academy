@@ -126,12 +126,12 @@ export function renderWelcomeEmail(ctx: WelcomeEmailContext): RenderedEmailTempl
 
   const bodyHtml = `
     <p style="margin:0 0 16px 0;">Hi <strong>${safeName}</strong>,</p>
-    <p style="margin:0 0 16px 0;">Your Apex Academy account is ready. You can now enroll in any capstone track, run interactive code sandboxes, and save progress across every device.</p>
+    <p style="margin:0 0 16px 0;">Your Apex Academy account is ready. You can now enroll in any capstone course, run interactive code sandboxes, and save progress across every device.</p>
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;margin:18px 0;">
       <tr>
         <td style="padding:18px 20px;font-size:14px;color:#00205B;">
           <strong style="display:block;margin-bottom:8px;color:#003087;">Your First 3 Milestones:</strong>
-          1. Pick a course track from Python, SQL, AI Systems, Data, Support, or UI/UX.<br />
+          1. Pick a course from Python, SQL, AI Systems, Data, Support, or UI/UX.<br />
           2. Pass live sandbox assertions step-by-step across 12 progressive lessons.<br />
           3. Submit your final capstone rubric to mint a verifiable QR credential.
         </td>
@@ -151,7 +151,7 @@ export function renderWelcomeEmail(ctx: WelcomeEmailContext): RenderedEmailTempl
   const text = [
     `Welcome to Apex Academy, ${ctx.learnerName || 'Learner'}!`,
     '',
-    'Your account is active. You can now enroll in capstone tracks, run live coding sandboxes, and mint verified certificates.',
+    'Your account is active. You can now enroll in capstone courses, run live coding sandboxes, and mint verified certificates.',
     `Explore courses: ${baseUrl}/#catalog`,
   ].join('\n');
 

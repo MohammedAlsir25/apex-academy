@@ -79,17 +79,17 @@ export const TRACK_BUNDLES: Array<{
   {
     track: 'Engineering, AI & Automation',
     label: 'Engineering, AI & Automation Bundle',
-    description: 'Python, Prompt Engineering, ML Engineering, Full-Stack TypeScript, AI Strategy & Cybersecurity.',
+    description: 'All 5 courses: Python, Prompt Engineering, ML Engineering, Full-Stack TypeScript & AI for Business Leaders.',
   },
   {
     track: 'Data, SQL & IT Operations',
     label: 'Data, SQL & IT Operations Bundle',
-    description: 'SQL Mastery, Data Analyst BI, Excel Financial Modeling & Computer Support Specialist.',
+    description: 'All 5 courses: SQL, Data Analyst BI, Cybersecurity, Excel Financial Modeling & Computer Support Specialist.',
   },
   {
     track: 'Design, Growth & Social',
     label: 'Design, Growth & Social Bundle',
-    description: 'UI/UX Product Designer, Agile PM, Digital Marketing & Social Media Specialist.',
+    description: 'All 4 courses: UI/UX Product Designer, Agile PM, Digital Marketing & Social Media Specialist.',
   },
 ];
 
@@ -108,7 +108,7 @@ export const PRICING_PLANS: Record<PlanSkuId, PricingPlanSpec> = {
     grantType: 'pro_subscription',
     highlightLabel: '7-Day Free Trial · Cancel Anytime',
     features: [
-      '7 days completely free to build inside Modules 04–12 across all 14 tracks',
+      '7 days completely free to build inside Modules 04–12 across all 14 courses',
       'Unlimited interactive Python, SQL, Prompt & TypeScript sandboxes',
       'Includes Case Study README Templates, Pre-Flight Audit & Share Kit ($147 value)',
       'Unlimited verified certificates + Conditional 30-Day Capstone Ship Guarantee',
@@ -117,7 +117,7 @@ export const PRICING_PLANS: Record<PlanSkuId, PricingPlanSpec> = {
   pro_annual: {
     id: 'pro_annual',
     name: 'Apex Plus Annual',
-    tagline: 'Save $289/year compared to monthly—our complete Grand Slam system across every career track.',
+    tagline: 'Save $289/year compared to monthly—our complete Grand Slam system across every career pathway.',
     audience: 'learner',
     billingMode: 'subscription',
     intervalLabel: 'per year (Save $289 vs monthly)',
@@ -130,7 +130,7 @@ export const PRICING_PLANS: Record<PlanSkuId, PricingPlanSpec> = {
     features: [
       'Start with a risk-free 7-day full-access trial across all 14 capstone courses',
       'All 3 Value Stack Bonuses included free (Templates, Rubric Audit & Share Kit)',
-      'Unlimited verified certificates + Multi-Course Track Specialization Diplomas',
+      'Unlimited verified certificates + Pathway Diplomas',
       'Backed by our Conditional 30-Day Capstone Ship Guarantee',
     ],
   },
@@ -156,8 +156,8 @@ export const PRICING_PLANS: Record<PlanSkuId, PricingPlanSpec> = {
   },
   track_bundle: {
     id: 'track_bundle',
-    name: 'Career Track Bundle',
-    tagline: 'Ship 4–6 related capstones in one career discipline and graduate with a Track Specialization Diploma.',
+    name: 'Career Pathway Bundle',
+    tagline: 'Ship every capstone in one career pathway (4–5 courses) and graduate with its Pathway Diploma.',
     audience: 'learner',
     billingMode: 'one_time',
     intervalLabel: 'one-time bundle access',
@@ -169,9 +169,9 @@ export const PRICING_PLANS: Record<PlanSkuId, PricingPlanSpec> = {
     requiresTrack: true,
     highlightLabel: 'Save up to 55%',
     features: [
-      'Lifetime unlock for 4–6 courses inside your chosen career track',
+      'Lifetime unlock for every course (4–5) inside your chosen career pathway',
       'Includes Case Study Templates, Pre-Flight Rubric Audit & Share Kit',
-      'Verified certificates per course + Track Specialization Diploma',
+      'Verified certificates per course + Pathway Diploma',
       'Backed by our Conditional 30-Day Capstone Ship Guarantee',
     ],
   },
@@ -210,7 +210,7 @@ export const PRICING_PLANS: Record<PlanSkuId, PricingPlanSpec> = {
     grantType: 'team_seat',
     highlightLabel: 'Team Plan',
     features: [
-      '5 full-access Pro learner seats across all 14 capstone tracks',
+      '5 full-access Pro learner seats across all 14 capstone courses',
       'Standardized 100-point rubric scoring across employee submissions',
       'Includes Employer Talent Verification lookup privileges',
       'Consolidated annual Ziina invoice for finance teams',

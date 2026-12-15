@@ -8,9 +8,6 @@ export const EXCEL_FINANCIAL_MODELING_COURSE: Course = {
   title: 'Excel & Financial Modeling',
   subtitle:
     'Start from clean gross margin formulas and conditional volume pricing, then build SUMIFS rollups, SQL pivot aggregations, ARR compound growth projections, CAC/LTV payback math, runway calculators, DCF NPV models, and a 3-Statement SaaS Model.',
-  durationHours: 20,
-  rating: 4.8,
-  reviewCount: 3940,
   instructor: {
     name: 'Apex Academic Board',
     role: 'Curriculum Review Council',

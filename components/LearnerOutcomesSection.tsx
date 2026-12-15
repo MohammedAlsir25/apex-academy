@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ArrowRight, Award, Play } from 'lucide-react';
 import { getCourseSummaryById } from '@/lib/catalog-index';
 import type { CourseSummary } from '@/lib/curriculum-types';
+import { courseDurationMinutes, formatDuration } from '@/lib/course-metrics';
 import { ScrollReveal } from './FluidPrimitives';
 
 interface LearnerOutcomesSectionProps {
@@ -60,7 +61,7 @@ export function LearnerOutcomesSection({ onPreviewCourse }: LearnerOutcomesSecti
                       <span>Capstone Project</span>
                     </span>
                     <span className="text-[11px] font-semibold text-[#475569] tabular-nums">
-                      {course.moduleCount} Lessons · {course.durationHours}h
+                      {course.moduleCount} Lessons · {formatDuration(courseDurationMinutes(course))}
                     </span>
                   </div>
 
@@ -76,7 +77,7 @@ export function LearnerOutcomesSection({ onPreviewCourse }: LearnerOutcomesSecti
                 <div className="pt-4 border-t border-slate-200 space-y-3">
                   <div>
                     <p className="text-xs font-semibold text-[#0056D2]">{course.track}</p>
-                    <p className="text-xs text-[#475569] mt-0.5">{course.level} Track</p>
+                    <p className="text-xs text-[#475569] mt-0.5">{course.level} · {course.track} pathway</p>
                   </div>
 
                   <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-200/80 text-xs">

@@ -72,7 +72,7 @@ export function HeroShowcase({
           </div>
 
           <p className="text-sm text-[#1E293B] dark:text-[#1E293B] sm:text-[#334155] leading-relaxed">
-            Lesson 01 opens live in your browser · <strong className="font-semibold text-[#0F172A] dark:text-[#0F172A]">14 interactive courses</strong> · $0 to start
+            Lesson 01 opens live in your browser · <strong className="font-semibold text-[#0F172A] dark:text-[#0F172A]">14 interactive courses across 3 career pathways</strong> · $0 to start
           </p>
           <p
             data-testid="hero-because-rationale"

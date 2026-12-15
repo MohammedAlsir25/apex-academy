@@ -8,9 +8,6 @@ export const PYTHON_COURSE: Course = {
   title: 'Python',
   subtitle:
     'Start from your very first print("Hello, World!") and build piece by piece—variables, math, logic, lists, loops, dictionaries, and functions—into a complete Expense & CLI Operations Assistant.',
-  durationHours: 24,
-  rating: 4.9,
-  reviewCount: 6420,
   instructor: {
     name: 'Apex Academic Board',
     role: 'Curriculum Review Council',

@@ -156,9 +156,6 @@ export interface CourseSummary {
   level: SkillLevel;
   title: string;
   subtitle: string;
-  durationHours: number;
-  rating: number;
-  reviewCount: number;
   instructor: {
     name: string;
     role: string;
@@ -182,9 +179,6 @@ export interface Course {
   level: SkillLevel;
   title: string;
   subtitle: string;
-  durationHours: number;
-  rating: number;
-  reviewCount: number;
   instructor: {
     name: string;
     role: string;

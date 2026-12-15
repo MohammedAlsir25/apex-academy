@@ -244,7 +244,7 @@ export function buildCapstoneReadmeMarkdown(input: {
   return `# ${input.capstoneTitle}
 
 > **Course:** ${input.courseTitle} (${input.track})  
-> **Program:** Apex Academy Incremental Capstone Track${
+> **Program:** Apex Academy Capstone Course${
     input.rubricScore !== undefined ? `  \n> **Rubric Score:** ${input.rubricScore}/100` : ''
   }${
     input.verificationCode

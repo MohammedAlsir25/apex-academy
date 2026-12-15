@@ -45,7 +45,7 @@ export const LEARNER_RANK_TIERS: LearnerRankTier[] = [
     tierNumber: 3,
     name: 'Specialist',
     minCertificates: 3,
-    summary: 'Applying production patterns across multiple engineering and data tracks.',
+    summary: 'Applying production patterns across multiple engineering and data pathways.',
     milestoneNote: 'Earn 6 total certificates to reach Architect.',
   },
   {
@@ -62,7 +62,7 @@ export const LEARNER_RANK_TIERS: LearnerRankTier[] = [
     name: 'Fellow',
     minCertificates: 10,
     summary: 'Mastery-tier builder credentialed across Apex Academy flagship disciplines.',
-    milestoneNote: 'Top academy rank achieved. Continue collecting track credentials.',
+    milestoneNote: 'Top academy rank achieved. Continue collecting pathway credentials.',
   },
 ];
 

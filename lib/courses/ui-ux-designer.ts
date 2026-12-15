@@ -8,9 +8,6 @@ export const UI_UX_DESIGNER_COURSE: Course = {
   title: 'UI/UX Designer',
   subtitle:
     'Start from what separates UX from UI and empathy-first user flows, then master visual hierarchy, WCAG contrast math, typography measures, 8pt nested spacing, interactive states, 60-30-10 tokens, and Nielsen heuristics into an Accessible SaaS Checkout.',
-  durationHours: 22,
-  rating: 4.9,
-  reviewCount: 4480,
   instructor: {
     name: 'Apex Academic Board',
     role: 'Curriculum Review Council',

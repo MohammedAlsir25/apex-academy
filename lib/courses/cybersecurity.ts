@@ -8,9 +8,6 @@ export const CYBERSECURITY_COURSE: Course = {
   title: 'Cybersecurity Analyst',
   subtitle:
     'Start from the CIA Triad and Zero-Trust identity controls, then build hands-on SIEM SQL detections, regex IOC parsers, firewall ACL validators, phishing detectors, CVSS patch scoring, and an Incident Containment Capstone.',
-  durationHours: 24,
-  rating: 4.9,
-  reviewCount: 4120,
   instructor: {
     name: 'Apex Academic Board',
     role: 'Curriculum Review Council',

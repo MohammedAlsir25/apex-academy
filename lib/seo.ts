@@ -1,8 +1,8 @@
 export const SITE_NAME = 'Apex Academy';
-export const SITE_TITLE_DEFAULT = 'Apex Academy — Free Start, 14 Tracks & Verified Capstones';
+export const SITE_TITLE_DEFAULT = 'Apex Academy — 14 Courses, 3 Career Pathways & Verified Capstones';
 export const SITE_TITLE_TEMPLATE = '%s | Apex Academy';
 export const SITE_DESCRIPTION =
-  'Start Lesson 1 free across 14 engineering, AI, and cloud tracks. Build real sandboxes and graduate with verified capstones.';
+  'Start Lesson 1 free. 14 capstone courses across 3 career pathways — complete a pathway to earn its diploma, with verified capstones throughout.';
 
 export const SITE_OG_IMAGE = {
   url: '/og-preview.png',

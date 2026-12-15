@@ -8,9 +8,6 @@ export const COMPUTER_SUPPORT_COURSE: Course = {
   title: 'Computer Support Specialist',
   subtitle:
     'Start from how CPU, RAM, storage, and POST boot a computer—then build step-by-step through binary/IPv4, CIDR subnet math, OSI layers, DNS/DHCP outages, ticket triage, SLA routing, and Zero-Trust MFA recovery.',
-  durationHours: 20,
-  rating: 4.8,
-  reviewCount: 3650,
   instructor: {
     name: 'Apex Academic Board',
     role: 'Curriculum Review Council',

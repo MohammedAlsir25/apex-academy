@@ -48,7 +48,7 @@ interface AdminOverviewPayload {
       track: string;
       level: string;
       lessons: number;
-      durationHours: number;
+      duration: string;
       capstoneTitle: string;
       instructor: string;
     }>;
