@@ -31,5 +31,10 @@ interface VerifyPageProps {
 
 export default async function VerifyPage({ searchParams }: VerifyPageProps) {
   const { code, id, verify } = await searchParams;
-  return <VerifyClient initialCode={code ?? id ?? verify ?? null} />;
+  return (
+    <>
+      <h1 className="sr-only">Verify an Apex Academy certificate</h1>
+      <VerifyClient initialCode={code ?? id ?? verify ?? null} />
+    </>
+  );
 }

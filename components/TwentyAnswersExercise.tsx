@@ -246,12 +246,12 @@ export function TwentyAnswersExercise({
     <div data-testid="twenty-answers-exercise">
       {draft.stage === 'setup' && (
         <section aria-labelledby="twenty-answers-setup-heading">
-          <h1
+          <h2
             id="twenty-answers-setup-heading"
             className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#0F172A]"
           >
             Not sure where to start? Write your way there.
-          </h1>
+          </h2>
           <p className="mt-4 text-base leading-relaxed text-[#475569]">
             Answer one question 20 different ways. The first few will be
             obvious — the last few are usually the ones worth building a plan
@@ -451,12 +451,12 @@ export function TwentyAnswersExercise({
             </div>
           </div>
 
-          <h1
+          <h2
             id="twenty-answers-question"
             className="mt-6 text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0F172A]"
           >
             {twentyAnswersQuestion(course, draft.timeframeMonths)}
-          </h1>
+          </h2>
           <p className="mt-3 text-sm leading-relaxed text-[#475569]" aria-live="polite">
             {encouragementForCount(filled)}
           </p>
@@ -579,12 +579,12 @@ export function TwentyAnswersExercise({
 
       {draft.stage === 'choose' && course && draft.timeframeMonths && (
         <section aria-labelledby="twenty-answers-choose-heading">
-          <h1
+          <h2
             id="twenty-answers-choose-heading"
             className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0F172A]"
           >
             Which one is strongest?
-          </h1>
+          </h2>
           <p className="mt-3 text-sm leading-relaxed text-[#475569]">
             Read your 20 answers to &ldquo;
             {twentyAnswersQuestion(course, draft.timeframeMonths)}&rdquo; and
@@ -651,12 +651,12 @@ export function TwentyAnswersExercise({
             <p className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#0056D2]">
               <CheckCircle2 className="h-4 w-4" /> Your plan
             </p>
-            <h1
+            <h2
               id="twenty-answers-results-heading"
               className="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0F172A]"
             >
               Start with this one
-            </h1>
+            </h2>
             <blockquote className="mt-4 rounded-2xl border-l-4 border-[#F2A900] bg-white px-5 py-4 text-lg font-semibold leading-relaxed text-[#0F172A]">
               {draft.answers[draft.chosenIndex].trim()}
             </blockquote>

@@ -463,8 +463,7 @@ export function CourseCatalog({
                         >
                           <CourseCoverImage
                             src={thumb}
-                            alt={course.title}
-                            decorative
+                            alt={`${course.title} course cover`}
                             courseId={course.id}
                             track={course.track}
                             sizes="(max-width: 559px) 90vw, (max-width: 1024px) 45vw, 380px"

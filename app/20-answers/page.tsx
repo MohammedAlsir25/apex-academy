@@ -6,7 +6,7 @@ import { TwentyAnswersExercise } from '@/components/TwentyAnswersExercise';
 import { Footer } from '@/components/Footer';
 
 const DESCRIPTION =
-  'A free goal-setting exercise: pick a target role and timeframe, answer one question 20 different ways, choose your strongest answer, and download your plan. No signup — your answers stay private in your browser.';
+  'Free goal-setting exercise: pick a target role, answer one question 20 ways, choose your strongest answer and download your plan. No sign-up.';
 
 export const metadata: Metadata = {
   title: '20 Answers: Write Your Way to a Plan',
@@ -42,6 +42,7 @@ export default async function TwentyAnswersPage({
       <Header />
 
       <main id="main-content" tabIndex={-1} className="flex-1">
+        <h1 className="sr-only">20 Answers: write your way to a career plan</h1>
         <div className="mx-auto max-w-[820px] px-5 py-10 sm:px-6 sm:py-14">
           <TwentyAnswersExercise
             initialCourseId={course ?? null}

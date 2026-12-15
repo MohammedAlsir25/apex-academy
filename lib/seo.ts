@@ -2,7 +2,7 @@ export const SITE_NAME = 'Apex Academy';
 export const SITE_TITLE_DEFAULT = 'Apex Academy — 14 Project-Based Courses, 3 Career Pathways';
 export const SITE_TITLE_TEMPLATE = '%s | Apex Academy';
 export const SITE_DESCRIPTION =
-  'For beginners and career-switchers: build a real project lesson by lesson in your browser. Lesson 1 is free with no sign-up, Lessons 2–3 are free with a free account, and Lessons 4–12 are paid.';
+  'Project-based online courses for beginners: 14 courses in 3 pathways, build a final project lesson by lesson. Lesson 1 free, no sign-up.';
 
 /** Monitored brand inbox — the one support address shown site-wide (APEX-25). */
 export const SUPPORT_EMAIL = 'hello.apexacademyofficial@gmail.com';

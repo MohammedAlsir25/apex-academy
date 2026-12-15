@@ -2,20 +2,21 @@ import React from 'react';
 import type { Metadata } from 'next';
 import { TRACK_FILTERS } from '@/lib/catalog-index';
 import type { DisciplineTrack } from '@/lib/curriculum-types';
-import { SITE_OG_IMAGE } from '@/lib/seo';
+import { SITE_OG_IMAGE, getSiteBaseUrl } from '@/lib/seo';
+import { COURSE_CATALOG } from '@/lib/catalog-index';
 import { CoursesDirectoryClient } from '@/components/CoursesDirectoryClient';
 
 const COURSES_DESCRIPTION =
-  '14 project-based courses across 3 career pathways. Lesson 1 is free with no sign-up, Lessons 2–3 are free with a free account, and Lessons 4–12 are paid.';
+  'Browse 14 project-based courses in 3 career pathways. Build a final project lesson by lesson — Lesson 1 is free with no sign-up.';
 
 export const metadata: Metadata = {
-  title: 'All Courses',
+  title: 'Project-Based Courses for Beginners',
   description: COURSES_DESCRIPTION,
   alternates: {
     canonical: '/courses',
   },
   openGraph: {
-    title: 'All Courses | Apex Academy',
+    title: 'Project-Based Courses for Beginners | Apex Academy',
     description: COURSES_DESCRIPTION,
     url: '/courses',
     type: 'website',
@@ -39,5 +40,28 @@ export default async function CoursesPage({ searchParams }: CoursesPageProps) {
     (filter): filter is 'All Pathways' | DisciplineTrack => filter === track
   );
 
-  return <CoursesDirectoryClient initialTrack={matchedTrack ?? 'All Pathways'} />;
+  const baseUrl = getSiteBaseUrl();
+  const itemList = {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'Apex Academy project-based courses',
+    numberOfItems: COURSE_CATALOG.length,
+    itemListElement: COURSE_CATALOG.map((course, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: course.title,
+      url: `${baseUrl}/courses/${course.slug}`,
+    })),
+  };
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(itemList).replace(/</g, '\\u003c'),
+        }}
+      />
+      <CoursesDirectoryClient initialTrack={matchedTrack ?? 'All Pathways'} />
+    </>
+  );
 }

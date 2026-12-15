@@ -3961,9 +3961,9 @@ export function CoursePlayer({
             <p className="text-[11px] font-bold text-[#0056D2] truncate">
               {course.track}
             </p>
-            <h1 className="text-sm sm:text-base font-extrabold text-[#0F172A] truncate">
+            <h2 className="text-sm sm:text-base font-extrabold text-[#0F172A] truncate">
               {course.title}
-            </h1>
+            </h2>
           </div>
         </div>
 

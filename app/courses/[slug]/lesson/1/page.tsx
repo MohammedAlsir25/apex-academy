@@ -32,14 +32,14 @@ export async function generateMetadata({ params }: LessonOnePageProps): Promise<
   const thumbUrl = typeof thumb === 'string' ? thumb : thumb.src;
   return {
     title,
-    description: description.length > 180 ? `${description.slice(0, 177)}...` : description,
+    description: description.length > 160 ? `${description.slice(0, 157)}...` : description,
     alternates: { canonical: `/courses/${course.slug}/lesson/1` },
     openGraph: {
       title: `${title} | Apex Academy`,
       description,
       url: `/courses/${course.slug}/lesson/1`,
       type: 'website',
-      images: [{ url: thumbUrl, width: 1200, height: 896, alt: course.title }],
+      images: [{ url: thumbUrl, width: 1200, height: 896, alt: `${course.title} course cover` }],
     },
     twitter: {
       card: 'summary_large_image',
@@ -52,8 +52,16 @@ export async function generateMetadata({ params }: LessonOnePageProps): Promise<
 
 export default async function LessonOnePage({ params }: LessonOnePageProps) {
   const { slug } = await params;
-  if (!getCourseSummaryBySlug(slug)) {
+  const course = getCourseSummaryBySlug(slug);
+  if (!course) {
     notFound();
   }
-  return <LessonOneClient slug={slug} />;
+  return (
+    <>
+      <h1 className="sr-only">
+        Lesson 1 (free): {course.modulesMeta[0]?.title ?? course.title} — {course.title}
+      </h1>
+      <LessonOneClient slug={slug} />
+    </>
+  );
 }

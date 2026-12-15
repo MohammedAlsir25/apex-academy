@@ -90,7 +90,6 @@ export function CourseHeroImagePreview({
           <CourseCoverImage
             src={src}
             alt={alt}
-            decorative
             courseId={courseId}
             track={courseTrack}
             variant="hero"

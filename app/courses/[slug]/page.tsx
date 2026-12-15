@@ -29,6 +29,7 @@ import {
   INCLUDED_TEMPLATES,
 } from '@/lib/included-templates';
 import { Header } from '@/components/Header';
+import { getSiteBaseUrl } from '@/lib/seo';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { lessonOnePath } from '@/lib/routes';
 import { CourseBookmarkButton } from '@/components/CourseBookmarkButton';
@@ -59,7 +60,7 @@ export async function generateMetadata({ params }: CoursePageProps): Promise<Met
   const outcome = COURSE_CAREER_OUTCOMES[course.id];
   const thumb = getCourseThumbnail(course);
   const thumbUrl = typeof thumb === 'string' ? thumb : thumb.src;
-  const title = `${course.title} Course`;
+  const title = `${course.title} Course — ${course.level} Final Project`;
   const rawDescription = `${stripInlineMarkdown(course.subtitle)} Build "${course.capstoneTitle}" across ${course.modules.length} step-by-step lessons${
     outcome ? ` for ${outcome.roleTitle} roles.` : '.'
   }`;
@@ -82,7 +83,7 @@ export async function generateMetadata({ params }: CoursePageProps): Promise<Met
           url: thumbUrl,
           width: 1200,
           height: 896,
-          alt: course.title,
+          alt: `${course.title} course cover`,
         },
       ],
     },
@@ -133,32 +134,49 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
   const plusMonthlyPlan = PRICING_PLANS.pro_monthly;
   const plusAnnualPlan = PRICING_PLANS.pro_annual;
 
+  const baseUrl = getSiteBaseUrl();
+  const courseUrl = `${baseUrl}/courses/${course.slug}`;
+  const thumbUrl = typeof thumb === 'string' ? thumb : thumb.src;
+  const offer = (plan: typeof PRICING_PLANS.single_course) => ({
+    '@type': 'Offer',
+    name: plan.name,
+    category: plan.name,
+    availability: 'https://schema.org/InStock',
+    url: `${baseUrl}/pricing?course=${course.id}&plan=${plan.id}`,
+    priceSpecification: [
+      { '@type': 'PriceSpecification', price: plan.priceAed, priceCurrency: 'AED' },
+      { '@type': 'PriceSpecification', price: plan.priceUsd, priceCurrency: 'USD' },
+    ],
+  });
   const courseJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Course',
+    '@id': `${courseUrl}#course`,
     name: course.title,
     description: stripInlineMarkdown(course.subtitle),
     educationalLevel: course.level,
     timeRequired: isoDuration(courseDurationMinutes(course)),
-    provider: {
-      '@type': 'Organization',
-      name: 'Apex Academy',
-    },
-    publisher: {
-      '@type': 'Organization',
-      name: 'Apex Academy',
-    },
-    url: `/courses/${course.slug}`,
+    image: thumbUrl.startsWith('http') ? thumbUrl : `${baseUrl}${thumbUrl}`,
+    provider: { '@id': `${baseUrl}/#organization` },
+    url: courseUrl,
     inLanguage: 'en',
-    offers: {
-      '@type': 'Offer',
-      category: 'Single Course Lifetime',
-      price: PRICING_PLANS.single_course.priceUsd,
-      priceCurrency: 'USD',
-      availability: 'https://schema.org/InStock',
-      url: `/pricing?course=${course.id}&plan=single_course#single-course-plan`,
-    },
+    offers: [offer(singleCoursePlan), offer(plusMonthlyPlan), offer(plusAnnualPlan)],
     teaches: course.outcomes.map(stripInlineMarkdown),
+    hasCourseInstance: {
+      '@type': 'CourseInstance',
+      courseMode: 'online',
+      courseWorkload: isoDuration(courseDurationMinutes(course)),
+      inLanguage: 'en',
+    },
+  };
+  const breadcrumbJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: baseUrl },
+      { '@type': 'ListItem', position: 2, name: 'Courses', item: `${baseUrl}/courses` },
+      { '@type': 'ListItem', position: 3, name: course.title, item: courseUrl },
+    ],
   };
 
   return (
@@ -166,7 +184,7 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(courseJsonLd).replace(/</g, '\\u003c'),
+          __html: JSON.stringify([courseJsonLd, breadcrumbJsonLd]).replace(/</g, '\\u003c'),
         }}
       />
 

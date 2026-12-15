@@ -379,9 +379,9 @@ export function PricingHub() {
             <p className="text-xs font-semibold tracking-[0.06em] uppercase text-[#0056D2]">
               Apex Plus · 7-Day Free Trial (No Card Upfront) · One Ziina Payment, No Auto-Renewal
             </p>
-            <h1 className="mt-2.5 text-3xl sm:text-5xl font-extrabold tracking-[-0.025em] leading-[1.08] text-[#0F172A] text-balance max-w-3xl mx-auto">
+            <h2 className="mt-2.5 text-3xl sm:text-5xl font-extrabold tracking-[-0.025em] leading-[1.08] text-[#0F172A] text-balance max-w-3xl mx-auto">
               All 14 courses. First 7 days free, no card upfront.
-            </h1>
+            </h2>
             <p className="mt-4 text-base text-[#475569] max-w-2xl mx-auto leading-relaxed">
               Start your {APEX_PLUS_TRIAL_DAYS}-day free trial — free account, no card
               upfront — to build across every interactive practice workspace, use the

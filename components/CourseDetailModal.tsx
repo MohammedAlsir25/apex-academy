@@ -187,8 +187,7 @@ export function CourseDetailModal({
           >
             <CourseCoverImage
               src={thumb}
-              alt={course.title}
-              decorative
+              alt={`${course.title} course cover`}
               courseId={course.id}
               track={course.track}
               sizes="(max-width: 768px) 100vw, 320px"
