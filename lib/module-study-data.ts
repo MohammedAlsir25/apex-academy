@@ -26,6 +26,7 @@ export interface QaEntry {
 export interface ModuleStudyPack {
   walkthroughChapters: WalkthroughChapter[];
   knowledgeCheck: KnowledgeCheck;
+  knowledgeChecks: KnowledgeCheck[];
   hints: string[];
   commonPitfalls: string[];
   referenceSolution: string;
@@ -162,23 +163,31 @@ export function getModuleStudyPack(courseTitle: string, mod: CourseModule): Modu
     explanation: `Correct — ${mod.architectureNote}`,
   };
 
-  // Deterministically rotate option positions by lesson number so answers distribute evenly across A / B / C
-  const optCount = rawKnowledgeCheck.options.length;
-  const shift = optCount > 1 ? (Number.parseInt(mod.number, 10) || 1) % optCount : 0;
-  const rotatedOptions =
-    shift === 0
-      ? rawKnowledgeCheck.options
-      : rawKnowledgeCheck.options.map(
-          (_, idx) => rawKnowledgeCheck.options[(idx - shift + optCount) % optCount]
-        );
-  const rotatedCorrectIndex =
-    optCount > 1 ? (rawKnowledgeCheck.correctIndex + shift) % optCount : rawKnowledgeCheck.correctIndex;
-
-  const knowledgeCheck: KnowledgeCheck = {
-    ...rawKnowledgeCheck,
-    options: rotatedOptions,
-    correctIndex: rotatedCorrectIndex,
+  // Deterministically rotate option positions by lesson + question number so
+  // correct answers distribute evenly across A / B / C at render time, on top
+  // of the authored distribution in the data (SQL-03).
+  const rotateCheck = (check: KnowledgeCheck, questionIndex: number): KnowledgeCheck => {
+    const optCount = check.options.length;
+    const shift =
+      optCount > 1
+        ? ((Number.parseInt(mod.number, 10) || 1) + questionIndex) % optCount
+        : 0;
+    if (shift === 0) return check;
+    return {
+      ...check,
+      options: check.options.map(
+        (_, idx) => check.options[(idx - shift + optCount) % optCount]
+      ),
+      correctIndex: (check.correctIndex + shift) % optCount,
+    };
   };
+
+  const knowledgeChecks: KnowledgeCheck[] = (
+    mod.knowledgeChecks && mod.knowledgeChecks.length > 0
+      ? mod.knowledgeChecks
+      : [rawKnowledgeCheck]
+  ).map((check, idx) => rotateCheck(check, idx));
+  const knowledgeCheck: KnowledgeCheck = knowledgeChecks[0];
 
   const hints: string[] =
     mod.hints && mod.hints.length > 0
@@ -198,7 +207,7 @@ export function getModuleStudyPack(courseTitle: string, mod: CourseModule): Modu
           : [
               'Reference concrete patterns built across Lessons 01–11.',
               'Write 20+ clear words explaining trade-offs, metrics, and edge-case defenses.',
-              'Address every Mentor Rubric criterion directly by name in your brief.',
+              'Address every published-rubric criterion directly by name in your brief.',
             ];
 
   const commonPitfalls: string[] = handbook?.commonMistake
@@ -295,6 +304,7 @@ ${mod.acceptanceCriteria.map((a) => `- [ ] ${a}`).join('\n')}
   return {
     walkthroughChapters,
     knowledgeCheck,
+    knowledgeChecks,
     hints,
     commonPitfalls,
     referenceSolution,

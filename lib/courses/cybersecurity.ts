@@ -23,7 +23,7 @@ export const CYBERSECURITY_COURSE: Course = {
     'CIA Triad incident classification & Zero-Trust MFA/RBAC blast-radius controls',
     'Live SQL SIEM queries isolating brute-force IPs and critical-asset compromises',
     'JavaScript & Python validators for IOC log extraction, firewall ACLs, phishing & password entropy',
-    'Verified SOC Incident Response Final project graded against the mentor scoring checklist',
+    'Verified SOC Incident Response Final project assessed by structured self-check against the published rubric',
   ],
   outcomes: [
     'Classify security incidents across Confidentiality, Integrity, and Availability accurately',
@@ -1201,7 +1201,7 @@ FROM alerts a
           title: 'Live Example: Structured SOC Capstone Summary',
           description: 'Address all 4 rubric sections cleanly.',
           code: '1. Identity & Prevention: Named RBAC, FIDO2 MFA, and automated firewall ACL blocking 0.0.0.0/0 admin ports.\n2. SIEM SQL Detections: Filter FAILED logins, threshold brute-force IPs via HAVING, and JOIN against CRITICAL assets.\n3. Automation Guardrails: Redact Bearer tokens in IOC logs, score phishing URLs, and enforce 12+ char password entropy.\n4. Containment & SLAs: Prioritize active KEV/CVSS P0 bugs within 24h and quarantine compromised hosts before rotating secrets.',
-          expectedOutput: 'Scores 95+ on the Mentor Rubric.',
+          expectedOutput: 'Declares 95+ on the structured self-check against the published rubric.',
         },
         commonMistake: {
           title: 'Writing Only Generic Advice Without Concrete Rules',

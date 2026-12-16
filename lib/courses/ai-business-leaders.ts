@@ -23,7 +23,7 @@ export const AI_BUSINESS_LEADERS_COURSE: Course = {
     'Deterministic code vs GenAI task classifier and high-leverage workflow audit',
     'Prompt Studio executive briefing template & human-in-the-loop escalation guardrails',
     'Interactive AI ROI payback, model latency/cost selector, and pilot adoption trackers',
-    'Enterprise AI Governance & Adoption Final project graded on the mentor scoring checklist',
+    'Enterprise AI Governance & Adoption Final project assessed by structured self-check against the published rubric',
   ],
   outcomes: [
     'Distinguish where deterministic software beats GenAI and where LLMs excel',

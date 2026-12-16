@@ -124,6 +124,9 @@ export interface CourseModule {
   // Illustrated Handbook & Co-located Study Content
   handbook?: LessonHandbook;
   knowledgeCheck?: KnowledgeCheckSpec;
+  /** Multi-question concept check (SQL-03: 3 per lesson). When present it
+   *  replaces the single knowledgeCheck; all must be answered correctly. */
+  knowledgeChecks?: KnowledgeCheckSpec[];
   hints?: string[];
   referenceSolution?: string;
   // Replit multi-file inspector tabs

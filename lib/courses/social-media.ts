@@ -23,7 +23,7 @@ export const SOCIAL_MEDIA_COURSE: Course = {
     'Platform ecosystem map, 4-pillar strategy, and 3-second short-form hook templates',
     'Interactive JS weighted engagement scorer (saves/shares = 3x) and weekly mix validator',
     '1-to-4 content repurposing workflow, creator UTM attribution brief, and crisis SLA matrix',
-    'Verified 30-Day Brand Growth Engine Final project graded on the mentor scoring checklist',
+    'Verified 30-Day Brand Growth Engine Final project assessed by structured self-check against the published rubric',
   ],
   outcomes: [
     'Tailor formats to algorithmic discovery feeds vs authority/community platforms',
@@ -1232,7 +1232,7 @@ console.log(pickTopFormat([{ format: "carousel", score: 140 }, { format: "carous
         'Covers 4 pillars (<=25% promo), 3-second hooks, and 1-to-4 repurposing',
         'Details weighted save/share analytics and monthly format average pruning',
         'Specifies creator UTM + promo attribution and transparent crisis SLA handling',
-        'Scores >= 80 / 100 on the Mentor Rubric to unlock your Social Media Certificate',
+        'Declares >= 80 / 100 on the structured self-check against the published rubric to unlock your Social Media Certificate',
       ],
       handbook: {
         puzzlePiece: 'Puzzle Piece 12 of 12 · Complete Social Growth Capstone',

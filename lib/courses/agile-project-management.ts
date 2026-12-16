@@ -23,7 +23,7 @@ export const AGILE_PROJECT_MANAGEMENT_COURSE: Course = {
     'Project Charter, scope boundaries, and iterative Agile/Scrum cadence specs',
     'Interactive PERT estimation, critical path, sprint velocity, RICE, and risk reserve calculators',
     'Testable User Stories, RACI stakeholder matrices, and root-cause retrospective action plans',
-    'Enterprise SaaS Launch & Governance Final project graded on the mentor scoring checklist',
+    'Enterprise SaaS Launch & Governance Final project assessed by structured self-check against the published rubric',
   ],
   outcomes: [
     'Define measurable project charters and defend against silent scope creep',

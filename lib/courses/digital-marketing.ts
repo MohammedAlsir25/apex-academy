@@ -23,7 +23,7 @@ export const DIGITAL_MARKETING_COURSE: Course = {
     'Full-funnel positioning, search intent mapping, and CRO friction checklist',
     'Interactive CTR/CPA, Blended ROAS, CAC payback, and UTM governance utilities',
     'Max-CPC bid ceiling calculator, A/B hypothesis rules, and budget stop-loss triggers',
-    'Omnichannel Launch & Attribution Final-project Brief graded on the mentor scoring checklist',
+    'Omnichannel Launch & Attribution Final-project Brief assessed by structured self-check against the published rubric',
   ],
   outcomes: [
     'Map customer Awareness, Consideration, Conversion, and Retention journeys cleanly',
@@ -1210,7 +1210,7 @@ console.log(decideBudgetAction(220, 0, 0, 100), decideBudgetAction(500, 10, 2000
         'Documents clear positioning, search intent alignment, and CRO message match',
         'Enforces lowercase snake_case UTM governance and behavior-triggered emails',
         'Specifies ROAS >= 3, gross-margin payback <= 6 months, maxCpc, and stop-loss rules',
-        'Scores >= 80 / 100 on the Mentor Rubric to unlock your Digital Marketing Certificate',
+        'Declares >= 80 / 100 on the structured self-check against the published rubric to unlock your Digital Marketing Certificate',
       ],
       handbook: {
         puzzlePiece: 'Puzzle Piece 12 of 12 · Complete Growth Launch Capstone',

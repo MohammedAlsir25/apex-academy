@@ -1262,7 +1262,7 @@ print("Gain:", estimate_gain(10000, 0.10, 10))`,
         'Documents SQL funnel conversion rates, CASE cohorts, and table grain',
         'Explains median imputation and Winsorized clamping over raw means',
         'Specifies A/B minSamples guardrails, paired refund KPIs, and BLUF reporting',
-        'Scores >= 80 / 100 on the Mentor Rubric to unlock your Data Analyst Certificate',
+        'Declares >= 80 / 100 on the structured self-check against the published rubric to unlock your Data Analyst Certificate',
       ],
       handbook: {
         puzzlePiece: 'Puzzle Piece 12 of 12 · Complete Decision System Capstone',

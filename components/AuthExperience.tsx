@@ -601,7 +601,7 @@ export function AuthExperience({ mode }: AuthExperienceProps) {
                 <div>
                   <p className="font-bold text-[#0F172A]">Row-Level Data Isolation</p>
                   <p className="mt-0.5 text-[#5B6B82]">
-                    Your enrollments, code drafts, and mentor scoring checklists are protected per-user
+                    Your enrollments, code drafts, and published-rubric self-checks are protected per-user
                     in Supabase PostgreSQL and isolated on sign-out.
                   </p>
                 </div>

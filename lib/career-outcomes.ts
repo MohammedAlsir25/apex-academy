@@ -37,10 +37,10 @@ export const COURSE_CAREER_OUTCOMES: Record<string, CourseCareerOutcome> = {
     stackTags: ['Feature Engineering', 'Precision / Recall', 'Model Drift', 'Eval Pipelines'],
   },
   'sql-relational-mastery': {
-    roleTitle: 'Analytics & Database Engineer',
+    roleTitle: 'Junior Data Analyst (SQL foundations)',
     focusArea: 'Relational queries & reporting SQL',
     completionWeeks: '3–5 weeks',
-    stackTags: ['Relational Joins', 'Window Functions', 'CTEs', 'Query Optimization'],
+    stackTags: ['Relational Joins', 'Window Functions', 'CTEs', 'GROUP BY & HAVING'],
   },
   'data-analyst-bi-track': {
     roleTitle: 'Product & BI Data Analyst',

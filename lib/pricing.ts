@@ -213,7 +213,7 @@ export const PRICING_PLANS: Record<PlanSkuId, PricingPlanSpec> = {
     features: [
       'Lifetime access to all 12 lessons of one course you choose',
       'Case-study template, pre-submission checklist and certificate share kit included',
-      'Lesson 12 final project graded out of 100 + verified certificate with a checkable ID',
+      'Lesson 12 final project assessed against a published 100-point rubric (structured self-check) + verified certificate with a checkable ID',
       '30-day final-project coaching promise (conditions apply)',
       'One payment, lifetime access — nothing to renew',
     ],

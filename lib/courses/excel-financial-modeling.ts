@@ -23,7 +23,7 @@ export const EXCEL_FINANCIAL_MODELING_COURSE: Course = {
     'Clean Gross Margin, Tiered Volume Pricing, and SUMIFS budget variance calculators',
     'SQL quarter-by-region financial ledger pivot queries',
     'ARR compounding, LTV:CAC payback, cash runway, NPV, and Best/Base/Bear scenario matrices',
-    '3-Statement SaaS Financial Model Final project graded against the mentor scoring checklist',
+    '3-Statement SaaS Financial Model Final project assessed by structured self-check against the published rubric',
   ],
   outcomes: [
     'Separate model inputs cleanly from auditable formula logic with zero hardcoded numbers',

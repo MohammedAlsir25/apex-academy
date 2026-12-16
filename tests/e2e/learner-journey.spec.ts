@@ -188,7 +188,7 @@ test.describe('Full Learner E2E Journey: Sign Up -> 12 Lessons -> Capstone -> Ce
       .fill('https://github.com/jordan-rivera/apex-python-capstone');
 
     await page
-      .getByRole('button', { name: /Submit final project for grading/i })
+      .getByRole('button', { name: /Submit self-check/i })
       .click();
 
     await expect(

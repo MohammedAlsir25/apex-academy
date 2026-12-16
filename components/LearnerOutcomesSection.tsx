@@ -37,7 +37,7 @@ export function LearnerOutcomesSection({ onPreviewCourse }: LearnerOutcomesSecti
                 Concrete projects you can walk through live
               </h2>
               <p className="mt-3 text-base text-[#475569] leading-relaxed">
-                Every course ends with one finished project in Lesson 12, graded against a published 100-point scoring checklist (80/100 or more to pass). Judge the standard before paying: Lesson 1 is free with no sign-up and Lessons 2–3 are free with an account — and see the{' '}
+                Every course ends with one finished project in Lesson 12, assessed by a structured self-check against a published 100-point rubric (80/100 or more to pass). Judge the standard before paying: Lesson 1 is free with no sign-up and Lessons 2–3 are free with an account — and see the{' '}
                 <Link href="/#sample-capstone" className="font-semibold text-[#0056D2] hover:underline">
                   sample final project and scoring sheet
                 </Link>

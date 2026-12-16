@@ -23,7 +23,7 @@ export const PYTHON_COURSE: Course = {
     'CLI-style welcome banner (script output), profile store, and currency rounding math',
     'Validated category normalizer, list ledger, and dictionary totals aggregator',
     'Reusable functions with TTL cache safety and bounded exponential retry backoff',
-    'Verified Final-project Architecture Brief graded against the mentor scoring checklist',
+    'Verified Final-project Architecture Brief assessed by structured self-check against the published rubric',
   ],
   outcomes: [
     'Understand how Python executes instructions top-to-bottom from scratch',
@@ -1388,7 +1388,7 @@ print(next_retry_delay(2, 100, 300, 4))`,
         'Explains text normalization, negative amount guards, and rounding precision',
         'Documents log error-rate math, zero-length checks, and strict TTL expiry',
         'Details sequence deduplication and capped exponential backoff',
-        'Achieves >= 80 / 100 on the Mentor Rubric to unlock your Python Certificate',
+        'Declares >= 80 / 100 on the structured self-check against the published rubric to unlock your Python Certificate',
       ],
       handbook: {
         puzzlePiece: 'Puzzle Piece 12 of 12 · Complete Capstone Integration',
@@ -1421,7 +1421,7 @@ print(next_retry_delay(2, 100, 300, 4))`,
           wrongWay: '"My Python code works well and processes expenses."',
           rightWay: '"Using strip().lower() merges messy keys, amount <= 0 drops refunds, now_ts < expires_at prevents stale reads, and seq deduplication keeps only latest updates."',
           whyItHappens:
-            'The Mentor Rubric checks for concrete technical mechanisms and edge-case keywords built across Lessons 01–11.',
+            'The published rubric checks for concrete technical mechanisms and edge cases built across Lessons 01–11; you score your work against it in the structured self-check.',
         },
         tryItMission:
           'Author a detailed >= 65-word Capstone Architecture Brief addressing all three rubric criteria, then click Verify & Mint Certificate.',

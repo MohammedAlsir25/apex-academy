@@ -15,6 +15,11 @@ import { listUserEntitlementsAndOrders } from '@/lib/server/entitlements';
 import { recordSpendAndCheckBudget } from '@/lib/server/spend-guard';
 import { canMintCourseCertificate } from '@/lib/pricing';
 import { evaluateRubricPass, getCapstoneRubric } from '@/lib/capstone-rubrics';
+import {
+  evaluateSqlCapstone,
+  parseSqlQueryPack,
+  SQL_CAPSTONE_COURSE_ID,
+} from '@/lib/sql-capstone';
 
 function mintVerificationCode(courseId: string): string {
   const year = new Date().getUTCFullYear();
@@ -78,7 +83,7 @@ export async function POST(request: NextRequest) {
 
   const capstoneSummary =
     typeof raw.capstoneSummary === 'string' && raw.capstoneSummary.trim().length >= 20
-      ? raw.capstoneSummary.trim().slice(0, 2000)
+      ? raw.capstoneSummary.trim().slice(0, 4000)
       : '';
 
   if (!capstoneSummary) {
@@ -93,23 +98,30 @@ export async function POST(request: NextRequest) {
   const artifactUrl = rawArtifactUrl && isSafeHttpUrl(rawArtifactUrl) ? rawArtifactUrl : '';
 
   const providedBreakdown = Array.isArray(raw.rubricBreakdown) ? raw.rubricBreakdown : [];
-  if (rubricCriteria.length > 0 && providedBreakdown.length === 0) {
+  const isSqlCapstone = courseId === SQL_CAPSTONE_COURSE_ID;
+  if (!isSqlCapstone && rubricCriteria.length > 0 && providedBreakdown.length === 0) {
     return jsonWithCors(
       request,
-      { error: 'Mentor rubric evaluation breakdown is required.' },
+      { error: 'Rubric evaluation breakdown is required.' },
       { status: 400 }
     );
   }
 
-  // Recompute strictly from the published rubric: >=80 AND >=half in each core.
-  const verifiedBreakdown = rubricCriteria.map((criterion) => {
-    const match = providedBreakdown.find(
-      (b): b is { criterion?: unknown; earned?: unknown } =>
-        Boolean(b && typeof b === 'object' && (b as { criterion?: unknown }).criterion === criterion.name)
-    );
-    const earned = Math.max(0, Math.min(criterion.weight, Math.round(Number(match?.earned) || 0)));
-    return { criterion: criterion.name, earned, max: criterion.weight, passed: earned >= criterion.weight / 2 };
-  });
+  // SQL-01: SQL scores are derived server-side by executing the submitted
+  // Q1–Q4 query pack against the seeded tables. Any learner-supplied
+  // breakdown is ignored, so typed scores cannot mint a certificate.
+  // Other courses: structured self-check breakdown, recomputed strictly
+  // from the published rubric: >=80 AND >=half in each core.
+  const verifiedBreakdown = isSqlCapstone
+    ? evaluateSqlCapstone(parseSqlQueryPack(artefactText), capstoneSummary).breakdown
+    : rubricCriteria.map((criterion) => {
+        const match = providedBreakdown.find(
+          (b): b is { criterion?: unknown; earned?: unknown } =>
+            Boolean(b && typeof b === 'object' && (b as { criterion?: unknown }).criterion === criterion.name)
+        );
+        const earned = Math.max(0, Math.min(criterion.weight, Math.round(Number(match?.earned) || 0)));
+        return { criterion: criterion.name, earned, max: criterion.weight, passed: earned >= criterion.weight / 2 };
+      });
   const gate = capstoneRubric
     ? evaluateRubricPass(capstoneRubric, verifiedBreakdown)
     : { total: 0, passed: false, coreFailures: [] as string[] };

@@ -492,8 +492,8 @@ export function PortfolioAndCertificates({
                   No certificates yet
                 </h2>
                 <p className="mt-2 text-sm text-[#475569] max-w-lg mx-auto leading-relaxed">
-                  Once a learner completes all 12 lessons and scores &ge; 80/100 on the
-                  final project scoring checklist, Apex Academy issues a certificate with a unique
+                  Once a learner completes all 12 lessons and scores &ge; 80/100 in the structured self-check against the
+                  published final-project rubric, Apex Academy issues a certificate with a unique
                   ID anyone can look up free on this site, a score transcript, and PNG/PDF
                   export.
                 </p>
@@ -1010,7 +1010,7 @@ export function PortfolioAndCertificates({
           </h2>
           {certificateList.length === 0 ? (
             <div className="rounded-2xl bg-white border border-slate-200 p-8 text-sm text-[#475569] shadow-xs">
-              Completed final project and mentor scores appear here once you
+              Completed final project and rubric scores appear here once you
               pass the final project in any course.
             </div>
           ) : filteredCertificates.length === 0 ? (

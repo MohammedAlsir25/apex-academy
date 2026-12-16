@@ -1,4 +1,9 @@
 import type { Course } from '../curriculum-types';
+import {
+  SQL_CAPSTONE_REFERENCE_QUERIES,
+  SQL_CAPSTONE_TABLES,
+  serializeSqlQueryPack,
+} from '../sql-capstone';
 
 export const SQL_COURSE: Course = {
   id: 'sql-relational-mastery',
@@ -7,7 +12,7 @@ export const SQL_COURSE: Course = {
   level: 'Beginner',
   title: 'SQL',
   subtitle:
-    'Start from your very first SELECT query on a single table and assemble piece by piece—WHERE, NULL safety, sorting, math aliases, INNER/LEFT JOINs, GROUP BY, HAVING, CTEs, and window functions—into a SaaS Revenue Warehouse.',
+    'Start from your very first SELECT query on a single table and assemble piece by piece—WHERE, NULL safety, sorting, math aliases, INNER/LEFT JOINs, GROUP BY, HAVING, CTEs, and window functions—into a SaaS revenue & retention query pack.',
   instructor: {
     name: 'Apex Academic Board',
     role: 'Curriculum Review Council',
@@ -16,20 +21,20 @@ export const SQL_COURSE: Course = {
   thumbnailKey: 'data-cloud',
   primaryMode: 'sandbox',
   primaryRuntime: 'sql',
-  capstoneTitle: 'SaaS Revenue, Retention & Executive Warehouse',
+  capstoneTitle: 'SaaS Revenue & Retention Query Pack',
   capstoneSummary:
-    'Query and join relational SaaS customers, orders, invoices, and regional deals tables inside the browser SQL engine—moving from basic SELECT statements to partitioned window leaderboards.',
+    'Four runnable queries against the seeded capstone tables (customers, orders, accounts, invoices) plus a 300–500-word brief with reconciliation — from a LEFT JOIN retention audit to a partitioned window leaderboard.',
   capstoneDeliverables: [
-    'Explicit column queries with WHERE, IN, IS NULL, and deterministic sorting',
-    'Calculated column aliases, INNER JOINs, and LEFT JOIN gap audits',
-    'GROUP BY + HAVING revenue concentration tables',
-    'CTE customer LTV rollups, ROW_NUMBER() partitions, and Warehouse Final-project Brief',
+    'Q1 retention gap audit: every customer with paid_order_count (LEFT JOIN, zeros visible)',
+    'Q2 regional paid revenue with WHERE/HAVING discipline and the $500 Finance reporting floor',
+    'Q3 paid revenue to date per account via CTE pre-aggregation (zero-revenue accounts included)',
+    'Q4 regional ROW_NUMBER() leaderboard with deterministic tie-breaker, plus a 300–500-word brief reconciling $2,500 reported to $3,160 grand paid',
   ],
   outcomes: [
     'Understand relational tables, rows, columns, and primary/foreign keys from zero',
     'Filter, clean, sort, and transform table data accurately with SQL clauses',
     'Combine multi-table schemas safely using INNER JOIN and LEFT JOIN',
-    'Aggregate cohort metrics and rank top accounts using GROUP BY, CTEs, and Windows',
+    'Aggregate paid revenue and rank accounts per region using GROUP BY, CTEs, and window functions',
   ],
   modules: [
     {
@@ -95,12 +100,26 @@ export const SQL_COURSE: Course = {
         tryItMission:
           'Edit `query.sql` so it selects only `name` and `plan` from `customers`.',
       },
-      knowledgeCheck: {
-        question: 'In `SELECT name, plan FROM customers;`, which keyword chooses the source table?',
-        options: ['FROM', 'SELECT', 'TABLE'],
-        correctIndex: 0,
-        explanation: '`FROM customers` tells the SQL engine which table to read rows from.',
-      },
+      knowledgeChecks: [
+        {
+          question: "In `SELECT name, plan FROM customers;`, which keyword chooses the source table?",
+          options: ["`SELECT`", "`FROM`", "`TABLE`"],
+          correctIndex: 1,
+          explanation: "`FROM customers` names the table; `SELECT` lists the columns.",
+        },
+        {
+          question: "Why name columns explicitly instead of `SELECT *`?",
+          options: ["It is always faster in every database", "`SELECT *` is invalid SQL", "Your result stays stable and intentional if the table gains columns"],
+          correctIndex: 2,
+          explanation: "`SELECT *` is valid but brittle and can leak fields you didn't mean to show.",
+        },
+        {
+          question: "A table has columns `id, name, plan, region`. `SELECT plan, name FROM customers;` returns…",
+          options: ["Columns in the order listed: plan, then name", "Columns in table order regardless", "An error, because `id` is missing"],
+          correctIndex: 0,
+          explanation: "The SELECT list controls which columns appear and in what order.",
+        },
+      ],
       hints: [
         'Write `SELECT name, plan` on the first line.',
         'Add `FROM customers;` on the second line.',
@@ -202,12 +221,26 @@ FROM customers;`,
         tryItMission:
           "Filter `orders` to select `id, customer_id, status, amount` where `status = 'paid'`.",
       },
-      knowledgeCheck: {
-        question: 'Which SQL filter correctly matches rows with paid status?',
-        options: ["WHERE status = 'paid'", 'WHERE status == paid', 'SELECT status = "paid"'],
-        correctIndex: 0,
-        explanation: 'SQL tests equality with a single `=` and wraps text literals in single quotes.',
-      },
+      knowledgeChecks: [
+        {
+          question: "Which filter correctly matches paid orders?",
+          options: ["`WHERE status == 'paid'`", "`WHERE status = 'paid'`", "`WHERE status = paid`"],
+          correctIndex: 1,
+          explanation: "SQL equality is single `=`; text values need single quotes.",
+        },
+        {
+          question: "`WHERE amount >= 250` keeps rows where amount is…",
+          options: ["Exactly 250 only", "Greater than 250, excluding 250", "250 or more"],
+          correctIndex: 2,
+          explanation: "`>=` includes the boundary value.",
+        },
+        {
+          question: "Orders: 450 paid, 49 paid, 500 refunded. `WHERE status = 'paid'` returns how many rows?",
+          options: ["2", "3", "1"],
+          correctIndex: 0,
+          explanation: "WHERE removes the refunded row before anything else happens.",
+        },
+      ],
       hints: [
         'Keep `SELECT id, customer_id, status, amount`.',
         'Add `WHERE status = \'paid\'` right below `FROM orders`.',
@@ -308,12 +341,26 @@ FROM orders;`,
         tryItMission:
           "Filter `orders` for `status = 'paid'`, `plan IN ('Enterprise', 'Pro')`, and `region IS NOT NULL`.",
       },
-      knowledgeCheck: {
-        question: 'How do you correctly check for non-empty cells in SQL?',
-        options: ['WHERE region IS NOT NULL', 'WHERE region != NULL', 'WHERE region <> "NULL"'],
-        correctIndex: 0,
-        explanation: 'SQL requires `IS NULL` and `IS NOT NULL` to test missing values.',
-      },
+      knowledgeChecks: [
+        {
+          question: "How do you correctly test for a missing region?",
+          options: ["`WHERE region = NULL`", "`WHERE region != NULL`", "`WHERE region IS NULL`"],
+          correctIndex: 2,
+          explanation: "NULL means “unknown”, so comparisons with `=` never match; use `IS NULL` / `IS NOT NULL`.",
+        },
+        {
+          question: "`WHERE status = 'paid' AND plan IN ('Enterprise', 'Pro')` keeps a row only if…",
+          options: ["Either condition is true", "Both conditions are true", "The plan is Enterprise and Pro at the same time"],
+          correctIndex: 1,
+          explanation: "`AND` requires every condition; `IN` is shorthand for “equals any of these”.",
+        },
+        {
+          question: "A paid Pro order has `region = NULL`. Adding `AND region IS NOT NULL` to the filter above will…",
+          options: ["Remove that row", "Keep it, because it is paid", "Error, because NULL can't be filtered"],
+          correctIndex: 0,
+          explanation: "The row fails the third condition, so AND excludes it — which is why NULL-region exclusions must be counted, not silent.",
+        },
+      ],
       hints: [
         'Filter `status = \'paid\'` first.',
         'Add `AND plan IN (\'Enterprise\', \'Pro\')`.',
@@ -414,16 +461,26 @@ WHERE status = 'paid';`,
         tryItMission:
           "Filter `orders` for `status = 'paid' AND amount >= 200`, sort `ORDER BY amount DESC`, and add `LIMIT 2`.",
       },
-      knowledgeCheck: {
-        question: 'Why should `LIMIT 2` always follow `ORDER BY` when finding top orders?',
-        options: [
-          'Without ORDER BY, LIMIT picks arbitrary rows instead of guaranteed highest amounts',
-          'ORDER BY cannot run after WHERE',
-          'LIMIT turns strings into numbers',
-        ],
-        correctIndex: 0,
-        explanation: 'Deterministic sorting guarantees the top rows returned are truly the highest values.',
-      },
+      knowledgeChecks: [
+        {
+          question: "Why must `LIMIT 2` follow `ORDER BY amount DESC` for a top-2 report?",
+          options: ["LIMIT only works after ORDER BY syntactically", "Without ORDER BY, “top” is undefined — you get any 2 rows", "ORDER BY makes LIMIT return more rows"],
+          correctIndex: 1,
+          explanation: "Databases don't guarantee row order; sorting defines what “top” means.",
+        },
+        {
+          question: "`SELECT DISTINCT plan FROM orders;` returns…",
+          options: ["One row per order, duplicates removed from display only", "The most common plan", "Each different plan value once"],
+          correctIndex: 2,
+          explanation: "DISTINCT collapses duplicate values in the result.",
+        },
+        {
+          question: "Two paid orders tie at $500 and you `ORDER BY amount DESC LIMIT 1`. The result is…",
+          options: ["Whichever tied row the engine returns first — not deterministic without a tie-breaker", "Always the lower order id", "Both rows, because ties override LIMIT"],
+          correctIndex: 0,
+          explanation: "Add a second sort key (e.g. `order_id ASC`) to make top-N repeatable.",
+        },
+      ],
       hints: [
         'Use `WHERE status = \'paid\' AND amount >= 200`.',
         'Sort with `ORDER BY amount DESC`.',
@@ -524,16 +581,26 @@ ORDER BY id ASC;`,
         tryItMission:
           'Select `invoice_id`, `customer`, and `amount - discount AS net_amount` from `invoices` where `paid = 1`, ordered by `net_amount DESC`.',
       },
-      knowledgeCheck: {
-        question: 'What does `AS net_amount` do in `SELECT amount - discount AS net_amount`?',
-        options: [
-          'Names the calculated output column net_amount',
-          'Saves a permanent column back into the table schema',
-          'Rounds the number to the nearest integer',
-        ],
-        correctIndex: 0,
-        explanation: '`AS` creates a clean output column alias for the query result.',
-      },
+      knowledgeChecks: [
+        {
+          question: "In `SELECT amount - discount AS net_amount FROM invoices`, `AS net_amount`…",
+          options: ["Renames the column in the table", "Gives the calculated result a readable name", "Filters out rows without discounts"],
+          correctIndex: 1,
+          explanation: "Aliases label output; they don't change stored data.",
+        },
+        {
+          question: "An invoice has `amount = 500`, `discount = NULL`. `amount - discount` equals…",
+          options: ["500", "0", "NULL"],
+          correctIndex: 2,
+          explanation: "Arithmetic with NULL produces NULL — one reason missing discounts must be handled deliberately.",
+        },
+        {
+          question: "You alias `amount - discount AS net_amount`. Where can you sort by it?",
+          options: ["`ORDER BY net_amount DESC`", "`WHERE net_amount > 100`", "`FROM net_amount`"],
+          correctIndex: 0,
+          explanation: "Aliases are available to ORDER BY; WHERE runs before the alias exists.",
+        },
+      ],
       hints: [
         'Write `amount - discount AS net_amount` in your SELECT list.',
         'Filter with `WHERE paid = 1`.',
@@ -630,16 +697,26 @@ FROM invoices;`,
         tryItMission:
           'Write an `INNER JOIN` combining `customers AS c` and `orders AS o` on `c.id = o.customer_id`, sorted by `o.amount DESC`.',
       },
-      knowledgeCheck: {
-        question: 'In `customers (id)` joined to `orders (customer_id)`, what happens in an `INNER JOIN` if a customer has 0 orders?',
-        options: [
-          'That customer is excluded from the result set',
-          'That customer appears with NULL order amount',
-          'The query throws an error',
-        ],
-        correctIndex: 0,
-        explanation: 'INNER JOIN keeps only rows where a matching key exists on BOTH sides.',
-      },
+      knowledgeChecks: [
+        {
+          question: "`customers` joined to `orders` with `INNER JOIN … ON c.id = o.customer_id`. A customer with 0 orders…",
+          options: ["Appears once with NULL amount", "Does not appear at all", "Appears with amount 0"],
+          correctIndex: 1,
+          explanation: "INNER JOIN keeps only matches on both sides — the retention-audit trap.",
+        },
+        {
+          question: "Why store customers and orders in separate tables?",
+          options: ["So each fact is stored once and joined when needed, instead of repeating customer details on every order", "Because SQL cannot query one big table", "To make queries shorter"],
+          correctIndex: 0,
+          explanation: "Splitting by entity avoids duplicated, contradicting copies.",
+        },
+        {
+          question: "Scenario: Acme has 3 orders, Beacon has 1. `INNER JOIN` on customer id returns how many Acme rows?",
+          options: ["1, with amounts combined", "3, one per matching order", "0, because duplicates are removed"],
+          correctIndex: 1,
+          explanation: "Joins multiply rows per match (fan-out) — summing after a join needs care.",
+        },
+      ],
       hints: [
         'Alias `customers AS c` and `orders AS o`.',
         'Join `ON c.id = o.customer_id`.',
@@ -739,12 +816,26 @@ FROM customers;`,
         tryItMission:
           'Switch to `LEFT JOIN` on `customers AS c` and `orders AS o` ordered by `c.name ASC`.',
       },
-      knowledgeCheck: {
-        question: 'What value appears in `o.amount` for a customer with no orders in a `LEFT JOIN`?',
-        options: ['NULL', '0', 'The customer row is deleted'],
-        correctIndex: 0,
-        explanation: 'Unmatched columns from the right-hand table default cleanly to `NULL`.',
-      },
+      knowledgeChecks: [
+        {
+          question: "In a `LEFT JOIN`, a customer with no orders shows `o.amount` as…",
+          options: ["0", "The previous customer's amount", "NULL"],
+          correctIndex: 2,
+          explanation: "Unmatched right-side columns are filled with NULL; the left row survives.",
+        },
+        {
+          question: "Scenario: you LEFT JOIN orders, then add `WHERE o.status = 'paid'`. Zero-order customers…",
+          options: ["Disappear — the WHERE rejects their NULL status, cancelling the LEFT JOIN", "Stay, because LEFT JOIN already ran", "Stay with status shown as 'paid'"],
+          correctIndex: 0,
+          explanation: "Put the status condition in the `ON` clause to keep unmatched customers.",
+        },
+        {
+          question: "To count orders per customer including zeros, the safe count is…",
+          options: ["`COUNT(*)`", "`COUNT(o.order_id)`", "`SUM(o.order_id)`"],
+          correctIndex: 1,
+          explanation: "`COUNT(*)` counts the preserved NULL row as 1; counting the joined key gives a true 0.",
+        },
+      ],
       hints: [
         'Replace `INNER JOIN` with `LEFT JOIN`.',
         'Select `c.name, c.region, o.amount`.',
@@ -846,16 +937,26 @@ ORDER BY c.name ASC;`,
         tryItMission:
           'Select `COUNT(*) AS paid_orders`, `SUM(amount) AS total_revenue`, and `AVG(amount) AS avg_order` for paid orders.',
       },
-      knowledgeCheck: {
-        question: 'When calculating `SUM(amount)` for company revenue, when are refunded rows removed?',
-        options: [
-          'In the `WHERE` clause before `SUM()` runs',
-          'After `SUM()` finishes',
-          'Never—refunds must always stay inside SUM()',
-        ],
-        correctIndex: 0,
-        explanation: '`WHERE` filters raw rows before aggregation functions calculate sums and averages.',
-      },
+      knowledgeChecks: [
+        {
+          question: "Calculating revenue with `SUM(amount)`: refunded rows must be removed…",
+          options: ["After SUM, by subtracting them in the brief", "In `WHERE`, before aggregation", "Never — SUM ignores refunds automatically"],
+          correctIndex: 1,
+          explanation: "Aggregates include every row WHERE lets through.",
+        },
+        {
+          question: "`COUNT(*)` vs `COUNT(order_id)` after a LEFT JOIN differ because…",
+          options: ["They never differ", "`COUNT(*)` counts preserved unmatched rows; `COUNT(order_id)` skips NULLs", "`COUNT(order_id)` counts distinct orders"],
+          correctIndex: 1,
+          explanation: "COUNT(column) ignores NULL values in that column.",
+        },
+        {
+          question: "Paid amounts: 400, 350, 520, 180. `AVG(amount)` over paid rows is…",
+          options: ["362.5", "1450", "435"],
+          correctIndex: 0,
+          explanation: "AVG = SUM ÷ COUNT of the filtered rows (1450 ÷ 4); including a refunded 900 would inflate both.",
+        },
+      ],
       hints: [
         'Select `COUNT(*) AS paid_orders, SUM(amount) AS total_revenue, AVG(amount) AS avg_order`.',
         'Add `WHERE status = \'paid\'`.',
@@ -953,12 +1054,26 @@ FROM orders;`,
         tryItMission:
           "Aggregate `region`, `COUNT(*) AS order_count`, and `SUM(amount) AS total_revenue` for paid orders grouped by `region`.",
       },
-      knowledgeCheck: {
-        question: 'If `SELECT` includes `region` alongside `SUM(amount)`, what clause is required?',
-        options: ['GROUP BY region', 'LIMIT region', 'LEFT JOIN region'],
-        correctIndex: 0,
-        explanation: 'Every non-aggregated column selected alongside aggregates must appear in `GROUP BY`.',
-      },
+      knowledgeChecks: [
+        {
+          question: "`SELECT region, SUM(amount) FROM orders` (paid only) needs which clause to get one row per region?",
+          options: ["`ORDER BY region`", "`LIMIT region`", "`GROUP BY region`"],
+          correctIndex: 2,
+          explanation: "GROUP BY defines the buckets each aggregate is computed over.",
+        },
+        {
+          question: "Scenario: paid orders NA 400, NA 350, EU 520. `GROUP BY region` with `SUM(amount)` returns…",
+          options: ["NA 750, EU 520", "One row: 1270", "NA 400, NA 350, EU 520"],
+          correctIndex: 0,
+          explanation: "Rows collapse into one result row per bucket.",
+        },
+        {
+          question: "A paid order has `region = NULL`. In a `GROUP BY region` report it…",
+          options: ["Is dropped automatically", "Forms its own NULL bucket unless you filter it", "Is added to the largest region"],
+          correctIndex: 1,
+          explanation: "NULL groups together — decide explicitly whether to report or exclude it, and count the exclusion.",
+        },
+      ],
       hints: [
         'Filter `WHERE status = \'paid\'` before grouping.',
         'Add `GROUP BY region`.',
@@ -1059,12 +1174,26 @@ GROUP BY region;`,
         tryItMission:
           'Filter paid `orders`, group by `region`, apply `HAVING SUM(amount) >= 500`, and sort descending.',
       },
-      knowledgeCheck: {
-        question: 'Which clause filters grouped buckets AFTER `SUM(amount)` has been computed?',
-        options: ['HAVING', 'WHERE', 'LIMIT'],
-        correctIndex: 0,
-        explanation: '`HAVING` filters group aggregates after `GROUP BY` executes.',
-      },
+      knowledgeChecks: [
+        {
+          question: "Which clause filters groups *after* `SUM(amount)` is computed?",
+          options: ["`WHERE`", "`HAVING`", "`LIMIT`"],
+          correctIndex: 1,
+          explanation: "WHERE filters rows before grouping; HAVING filters the grouped results.",
+        },
+        {
+          question: "`WHERE SUM(amount) >= 500` fails because…",
+          options: ["SUM cannot be compared to 500", "500 needs quotes", "WHERE runs before grouping, so the sum doesn't exist yet"],
+          correctIndex: 2,
+          explanation: "Aggregate conditions belong in HAVING.",
+        },
+        {
+          question: "Scenario: regional paid totals NA 1500, EU 1000, APAC 450. `HAVING SUM(amount) >= 500` returns…",
+          options: ["NA and EU", "All three regions", "Only NA"],
+          correctIndex: 0,
+          explanation: "APAC falls below the floor — and a good brief says what the floor means and where APAC went.",
+        },
+      ],
       hints: [
         'Keep `WHERE status = \'paid\'` before `GROUP BY region`.',
         'Add `HAVING SUM(amount) >= 500` right after `GROUP BY region`.',
@@ -1172,16 +1301,26 @@ ORDER BY total_revenue DESC;`,
         tryItMission:
           'Complete the CTE + `INNER JOIN` + `ROW_NUMBER() OVER (PARTITION BY a.region ORDER BY p.ltv DESC) AS regional_rank` query.',
       },
-      knowledgeCheck: {
-        question: 'How does `ROW_NUMBER() OVER (PARTITION BY region ...)` differ from `GROUP BY region`?',
-        options: [
-          'It keeps every individual row visible while computing a rank inside each region',
-          'It deletes duplicate rows permanently',
-          'It skips unpaid rows automatically without WHERE',
-        ],
-        correctIndex: 0,
-        explanation: 'Window functions keep row granularity intact instead of collapsing buckets into one row per group.',
-      },
+      knowledgeChecks: [
+        {
+          question: "Why pre-aggregate invoice totals in a CTE before joining to accounts?",
+          options: ["CTEs run faster than joins", "So each account joins to one totals row — no fan-out double-counting", "Because JOIN cannot follow GROUP BY"],
+          correctIndex: 1,
+          explanation: "Aggregating first collapses many invoices to one row per account before the join multiplies anything.",
+        },
+        {
+          question: "`ROW_NUMBER() OVER (PARTITION BY region ORDER BY paid_revenue DESC)` differs from `GROUP BY region` because it…",
+          options: ["Keeps every account row and adds a rank within its region", "Returns one row per region", "Sorts the whole table by region only"],
+          correctIndex: 0,
+          explanation: "Windows annotate rows; GROUP BY collapses them.",
+        },
+        {
+          question: "Scenario: two NA accounts tie at $800 paid revenue. For a repeatable leaderboard you must…",
+          options: ["Use `LIMIT 1`", "Add a deterministic tie-breaker, e.g. `ORDER BY paid_revenue DESC, id ASC`", "Remove one account"],
+          correctIndex: 1,
+          explanation: "Without a tie-breaker, ranks 1 and 2 can swap between runs.",
+        },
+      ],
       hints: [
         'Write `WITH paid_totals AS (SELECT customer_id, SUM(amount) AS ltv FROM invoices WHERE paid = 1 GROUP BY customer_id)`.',
         'Join `accounts AS a INNER JOIN paid_totals AS p ON a.id = p.customer_id`.',
@@ -1239,48 +1378,50 @@ FROM accounts AS a;`,
     {
       id: 'sql-m12',
       number: '12',
-      title: 'Final project: SaaS Revenue & Retention Warehouse',
+      title: 'Final project: SaaS Revenue & Retention Query Pack',
       durationMinutes: 180,
       scaffoldingStage: 'Stage 4 · Final project',
       mode: 'rubric',
+      runtime: 'sql',
       lessonSummary:
-        'Connect every SQL building block from Lessons 01–11—explicit projections, `NULL` hygiene, `INNER` vs `LEFT JOIN`, `WHERE` vs `HAVING`, and CTE + `ROW_NUMBER()` windows—into your Warehouse Design Brief.',
+        'Connect every SQL building block from Lessons 01–11 into four runnable queries (Q1–Q4) against the seeded capstone tables, plus a 300–500-word brief that reconciles every number. Postgres-style SQL, as taught in the browser engine.',
       keyConcepts: [
-        'Schema normalization across customers, orders, and invoices',
-        'Choosing LEFT JOIN vs INNER JOIN for churn vs paid analytics',
-        'Preventing double-counting and SQL nuance regressions via CTEs',
+        'LEFT JOIN retention audit: zero-order customers stay visible, NULL region handled explicitly',
+        'WHERE before GROUP BY, HAVING after: refund exclusion and the $500 Finance reporting floor',
+        'CTE pre-aggregation and ROW_NUMBER() partitioning with a deterministic tie-breaker',
       ],
       architectureNote:
-        'Strong data engineers verify grain and join semantics first so executive numbers never silently under-report churn or double-count invoices.',
-      deliverableTitle: 'Submit SQL Revenue Warehouse Architecture Brief',
+        'Zero paid orders are a retention signal to audit, not proof of churn — and paid revenue to date is not lifetime value. The brief must claim only what the queries show.',
+      deliverableTitle: 'Submit Q1–Q4 query pack + brief with reconciliation',
       deliverablePrompt:
-        'Document your complete SaaS Warehouse design covering: (1) Why explicit columns, `IS NOT NULL`, and `LEFT JOIN` protect churn audits, (2) How `WHERE` vs `HAVING` prevents refunded inflation, and (3) How CTEs + `ROW_NUMBER() OVER (PARTITION BY ...)` eliminate fan-out double-counting.',
+        'Q1: every customer (id, name, region, paid_order_count), paid orders only, zeros shown, sort by id. Q2: region, paid_orders, total_revenue from paid orders, NULL region excluded, HAVING total >= $500 Finance floor, sort by total_revenue DESC, region ASC. Q3: CTE pre-aggregation, every account (id, company, region, paid_revenue_to_date = SUM(amount - discount) over paid invoices, zeros shown), sort by region, paid_revenue_to_date DESC, id. Q4: regional_rank via ROW_NUMBER() OVER (PARTITION BY region …), every account included, ties broken deterministically, sort by region, regional_rank. Brief: 300–500 words covering the retention audit (name C3/C8 and C7), WHERE vs HAVING and the refunded $500, CTE fan-out prevention with the A6 and tie-breaker decisions, and the reconciliation $2,500 + $450 + $210 = $3,160.',
       acceptanceCriteria: [
-        'Explains LEFT JOIN and IS NOT NULL retention hygiene cleanly',
-        'Distinguishes pre-aggregation WHERE from post-aggregation HAVING',
-        'Details CTE isolation and ROW_NUMBER() window partitioning',
-        'Scores >= 80 / 100 on the Mentor Rubric to unlock your SQL Certificate',
+        'Q1 returns all 8 customers with C3/C8 at paid_order_count 0 and C7 region NULL',
+        'Q2 returns exactly NA (3, $1,500) and EU (4, $1,000); refunded $500 excluded in WHERE',
+        'Q3/Q4 include A6 at 0, discounts applied, unpaid excluded, ties broken by id',
+        'Brief is 300–500 words and reconciles $2,500 reported to $3,160 grand paid',
+        'Scores >= 80 / 100 against the published rubric, with at least half marks in each core criterion',
       ],
       handbook: {
-        puzzlePiece: 'Puzzle Piece 12 of 12 · Complete Warehouse Capstone',
+        puzzlePiece: 'Puzzle Piece 12 of 12 · Complete Query Pack Capstone',
         diagram: {
           type: 'capstone-assembly',
-          title: 'SaaS Revenue Warehouse Architecture',
+          title: 'SaaS Revenue & Retention Query Pack',
           caption: 'Clean columns, NULL checks, LEFT JOIN audits, HAVING filters, and partitioned windows unite cleanly.',
           nodes: ['IS NOT NULL + LEFT JOIN', 'WHERE vs HAVING', 'CTE + ROW_NUMBER()'],
         },
         sections: [
           {
-            heading: 'Look Back Across All 11 Queries',
+            heading: 'One Schema, Four Questions',
             explanation:
-              'You progressed from your first `SELECT name, plan` query all the way to `LEFT JOIN` churn audits, `HAVING` thresholds, CTE customer LTV pipelines, and `ROW_NUMBER()` regional leaderboards.',
+              'The capstone tables are seeded exactly as specified: `customers(id, name, plan, region)`, `orders(order_id, customer_id, status, amount)`, `accounts(id, company, region)` and `invoices(invoice_id, customer_id, amount, discount, paid)`. Exactly 2 customers have zero orders, 1 region is NULL, 1 order is refunded, and 2 invoices are unpaid — your queries and brief must account for each. Inspect `seed_tables.json` in the workspace.',
           },
         ],
         liveExample: {
-          title: 'Live Example: Warehouse Brief Outline',
-          description: 'Address all three architectural rubric sections clearly.',
-          code: '1. Relational Hygiene: Explicit columns prevent schema drift; IS NOT NULL protects missing fields; LEFT JOIN preserves zero-order accounts.\n2. Aggregation Order: WHERE removes refunded rows BEFORE GROUP BY sums buckets, while HAVING drops small regional totals afterward.\n3. CTEs & Windows: Pre-aggregating invoice LTV inside a WITH CTE prevents join fan-out, and ROW_NUMBER() OVER (PARTITION BY region) ranks accounts per region.',
-          expectedOutput: 'Verified >= 80/100 Capstone Rubric Score',
+          title: 'Live Example: Brief Outline',
+          description: 'Cover the audit, the aggregation order, and the reconciliation — with your own numbers.',
+          code: '1. Retention audit: LEFT JOIN keeps C3/C8 visible at zero; C7 NULL region tested with IS NULL; zero orders = signal to audit, not proof of churn.\n2. Aggregation order: WHERE removes the refunded $500 before GROUP BY; HAVING applies the $500 Finance reporting floor after SUM.\n3. CTE + window: pre-aggregation prevents fan-out; A6 ranks last in NA at 0; ties break by id.\n4. Reconciliation: $2,500 reported + $450 APAC + $210 NULL-region = $3,160 grand paid.',
+          expectedOutput: 'Brief of 300–500 words whose numbers match your query results',
         },
         commonMistake: {
           title: 'Confusing WHERE and HAVING or Ignoring Join Fan-Out',
@@ -1290,55 +1431,35 @@ FROM accounts AS a;`,
             'Joining two one-to-many tables before summing multiplies revenue totals silently unless pre-aggregated in a CTE.',
         },
         tryItMission:
-          'Write your >= 65-word SQL Warehouse Capstone Brief and click Verify & Mint Certificate.',
+          'Write Q1–Q4 in the submission form below, add your 300–500-word brief with reconciliation, and submit.',
       },
-      knowledgeCheck: {
-        question: 'Why do analysts pre-aggregate metrics inside a `WITH` CTE before joining to another multi-row table?',
-        options: [
-          'To prevent one-to-many join fan-out from double-counting sums',
-          'Because SQL forbids joining more than 1 table otherwise',
-          'To delete NULL records automatically',
-        ],
-        correctIndex: 0,
-        explanation: 'Aggregating to 1 row per customer inside a CTE avoids multiplicative row inflation on joins.',
-      },
+      knowledgeChecks: [
+        {
+          question: "Why do analysts pre-aggregate in a CTE before joining another multi-row table?",
+          options: ["To prevent join fan-out silently multiplying totals", "To avoid writing ORDER BY", "Because CTEs store data permanently"],
+          correctIndex: 0,
+          explanation: "Joining two one-to-many tables row-by-row duplicates amounts before SUM ever sees them.",
+        },
+        {
+          question: "Scenario: Q1 surfaces 2 zero-order customers, but your Q4 leaderboard INNER JOINs and they vanish. The problem is…",
+          options: ["None — leaderboards only show buyers", "The brief claims retention visibility the queries contradict", "ROW_NUMBER cannot rank zero values"],
+          correctIndex: 1,
+          explanation: "Either include zero-revenue accounts ranked last, or state the exclusion explicitly — consistency is the criterion.",
+        },
+        {
+          question: "Your regional totals sum to $2,500 but grand paid revenue is $3,160. A passing reconciliation…",
+          options: ["Adjusts a region until it ties", "Reports $2,500 as the grand total", "Names the $660 difference (below-floor region + NULL-region rows)"],
+          correctIndex: 2,
+          explanation: "Reconciliation explains exclusions; it never plugs them.",
+        },
+      ],
       hints: [
-        'Mention `LEFT JOIN` and `NULL` / `IS NOT NULL` in Criterion 1.',
-        'Mention `WHERE` before `GROUP BY` and `HAVING` after in Criterion 2.',
-        'Mention `CTE` / `WITH` and `ROW_NUMBER()` / `PARTITION BY` in Criterion 3.',
+        'Q1: put the paid condition in the ON clause (`AND o.status = \'paid\'`) and COUNT(o.order_id) — WHERE would cancel the LEFT JOIN and COUNT(*) would give zero-order customers 1.',
+        'Q2: refund and NULL-region filters belong in WHERE; the $500 floor belongs in HAVING.',
+        'Q3/Q4: aggregate amount - discount over paid = 1 inside the CTE, LEFT JOIN it back, COALESCE to 0, and break revenue ties by id inside the window ORDER BY.',
       ],
-      referenceSolution: `1. Schema Hygiene & Churn Visibility: We query explicit columns instead of SELECT *, enforce IS NOT NULL checks on region fields, and rely on LEFT JOIN rather than INNER JOIN whenever auditing unpaid or zero-order customers so silent churn accounts never vanish.
-2. Aggregation Discipline: WHERE removes refunded invoices before GROUP BY buckets regional sums, whereas HAVING filters summarized regional totals afterward without distorting raw averages.
-3. CTEs & Partitioned Windows: Pre-aggregating paid invoice LTV inside a WITH CTE prevents many-to-many join fan-out double-counting, while ROW_NUMBER() OVER (PARTITION BY region ORDER BY ltv DESC) ranks regional leaders cleanly without collapsing row detail.`,
-      rubricCriteria: [
-        {
-          id: 'r1',
-          criterion: 'LEFT JOIN Retention & NULL Safety',
-          weight: 35,
-          targetDescription:
-            'Explains preserving unmatched zero-order accounts via LEFT JOIN and testing missing cells via IS NOT NULL.',
-          requiredKeywordHints: ['left join', 'null'],
-          minWordCount: 15,
-        },
-        {
-          id: 'r2',
-          criterion: 'WHERE vs HAVING Aggregation Order',
-          weight: 35,
-          targetDescription:
-            'Contrasts filtering raw rows via WHERE before GROUP BY vs filtering buckets via HAVING afterward.',
-          requiredKeywordHints: ['where', 'group by', 'having'],
-          minWordCount: 15,
-        },
-        {
-          id: 'r3',
-          criterion: 'CTE Isolation & Window Partitioning',
-          weight: 30,
-          targetDescription:
-            'Covers WITH CTE pre-aggregation and ROW_NUMBER() PARTITION BY ranking.',
-          requiredKeywordHints: ['cte', 'row_number', 'partition'],
-          minWordCount: 15,
-        },
-      ],
+      referenceSolution: serializeSqlQueryPack(SQL_CAPSTONE_REFERENCE_QUERIES),
+      sqlTables: SQL_CAPSTONE_TABLES,
     },
   ],
 };

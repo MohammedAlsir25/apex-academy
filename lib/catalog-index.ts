@@ -29,7 +29,7 @@ export const COURSE_CATALOG: CourseSummary[] = [
       "CLI-style welcome banner (script output), profile store, and currency rounding math",
       "Validated category normalizer, list ledger, and dictionary totals aggregator",
       "Reusable functions with TTL cache safety and bounded exponential retry backoff",
-      "Verified Final-project Architecture Brief graded against the mentor scoring checklist"
+      "Verified Final-project Architecture Brief assessed by structured self-check against the published rubric"
     ],
     "outcomes": [
       "Understand how Python executes instructions top-to-bottom from scratch",
@@ -452,7 +452,7 @@ export const COURSE_CATALOG: CourseSummary[] = [
       "Immutable typed UI state reducers, search filtering, and stable pagination envelopes",
       "REST API contract modeling, strict input validators, and SQL relational account queries",
       "RBAC/IDOR security guards, sliding-window rate limiters, and idempotent webhook handlers",
-      "Core Web Vitals & Full-Stack Architecture Final project graded on the mentor scoring checklist"
+      "Core Web Vitals & Full-Stack Architecture Final project assessed by structured self-check against the published rubric"
     ],
     "outcomes": [
       "Write bug-free immutable state updates, filters, and pagination envelopes in JS/TS",
@@ -593,7 +593,7 @@ export const COURSE_CATALOG: CourseSummary[] = [
       "Deterministic code vs GenAI task classifier and high-leverage workflow audit",
       "Prompt Studio executive briefing template & human-in-the-loop escalation guardrails",
       "Interactive AI ROI payback, model latency/cost selector, and pilot adoption trackers",
-      "Enterprise AI Governance & Adoption Final project graded on the mentor scoring checklist"
+      "Enterprise AI Governance & Adoption Final project assessed by structured self-check against the published rubric"
     ],
     "outcomes": [
       "Distinguish where deterministic software beats GenAI and where LLMs excel",
@@ -719,7 +719,7 @@ export const COURSE_CATALOG: CourseSummary[] = [
     "track": "Data, SQL & IT Operations",
     "level": "Beginner",
     "title": "SQL",
-    "subtitle": "Start from your very first SELECT query on a single table and assemble piece by piece—WHERE, NULL safety, sorting, math aliases, INNER/LEFT JOINs, GROUP BY, HAVING, CTEs, and window functions—into a SaaS Revenue Warehouse.",
+    "subtitle": "Start from your very first SELECT query on a single table and assemble piece by piece—WHERE, NULL safety, sorting, math aliases, INNER/LEFT JOINs, GROUP BY, HAVING, CTEs, and window functions—into a SaaS revenue & retention query pack.",
     "instructor": {
       "name": "Apex Academic Board",
       "role": "Curriculum Review Council",
@@ -728,19 +728,19 @@ export const COURSE_CATALOG: CourseSummary[] = [
     "thumbnailKey": "data-cloud",
     "primaryMode": "sandbox",
     "primaryRuntime": "sql",
-    "capstoneTitle": "SaaS Revenue, Retention & Executive Warehouse",
-    "capstoneSummary": "Query and join relational SaaS customers, orders, invoices, and regional deals tables inside the browser SQL engine—moving from basic SELECT statements to partitioned window leaderboards.",
+    "capstoneTitle": "SaaS Revenue & Retention Query Pack",
+    "capstoneSummary": "Four runnable queries against the seeded capstone tables (customers, orders, accounts, invoices) plus a 300–500-word brief with reconciliation — from a LEFT JOIN retention audit to a partitioned window leaderboard.",
     "capstoneDeliverables": [
-      "Explicit column queries with WHERE, IN, IS NULL, and deterministic sorting",
-      "Calculated column aliases, INNER JOINs, and LEFT JOIN gap audits",
-      "GROUP BY + HAVING revenue concentration tables",
-      "CTE customer LTV rollups, ROW_NUMBER() partitions, and Warehouse Final-project Brief"
+      "Q1 retention gap audit: every customer with paid_order_count (LEFT JOIN, zeros visible)",
+      "Q2 regional paid revenue with WHERE/HAVING discipline and the $500 Finance reporting floor",
+      "Q3 paid revenue to date per account via CTE pre-aggregation (zero-revenue accounts included)",
+      "Q4 regional ROW_NUMBER() leaderboard with deterministic tie-breaker, plus a 300–500-word brief reconciling $2,500 reported to $3,160 grand paid"
     ],
     "outcomes": [
       "Understand relational tables, rows, columns, and primary/foreign keys from zero",
       "Filter, clean, sort, and transform table data accurately with SQL clauses",
       "Combine multi-table schemas safely using INNER JOIN and LEFT JOIN",
-      "Aggregate cohort metrics and rank top accounts using GROUP BY, CTEs, and Windows"
+      "Aggregate paid revenue and rank accounts per region using GROUP BY, CTEs, and window functions"
     ],
     "moduleCount": 12,
     "modulesMeta": [
@@ -846,11 +846,11 @@ export const COURSE_CATALOG: CourseSummary[] = [
       {
         "id": "sql-m12",
         "number": "12",
-        "title": "Final project: SaaS Revenue & Retention Warehouse",
+        "title": "Final project: SaaS Revenue & Retention Query Pack",
         "durationMinutes": 50,
         "scaffoldingStage": "Stage 4 · Final project",
         "mode": "rubric",
-        "lessonSummary": "Connect every SQL building block from Lessons 01–11—explicit projections, `NULL` hygiene, `INNER` vs `LEFT JOIN`, `WHERE` vs `HAVING`, and CTE + `ROW_NUMBER()` windows—into your Warehouse Design Brief."
+        "lessonSummary": "Connect every SQL building block from Lessons 01–11—explicit projections, `NULL` hygiene, `INNER` vs `LEFT JOIN`, `WHERE` vs `HAVING`, and CTE + `ROW_NUMBER()` windows—into four runnable queries (Q1–Q4) against the seeded capstone tables, plus a 300–500-word brief that reconciles every number."
       }
     ]
   },
@@ -1016,7 +1016,7 @@ export const COURSE_CATALOG: CourseSummary[] = [
       "CIA Triad incident classification & Zero-Trust MFA/RBAC blast-radius controls",
       "Live SQL SIEM queries isolating brute-force IPs and critical-asset compromises",
       "JavaScript & Python validators for IOC log extraction, firewall ACLs, phishing & password entropy",
-      "Verified SOC Incident Response Final project graded against the mentor scoring checklist"
+      "Verified SOC Incident Response Final project assessed by structured self-check against the published rubric"
     ],
     "outcomes": [
       "Classify security incidents across Confidentiality, Integrity, and Availability accurately",
@@ -1157,7 +1157,7 @@ export const COURSE_CATALOG: CourseSummary[] = [
       "Clean Gross Margin, Tiered Volume Pricing, and SUMIFS budget variance calculators",
       "SQL quarter-by-region financial ledger pivot queries",
       "ARR compounding, LTV:CAC payback, cash runway, NPV, and Best/Base/Bear scenario matrices",
-      "3-Statement SaaS Financial Model Final project graded against the mentor scoring checklist"
+      "3-Statement SaaS Financial Model Final project assessed by structured self-check against the published rubric"
     ],
     "outcomes": [
       "Separate model inputs cleanly from auditable formula logic with zero hardcoded numbers",
@@ -1580,7 +1580,7 @@ export const COURSE_CATALOG: CourseSummary[] = [
       "Project Charter, scope boundaries, and iterative Agile/Scrum cadence specs",
       "Interactive PERT estimation, critical path, sprint velocity, RICE, and risk reserve calculators",
       "Testable User Stories, RACI stakeholder matrices, and root-cause retrospective action plans",
-      "Enterprise SaaS Launch & Governance Final project graded on the mentor scoring checklist"
+      "Enterprise SaaS Launch & Governance Final project assessed by structured self-check against the published rubric"
     ],
     "outcomes": [
       "Define measurable project charters and defend against silent scope creep",
@@ -1721,7 +1721,7 @@ export const COURSE_CATALOG: CourseSummary[] = [
       "Full-funnel positioning, search intent mapping, and CRO friction checklist",
       "Interactive CTR/CPA, Blended ROAS, CAC payback, and UTM governance utilities",
       "Max-CPC bid ceiling calculator, A/B hypothesis rules, and budget stop-loss triggers",
-      "Omnichannel Launch & Attribution Final-project Brief graded on the mentor scoring checklist"
+      "Omnichannel Launch & Attribution Final-project Brief assessed by structured self-check against the published rubric"
     ],
     "outcomes": [
       "Map customer Awareness, Consideration, Conversion, and Retention journeys cleanly",
@@ -1862,7 +1862,7 @@ export const COURSE_CATALOG: CourseSummary[] = [
       "Platform ecosystem map, 4-pillar strategy, and 3-second short-form hook templates",
       "Interactive JS weighted engagement scorer (saves/shares = 3x) and weekly mix validator",
       "1-to-4 content repurposing workflow, creator UTM attribution brief, and crisis SLA matrix",
-      "Verified 30-Day Brand Growth Engine Final project graded on the mentor scoring checklist"
+      "Verified 30-Day Brand Growth Engine Final project assessed by structured self-check against the published rubric"
     ],
     "outcomes": [
       "Tailor formats to algorithmic discovery feeds vs authority/community platforms",

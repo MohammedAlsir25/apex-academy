@@ -172,7 +172,7 @@ export function renderCompletionEmail(ctx: CompletionEmailContext): RenderedEmai
 
   const bodyHtml = `
     <p style="margin:0 0 16px 0;">Congratulations, <strong>${safeName}</strong>!</p>
-    <p style="margin:0 0 16px 0;">You passed the final Mentor Rubric for <strong>${safeCourse}</strong> and unlocked your verified Apex Academy credential.</p>
+    <p style="margin:0 0 16px 0;">You passed the final project, assessed against the published rubric, for <strong>${safeCourse}</strong> and unlocked your verified Apex Academy credential.</p>
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#00205B;border-radius:14px;color:#FFFFFF;margin:18px 0;">
       <tr>
         <td style="padding:20px 22px;">

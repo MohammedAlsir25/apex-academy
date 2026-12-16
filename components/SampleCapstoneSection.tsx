@@ -23,7 +23,7 @@ const SAMPLE_ACCEPTANCE_CRITERIA = [
   'Explains text normalization, negative amount guards, and rounding precision',
   'Documents log error-rate math, zero-length checks, and strict TTL expiry',
   'Details sequence deduplication and capped exponential backoff',
-  'Achieves >= 80 / 100 on the mentor scoring checklist to unlock your Python Certificate',
+  'Declares >= 80 / 100 on the structured self-check against the published rubric to unlock your Python Certificate',
 ];
 
 /** Lesson 12 scoring checklist criteria (weights + targets) with illustrative sample scores. */
@@ -148,7 +148,7 @@ export function SampleCapstoneSection({ onPreviewCourse }: SampleCapstoneSection
               </span>
             </div>
             <p className="mt-2 text-sm text-[#475569] leading-relaxed">
-              Every final project is graded against the same published 100-point scoring checklist. You need at
+              Every final project is assessed by a structured self-check against the same published 100-point rubric. You need at
               least <strong className="text-[#0F172A]">80/100</strong> to pass and earn the
               certificate — the sample scores below only illustrate how the scoresheet reads.
             </p>

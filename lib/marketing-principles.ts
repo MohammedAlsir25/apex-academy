@@ -84,7 +84,7 @@ export const BECAUSE_RATIONALES = {
   paywallCertificateGate:
     'Certificates are part of the paid plans. The free lessons (Lesson 1 with no sign-up, Lessons 2–3 with a free account) let you check the course before paying.',
   guaranteeNote:
-    'Covered by our 30-day final-project coaching promise (conditions apply): complete all 12 lessons, submit within 30 days of paying and score below 80/100, and we reply by email with feedback on what to fix. Coaching only — no refund is included.',
+    'Covered by our 30-day final-project coaching promise (conditions apply): complete all 12 lessons, submit within 30 days of paying and your structured self-check scores below 80/100, and we reply by email with feedback on what to fix. Coaching only — no refund is included.',
 } as const;
 
 export interface CourseEndowmentSummary {

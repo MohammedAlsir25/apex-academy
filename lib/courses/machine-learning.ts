@@ -1286,7 +1286,7 @@ print("Cosine:", cosine_similarity([1, 2], [3, 6]))`,
         'Covers Z-score scaling and constant-column protection',
         'Details gradient descent, MSE loss, and clamped sigmoid probabilities',
         'Justifies F1 over raw accuracy and documents cosine zero-norm safety',
-        'Achieves >= 80 / 100 on the Mentor Rubric to earn your ML Engineer Certificate',
+        'Declares >= 80 / 100 on the structured self-check against the published rubric to earn your ML Engineer Certificate',
       ],
       handbook: {
         puzzlePiece: 'Puzzle Piece 12 of 12 · Complete Fraud Engine Capstone',

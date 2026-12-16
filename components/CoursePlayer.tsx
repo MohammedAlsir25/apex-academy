@@ -52,6 +52,16 @@ import {
 } from 'lucide-react';
 import type { Course, CourseModule, DeliverableField } from '@/lib/curriculum-types';
 import { evaluateRubricPass, getCapstoneRubric } from '@/lib/capstone-rubrics';
+import {
+  evaluateSqlCapstone,
+  parseSqlQueryPack,
+  serializeSqlQueryPack,
+  SQL_CAPSTONE_COURSE_ID,
+  SQL_CAPSTONE_QUESTIONS,
+  SQL_CAPSTONE_SCHEMA_SQL,
+  type SqlCapstoneCheck,
+  type SqlQueryPack,
+} from '@/lib/sql-capstone';
 import { trackEvent } from '@/lib/analytics';
 import { LessonDiagram } from './LessonDiagram';
 import {
@@ -214,7 +224,7 @@ function isDeliverableFieldValid(field: DeliverableField, rawValue: string): boo
 
 function getRuntimeLabel(mod: CourseModule): string {
   if (mod.mode === 'deliverable') return 'Structured Architecture Lab';
-  if (mod.mode === 'rubric') return 'Final project & mentor scoring checklist';
+  if (mod.mode === 'rubric') return 'Final project & published rubric';
   if (mod.runtime === 'python') return 'In-Browser Python 3 IDE';
   if (mod.runtime === 'sql') return 'Relational SQL Workbench';
   if (mod.runtime === 'prompt') return 'Prompt Engineering Studio';
@@ -296,9 +306,11 @@ function ModuleWorkspace({
   );
   const [loadedExampleBanner, setLoadedExampleBanner] = useState(false);
 
-  // Knowledge Check State
-  const [selectedQuizOption, setSelectedQuizOption] = useState<number | null>(
-    savedModule?.quizPassed ? studyPack.knowledgeCheck.correctIndex : null
+  // Knowledge Check State (one or more questions; all must be correct)
+  const [selectedQuizOptions, setSelectedQuizOptions] = useState<Array<number | null>>(
+    studyPack.knowledgeChecks.map((check) =>
+      savedModule?.quizPassed ? check.correctIndex : null
+    )
   );
   const [quizSubmitted, setQuizSubmitted] = useState<boolean>(
     Boolean(savedModule?.quizPassed)
@@ -416,6 +428,12 @@ function ModuleWorkspace({
     savedModule?.rubricSubmission?.artefactText ?? ''
   );
   const capstoneRubric = getCapstoneRubric(course.id);
+  // SQL capstone is execution-marked (SQL-01): scores derive from running
+  // Q1–Q4 against the seeded tables, never from learner-entered scores.
+  const isSqlCapstone = course.id === SQL_CAPSTONE_COURSE_ID;
+  const [sqlQueries, setSqlQueries] = useState<SqlQueryPack>(() =>
+    parseSqlQueryPack(savedModule?.rubricSubmission?.artefactText ?? '')
+  );
   const [selfScores, setSelfScores] = useState<Record<string, number>>(() =>
     Object.fromEntries(
       (savedModule?.rubricSubmission?.breakdown ?? []).map((b) => [b.criterion, b.earned])
@@ -426,6 +444,7 @@ function ModuleWorkspace({
     score: number;
     passed: boolean;
     breakdown: Array<{ criterion: string; earned: number; max: number; passed: boolean }>;
+    checks?: SqlCapstoneCheck[];
   } | null>(
     savedModule?.rubricSubmission
       ? {
@@ -544,9 +563,11 @@ function ModuleWorkspace({
   };
 
   const handleCheckQuiz = () => {
-    if (selectedQuizOption === null) return;
+    if (selectedQuizOptions.some((opt) => opt === null)) return;
     setQuizSubmitted(true);
-    const isCorrect = selectedQuizOption === studyPack.knowledgeCheck.correctIndex;
+    const isCorrect = studyPack.knowledgeChecks.every(
+      (check, idx) => selectedQuizOptions[idx] === check.correctIndex
+    );
     if (isCorrect) {
       setQuizCelebrateKey((k) => k + 1);
       const workAlreadyVerified = Boolean(savedModule?.completed);
@@ -774,7 +795,7 @@ function ModuleWorkspace({
     }
   };
 
-  // Isolated Live Scratchpad Runner (does not mutate graded codeDraft or module completion)
+  // Isolated Live Scratchpad Runner (does not mutate codeDraft or module completion)
   const handleRunScratchpad = async () => {
     const source = scratchpadCode.trim();
     if (!source) {
@@ -962,27 +983,50 @@ function ModuleWorkspace({
     e.preventDefault();
     if (!capstoneRubric) return;
     const wordCount = capstoneSummary.trim().split(/\s+/).filter(Boolean).length;
-    const hasArtefact = artefactText.trim().length >= 200 || artifactUrl.trim().length > 0;
-    if (!hasArtefact) {
-      setRubricError('Submit your artefact pack: paste it below (200+ characters) or link the file/repository. A brief alone cannot pass.');
-      return;
-    }
-    if (wordCount < 20) {
-      setRubricError('Your cover brief needs at least 20 words.');
-      return;
+    // SQL: the artefact is the Q1–Q4 query pack; marking executes it.
+    const submittedArtefact = isSqlCapstone
+      ? serializeSqlQueryPack(sqlQueries)
+      : artefactText.trim();
+    if (isSqlCapstone) {
+      const emptyQuery = SQL_CAPSTONE_QUESTIONS.find((q) => !sqlQueries[q.id].trim());
+      if (emptyQuery) {
+        setRubricError(`${emptyQuery.title} is empty — all four queries are required. A brief alone cannot pass.`);
+        return;
+      }
+      if (wordCount < 300 || wordCount > 500) {
+        setRubricError(`Your brief must be 300–500 words (currently ${wordCount}).`);
+        return;
+      }
+    } else {
+      const hasArtefact = artefactText.trim().length >= 200 || artifactUrl.trim().length > 0;
+      if (!hasArtefact) {
+        setRubricError('Submit your artefact pack: paste it below (200+ characters) or link the file/repository. A brief alone cannot pass.');
+        return;
+      }
+      if (wordCount < 20) {
+        setRubricError('Your cover brief needs at least 20 words.');
+        return;
+      }
     }
     setRubricError(null);
-    // Structured self-check against the published rubric — no keyword scoring.
-    const breakdown = capstoneRubric.criteria.map((crit) => {
-      const earned = Math.max(0, Math.min(crit.weight, Math.round(selfScores[crit.name] ?? 0)));
-      return { criterion: crit.name, earned, max: crit.weight, passed: earned >= crit.weight / 2 };
-    });
+    // SQL scores derive from executing the queries + structured brief checks.
+    // Other courses: structured self-check against the published rubric.
+    const sqlEvaluation = isSqlCapstone
+      ? evaluateSqlCapstone(sqlQueries, capstoneSummary.trim())
+      : null;
+    const breakdown =
+      sqlEvaluation?.breakdown ??
+      capstoneRubric.criteria.map((crit) => {
+        const earned = Math.max(0, Math.min(crit.weight, Math.round(selfScores[crit.name] ?? 0)));
+        return { criterion: crit.name, earned, max: crit.weight, passed: earned >= crit.weight / 2 };
+      });
     const { total: totalScore, passed } = evaluateRubricPass(capstoneRubric, breakdown);
 
     setRubricFeedback({
       score: totalScore,
       passed,
       breakdown,
+      checks: sqlEvaluation?.checks,
     });
     onRecordStudyActivity();
 
@@ -1002,7 +1046,7 @@ function ModuleWorkspace({
           capstoneTitle: capstoneTitle.trim() || course.capstoneTitle,
           capstoneSummary: capstoneSummary.trim(),
           artifactUrl: artifactUrl.trim(),
-          artefactText: artefactText.trim(),
+          artefactText: submittedArtefact,
           score: totalScore,
           breakdown,
         },
@@ -1041,7 +1085,7 @@ function ModuleWorkspace({
         capstoneTitle: capstoneTitle.trim() || course.capstoneTitle,
         capstoneSummary: capstoneSummary.trim(),
         artifactUrl: artifactUrl.trim(),
-        artefactText: artefactText.trim(),
+        artefactText: submittedArtefact,
         rubricScore: totalScore,
         rubricBreakdown: breakdown,
         skillsVerified: COURSE_SKILLS_VERIFIED[course.id] ?? course.outcomes,
@@ -1582,9 +1626,12 @@ function ModuleWorkspace({
           {/* TAB 2: QUICK KNOWLEDGE CHECK */}
           {studyTab === 'quiz' && (
             <div className="mt-6 space-y-4">
-              <div className="rounded-2xl bg-[#F8FAFC] border border-slate-200 p-5 space-y-3">
+              <div className="rounded-2xl bg-[#F8FAFC] border border-slate-200 p-5 space-y-4">
                 <p className="text-xs font-bold uppercase tracking-wider text-[#0056D2]">
                   Quick Concept Check
+                  {studyPack.knowledgeChecks.length > 1
+                    ? ` · ${studyPack.knowledgeChecks.length} questions, all must be correct`
+                    : ''}
                 </p>
                 {savedModule?.completed &&
                   !savedModule?.quizPassed &&
@@ -1593,91 +1640,101 @@ function ModuleWorkspace({
                       Lesson work verified! Answer this quick check to unlock the next lesson.
                     </p>
                   )}
-                <p className="text-sm font-bold text-[#0F172A] leading-snug">
-                  {renderInlineFormattedText(studyPack.knowledgeCheck.question, 'light')}
-                </p>
-
-                <div className="space-y-2" role="radiogroup" aria-label="Quiz answer options">
-                  {studyPack.knowledgeCheck.options.map((opt, idx) => {
-                    const selected = selectedQuizOption === idx;
-                    const isCorrect = idx === studyPack.knowledgeCheck.correctIndex;
-                    return (
-                      <button
-                        key={opt}
-                        type="button"
-                        role="radio"
-                        aria-checked={selected}
-                        onClick={() => {
-                          setSelectedQuizOption(idx);
-                          setQuizSubmitted(false);
-                        }}
-                        className={`w-full min-h-[44px] text-left p-3.5 rounded-xl border text-xs font-semibold transition-colors cursor-pointer ${
-                          quizSubmitted && isCorrect
-                            ? 'bg-emerald-50 border-emerald-500 text-emerald-950'
-                            : quizSubmitted && selected && !isCorrect
-                              ? 'bg-red-50 border-red-400 text-red-950'
-                              : selected
-                                ? 'bg-[#0056D2] border-[#0056D2] text-white'
-                                : 'bg-white border-slate-200 text-[#0F172A] hover:border-[#0056D2]'
-                        }`}
-                      >
-                        {renderInlineFormattedText(opt, 'light')}
-                        {quizSubmitted && isCorrect && (
-                          <span className="ml-2 font-extrabold">(correct answer)</span>
-                        )}
-                        {quizSubmitted && selected && !isCorrect && (
-                          <span className="ml-2 font-extrabold">(your answer — incorrect)</span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
+                {studyPack.knowledgeChecks.map((check, qIdx) => (
+                  <div key={check.question} className="space-y-2.5">
+                    <p className="text-sm font-bold text-[#0F172A] leading-snug">
+                      {studyPack.knowledgeChecks.length > 1 ? `${qIdx + 1}. ` : ''}
+                      {renderInlineFormattedText(check.question, 'light')}
+                    </p>
+                    <div
+                      className="space-y-2"
+                      role="radiogroup"
+                      aria-label={`Quiz question ${qIdx + 1} answer options`}
+                    >
+                      {check.options.map((opt, idx) => {
+                        const selected = selectedQuizOptions[qIdx] === idx;
+                        const isCorrect = idx === check.correctIndex;
+                        return (
+                          <button
+                            key={opt}
+                            type="button"
+                            role="radio"
+                            aria-checked={selected}
+                            onClick={() => {
+                              setSelectedQuizOptions((prev) =>
+                                prev.map((v, i) => (i === qIdx ? idx : v))
+                              );
+                              setQuizSubmitted(false);
+                            }}
+                            className={`w-full min-h-[44px] text-left p-3.5 rounded-xl border text-xs font-semibold transition-colors cursor-pointer ${
+                              quizSubmitted && isCorrect
+                                ? 'bg-emerald-50 border-emerald-500 text-emerald-950'
+                                : quizSubmitted && selected && !isCorrect
+                                  ? 'bg-red-50 border-red-400 text-red-950'
+                                  : selected
+                                    ? 'bg-[#0056D2] border-[#0056D2] text-white'
+                                    : 'bg-white border-slate-200 text-[#0F172A] hover:border-[#0056D2]'
+                            }`}
+                          >
+                            {renderInlineFormattedText(opt, 'light')}
+                            {quizSubmitted && isCorrect && (
+                              <span className="ml-2 font-extrabold">(correct answer)</span>
+                            )}
+                            {quizSubmitted && selected && !isCorrect && (
+                              <span className="ml-2 font-extrabold">(your answer — incorrect)</span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {quizSubmitted && selectedQuizOptions[qIdx] !== check.correctIndex && (
+                      <p className="text-xs text-red-950 bg-red-50 border border-red-300 rounded-xl p-3 leading-relaxed">
+                        <strong>Review:</strong>{' '}
+                        {renderInlineFormattedText(check.explanation, 'light')}
+                      </p>
+                    )}
+                  </div>
+                ))}
 
                 <button
                   type="button"
-                  disabled={selectedQuizOption === null}
+                  disabled={selectedQuizOptions.some((opt) => opt === null)}
                   onClick={handleCheckQuiz}
                   className="tactile-press min-h-[44px] px-5 py-2.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold disabled:opacity-40 cursor-pointer shadow-sm"
                 >
-                  Check Answer
+                  Check Answer{studyPack.knowledgeChecks.length > 1 ? 's' : ''}
                 </button>
 
                 <div aria-live="polite">
-                {quizSubmitted && (
-                  selectedQuizOption === studyPack.knowledgeCheck.correctIndex ? (
-                    <motion.div
-                      key={`quiz-pass-${quizCelebrateKey}`}
-                      initial={{ opacity: 0, scale: 0.94, y: 6 }}
-                      animate={{ opacity: 1, scale: 1, y: 0 }}
-                      transition={{ type: 'spring', stiffness: 380, damping: 22 }}
-                      className="mt-2 rounded-xl bg-emerald-50 border border-emerald-400 p-3.5 text-xs text-emerald-950 space-y-1.5"
-                    >
-                      <div className="flex items-center gap-2 font-extrabold text-emerald-800">
-                        <motion.span
-                          initial={{ rotate: -20, scale: 0.5 }}
-                          animate={{ rotate: [0, 12, -8, 0], scale: [0.7, 1.18, 1] }}
-                          transition={{ duration: 0.45 }}
-                          className="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-[#F2A900] text-[#0F172A]"
-                        >
-                          <Sparkles className="w-3.5 h-3.5" />
-                        </motion.span>
-                        <span>Quiz Passed — Great Understanding!</span>
-                      </div>
-                      <p className="leading-relaxed">
-                        {renderInlineFormattedText(studyPack.knowledgeCheck.explanation, 'light')}
-                      </p>
-                    </motion.div>
-                  ) : (
-                    <motion.div
-                      key={`quiz-miss-${selectedQuizOption}`}
-                      animate={{ x: [-5, 5, -3, 3, 0] }}
-                      transition={{ duration: 0.3 }}
-                      className="mt-2 rounded-xl bg-red-50 border border-red-300 p-3 text-xs text-red-950 leading-relaxed"
-                    >
-                      <strong>Review:</strong> {renderInlineFormattedText(studyPack.knowledgeCheck.explanation, 'light')}
-                    </motion.div>
-                  )
-                )}
+                  {quizSubmitted &&
+                    studyPack.knowledgeChecks.every(
+                      (check, idx) => selectedQuizOptions[idx] === check.correctIndex
+                    ) && (
+                      <motion.div
+                        key={`quiz-pass-${quizCelebrateKey}`}
+                        initial={{ opacity: 0, scale: 0.94, y: 6 }}
+                        animate={{ opacity: 1, scale: 1, y: 0 }}
+                        transition={{ type: 'spring', stiffness: 380, damping: 22 }}
+                        className="mt-2 rounded-xl bg-emerald-50 border border-emerald-400 p-3.5 text-xs text-emerald-950 space-y-1.5"
+                      >
+                        <div className="flex items-center gap-2 font-extrabold text-emerald-800">
+                          <motion.span
+                            initial={{ rotate: -20, scale: 0.5 }}
+                            animate={{ rotate: [0, 12, -8, 0], scale: [0.7, 1.18, 1] }}
+                            transition={{ duration: 0.45 }}
+                            className="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-[#F2A900] text-[#0F172A]"
+                          >
+                            <Sparkles className="w-3.5 h-3.5" />
+                          </motion.span>
+                          <span>Quiz Passed — Great Understanding!</span>
+                        </div>
+                        {studyPack.knowledgeChecks.map((check) => (
+                          <p key={check.question} className="leading-relaxed">
+                            {renderInlineFormattedText(check.explanation, 'light')}
+                          </p>
+                        ))}
+                      </motion.div>
+                    )}
                 </div>
               </div>
             </div>
@@ -1926,7 +1983,7 @@ function ModuleWorkspace({
                           Isolated Experiment Scratchpad ({activeModule.runtime?.toUpperCase() ?? 'JS'})
                         </h4>
                         <p className="text-[11px] text-[#475569]">
-                          Test ideas freely without modifying your graded solution or test results.
+                          Test ideas freely without modifying your solution or test results.
                         </p>
                       </div>
                     </div>
@@ -2773,11 +2830,13 @@ function ModuleWorkspace({
                       <div className="space-y-1.5">
                         <div className="flex items-center justify-between gap-2">
                           <label htmlFor="capstone-summary" className="block text-xs font-bold text-[#0F172A]">
-                            Architecture &amp; Implementation Brief (min 20 words covering key concepts)
+                            {isSqlCapstone
+                              ? 'Brief with reconciliation (300–500 words)'
+                              : 'Architecture & Implementation Brief (min 20 words covering key concepts)'}
                           </label>
                           {(() => {
                             const words = capstoneSummary.trim().split(/\s+/).filter(Boolean).length;
-                            const meetsWords = words >= 20;
+                            const meetsWords = isSqlCapstone ? words >= 300 && words <= 500 : words >= 20;
                             return (
                               <span
                                 className={`inline-flex items-center gap-1 text-[11px] font-bold tabular-nums ${
@@ -2793,7 +2852,7 @@ function ModuleWorkspace({
                                     <CheckCircle2 className="w-3.5 h-3.5 text-[#F2A900]" />
                                   </motion.span>
                                 )}
-                                <span>{words}/20+ words</span>
+                                <span>{isSqlCapstone ? `${words}/300–500 words` : `${words}/20+ words`}</span>
                               </span>
                             );
                           })()}
@@ -2804,7 +2863,11 @@ function ModuleWorkspace({
                           required
                           value={capstoneSummary}
                           onChange={(e) => setCapstoneSummary(e.target.value)}
-                          placeholder="Explain how the pieces from Lessons 1–11 work together, how you handled edge cases, and what the result does..."
+                          placeholder={
+                            isSqlCapstone
+                              ? 'Cover the retention audit (name C3/C8 and C7), WHERE vs HAVING and the refunded $500, CTE fan-out prevention with the A6 and tie-breaker decisions, and reconcile $2,500 + $450 + $210 = $3,160...'
+                              : 'Explain how the pieces from Lessons 1–11 work together, how you handled edge cases, and what the result does...'
+                          }
                           className={`w-full rounded-xl bg-[#F8FAFC] border px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-[#5B6B82] focus:outline-none transition-colors ${
                             capstoneSummary.trim().split(/\s+/).filter(Boolean).length >= 20
                               ? 'border-[#0056D2]/60 focus:border-[#0056D2]'
@@ -2834,9 +2897,10 @@ function ModuleWorkspace({
                           <a className="font-bold underline" href={capstoneRubric?.scenarioPack} download>
                             download scenario pack
                           </a>
-                          . Pass = 80/100+ AND at least half marks in each core criterion. Mark yourself
-                          honestly against the observable criteria below; the SAMPLE scoresheet on the course
-                          page shows the standard.
+                          . Pass = 80/100+ AND at least half marks in each core criterion.{' '}
+                          {isSqlCapstone
+                            ? 'Your four queries are executed against the seeded capstone tables and scored from the results — there are no scores to enter yourself. The SAMPLE scoresheet on the course page shows the standard.'
+                            : 'This is a structured self-check: score yourself honestly against the observable criteria below; the SAMPLE scoresheet on the course page shows the standard. There is no human examiner.'}
                         </p>
                         <ol className="mt-2 list-decimal pl-4 space-y-1">
                           {(capstoneRubric?.submission ?? []).map((item) => (
@@ -2844,19 +2908,49 @@ function ModuleWorkspace({
                           ))}
                         </ol>
                       </div>
-                      <div className="space-y-1.5">
-                        <label htmlFor="capstone-artefact" className="block text-xs font-bold text-[#0F172A]">
-                          Artefact pack (paste text/code/tables, or link above)
-                        </label>
-                        <textarea
-                          id="capstone-artefact"
-                          rows={8}
-                          value={artefactText}
-                          onChange={(e) => setArtefactText(e.target.value)}
-                          placeholder="Paste your artefact pack here: queries/code, tables, calculations, templates, evidence..."
-                          className="w-full rounded-xl bg-[#F8FAFC] border border-slate-300 px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-[#5B6B82] focus:outline-none focus:border-[#0056D2]"
-                        />
-                      </div>
+                      {isSqlCapstone ? (
+                        <div className="space-y-4">
+                          <div className="rounded-xl bg-[#0F172A] text-slate-100 p-4 overflow-x-auto">
+                            <p className="text-[11px] font-bold uppercase tracking-wider text-[#F2A900]">
+                              Seeded capstone tables (fictional SAMPLE inputs)
+                            </p>
+                            <pre className="mt-2 text-[11px] leading-relaxed whitespace-pre">{SQL_CAPSTONE_SCHEMA_SQL}</pre>
+                          </div>
+                          {SQL_CAPSTONE_QUESTIONS.map((q) => (
+                            <div key={q.id} className="space-y-1.5">
+                              <label htmlFor={`capstone-${q.id}`} className="block text-xs font-bold text-[#0F172A]">
+                                {q.title}
+                              </label>
+                              <p className="text-[11px] text-[#475569] leading-relaxed">{q.spec}</p>
+                              <textarea
+                                id={`capstone-${q.id}`}
+                                rows={6}
+                                value={sqlQueries[q.id]}
+                                onChange={(e) =>
+                                  setSqlQueries((prev) => ({ ...prev, [q.id]: e.target.value }))
+                                }
+                                placeholder={`Write your ${q.id.toUpperCase()} query here...`}
+                                spellCheck={false}
+                                className="w-full rounded-xl bg-[#F8FAFC] border border-slate-300 px-3.5 py-2.5 text-sm font-mono text-[#0F172A] placeholder:text-[#5B6B82] focus:outline-none focus:border-[#0056D2]"
+                              />
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="space-y-1.5">
+                          <label htmlFor="capstone-artefact" className="block text-xs font-bold text-[#0F172A]">
+                            Artefact pack (paste text/code/tables, or link above)
+                          </label>
+                          <textarea
+                            id="capstone-artefact"
+                            rows={8}
+                            value={artefactText}
+                            onChange={(e) => setArtefactText(e.target.value)}
+                            placeholder="Paste your artefact pack here: queries/code, tables, calculations, templates, evidence..."
+                            className="w-full rounded-xl bg-[#F8FAFC] border border-slate-300 px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-[#5B6B82] focus:outline-none focus:border-[#0056D2]"
+                          />
+                        </div>
+                      )}
                       {rubricError && (
                         <div role="alert" className="rounded-xl bg-red-50 border border-red-300 p-3.5 text-xs font-semibold text-red-900">{rubricError}</div>
                       )}
@@ -2905,7 +2999,7 @@ function ModuleWorkspace({
                       {/* Live Scoring checklist Criteria Table */}
                       <div className="rounded-xl bg-[#F8FAFC] border border-slate-200 p-4 space-y-2.5">
                         <div className="flex items-center justify-between text-xs font-bold text-[#0F172A]">
-                          <span>Published rubric — structured self-check</span>
+                          <span>{isSqlCapstone ? 'Published rubric — marked by executing your queries' : 'Published rubric — structured self-check'}</span>
                           <AttentionPulse changeKey={rubricFeedback?.score ?? 'pending'}>
                             <span className="text-[#0056D2] tabular-nums">
                               {rubricFeedback ? (
@@ -2928,24 +3022,62 @@ function ModuleWorkspace({
                                 <p className="text-[#475569] mt-0.5">Full marks: {crit.fullMarks}</p>
                                 <p className="text-[#475569] mt-0.5">Common deductions: {crit.deductions}</p>
                               </div>
-                              <label className="shrink-0 text-right">
-                                <span className="block font-mono font-bold tabular-nums text-[#0056D2]">{row ? `${row.earned}/${row.max}` : `${crit.weight} pts`}</span>
-                                <input
-                                  type="number" min={0} max={crit.weight} step={1}
-                                  aria-label={`Self-check score for ${crit.name} out of ${crit.weight}`}
-                                  value={selfScores[crit.name] ?? ''}
-                                  onChange={(e) => setSelfScores((prev) => ({ ...prev, [crit.name]: Number(e.target.value) }))}
-                                  className="mt-1 w-20 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-sm text-[#0F172A]"
-                                />
-                              </label>
+                              {isSqlCapstone ? (
+                                <span className="shrink-0 font-mono font-bold tabular-nums text-[#0056D2]">
+                                  {row ? `${row.earned}/${row.max}` : `${crit.weight} pts`}
+                                </span>
+                              ) : (
+                                <label className="shrink-0 text-right">
+                                  <span className="block font-mono font-bold tabular-nums text-[#0056D2]">{row ? `${row.earned}/${row.max}` : `${crit.weight} pts`}</span>
+                                  <input
+                                    type="number" min={0} max={crit.weight} step={1}
+                                    aria-label={`Self-check score for ${crit.name} out of ${crit.weight}`}
+                                    value={selfScores[crit.name] ?? ''}
+                                    onChange={(e) => setSelfScores((prev) => ({ ...prev, [crit.name]: Number(e.target.value) }))}
+                                    className="mt-1 w-20 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-sm text-[#0F172A]"
+                                  />
+                                </label>
+                              )}
                             </div>
                           );
                         })}
                       </div>
 
+                      {isSqlCapstone && rubricFeedback?.checks && (
+                        <div className="rounded-xl bg-white border border-slate-200 p-4 space-y-2" aria-live="polite">
+                          <p className="text-xs font-extrabold text-[#0F172A]">
+                            Execution checks — {rubricFeedback.checks.filter((c) => c.passed).length}/
+                            {rubricFeedback.checks.length} passed
+                          </p>
+                          <ul className="space-y-1.5">
+                            {rubricFeedback.checks.map((check) => (
+                              <li key={`${check.criterion}-${check.label}`} className="flex items-start gap-2 text-xs">
+                                {check.passed ? (
+                                  <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600 mt-0.5" />
+                                ) : (
+                                  <AlertCircle className="w-4 h-4 shrink-0 text-red-500 mt-0.5" />
+                                )}
+                                <span className="min-w-0">
+                                  <span className="font-semibold text-[#0F172A]">
+                                    {check.label} ({check.points}/{check.maxPoints})
+                                  </span>
+                                  {!check.passed && (
+                                    <span className="block text-[#475569]">{check.detail}</span>
+                                  )}
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
                       {rubricFeedback && !rubricFeedback.passed && (
                         <div className="rounded-xl bg-amber-50 border border-amber-300 p-3.5 text-xs text-amber-900">
-                          Your artefact scored {rubricFeedback.score}/100. Pass needs 80/100+ and at least half marks in each core criterion — fix the named deductions above and resubmit.
+                          {isSqlCapstone
+                          ? `Your capstone scored ${rubricFeedback.score}/100 from the execution checks below.`
+                          : `Your self-check scored ${rubricFeedback.score}/100 against the rubric.`}{' '}
+                        Pass needs 80/100+ and at least half marks in each core criterion — fix the named
+                        deductions and resubmit.
                         </div>
                       )}
 
@@ -2988,7 +3120,7 @@ function ModuleWorkspace({
                         type="submit"
                         className="tactile-press squash-cta min-h-[44px] px-5 py-2.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold transition-colors cursor-pointer shadow-sm"
                       >
-                        Submit final project for grading
+                        {isSqlCapstone ? 'Submit for marking' : 'Submit self-check'}
                       </button>
                     </div>
                   </form>
@@ -3020,7 +3152,7 @@ function ModuleWorkspace({
                   You graduated from {course.title}
                 </h3>
                 <p className="text-xs sm:text-sm text-[#475569] max-w-2xl leading-relaxed">
-                  Your graded final project, skill transcript, and portfolio artifact are saved. Download your verified certificate or share your certificate ID so anyone can check it.
+                  Your final project, skill transcript, and portfolio artifact are saved. Download your verified certificate or share your certificate ID so anyone can check it.
                 </p>
               </div>
 

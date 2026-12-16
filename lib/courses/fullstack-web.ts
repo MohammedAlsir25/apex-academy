@@ -23,7 +23,7 @@ export const FULLSTACK_WEB_COURSE: Course = {
     'Immutable typed UI state reducers, search filtering, and stable pagination envelopes',
     'REST API contract modeling, strict input validators, and SQL relational account queries',
     'RBAC/IDOR security guards, sliding-window rate limiters, and idempotent webhook handlers',
-    'Core Web Vitals & Full-Stack Architecture Final project graded on the mentor scoring checklist',
+    'Core Web Vitals & Full-Stack Architecture Final project assessed by structured self-check against the published rubric',
   ],
   outcomes: [
     'Write bug-free immutable state updates, filters, and pagination envelopes in JS/TS',
@@ -1177,7 +1177,7 @@ FROM accounts a
           title: 'Live Example: Complete Stack Summary',
           description: 'Structured 4-part capstone architecture.',
           code: '1. Frontend: Normalized models, immutable updates, and optimistic rollback.\n2. API & SQL: POST 201 / 422 validation, clamped pagination, and normalized account SQL JOINs.\n3. Security: 401/403 RBAC IDOR guard, sliding-window rate limiter, and webhook idempotency.\n4. Caching: private, no-store on user APIs and public caching on hashed static assets.',
-          expectedOutput: 'Clears all 4 Mentor Rubric pillars.',
+          expectedOutput: 'Clears all 4 published-rubric pillars in the structured self-check.',
         },
         commonMistake: {
           title: 'Leaving Out Backend Safety Controls',

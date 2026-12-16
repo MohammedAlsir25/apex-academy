@@ -196,7 +196,7 @@ export const JOLT_HESITATIONS: JoltHesitationSpec[] = [
     protections: [
       'Every module runs straight in your browser in 20–50 minute steps—zero setup friction.',
       'No cohort expiration timers: pause during busy weeks and resume exactly where you left off.',
-      'Covered by our 30-day final-project coaching promise (conditions apply): complete all 12 lessons, submit within 30 days of paying, score below 80/100, and we email feedback on the missed checklist criteria. No refund is included.',
+      'Covered by our 30-day final-project coaching promise (conditions apply): complete all 12 lessons, submit within 30 days of paying, and your structured self-check scores below 80/100, and we email feedback on the criteria you marked down. No refund is included.',
     ],
     recommendedActionLabel: 'Start 7-Day Free Trial',
     recommendedActionMode: 'trial',
@@ -210,7 +210,7 @@ export const JOLT_HESITATIONS: JoltHesitationSpec[] = [
     protections: [
       'Check the lesson quality in the free lessons first — Lesson 1 with no sign-up, Lessons 2–3 with a free account — before entering any payment method.',
       'Start a 7-day Apex Plus trial with nothing due today and one-click cancellation before day 7.',
-      'If you complete all 12 lessons and submit your final project within 30 days of paying but score below 80/100, email us for feedback on what to fix before resubmitting. This coaching promise does not include a refund.',
+      'If you complete all 12 lessons and submit your final project within 30 days of paying but your structured self-check scores below 80/100, email us for feedback on what to fix before resubmitting. This coaching promise does not include a refund.',
     ],
     recommendedActionLabel: 'Start 7-Day Free Trial',
     recommendedActionMode: 'trial',

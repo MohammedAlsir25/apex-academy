@@ -4,41 +4,82 @@
 
 ## Artefact you submit
 
-Query pack (4 runnable queries) + architecture brief + reconciliation
+Query pack (Q1–Q4 runnable queries) + brief (300–500 words) with reconciliation.
 
-## Submission checklist
+Dialect: Postgres-style SQL as taught in the browser engine (`LIMIT`, single-quoted strings, `paid = 1` flag on invoices).
 
-1. Query pack — four runnable queries against the course tables (customers, orders, invoices, accounts):
-2. Architecture brief (300–500 words): why explicit columns, IS NOT NULL and LEFT JOIN protect churn audits; WHERE vs HAVING ordering; how the CTE prevents join fan-out double-counting. (This keeps the current brief prompt — it is a good prompt.)
-3. Reconciliation check: one number in the brief traced back to a query result (e.g. regional totals sum to total paid revenue), with any excluded rows (refunded, NULL region) counted and explained.
+## The assignment — Q1–Q4
+
+> **Q1 — Retention gap audit.** List **every** customer, including customers with no paid orders. Columns: `id, name, region, paid_order_count`. Count only paid orders; customers with none must show `0`, not disappear and not show NULL. Sort by `id` ascending.
+>
+> **Q2 — Regional paid revenue.** For each region, show `region, paid_orders, total_revenue` from **paid orders only**, excluding customers whose region is NULL. Keep only regions with total paid revenue of **at least $500** — this is Finance's reporting floor: below it, a region is reviewed manually rather than reported. Sort by `total_revenue` descending, then `region` ascending.
+>
+> **Q3 — Paid revenue per account (CTE).** Using a CTE that pre-aggregates invoices **before** joining, list **every** account with `id, company, region, paid_revenue_to_date`, where paid revenue is the sum of `amount - discount` over paid invoices only. Accounts with no paid invoices show `0`. Sort by `region`, then `paid_revenue_to_date` descending, then `id`. (This is paid revenue to date, not lifetime value.)
+>
+> **Q4 — Regional leaderboard.** Rank accounts within their region by paid revenue to date, highest first, as `regional_rank`, using `ROW_NUMBER() OVER (PARTITION BY …)`. Include **every** account — zero-revenue accounts rank last in their region, they do not vanish. Ties must break deterministically. Columns: `id, company, region, paid_revenue_to_date, regional_rank`. Sort by `region`, then `regional_rank`.
+
+## Brief specification
+
+- **Length:** 300–500 words.
+- **Must cover:** (1) why explicit columns, `IS NOT NULL` handling and `LEFT JOIN` protect the retention audit — naming C3/C8 and C7 from your own Q1 result; (2) `WHERE` vs `HAVING` ordering, the refunded $500, and why the $500 Finance floor is a reporting rule, not a performance judgement; (3) how CTE pre-aggregation prevents fan-out, with the A6 zero-revenue and tie-breaker decisions stated.
+- **Reconciliation (numbers must match your results):** reported regions $2,500 + APAC $450 + NULL-region $210 = grand paid $3,160; excluded rows counted (1 refunded, 1 NULL-region customer, 2 unpaid invoices in Q3/Q4).
+- **Precision rules:** zero paid orders is a *retention signal to audit*, not proof of churn; `paid_revenue_to_date` is not LTV; no invented outcomes, employers or salary claims.
 
 ## Fictional scenario inputs (use these; do not invent replacements)
 
-**All inputs below are FICTIONAL and supplied for assessment.** Use them exactly; do not invent replacements, customers, results or outcomes. Show the inputs you use in your artefact so a marker can re-derive every number. If you change or exclude any input, name it and explain why in your reconciliation/self-check.
+**All inputs below are FICTIONAL and supplied for assessment.** The tables are seeded in the capstone environment exactly as shown; run your four queries there. If anything here ever disagrees with the seeded tables, the seeded tables govern and you must name the discrepancy in your reconciliation.
 
-### Where the data lives (read this first)
-
-The tables for this capstone live **in the course environment** — run your four queries there against the course tables exactly as seeded. This pack states the schema and seed facts so your brief and reconciliation can be checked; if anything here ever disagrees with the live course tables, the live tables govern and you must name the discrepancy in your reconciliation.
-
-### Schema (course tables)
+### Schema (canonical — matches the lesson seeds)
 
 ```sql
-customers(customer_id, customer_name, region)        -- region may be NULL
-orders(order_id, customer_id, status, amount)        -- status includes 'paid' and 'refunded'
-invoices(invoice_id, account_id, status, amount)     -- status includes 'paid'
-accounts(account_id, account_name, region)
+customers(id, name, plan, region)                    -- region may be NULL
+orders(order_id, customer_id, status, amount)        -- status: 'paid' | 'refunded'; customer_id -> customers.id
+accounts(id, company, region)
+invoices(invoice_id, customer_id, amount, discount, paid)
+                                                     -- paid: 1 = paid, 0 = unpaid; customer_id -> accounts.id
 ```
 
-Relationships: `orders.customer_id -> customers.customer_id`; `invoices.account_id -> accounts.account_id`. Money amounts are in whole dollars as seeded.
+Money is whole dollars. Net invoice value = `amount - discount`.
 
-### Seed facts your queries and reconciliation must account for
+### Seed data
 
-- Exactly **2 customers have zero orders** — Q1's LEFT JOIN must surface them; an INNER JOIN would silently hide them from a churn audit.
-- Exactly **1 customer row has a NULL region** — test it with `IS NULL` / `IS NOT NULL`, never `= NULL`, and count it in the reconciliation with an owner/follow-up.
-- Exactly **1 order is `refunded`** — it must be filtered in `WHERE` (before `GROUP BY`) so it never inflates regional revenue; count it as an excluded row.
-- Q2 regional revenue uses paid orders only, grouped by region; state and justify your `HAVING` threshold in one sentence (an unjustified round number is a deduction).
-- Q3 pre-aggregates paid-invoice LTV in a CTE before joining to accounts, so join fan-out cannot double-count; Q4 ranks with `ROW_NUMBER() OVER (PARTITION BY region ORDER BY ltv DESC, <tie-breaker>)` — include a deterministic tie-breaker and decide explicitly whether zero-LTV accounts appear on the leaderboard.
-- Reconciliation: regional paid totals must sum to the total paid revenue from the same tables; excluded rows (refunded, NULL region) are counted and explained, not plugged.
+```sql
+INSERT INTO customers VALUES
+('C1','Acme Robotics','Enterprise','NA'),
+('C2','Beacon Health','Pro','EU'),
+('C3','Cedar Labs','Starter','NA'),        -- zero orders
+('C4','Delta Logistics','Enterprise','APAC'),
+('C5','Ember Health','Pro','EU'),
+('C6','Falcon Ops','Pro','NA'),
+('C7','Grove Works','Starter',NULL),       -- the one NULL region
+('C8','Harbor Bio','Starter','APAC');      -- zero orders
+
+INSERT INTO orders VALUES
+(101,'C1','paid',600),(102,'C1','paid',400),(103,'C2','paid',320),
+(104,'C4','paid',450),(105,'C5','paid',240),(106,'C6','paid',500),
+(107,'C6','refunded',500),                -- the one refund; must never enter revenue
+(108,'C7','paid',210),                    -- paid, but NULL-region customer
+(109,'C2','paid',180),(110,'C5','paid',260);
+
+INSERT INTO accounts VALUES
+('A1','Northstar Ops','NA'),('A2','Harbor Systems','NA'),  -- deliberate revenue tie (800)
+('A3','Beacon EU','EU'),('A4','Delta Ops','APAC'),         -- deliberate revenue tie (580)
+('A5','Ember Health EU','EU'),
+('A6','Falcon Labs','NA'),                                  -- zero paid revenue (only an unpaid invoice)
+('A7','Grove APAC','APAC');
+
+INSERT INTO invoices VALUES
+('INV-1','A1',500,50,1),('INV-2','A1',350,0,1),   -- A1 net paid = 800
+('INV-3','A2',900,100,1),                          -- A2 net paid = 800 (tie)
+('INV-4','A3',420,0,1),
+('INV-5','A4',700,120,1),                          -- A4 net paid = 580
+('INV-6','A5',300,0,1),('INV-7','A5',260,10,1),    -- A5 net paid = 550
+('INV-8','A6',900,0,0),                            -- unpaid trap: A6 paid revenue = 0
+('INV-9','A7',580,0,1),                            -- A7 net paid = 580 (tie)
+('INV-10','A3',1000,0,0);                          -- unpaid trap: must not lift A3
+```
+
+**Seed facts:** exactly 2 zero-order customers (C3 Cedar Labs, C8 Harbor Bio) · exactly 1 NULL region (C7 Grove Works, who *does* have a paid order) · exactly 1 refunded order (107, $500) · 2 unpaid invoices (INV-8, INV-10) · revenue ties in NA (800/800) and APAC (580/580) · 1 zero-paid-revenue account (A6 Falcon Labs).
 
 ## Pass rule
 
@@ -54,31 +95,31 @@ Common deductions: Query errors; SELECT *; unstable sort; cryptic aliases
 
 ### JOIN & NULL retention hygiene — 20 points (core)
 
-Full marks: Q1 uses LEFT JOIN so zero-order customers appear; IS NOT NULL / IS NULL used correctly (never = NULL); brief explains what an INNER JOIN would silently hide
+Full marks: Q1 LEFT JOIN returns all 8 customers with C3/C8 at 0 and C7 NULL region visible; IS NULL / IS NOT NULL used correctly (never = NULL); Q4 keeps zero-revenue A6 ranked, not vanished
 
-Common deductions: Zero-order accounts dropped; NULL compared with =; retention claim asserted, not shown
+Common deductions: Zero-order customers dropped (INNER JOIN gives 6 rows); COUNT(*) giving zeros a count of 1; NULL compared with =; zero orders claimed as proof of churn
 
 ### Aggregation discipline (WHERE vs HAVING) — 20 points (core)
 
-Full marks: Refunded/unpaid rows filtered in WHERE before GROUP BY; HAVING only filters aggregated buckets; threshold justified in one sentence
+Full marks: Refunded $500 and NULL region filtered in WHERE before GROUP BY; HAVING applies the $500 Finance reporting floor to aggregated buckets; Q2 returns exactly NA 1500 and EU 1000
 
-Common deductions: Refunds inflating revenue; HAVING used as row filter; unexplained magic threshold
+Common deductions: Refund inflating NA to 2000; HAVING used as row filter; $500 floor described as a performance judgement instead of a reporting rule
 
 ### CTE isolation & window partitioning — 20 points (core)
 
-Full marks: LTV pre-aggregated in a CTE before joining (no fan-out); ROW_NUMBER() partitioned by region, ordered by LTV with a tie-breaker; row detail preserved
+Full marks: Paid revenue to date pre-aggregated in a CTE before joining (no fan-out, discounts applied, unpaid excluded, A6 at 0); ROW_NUMBER() partitioned by region with a deterministic id tie-breaker; row detail preserved
 
-Common deductions: Join-then-sum double-counting; rank collapses rows; ties broken arbitrarily
+Common deductions: Join-then-sum double-counting; discounts ignored (A1 850); unpaid invoices counted (A3 1420); rank collapses rows; ties broken arbitrarily
 
 ### Data-quality & reconciliation — 10 points
 
-Full marks: Excluded rows counted (refunded, NULL region); regional totals reconciled to grand total; discrepancies explained, not hidden
+Full marks: Reported $2,500 + APAC $450 + NULL-region $210 reconciled to grand paid $3,160; excluded rows counted (1 refunded, 1 NULL-region, 2 unpaid); discrepancies explained, not hidden
 
 Common deductions: Numbers that don't tie out; silent exclusions
 
 ### Brief communication — 10 points
 
-Full marks: 300–500 words, plain language, each design choice tied to a business risk (churn invisibility, refund inflation, double-counting); no invented outcomes
+Full marks: 300–500 words, plain language, evidence named from your own results (C3/C8, C7, A6, tie-breaker); precision kept — zero orders are a signal to audit, paid revenue to date is not LTV; no invented outcomes
 
 Common deductions: Jargon without consequence; claims the queries don't support; over/under length
 
@@ -86,11 +127,11 @@ Common deductions: Jargon without consequence; claims the queries don't support;
 
 Sample total: **84/100 — Pass (SAMPLE, not a real student)**
 
-The sample query pack selects explicit columns throughout with readable aliases. Q1 left-joins customers to orders and flags region IS NULL, correctly surfacing two zero-order accounts. Q2 filters status = 'paid' in WHERE, groups by region, and applies HAVING SUM(amount) >= 500 — but never says why 500. Q3 pre-aggregates paid invoice LTV in a CTE, then inner-joins to accounts for the leaderboard, so zero-LTV accounts vanish from Q4 even though Q1 proved they exist. The window ranks by LTV with no tie-breaker. The brief (412 words) explains churn invisibility and refund inflation clearly, reconciles regional revenue to the paid grand total, counts 1 refunded and 1 NULL-region row excluded — but claims the warehouse "guarantees no churn account is missed", which Q4 contradicts.
+The sample query pack selects explicit columns throughout with readable aliases. Q1 left-joins customers to paid orders and returns all 8 customers, C3 and C8 at zero and C7 with a NULL region. Q2 filters status = 'paid' and region IS NOT NULL in WHERE, groups by region, and applies the $500 Finance floor in HAVING, returning NA 1500 and EU 1000. Q3 pre-aggregates paid revenue to date in a CTE and left-joins it back, so A6 appears at 0 with discounts applied and unpaid invoices excluded. Q4 partitions ROW_NUMBER() by region and ranks A6 last in NA — but the window ORDER BY has no tie-breaker, so the NA 800 tie and APAC 580 tie can swap ranks between runs. The brief (412 words) reconciles $2,500 reported + $450 APAC + $210 NULL-region to the $3,160 grand paid total and counts the excluded rows — but calls C3 and C8 "churned customers" when zero paid orders are only a retention signal to audit, and describes the $500 floor as regions "failing to perform" instead of a reporting rule.
 
-- Query correctness & explicit columns: 17/20 — All four queries run; explicit columns and aliases are clean. −3: Q4 sort is not deterministic when LTV ties.
-- JOIN & NULL retention hygiene: 15/20 — Q1 is exactly right — zero-order accounts visible, NULL tested properly. −5: Q4's INNER JOIN then drops those same accounts from the leaderboard; the brief doesn't notice the contradiction.
-- Aggregation discipline: 18/20 — Refunded rows removed in WHERE before grouping; HAVING correctly post-aggregation. −2: the 500 threshold is a magic number — one sentence of justification would earn it back.
-- CTE isolation & window partitioning: 16/20 — CTE pre-aggregation prevents fan-out; partition is correct. −4: no tie-breaker in ORDER BY ltv DESC, so equal-LTV ranks can swap between runs.
-- Data-quality & reconciliation: 9/10 — Regional totals tie to paid grand total; exclusions counted and explained. −1: NULL-region row counted but not assigned an owner/follow-up.
-- Brief communication: 9/10 — Plain, specific, every choice tied to a risk. −1: "guarantees no churn account is missed" overclaims what the queries prove.
+- Query correctness & explicit columns: 17/20 — All four queries run; explicit columns and aliases are clean. −3: Q4 sort is not deterministic when paid revenue ties (NA 800, APAC 580).
+- JOIN & NULL retention hygiene: 15/20 — Q1 is exactly right — all 8 customers, C3/C8 at zero, C7 NULL region visible, and A6 stays ranked in Q4. −5: the brief then calls C3 and C8 churned, claiming more than zero paid orders prove.
+- Aggregation discipline: 18/20 — Refunded $500 removed in WHERE before grouping; HAVING floor correctly post-aggregation. −2: the brief frames the $500 Finance floor as a performance judgement rather than a reporting rule.
+- CTE isolation & window partitioning: 16/20 — CTE pre-aggregation prevents fan-out; partition is correct and A6 is retained at 0. −4: no id tie-breaker in the window ORDER BY, so tied ranks can swap between runs.
+- Data-quality & reconciliation: 9/10 — $2,500 + $450 + $210 ties to the $3,160 grand paid total; exclusions counted. −1: the NULL-region customer is counted but given no owner or follow-up.
+- Brief communication: 9/10 — Plain and specific, evidence named from the results. −1: "churned customers" overclaims what zero paid orders prove.

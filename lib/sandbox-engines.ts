@@ -1216,7 +1216,7 @@ function executeSingleSelect(
   // Process JOINs
   if (joinsRaw) {
     const joinRegex =
-      /(INNER\s+JOIN|LEFT\s+JOIN|JOIN)\s+([A-Za-z_]\w*)(?:\s+(?:AS\s+)?([A-Za-z_]\w*))?\s+ON\s+([A-Za-z0-9_.]+)\s*=\s*([A-Za-z0-9_.]+)/gi;
+      /(INNER\s+JOIN|LEFT\s+JOIN|JOIN)\s+([A-Za-z_]\w*)(?:\s+(?:AS\s+)?([A-Za-z_]\w*))?\s+ON\s+([A-Za-z0-9_.]+)\s*=\s*([A-Za-z0-9_.]+)((?:\s+AND\s+[^]+?)?)(?=\s+(?:INNER\s+|LEFT\s+)?JOIN\s|$)/gi;
     let jm: RegExpExecArray | null;
     while ((jm = joinRegex.exec(joinsRaw)) !== null) {
       const isLeft = /^LEFT/i.test(jm[1]);
@@ -1224,6 +1224,10 @@ function executeSingleSelect(
       const jAlias = (jm[3] ?? jm[2]).toLowerCase();
       const leftKey = jm[4];
       const rightKey = jm[5];
+      // Extra ON conditions, e.g. LEFT JOIN orders o ON o.customer_id = c.id
+      // AND o.status = 'paid' — filtering in ON preserves unmatched left rows,
+      // unlike the same condition in WHERE.
+      const onExtra = (jm[6] ?? '').replace(/^\s+AND\s+/i, '').trim();
 
       const nextRows: SqlTableRow[] = [];
       for (const lRow of workingRows) {
@@ -1237,9 +1241,14 @@ function executeSingleSelect(
           const rVal =
             resolveColValue({ ...rRow, ...rPrefixed }, rightKey) ??
             resolveColValue({ ...rRow, ...rPrefixed }, leftKey);
-          if (lVal !== null && lVal === rVal) {
+          const merged = { ...rRow, ...lRow, ...rPrefixed };
+          if (
+            lVal !== null &&
+            lVal === rVal &&
+            (!onExtra || evalWhereClause(merged, onExtra))
+          ) {
             matched = true;
-            nextRows.push({ ...rRow, ...lRow, ...rPrefixed });
+            nextRows.push(merged);
           }
         }
         if (isLeft && !matched) {
@@ -1355,12 +1364,24 @@ function executeSingleSelect(
     if (hasWindow) {
       const winItem = selectItems.find((item) => /\bOVER\s*\(/i.test(item)) ?? '';
       const winMatch = winItem.match(
-        /^(ROW_NUMBER|RANK)\(\)\s+OVER\s*\((?:PARTITION\s+BY\s+([A-Za-z0-9_.]+)\s*)?(?:ORDER\s+BY\s+([A-Za-z0-9_.]+)(?:\s+(ASC|DESC))?)?\)/i
+        /^(ROW_NUMBER|RANK)\(\)\s+OVER\s*\(([\s\S]+)\)(?:\s+AS\s+[A-Za-z_]\w*)?$/i
       );
       if (winMatch) {
-        const partCol = winMatch[2];
-        const ordCol = winMatch[3];
-        const desc = /^DESC$/i.test(winMatch[4] ?? 'ASC');
+        const overBody = winMatch[2];
+        const partMatch = overBody.match(/PARTITION\s+BY\s+([A-Za-z0-9_.]+)/i);
+        const partCol = partMatch?.[1];
+        const orderMatch = overBody.match(/ORDER\s+BY\s+([\s\S]+)$/i);
+        // Support deterministic tie-breakers and expressions:
+        // ORDER BY COALESCE(p.paid_revenue, 0) DESC, a.id ASC
+        const ordKeys = splitSqlCommaTopLevel(orderMatch?.[1] ?? '')
+          .map((part) => {
+            const dirMatch = part.trim().match(/^([\s\S]+?)(?:\s+(ASC|DESC))?$/i);
+            return {
+              col: (dirMatch?.[1] ?? part).trim(),
+              desc: /^DESC$/i.test(dirMatch?.[2] ?? 'ASC'),
+            };
+          })
+          .filter((k) => k.col);
         const buckets = new Map<string, SqlTableRow[]>();
         for (const r of workingRows) {
           const k = partCol ? String(resolveColValue(r, partCol) ?? '') : '__all__';
@@ -1370,12 +1391,16 @@ function executeSingleSelect(
         }
         windowPartitionSorted = new Map();
         for (const [, arr] of buckets) {
-          if (ordCol) {
+          if (ordKeys.length > 0) {
             arr.sort((a, b) => {
-              const av = resolveColValue(a, ordCol) ?? 0;
-              const bv = resolveColValue(b, ordCol) ?? 0;
-              const cmp = av < bv ? -1 : av > bv ? 1 : 0;
-              return desc ? -cmp : cmp;
+              for (const { col, desc } of ordKeys) {
+                const av = evalScalarExpr(a, col) ?? 0;
+                const bv = evalScalarExpr(b, col) ?? 0;
+                if (av === bv) continue;
+                const cmp = av < bv ? -1 : 1;
+                return desc ? -cmp : cmp;
+              }
+              return 0;
             });
           }
           arr.forEach((r, idx) => windowPartitionSorted!.set(r, idx + 1));

@@ -37,7 +37,7 @@ const MODES: ScaffoldingPreview[] = [
       {
         step: '12',
         title: 'Integrated Production Project',
-        output: 'Bring all 11 earlier pieces together into one graded final project',
+        output: 'Bring all 11 earlier pieces together into one final project',
       },
     ],
     sampleCheck: 'Automatic checks passed · Next lesson unlocked',
@@ -74,7 +74,7 @@ const MODES: ScaffoldingPreview[] = [
     discipline: '14 Courses · 3 Career Pathways · Pathway Diplomas',
     headline: 'From Lesson 1 to a verified certificate in 12 lessons',
     description:
-      'Every course ends with a Lesson 12 final project graded against a published 100-point checklist. Pass with 80 or more and you earn a certificate with a checkable ID (PNG/PDF export included), plus a pathway diploma when you complete every course in a pathway.',
+      'Every course ends with a Lesson 12 final project assessed by a structured self-check against a published 100-point rubric. Pass with 80 or more and you earn a certificate with a checkable ID (PNG/PDF export included), plus a pathway diploma when you complete every course in a pathway.',
     stages: [
       {
         step: '04',

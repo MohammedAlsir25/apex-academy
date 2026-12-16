@@ -1267,7 +1267,7 @@ console.log(classifyIncident(1, true), classifyIncident(8, false), classifyIncid
         'Covers POST diagnostics, CIDR usable host math, and OSI bottom-up isolation',
         'Documents P1 (15m + on-call) vs P2/P3 SLA blast-radius routing',
         'Enforces out-of-band MFA identity verification and forbids plaintext credentials',
-        'Scores >= 80 / 100 on the Mentor Rubric to earn your Computer Support Certificate',
+        'Declares >= 80 / 100 on the structured self-check against the published rubric to earn your Computer Support Certificate',
       ],
       handbook: {
         puzzlePiece: 'Puzzle Piece 12 of 12 · Complete IT Operations Capstone',

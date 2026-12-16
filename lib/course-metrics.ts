@@ -2,7 +2,7 @@ import type { Course, CourseSummary, DisciplineTrack, SkillLevel } from './curri
 
 /**
  * Apex Academy taxonomy (single source of truth for public copy):
- * - A **course** is one 12-lesson build ending in a graded final project.
+ * - A **course** is one 12-lesson build ending in a final project assessed against a published rubric.
  * - A **pathway** is a group of related courses (3 pathways: 5 + 5 + 4 courses).
  * - A **pathway diploma** is earned by completing every course in a pathway.
  * The word "track" is only an internal data field name; public copy says
@@ -21,7 +21,7 @@ export const PATHWAY_COURSE_COUNTS: Record<DisciplineTrack, number> = {
 export const TAXONOMY_SUMMARY = `${TOTAL_COURSES} courses across ${TOTAL_PATHWAYS} career pathways`;
 
 export const COURSE_FORMAT_NOTE =
-  'Every course has 12 lessons: Lessons 1–11 each add one piece of a real project, and in Lesson 12 you finish it and get it graded. Lesson 1 is free with no sign-up, Lessons 2–3 are free with a free account, and Lessons 4–12 are paid.';
+  'Every course has 12 lessons: Lessons 1–11 each add one piece of a real project, and in Lesson 12 you finish it and assess it by structured self-check against the published rubric. Lesson 1 is free with no sign-up, Lessons 2–3 are free with a free account, and Lessons 4–12 are paid.';
 
 type DurationSource =
   | Pick<CourseSummary, 'modulesMeta'>

@@ -1055,11 +1055,14 @@ export const CAPSTONE_RUBRICS: Record<string, CapstoneRubric> = {
   },
   "sql-relational-mastery": {
     "courseId": "sql-relational-mastery",
-    "artefactType": "Query pack (4 runnable queries) + architecture brief + reconciliation",
+    "artefactType": "Query pack (Q1–Q4 runnable queries) + 300–500-word brief + reconciliation",
     "submission": [
-      "Query pack — four runnable queries against the course tables (customers, orders, invoices, accounts):",
-      "Architecture brief (300–500 words): why explicit columns, IS NOT NULL and LEFT JOIN protect churn audits; WHERE vs HAVING ordering; how the CTE prevents join fan-out double-counting. (This keeps the current brief prompt — it is a good prompt.)",
-      "Reconciliation check: one number in the brief traced back to a query result (e.g. regional totals sum to total paid revenue), with any excluded rows (refunded, NULL region) counted and explained."
+      "Q1 — Retention gap audit: list every customer, including customers with no paid orders. Columns: id, name, region, paid_order_count. Count only paid orders; customers with none must show 0, not disappear and not show NULL. Sort by id ascending.",
+      "Q2 — Regional paid revenue: for each region, show region, paid_orders, total_revenue from paid orders only, excluding customers whose region is NULL. Keep only regions with total paid revenue of at least $500 — Finance's reporting floor: below it, a region is reviewed manually rather than reported. Sort by total_revenue descending, then region ascending.",
+      "Q3 — Paid revenue per account (CTE): using a CTE that pre-aggregates invoices before joining, list every account with id, company, region, paid_revenue_to_date (sum of amount - discount over paid invoices only; no paid invoices = 0). Sort by region, then paid_revenue_to_date descending, then id.",
+      "Q4 — Regional leaderboard: rank accounts within their region by paid revenue to date as regional_rank, using ROW_NUMBER() OVER (PARTITION BY …). Include every account — zero-revenue accounts rank last, they do not vanish. Ties must break deterministically. Columns: id, company, region, paid_revenue_to_date, regional_rank. Sort by region, then regional_rank.",
+      "Brief (300–500 words): why explicit columns, IS NOT NULL handling and LEFT JOIN protect the retention audit (name C3/C8 and C7 from your Q1 result); WHERE vs HAVING ordering, the refunded $500, and why the $500 Finance floor is a reporting rule, not a performance judgement; how CTE pre-aggregation prevents fan-out, with the A6 zero-revenue and tie-breaker decisions stated. Zero paid orders are a retention signal to audit, not proof of churn; paid_revenue_to_date is not LTV.",
+      "Reconciliation (in the brief, numbers must match your results): reported regions $2,500 + APAC $450 + NULL-region $210 = grand paid $3,160; excluded rows counted (1 refunded, 1 NULL-region customer, 2 unpaid invoices)."
     ],
     "criteria": [
       {
@@ -1073,77 +1076,77 @@ export const CAPSTONE_RUBRICS: Record<string, CapstoneRubric> = {
         "name": "JOIN & NULL retention hygiene",
         "weight": 20,
         "core": true,
-        "fullMarks": "Q1 uses LEFT JOIN so zero-order customers appear; IS NOT NULL / IS NULL used correctly (never = NULL); brief explains what an INNER JOIN would silently hide",
-        "deductions": "Zero-order accounts dropped; NULL compared with =; retention claim asserted, not shown"
+        "fullMarks": "Q1 LEFT JOIN returns all 8 customers with C3/C8 at 0 and C7 NULL region visible; IS NULL / IS NOT NULL used correctly (never = NULL); Q4 keeps zero-revenue A6 ranked, not vanished",
+        "deductions": "Zero-order customers dropped (INNER JOIN gives 6 rows); COUNT(*) giving zeros a count of 1; NULL compared with =; zero orders claimed as proof of churn"
       },
       {
         "name": "Aggregation discipline (WHERE vs HAVING)",
         "weight": 20,
         "core": true,
-        "fullMarks": "Refunded/unpaid rows filtered in WHERE before GROUP BY; HAVING only filters aggregated buckets; threshold justified in one sentence",
-        "deductions": "Refunds inflating revenue; HAVING used as row filter; unexplained magic threshold"
+        "fullMarks": "Refunded $500 and NULL region filtered in WHERE before GROUP BY; HAVING applies the $500 Finance reporting floor to aggregated buckets; Q2 returns exactly NA 1500 and EU 1000",
+        "deductions": "Refund inflating NA to 2000; HAVING used as row filter; $500 floor described as a performance judgement instead of a reporting rule"
       },
       {
         "name": "CTE isolation & window partitioning",
         "weight": 20,
         "core": true,
-        "fullMarks": "LTV pre-aggregated in a CTE before joining (no fan-out); ROW_NUMBER() partitioned by region, ordered by LTV with a tie-breaker; row detail preserved",
-        "deductions": "Join-then-sum double-counting; rank collapses rows; ties broken arbitrarily"
+        "fullMarks": "Paid revenue to date pre-aggregated in a CTE before joining (no fan-out, discounts applied, unpaid excluded, A6 at 0); ROW_NUMBER() partitioned by region with a deterministic id tie-breaker; row detail preserved",
+        "deductions": "Join-then-sum double-counting; discounts ignored (A1 850); unpaid invoices counted (A3 1420); rank collapses rows; ties broken arbitrarily"
       },
       {
         "name": "Data-quality & reconciliation",
         "weight": 10,
         "core": false,
-        "fullMarks": "Excluded rows counted (refunded, NULL region); regional totals reconciled to grand total; discrepancies explained, not hidden",
+        "fullMarks": "Reported $2,500 + APAC $450 + NULL-region $210 reconciled to grand paid $3,160; excluded rows counted (1 refunded, 1 NULL-region, 2 unpaid); discrepancies explained, not hidden",
         "deductions": "Numbers that don't tie out; silent exclusions"
       },
       {
         "name": "Brief communication",
         "weight": 10,
         "core": false,
-        "fullMarks": "300–500 words, plain language, each design choice tied to a business risk (churn invisibility, refund inflation, double-counting); no invented outcomes",
+        "fullMarks": "300–500 words, plain language, evidence named from your own results (C3/C8, C7, A6, tie-breaker); precision kept — zero orders are a signal to audit, paid revenue to date is not LTV; no invented outcomes",
         "deductions": "Jargon without consequence; claims the queries don't support; over/under length"
       }
     ],
     "sample": {
       "total": 84,
-      "summary": "The sample query pack selects explicit columns throughout with readable aliases. Q1 left-joins customers to orders and flags region IS NULL, correctly surfacing two zero-order accounts. Q2 filters status = 'paid' in WHERE, groups by region, and applies HAVING SUM(amount) >= 500 — but never says why 500. Q3 pre-aggregates paid invoice LTV in a CTE, then inner-joins to accounts for the leaderboard, so zero-LTV accounts vanish from Q4 even though Q1 proved they exist. The window ranks by LTV with no tie-breaker. The brief (412 words) explains churn invisibility and refund inflation clearly, reconciles regional revenue to the paid grand total, counts 1 refunded and 1 NULL-region row excluded — but claims the warehouse \"guarantees no churn account is missed\", which Q4 contradicts.",
+      "summary": "The sample query pack selects explicit columns throughout with readable aliases. Q1 left-joins customers to paid orders and returns all 8 customers, C3 and C8 at zero and C7 with a NULL region. Q2 filters status = 'paid' and region IS NOT NULL in WHERE, groups by region, and applies the $500 Finance floor in HAVING, returning NA 1500 and EU 1000. Q3 pre-aggregates paid revenue to date in a CTE and left-joins it back, so A6 appears at 0 with discounts applied and unpaid invoices excluded. Q4 partitions ROW_NUMBER() by region and ranks A6 last in NA — but the window ORDER BY has no tie-breaker, so the NA 800 tie and APAC 580 tie can swap ranks between runs. The brief (412 words) reconciles $2,500 reported + $450 APAC + $210 NULL-region to the $3,160 grand paid total and counts the excluded rows — but calls C3 and C8 \"churned customers\" when zero paid orders are only a retention signal to audit, and describes the $500 floor as regions \"failing to perform\" instead of a reporting rule.",
       "breakdown": [
         {
           "criterion": "Query correctness & explicit columns",
           "earned": 17,
           "max": 20,
-          "comment": "All four queries run; explicit columns and aliases are clean. −3: Q4 sort is not deterministic when LTV ties."
+          "comment": "All four queries run; explicit columns and aliases are clean. −3: Q4 sort is not deterministic when paid revenue ties (NA 800, APAC 580)."
         },
         {
           "criterion": "JOIN & NULL retention hygiene",
           "earned": 15,
           "max": 20,
-          "comment": "Q1 is exactly right — zero-order accounts visible, NULL tested properly. −5: Q4's INNER JOIN then drops those same accounts from the leaderboard; the brief doesn't notice the contradiction."
+          "comment": "Q1 is exactly right — all 8 customers, C3/C8 at zero, C7 NULL region visible, and A6 stays ranked in Q4. −5: the brief then calls C3 and C8 churned, claiming more than zero paid orders prove."
         },
         {
           "criterion": "Aggregation discipline",
           "earned": 18,
           "max": 20,
-          "comment": "Refunded rows removed in WHERE before grouping; HAVING correctly post-aggregation. −2: the 500 threshold is a magic number — one sentence of justification would earn it back."
+          "comment": "Refunded $500 removed in WHERE before grouping; HAVING floor correctly post-aggregation. −2: the brief frames the $500 Finance floor as a performance judgement rather than a reporting rule."
         },
         {
           "criterion": "CTE isolation & window partitioning",
           "earned": 16,
           "max": 20,
-          "comment": "CTE pre-aggregation prevents fan-out; partition is correct. −4: no tie-breaker in ORDER BY ltv DESC, so equal-LTV ranks can swap between runs."
+          "comment": "CTE pre-aggregation prevents fan-out; partition is correct and A6 is retained at 0. −4: no id tie-breaker in the window ORDER BY, so tied ranks can swap between runs."
         },
         {
           "criterion": "Data-quality & reconciliation",
           "earned": 9,
           "max": 10,
-          "comment": "Regional totals tie to paid grand total; exclusions counted and explained. −1: NULL-region row counted but not assigned an owner/follow-up."
+          "comment": "$2,500 + $450 + $210 ties to the $3,160 grand paid total; exclusions counted. −1: the NULL-region customer is counted but given no owner or follow-up."
         },
         {
           "criterion": "Brief communication",
           "earned": 9,
           "max": 10,
-          "comment": "Plain, specific, every choice tied to a risk. −1: \"guarantees no churn account is missed\" overclaims what the queries prove."
+          "comment": "Plain and specific, evidence named from the results. −1: \"churned customers\" overclaims what zero paid orders prove."
         }
       ]
     },

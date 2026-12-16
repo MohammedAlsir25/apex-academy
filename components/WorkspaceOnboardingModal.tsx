@@ -71,7 +71,7 @@ export function WorkspaceOnboardingModal({
       eyebrow: 'Study Tools & Experimentation',
       title: 'Diagrams, Walkthroughs, Hints & Private Scratchpad',
       description:
-        'Switch cleanly between Handbook guides, Notes, and Q&A. Need a nudge or want to test an idea safely? Load walkthrough examples, reveal graded Hints, or sketch inside the Scratchpad.',
+        'Switch cleanly between Handbook guides, Notes, and Q&A. Need a nudge or want to test an idea safely? Load walkthrough examples, reveal hints, or sketch inside the Scratchpad.',
     },
     {
       id: 'roadmap',
@@ -323,7 +323,7 @@ export function WorkspaceOnboardingModal({
                           <span>Isolated Scratchpad</span>
                         </div>
                         <p className="mt-1.5 text-[11px] text-[#475569] leading-relaxed">
-                          Prototype snippets safely without touching your graded exercise starter code.
+                          Prototype snippets safely without touching your exercise starter code.
                         </p>
                       </div>
                     </div>

@@ -111,7 +111,7 @@ Pass mark: 80/100 or more to earn your verified certificate.`,
 "Production Expense Tracker CLI & Automated Test Suite" (SAMPLE score: 88/100).
 
 Instead of passive multiple-choice quizzes, I built the project lesson by
-lesson and it was graded against a published 100-point checklist.
+lesson and it was assessed by a structured self-check against a published 100-point rubric.
 
 See the finished work and check the certificate here:
 https://apexacademy-app.vercel.app/verify?code=APEX-2026-PYTH-...`,
@@ -122,7 +122,7 @@ export const CAPSTONE_SHIP_GUARANTEE = {
   badgeLabel: '30-Day Coaching Promise',
   headline: '30-Day Final-Project Coaching Promise',
   shortPromise:
-    'If you pay, complete all 12 lessons and submit your Lesson 12 final project within 30 days of paying, but score below the 80/100 pass mark, email us and we will reply with specific feedback on the checklist criteria you missed and what to change before you resubmit. This is a coaching promise, not a money-back guarantee — it does not include a refund.',
+    'If you pay, complete all 12 lessons and submit your Lesson 12 final project within 30 days of paying, but your structured self-check scores below the 80/100 pass mark, email us and we will reply with specific feedback on the criteria you marked down and what to change before you resubmit. This is a coaching promise, not a money-back guarantee — it does not include a refund.',
   conditions: [
     'Try the free lessons first (Lesson 1 with no sign-up, Lessons 2–3 with a free account) so you can check the course fits you before paying.',
     'Complete all 12 lessons and submit your Lesson 12 final-project summary within 30 days of purchase.',
@@ -252,7 +252,7 @@ ${deliverablesList}
 
 ${outcomesList}
 
-## 4. 100-Point mentor scoring checklist Criteria
+## 4. 100-Point Published Rubric Criteria (structured self-check)
 
 ${rubricList}
 
@@ -321,7 +321,7 @@ Course: ${input.courseTitle}
 Score: ${input.rubricScore}/100
 Verification ID: ${input.verificationCode}
 
-Lessons 1–11 each added one piece, with automatic checks in the browser; the final project was graded against a published 100-point scoring checklist.
+Lessons 1–11 each added one piece, with automatic checks in the browser; the final project was assessed by a structured self-check against a published 100-point rubric.
 
 Verify my credential & inspect finished work directly:
 ${verifyTarget}`;

@@ -1192,7 +1192,7 @@ console.log(auditMobileButton(48, 44, false), auditMobileButton(120, 32, false))
         'Explains flow friction removal and Nielsen heuristic fixes',
         'Documents WCAG 4.5:1 contrast, 8pt concentric geometry, and 60-30-10 tokens',
         'Covers dual-coded errors, 44px mobile touch targets, and neutral usability prompts',
-        'Scores >= 80 / 100 on the Mentor Rubric to earn your UI/UX Designer Certificate',
+        'Declares >= 80 / 100 on the structured self-check against the published rubric to earn your UI/UX Designer Certificate',
       ],
       handbook: {
         puzzlePiece: 'Puzzle Piece 12 of 12 · Complete UI/UX Portfolio Capstone',
