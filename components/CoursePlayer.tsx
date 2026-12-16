@@ -1209,12 +1209,12 @@ function ModuleWorkspace({
   ]);
 
   return (
-    <div className="flex-1 min-w-0 bg-[#F8FAFC] px-4 sm:px-6 pt-6 sm:pt-8 pb-28 md:pb-8">
-      <div className="max-w-[960px] mx-auto w-full space-y-8">
+    <div className="flex-1 min-w-0 bg-[#F8FAFC] px-4 sm:px-6 pt-4 sm:pt-8 pb-28 md:pb-8">
+      <div className="max-w-[960px] mx-auto w-full space-y-6 sm:space-y-8">
         {/* STAGE 1: LESSON HANDBOOK & STUDY COMPANION (Read Above) */}
         <section
           aria-label="Lesson Reading & Study Guide"
-          className="rounded-2xl bg-white text-[#0F172A] border border-slate-200 shadow-sm p-6 sm:p-8"
+          className="rounded-2xl bg-white text-[#0F172A] border border-slate-200 shadow-sm p-4 sm:p-8"
         >
           <div className="flex items-center justify-between gap-3 pb-4 border-b border-slate-200">
             <div className="flex items-center gap-2 text-xs font-bold text-[#0056D2]">
@@ -1245,13 +1245,13 @@ function ModuleWorkspace({
             role="group"
             aria-label="Lesson completion steps"
             data-testid="lesson-step-pills"
-            className="mt-4 flex flex-wrap sm:grid sm:grid-cols-3 gap-2"
+            className="mt-4 grid grid-cols-3 gap-1.5 sm:gap-2"
           >
             <button
               type="button"
               aria-pressed={studyTab === 'handbook'}
               onClick={() => setStudyTab('handbook')}
-              className={`min-h-[44px] flex-1 min-w-[92px] sm:min-w-0 px-3 py-2 rounded-xl border text-left flex items-center gap-2 transition-colors cursor-pointer ${
+              className={`min-h-[44px] min-w-0 px-2 sm:px-3 py-2 rounded-xl border text-left flex items-center gap-1.5 sm:gap-2 transition-colors cursor-pointer ${
                 studyTab === 'handbook'
                   ? 'bg-[#EFF6FF] border-[#0056D2] text-[#0F172A]'
                   : 'bg-[#F8FAFC] border-slate-200 text-[#475569] hover:border-[#0056D2]/40'
@@ -1260,14 +1260,14 @@ function ModuleWorkspace({
               <span className="w-5 h-5 rounded-full bg-[#0056D2] text-white text-[11px] font-bold flex items-center justify-center shrink-0 tabular-nums">
                 1
               </span>
-              <span className="text-xs font-bold whitespace-nowrap">Handbook</span>
+              <span className="text-[11px] sm:text-xs font-bold truncate">Handbook</span>
             </button>
 
             <button
               type="button"
               aria-pressed={studyTab === 'quiz'}
               onClick={() => setStudyTab('quiz')}
-              className={`min-h-[44px] flex-1 min-w-[92px] sm:min-w-0 px-3 py-2 rounded-xl border text-left flex items-center gap-2 transition-colors cursor-pointer ${
+              className={`min-h-[44px] min-w-0 px-2 sm:px-3 py-2 rounded-xl border text-left flex items-center gap-1.5 sm:gap-2 transition-colors cursor-pointer ${
                 savedModule?.quizPassed
                   ? 'bg-emerald-50 border-emerald-300 text-emerald-950'
                   : studyTab === 'quiz'
@@ -1282,7 +1282,7 @@ function ModuleWorkspace({
                   2
                 </span>
               )}
-              <span className="text-xs font-bold whitespace-nowrap">
+              <span className="text-[11px] sm:text-xs font-bold truncate">
                 {savedModule?.quizPassed ? 'Quiz Passed' : 'Quiz'}
               </span>
             </button>
@@ -1290,7 +1290,7 @@ function ModuleWorkspace({
             <button
               type="button"
               onClick={handleJumpToPractice}
-              className={`min-h-[44px] flex-1 min-w-[96px] sm:min-w-0 px-3 py-2 rounded-xl border text-left flex items-center gap-2 transition-colors cursor-pointer ${
+              className={`min-h-[44px] min-w-0 px-2 sm:px-3 py-2 rounded-xl border text-left flex items-center gap-1.5 sm:gap-2 transition-colors cursor-pointer ${
                 savedModule?.completed
                   ? 'bg-emerald-50 border-emerald-300 text-emerald-950'
                   : 'bg-[#F8FAFC] border-slate-200 text-[#475569] hover:border-[#0056D2]/40'
@@ -1303,19 +1303,19 @@ function ModuleWorkspace({
                   3
                 </span>
               )}
-              <span className="text-xs font-bold whitespace-nowrap">
+              <span className="text-[11px] sm:text-xs font-bold truncate">
                 {savedModule?.completed ? 'Practice Done' : 'Practice'}
               </span>
             </button>
           </div>
 
           {/* Study Companion Navigation Tabs */}
-          <div role="group" aria-label="Study companion" className="mt-4 inline-flex flex-wrap gap-1 p-1 rounded-xl bg-[#F1F5F9] border border-slate-200">
+          <div role="group" aria-label="Study companion" className="mt-3 flex w-full sm:inline-flex sm:w-auto gap-1 p-1 rounded-xl bg-[#F1F5F9] border border-slate-200">
             <button
               type="button"
               aria-pressed={studyTab === 'handbook'}
               onClick={() => setStudyTab('handbook')}
-              className={`relative inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`relative flex-1 sm:flex-none inline-flex items-center justify-center gap-1 sm:gap-1.5 min-h-[44px] min-w-0 px-1.5 sm:px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-colors whitespace-nowrap cursor-pointer ${
                 studyTab === 'handbook'
                   ? 'text-[#0056D2]'
                   : 'text-[#475569] hover:text-[#0F172A]'
@@ -1328,14 +1328,14 @@ function ModuleWorkspace({
                   className="absolute inset-0 rounded-lg bg-white shadow-xs"
                 />
               )}
-              <BookOpen className="w-3.5 h-3.5 relative z-10" />
+              <BookOpen className="w-3.5 h-3.5 max-[400px]:hidden shrink-0 relative z-10" />
               <span className="relative z-10">Handbook</span>
             </button>
             <button
               type="button"
               aria-pressed={studyTab === 'quiz'}
               onClick={() => setStudyTab('quiz')}
-              className={`relative inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`relative flex-1 sm:flex-none inline-flex items-center justify-center gap-1 sm:gap-1.5 min-h-[44px] min-w-0 px-1.5 sm:px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-colors whitespace-nowrap cursor-pointer ${
                 studyTab === 'quiz'
                   ? 'text-[#0056D2]'
                   : 'text-[#475569] hover:text-[#0F172A]'
@@ -1351,7 +1351,7 @@ function ModuleWorkspace({
               {savedModule?.quizPassed ? (
                 <CheckCircle2 className="w-3.5 h-3.5 text-[#F2A900] relative z-10" />
               ) : (
-                <HelpCircle className="w-3.5 h-3.5 relative z-10" />
+                <HelpCircle className="w-3.5 h-3.5 max-[400px]:hidden shrink-0 relative z-10" />
               )}
               <span className="relative z-10">Quiz</span>
             </button>
@@ -1359,7 +1359,7 @@ function ModuleWorkspace({
               type="button"
               aria-pressed={studyTab === 'notes'}
               onClick={() => setStudyTab('notes')}
-              className={`relative inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`relative flex-1 sm:flex-none inline-flex items-center justify-center gap-1 sm:gap-1.5 min-h-[44px] min-w-0 px-1.5 sm:px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-colors whitespace-nowrap cursor-pointer ${
                 studyTab === 'notes'
                   ? 'text-[#0056D2]'
                   : 'text-[#475569] hover:text-[#0F172A]'
@@ -1372,14 +1372,14 @@ function ModuleWorkspace({
                   className="absolute inset-0 rounded-lg bg-white shadow-xs"
                 />
               )}
-              <StickyNote className="w-3.5 h-3.5 relative z-10" />
+              <StickyNote className="w-3.5 h-3.5 max-[400px]:hidden shrink-0 relative z-10" />
               <span className="relative z-10">Notes ({notes.length})</span>
             </button>
             <button
               type="button"
               aria-pressed={studyTab === 'qa'}
               onClick={() => setStudyTab('qa')}
-              className={`relative inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`relative flex-1 sm:flex-none inline-flex items-center justify-center gap-1 sm:gap-1.5 min-h-[44px] min-w-0 px-1.5 sm:px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition-colors whitespace-nowrap cursor-pointer ${
                 studyTab === 'qa'
                   ? 'text-[#0056D2]'
                   : 'text-[#475569] hover:text-[#0F172A]'
@@ -1392,7 +1392,7 @@ function ModuleWorkspace({
                   className="absolute inset-0 rounded-lg bg-white shadow-xs"
                 />
               )}
-              <MessageSquare className="w-3.5 h-3.5 relative z-10" />
+              <MessageSquare className="w-3.5 h-3.5 max-[400px]:hidden shrink-0 relative z-10" />
               <span className="relative z-10">Q&amp;A{ownQaCount > 0 ? ` (${ownQaCount})` : ''}</span>
             </button>
           </div>
@@ -1456,7 +1456,7 @@ function ModuleWorkspace({
                         <button
                           type="button"
                           onClick={handleLoadExampleIntoWorkspace}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F2A900] hover:bg-[#FBBF24] text-[#0F172A] text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer shadow-xs"
+                          className="inline-flex items-center gap-1.5 min-h-[44px] max-w-full px-3.5 py-1.5 rounded-full bg-[#F2A900] hover:bg-[#FBBF24] text-[#0F172A] text-xs font-bold text-left transition-colors cursor-pointer shadow-xs"
                         >
                           {loadedExampleBanner ? (
                             <>
@@ -1554,7 +1554,7 @@ function ModuleWorkspace({
                 <button
                   type="button"
                   onClick={handleDownloadCheatSheet}
-                  className="tactile-press inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full border border-slate-300 hover:border-[#0056D2] bg-white text-xs font-bold text-[#0F172A] transition-colors cursor-pointer"
+                  className="tactile-press inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 rounded-full border border-slate-300 hover:border-[#0056D2] bg-white text-xs font-bold text-center leading-snug text-[#0F172A] transition-colors cursor-pointer"
                 >
                   <Download className="w-4 h-4 text-[#0056D2]" />
                   <span>Download Cheat Sheet (.md)</span>
@@ -1563,7 +1563,7 @@ function ModuleWorkspace({
                 <button
                   type="button"
                   onClick={handleJumpToPractice}
-                  className="tactile-press squash-cta inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold shadow-sm cursor-pointer"
+                  className="tactile-press squash-cta inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold text-center leading-snug shadow-sm cursor-pointer"
                 >
                   <span>
                     {activeModule.mode === 'sandbox'
@@ -1746,7 +1746,7 @@ function ModuleWorkspace({
                   value={qaInput}
                   onChange={(e) => setQaInput(e.target.value)}
                   placeholder="Ask a question about this lesson..."
-                  className="flex-1 rounded-xl bg-[#F8FAFC] border border-slate-300 px-3 py-2 text-xs text-[#0F172A] focus:outline-none focus:border-[#0056D2]"
+                  className="flex-1 min-w-0 rounded-xl bg-[#F8FAFC] border border-slate-300 px-3 py-2 text-xs text-[#0F172A] focus:outline-none focus:border-[#0056D2]"
                 />
                 <button
                   type="submit"
@@ -1815,10 +1815,10 @@ function ModuleWorkspace({
             ref={practiceSectionRef}
             id="practice-sandbox-section"
             aria-label="Interactive Practice Workspace"
-            className="scroll-mt-24 rounded-2xl bg-white border border-slate-200 shadow-md overflow-hidden"
+            className="scroll-mt-48 md:scroll-mt-40 rounded-2xl bg-white border border-slate-200 shadow-md overflow-hidden"
           >
             {/* Top Toolbar & Practice Brief (Daylight Surface) */}
-            <div className="p-6 sm:p-8 border-b border-slate-200 bg-white space-y-5">
+            <div className="p-4 sm:p-8 border-b border-slate-200 bg-white space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200">
                 <div className="flex flex-wrap items-center gap-2.5">
                   <button
@@ -1870,11 +1870,11 @@ function ModuleWorkspace({
                 </div>
 
                 {savedModule?.completed && (
-                  <div className="inline-flex p-1 rounded-lg bg-[#F1F5F9] border border-slate-200">
+                  <div className="inline-flex items-center min-h-[44px] p-1 rounded-lg bg-[#F1F5F9] border border-slate-200">
                     <button
                       type="button"
                       onClick={() => setWorkspaceView('work')}
-                      className={`relative px-3 py-1 rounded-md text-xs font-bold transition-colors cursor-pointer ${
+                      className={`relative inline-flex items-center min-h-[36px] px-3 py-1 rounded-md text-xs font-bold transition-colors cursor-pointer ${
                         workspaceView === 'work'
                           ? 'text-white'
                           : 'text-[#475569] hover:text-[#0F172A]'
@@ -1892,7 +1892,7 @@ function ModuleWorkspace({
                     <button
                       type="button"
                       onClick={() => setWorkspaceView('solution')}
-                      className={`relative px-3 py-1 rounded-md text-xs font-bold transition-colors cursor-pointer ${
+                      className={`relative inline-flex items-center min-h-[36px] px-3 py-1 rounded-md text-xs font-bold transition-colors cursor-pointer ${
                         workspaceView === 'solution'
                           ? 'text-white'
                           : 'text-[#475569] hover:text-[#0F172A]'
@@ -2199,7 +2199,7 @@ function ModuleWorkspace({
               <>
                 {/* MODE 1: MULTI-RUNTIME CODE SANDBOX (Sun Marigold Stage + Academic Cobalt Frame) */}
                 {activeModule.mode === 'sandbox' && (
-                  <div className="bg-[#FEFCE8] border-t-2 border-[#0056D2]/25 p-5 sm:p-7 space-y-4 text-[#0F172A]">
+                  <div className="bg-[#FEFCE8] border-t-2 border-[#0056D2]/25 p-4 sm:p-7 space-y-4 text-[#0F172A]">
                     {/* Multi-File Explorer Strip */}
                     <div className="flex flex-wrap items-center gap-1.5 pb-1">
                       {inspectableFiles.map((file) => {
@@ -2305,7 +2305,7 @@ function ModuleWorkspace({
                           initial={{ opacity: 0, y: 6, scale: 0.96 }}
                           animate={{ opacity: 1, y: 0, scale: 1 }}
                           transition={{ type: 'spring', stiffness: 400, damping: 22 }}
-                          className="rounded-xl bg-[#FEF3C7] border-2 border-[#0056D2] px-4 py-2.5 flex items-center justify-between gap-3 text-xs text-[#0F172A]"
+                          className="rounded-xl bg-[#FEF3C7] border-2 border-[#0056D2] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs text-[#0F172A]"
                         >
                           <div className="flex items-center gap-2.5 font-bold">
                             <motion.span
@@ -2327,7 +2327,7 @@ function ModuleWorkspace({
                                 setStudyTab('quiz');
                                 window.scrollTo({ top: 0, behavior: 'smooth' });
                               }}
-                              className="px-3 py-1 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white font-extrabold text-[11px] whitespace-nowrap cursor-pointer"
+                              className="inline-flex items-center min-h-[44px] px-3.5 py-1 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white font-extrabold text-[11px] whitespace-nowrap cursor-pointer"
                             >
                               Take Quiz →
                             </button>
@@ -2870,7 +2870,7 @@ function ModuleWorkspace({
                             Export your pre-formatted GitHub README or audit criteria before submitting.
                           </p>
                         </div>
-                        <div className="flex flex-wrap items-center gap-2 shrink-0">
+                        <div className="flex flex-wrap items-center gap-2 min-w-0 max-w-full">
                           <button
                             type="button"
                             onClick={() => void handleCopyPreflightChecklist()}
@@ -3095,13 +3095,13 @@ function ModuleWorkspace({
               {lockedNavHint}
             </p>
           )}
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-col min-[480px]:flex-row flex-wrap items-stretch min-[480px]:items-center justify-between gap-2.5 min-[480px]:gap-3">
             <button
               type="button"
               disabled={activeIndex === 0}
               onClick={onPrevious}
               title="Previous Lesson (Left Arrow)"
-              className="tactile-press inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-full border border-slate-300 hover:border-[#0056D2] text-xs font-bold text-[#0F172A] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed whitespace-nowrap"
+              className="tactile-press inline-flex flex-1 sm:flex-none items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-full border border-slate-300 hover:border-[#0056D2] text-xs font-bold text-[#0F172A] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed whitespace-nowrap"
             >
               <kbd className="hidden sm:inline-block rounded bg-slate-100 border border-slate-300 px-1.5 py-0.5 font-mono text-[10px] text-[#0F172A]">
                 ←
@@ -3114,7 +3114,7 @@ function ModuleWorkspace({
                 <button
                   type="button"
                   onClick={onSignUpToSave}
-                  className="tactile-press inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold cursor-pointer whitespace-nowrap shadow-sm"
+                  className="tactile-press inline-flex flex-1 sm:flex-none items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold cursor-pointer whitespace-nowrap shadow-sm"
                 >
                   <span>Save &amp; Unlock Lesson 02</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -3130,7 +3130,7 @@ function ModuleWorkspace({
                       onOpenPaywall('lessons', course.modules[activeIndex + 1]?.number)
                     }
                     data-testid="unlock-paid-lessons-btn"
-                    className="tactile-press squash-cta inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold cursor-pointer whitespace-nowrap shadow-sm"
+                    className="tactile-press squash-cta inline-flex flex-1 sm:flex-none items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold cursor-pointer whitespace-nowrap shadow-sm"
                   >
                     <Lock className="w-3.5 h-3.5" />
                     <span>Unlock Lessons 04–12</span>
@@ -3143,7 +3143,7 @@ function ModuleWorkspace({
                     setStudyTab('quiz');
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
-                  className="tactile-press inline-flex items-center gap-1.5 min-h-[44px] px-5 py-2.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold cursor-pointer whitespace-nowrap shadow-sm"
+                  className="tactile-press inline-flex flex-1 sm:flex-none items-center justify-center gap-1.5 min-h-[44px] px-5 py-2.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold cursor-pointer whitespace-nowrap shadow-sm"
                 >
                   <HelpCircle className="w-3.5 h-3.5" />
                   <span>Pass Concept Quiz to Unlock Next</span>
@@ -3154,7 +3154,7 @@ function ModuleWorkspace({
                   disabled={!nextUnlocked}
                   onClick={onNext}
                   title="Next Lesson (Right Arrow)"
-                  className="tactile-press inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed whitespace-nowrap shadow-sm"
+                  className="tactile-press inline-flex flex-1 sm:flex-none items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed whitespace-nowrap shadow-sm"
                 >
                   <span>Next Lesson</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -3180,16 +3180,16 @@ function ModuleWorkspace({
               handleJumpToPractice();
               void handleRunSandbox();
             }}
-            className="tactile-press flex-1 min-h-[44px] px-3 rounded-full border border-slate-300 bg-white text-[#0F172A] text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer disabled:opacity-60"
+            className="tactile-press flex-1 min-w-0 min-h-[44px] px-2 rounded-full border border-slate-300 bg-white text-[#0F172A] text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer disabled:opacity-60"
           >
             <Play className="w-3.5 h-3.5 fill-current text-[#0056D2]" />
-            <span>{isRunningSandbox ? 'Verifying...' : 'Run Practice workspace'}</span>
+            <span className="truncate">{isRunningSandbox ? 'Verifying...' : 'Run practice'}</span>
           </button>
         ) : (
           <button
             type="button"
             onClick={handleJumpToPractice}
-            className="tactile-press flex-1 min-h-[44px] px-3 rounded-full border border-slate-300 bg-white text-[#0F172A] text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
+            className="tactile-press flex-1 min-w-0 min-h-[44px] px-2 rounded-full border border-slate-300 bg-white text-[#0F172A] text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
           >
             <ArrowDown className="w-3.5 h-3.5 text-[#0056D2]" />
             <span>Practice</span>
@@ -3201,7 +3201,7 @@ function ModuleWorkspace({
             <button
               type="button"
               onClick={onViewCertificate}
-              className="tactile-press flex-1 min-h-[44px] px-3 rounded-full bg-[#0056D2] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
+              className="tactile-press flex-1 min-w-0 min-h-[44px] px-2 rounded-full bg-[#0056D2] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
             >
               <Award className="w-3.5 h-3.5" />
               <span>Certificate</span>
@@ -3210,7 +3210,7 @@ function ModuleWorkspace({
             <button
               type="button"
               onClick={handleJumpToPractice}
-              className="tactile-press flex-1 min-h-[44px] px-3 rounded-full bg-[#0056D2] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
+              className="tactile-press flex-1 min-w-0 min-h-[44px] px-2 rounded-full bg-[#0056D2] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
             >
               <span>Submit Final project</span>
             </button>
@@ -3219,7 +3219,7 @@ function ModuleWorkspace({
           <button
             type="button"
             onClick={onSignUpToSave}
-            className="tactile-press flex-1 min-h-[44px] px-3 rounded-full bg-[#0056D2] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
+            className="tactile-press flex-1 min-w-0 min-h-[44px] px-2 rounded-full bg-[#0056D2] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
           >
             <span>Unlock Lesson 02</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -3230,7 +3230,7 @@ function ModuleWorkspace({
             onClick={() =>
               onOpenPaywall('lessons', course.modules[activeIndex + 1]?.number)
             }
-            className="tactile-press flex-1 min-h-[44px] px-3 rounded-full bg-[#0056D2] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
+            className="tactile-press flex-1 min-w-0 min-h-[44px] px-2 rounded-full bg-[#0056D2] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
           >
             <Lock className="w-3.5 h-3.5" />
             <span>Unlock 04–12</span>
@@ -3239,7 +3239,7 @@ function ModuleWorkspace({
           <button
             type="button"
             onClick={onNext}
-            className="tactile-press flex-1 min-h-[44px] px-3 rounded-full bg-[#0056D2] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
+            className="tactile-press flex-1 min-w-0 min-h-[44px] px-2 rounded-full bg-[#0056D2] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
           >
             <span>Next Lesson</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -3251,7 +3251,7 @@ function ModuleWorkspace({
               setStudyTab('quiz');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className="tactile-press flex-1 min-h-[44px] px-3 rounded-full bg-[#0056D2] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
+            className="tactile-press flex-1 min-w-0 min-h-[44px] px-2 rounded-full bg-[#0056D2] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer"
           >
             <HelpCircle className="w-3.5 h-3.5" />
             <span>{savedModule?.quizPassed ? 'Complete Practice' : 'Take Quiz'}</span>
@@ -3813,7 +3813,7 @@ export function CoursePlayer({
   );
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] flex flex-col relative overflow-x-hidden">
+    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] flex flex-col relative overflow-x-clip">
       {/* Lesson, Quiz & Code Achievement Celebration Card (Peak-End + Goal-Gradient) */}
       <AnimatePresence>
         {achievement && (
@@ -3988,8 +3988,8 @@ export function CoursePlayer({
       </AnimatePresence>
 
       {/* Frosted Daylight Classroom Header */}
-      <div className="sticky top-16 md:top-[72px] z-30 glass-daylight border-b border-slate-200 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3 min-w-0">
+      <div className="sticky top-16 md:top-[72px] z-30 glass-daylight border-b border-slate-200 px-4 sm:px-6 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <div className="flex items-center gap-3 min-w-0 flex-1 lg:flex-none">
           <button
             type="button"
             onClick={onExit}
@@ -4010,8 +4010,8 @@ export function CoursePlayer({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-4 shrink-0">
-          <div className="hidden md:flex items-center gap-4 text-xs text-[#475569]">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3 min-w-0 w-full lg:w-auto lg:flex-1 justify-start lg:justify-end">
+          <div className="hidden xl:flex items-center gap-4 text-xs text-[#475569]">
             <span className="inline-flex items-center gap-1.5 font-semibold tabular-nums">
               <Flame className="w-4 h-4 text-[#F2A900]" />
               <span>
@@ -4025,7 +4025,7 @@ export function CoursePlayer({
           </div>
 
           <AttentionPulse changeKey={completedCount}>
-            <div className="hidden sm:flex items-center gap-2.5 px-1">
+            <div className="hidden xl:flex items-center gap-2.5 px-1">
               <div className="relative w-8 h-8 shrink-0 flex items-center justify-center">
                 <svg viewBox="0 0 36 36" className="w-8 h-8 -rotate-90" aria-hidden="true">
                   <circle
@@ -4088,7 +4088,7 @@ export function CoursePlayer({
             onClick={() => setManualGuideOpen(true)}
             data-testid="open-workspace-guide-btn"
             aria-label="Guide — open workspace guide"
-            className="tactile-press inline-flex items-center gap-1.5 min-h-[44px] px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 hover:border-[#0056D2] text-xs font-semibold text-[#334155] hover:text-[#0056D2] shrink-0 cursor-pointer whitespace-nowrap"
+            className="tactile-press hidden min-[480px]:inline-flex items-center gap-1.5 min-h-[44px] px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 hover:border-[#0056D2] text-xs font-semibold text-[#334155] hover:text-[#0056D2] shrink-0 cursor-pointer whitespace-nowrap"
           >
             <HelpCircle className="w-3.5 h-3.5 text-[#0056D2]" />
             <span>Guide</span>
@@ -4098,9 +4098,10 @@ export function CoursePlayer({
             <button
               type="button"
               onClick={onSignUpToSave}
-              className="tactile-press inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold cursor-pointer shadow-sm whitespace-nowrap"
+              className="tactile-press inline-flex items-center justify-center gap-1.5 min-h-[44px] min-w-0 max-[480px]:flex-1 px-3 sm:px-4 py-2 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold cursor-pointer shadow-sm whitespace-nowrap"
             >
-              <span>Create Free Account to Save</span>
+              <span className="min-[480px]:hidden">Create free account</span>
+              <span className="hidden min-[480px]:inline">Create Free Account to Save</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           ) : (
@@ -4121,8 +4122,8 @@ export function CoursePlayer({
       {/* Free Preview or Free-Tier Account Banner */}
       {previewMode ? (
         <div className="bg-[#EFF6FF] border-b border-[#0056D2]/20 px-4 sm:px-6 py-2.5">
-          <div className="max-w-[1520px] mx-auto flex flex-wrap items-center justify-between gap-3 text-xs">
-            <p className="text-[#334155] font-medium">
+          <div className="max-w-[1520px] mx-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs">
+            <p className="text-[#334155] font-medium flex-1 min-w-[220px]">
               <strong className="text-[#0056D2]">Lesson 1 free preview:</strong>{' '}
               Read the guide, try the practice workspace below, and answer the quiz — no sign-up needed. Your work is saved in this browser only until you create a free account, which moves it into your account and unlocks Lessons 2–3 free. Lessons 4–12 are paid.
             </p>
@@ -4130,7 +4131,7 @@ export function CoursePlayer({
               <button
                 type="button"
                 onClick={onSignUpToSave}
-                className="tactile-press font-bold text-[#0056D2] hover:underline whitespace-nowrap cursor-pointer"
+                className="tactile-press inline-flex items-center min-h-[44px] font-bold text-[#0056D2] hover:underline whitespace-nowrap cursor-pointer"
               >
                 Create Free Account →
               </button>
@@ -4139,8 +4140,8 @@ export function CoursePlayer({
         </div>
       ) : !hasFullCourseAccess ? (
         <div className="bg-[#EFF6FF] border-b border-[#0056D2]/20 px-4 sm:px-6 py-2.5">
-          <div className="max-w-[1520px] mx-auto flex flex-wrap items-center justify-between gap-3 text-xs">
-            <p className="text-[#334155] font-medium">
+          <div className="max-w-[1520px] mx-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs">
+            <p className="text-[#334155] font-medium flex-1 min-w-[220px]">
               <strong className="text-[#0056D2]">Free lessons:</strong> Lesson 1 needs no sign-up and Lessons 2–3 are free with your account.{' '}
               Lessons 4–12 and verified certificates are paid — start a 7-day Apex Plus free trial to unlock them.
             </p>
@@ -4148,7 +4149,7 @@ export function CoursePlayer({
               type="button"
               onClick={() => setPaywallState({ reason: 'lessons', lockedLessonNumber: '04' })}
               data-testid="banner-upgrade-btn"
-              className="tactile-press font-bold text-[#0056D2] hover:underline whitespace-nowrap cursor-pointer"
+              className="tactile-press inline-flex items-center min-h-[44px] font-bold text-[#0056D2] hover:underline whitespace-nowrap cursor-pointer"
             >
               Start 7-Day Free Trial →
             </button>

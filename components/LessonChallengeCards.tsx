@@ -34,7 +34,7 @@ export function TheoryCard({
   codeSnippet,
 }: TheoryCardProps) {
   return (
-    <article className="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-5 sm:p-6 space-y-4">
+    <article className="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-4 sm:p-6 space-y-4">
       <div className="flex items-start gap-3.5">
         <span className="w-9 h-9 rounded-xl bg-[#EFF6FF] border border-[#0056D2]/20 text-[#0056D2] flex items-center justify-center shrink-0 mt-0.5">
           <BookOpen className="w-4 h-4" />
@@ -122,7 +122,7 @@ export function ActivePracticeCard({
       className="rounded-2xl bg-white border-2 border-[#0056D2]/35 overflow-hidden"
     >
       {/* Top Action Header */}
-      <div className="bg-[#EFF6FF] px-5 py-3 border-b border-[#0056D2]/15 flex flex-wrap items-center justify-between gap-2.5">
+      <div className="bg-[#EFF6FF] px-4 sm:px-5 py-3 border-b border-[#0056D2]/15 flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex items-center gap-3">
           <span className="w-7 h-7 rounded-lg bg-[#0056D2] text-white flex items-center justify-center shrink-0">
             <Icon className="w-4 h-4" />
@@ -165,7 +165,7 @@ export function ActivePracticeCard({
       </div>
 
       {/* Highlighted Instructions & Acceptance Checklist */}
-      <div className="p-5 space-y-4">
+      <div className="p-4 sm:p-5 space-y-4">
         <p className="text-sm sm:text-[15px] text-[#0F172A] font-medium leading-relaxed">
           {renderInlineFormattedText(instructions, 'light')}
         </p>
@@ -215,7 +215,7 @@ export function ActivePracticeCard({
             <button
               type="button"
               onClick={onFocusEditor}
-              className="tactile-press inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold whitespace-nowrap cursor-pointer shadow-sm"
+              className="tactile-press inline-flex items-center justify-center gap-1.5 min-h-[44px] max-w-full px-4 py-2 rounded-full bg-[#0056D2] hover:bg-[#0041A3] text-white text-xs font-bold text-center leading-snug cursor-pointer shadow-sm"
             >
               <span>{focusEditorLabel}</span>
               <ArrowRight className="w-3.5 h-3.5" />

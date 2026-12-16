@@ -353,7 +353,10 @@ export function LessonOneClient({ slug }: { slug: string }) {
           </div>
         )}
       </main>
-      <Footer />
+      {/* Clearance so the fixed mobile action bar never covers the footer */}
+      <div className="pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0">
+        <Footer />
+      </div>
     </div>
   );
 }
