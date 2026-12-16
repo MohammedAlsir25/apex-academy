@@ -9,6 +9,7 @@ import {
   SITE_DESCRIPTION,
   SITE_NAME,
   SITE_OG_IMAGE,
+  SITE_TAGLINE,
   SITE_TITLE_DEFAULT,
   SITE_TITLE_TEMPLATE,
 } from '@/lib/seo';
@@ -64,6 +65,8 @@ export const metadata: Metadata = {
     'AI engineering courses',
     'interactive coding practice workspace',
     'verified tech certificates',
+    'graded capstone courses',
+    'tech data design courses Dubai',
   ],
   robots: {
     index: true,
@@ -110,6 +113,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         '@type': 'EducationalOrganization',
         '@id': `${resolvedBaseUrl}/#organization`,
         name: SITE_NAME,
+        slogan: SITE_TAGLINE,
         url: resolvedBaseUrl,
         description: SITE_DESCRIPTION,
         logo: `${resolvedBaseUrl}/brand/apex-academy-badge-midnight.svg`,

@@ -1,8 +1,14 @@
 export const SITE_NAME = 'Apex Academy';
-export const SITE_TITLE_DEFAULT = 'Apex Academy — 14 Project-Based Courses, 3 Career Pathways';
+/**
+ * Approved descriptor lockup (name-risk audit, 2026-12-17): always pair the
+ * generic name with this descriptor on brand surfaces (home title/meta/OG,
+ * organisation schema, footer). Per-page titles keep the short template.
+ */
+export const SITE_TAGLINE = "Build, don't watch. Graded capstones in tech, data & design.";
+export const SITE_TITLE_DEFAULT = `Apex Academy — ${SITE_TAGLINE.replace(/\.$/, '')}`;
 export const SITE_TITLE_TEMPLATE = '%s | Apex Academy';
 export const SITE_DESCRIPTION =
-  'Project-based online courses for beginners: 14 courses in 3 pathways, build a final project lesson by lesson. Lesson 1 free, no sign-up.';
+  'Dubai-based online academy for tech, data and design — 12-milestone builds, published rubrics, pass at 80/100. Lesson 1 free, no sign-up.';
 
 /** Monitored brand inbox — the one support address shown site-wide (APEX-25). */
 export const SUPPORT_EMAIL = 'hello.apexacademyofficial@gmail.com';

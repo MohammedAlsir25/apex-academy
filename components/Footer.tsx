@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { ApexLogo } from './ApexLogo';
 import { useCurrentUtcYear } from './FluidPrimitives';
 import type { ActiveView } from './Header';
-import { INSTAGRAM_HANDLE, INSTAGRAM_URL, SUPPORT_EMAIL } from '@/lib/seo';
+import { INSTAGRAM_HANDLE, INSTAGRAM_URL, SITE_TAGLINE, SUPPORT_EMAIL } from '@/lib/seo';
 
 interface FooterProps {
   /**
@@ -26,6 +26,9 @@ export function Footer({ onNavigate }: FooterProps) {
         <div className="flex flex-col md:flex-row items-start justify-between gap-8">
           <div>
             <ApexLogo variant="dark" size="sm" />
+            <p className="mt-3 text-sm font-semibold text-white max-w-sm leading-relaxed">
+              {SITE_TAGLINE}
+            </p>
             <p className="mt-3 text-xs text-white/80 max-w-sm leading-relaxed">
               14 project-based courses across 3 career pathways. Lesson 1 is free
               with no sign-up, Lessons 2–3 are free with an account, and Lessons
