@@ -1240,7 +1240,7 @@ FROM accounts AS a;`,
       id: 'sql-m12',
       number: '12',
       title: 'Final project: SaaS Revenue & Retention Warehouse',
-      durationMinutes: 50,
+      durationMinutes: 180,
       scaffoldingStage: 'Stage 4 · Final project',
       mode: 'rubric',
       lessonSummary:

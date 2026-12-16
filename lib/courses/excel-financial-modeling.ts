@@ -7,7 +7,7 @@ export const EXCEL_FINANCIAL_MODELING_COURSE: Course = {
   level: 'Beginner',
   title: 'Excel & Financial Modeling',
   subtitle:
-    'Start from clean gross margin formulas and conditional volume pricing, then build SUMIFS rollups, SQL pivot aggregations, ARR compound growth projections, CAC/LTV payback math, runway calculators, DCF NPV models, and a 3-Statement SaaS Model.',
+    'Start from clean gross margin formulas and conditional volume pricing, then build SUMIFS rollups, SQL pivot aggregations, ARR compound growth projections, CAC/LTV payback math, runway calculators, DCF NPV models, and a simplified linked financial model.',
   instructor: {
     name: 'Apex Academic Board',
     role: 'Curriculum Review Council',
@@ -16,7 +16,7 @@ export const EXCEL_FINANCIAL_MODELING_COURSE: Course = {
   thumbnailKey: 'data-cloud',
   primaryMode: 'sandbox',
   primaryRuntime: 'js',
-  capstoneTitle: 'Board-Ready 3-Statement SaaS & Unit Economics Model',
+  capstoneTitle: 'Simplified Linked Financial Model & Unit Economics (scenario workbook)',
   capstoneSummary:
     'Engineer an auditable financial model uniting gross margin calculations, tiered pricing formulas, SQL ledger pivots, ARR compounding, LTV:CAC payback, cash runway, NPV discounting, and scenario matrices.',
   capstoneDeliverables: [
@@ -1082,12 +1082,12 @@ FROM ledger
     {
       id: 'fin-m12',
       number: '12',
-      title: 'Final project: Board-Ready 3-Statement SaaS Model Brief',
-      durationMinutes: 40,
+      title: 'Final project: Simplified Linked Financial Model Workbook',
+      durationMinutes: 180,
       scaffoldingStage: 'Stage 4 · Final project',
       mode: 'rubric',
       lessonSummary:
-        'Unite all 11 quantitative building blocks into a crisp **Board-Ready SaaS Financial Model Brief** covering Gross Margin & SUMIFS controls, SQL ledger pivots, ARR/LTV/Runway unit economics, and NPV + Scenario sensitivity + zero-hardcode hygiene.',
+        'Unite all 11 quantitative building blocks into a crisp **Simplified linked financial model workbook** covering Gross Margin & SUMIFS controls, SQL ledger pivots, ARR/LTV/Runway unit economics, and NPV + Scenario sensitivity + zero-hardcode hygiene.',
       keyConcepts: [
         'Connecting Gross Margin, SUMIFS variance, and SQL regional P&L pivots',
         'Framing ARR compounding, margin-adjusted LTV:CAC, and Net Burn runway',
@@ -1142,6 +1142,12 @@ FROM ledger
 2. SaaS Growth, LTV:CAC & Cash Runway: Subscriptions compound exponentially from starting MRR into ending ARR. Customer economics weight ARPU by gross margin to compute true LTV, >= 3x LTV:CAC ratios, and CAC payback months, paired with Net Burn cash runway tracking (< 6 months triggers critical alerts).
 3. 3-Statement Linkages & NPV Hurdles: Accrual Net Income bridges to Operating Cash Flow by adding back non-cash Depreciation and subtracting rising unpaid Accounts Receivable before updating Balance Sheet Cash. New initiatives must deliver positive NPV (> 0) above our hurdle rate.
 4. Scenario Sensitivity & Model Hygiene: Forecasts present Bear, Base, and Best ARR bounds with net retention spread, and isolate every driver inside blue Assumptions cells checked by a zero-balance audit row.`,
+      knowledgeCheck: {
+        question: 'Your model balances only because of an unexplained equity plug. What should you do?',
+        options: ['Remove the plug, trace the broken link, and show balance/cash check rows at zero', 'Hide the plug in a blue assumption cell', 'Round until it looks balanced'],
+        correctIndex: 0,
+        explanation: 'A plug hides a broken linkage; check rows must prove the model balances.',
+      },
       rubricCriteria: [
         {
           id: 'r1',

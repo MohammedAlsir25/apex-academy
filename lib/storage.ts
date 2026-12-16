@@ -38,6 +38,7 @@ export interface ModuleProgressRecord {
     capstoneTitle: string;
     capstoneSummary: string;
     artifactUrl: string;
+    artefactText?: string;
     score: number;
     breakdown: Array<{ criterion: string; earned: number; max: number; passed: boolean }>;
   };
@@ -59,6 +60,7 @@ export interface CertificateRecord {
   capstoneTitle: string;
   capstoneSummary: string;
   artifactUrl: string;
+  artefactText?: string;
   rubricScore: number;
   rubricBreakdown: Array<{ criterion: string; earned: number; max: number; passed: boolean }>;
   skillsVerified?: string[];
@@ -688,6 +690,7 @@ export async function persistCertificateToSupabase(
         capstoneTitle: cert.capstoneTitle,
         capstoneSummary: cert.capstoneSummary,
         artifactUrl: cert.artifactUrl,
+        artefactText: cert.artefactText ?? '',
         rubricBreakdown: cert.rubricBreakdown,
       }),
     });

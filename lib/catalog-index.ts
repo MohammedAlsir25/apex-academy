@@ -26,7 +26,7 @@ export const COURSE_CATALOG: CourseSummary[] = [
     "capstoneTitle": "Smart Personal Expense & CLI Operations Assistant",
     "capstoneSummary": "Assemble every Python building block from Lessons 01–11 into a resilient, modular expense & telemetry CLI pipeline with input validation, caching, retries, and full documentation.",
     "capstoneDeliverables": [
-      "Interactive CLI welcome banner, profile store, and currency rounding math",
+      "CLI-style welcome banner (script output), profile store, and currency rounding math",
       "Validated category normalizer, list ledger, and dictionary totals aggregator",
       "Reusable functions with TTL cache safety and bounded exponential retry backoff",
       "Verified Final-project Architecture Brief graded against the mentor scoring checklist"
@@ -446,7 +446,7 @@ export const COURSE_CATALOG: CourseSummary[] = [
     "thumbnailKey": "software-ai",
     "primaryMode": "sandbox",
     "primaryRuntime": "js",
-    "capstoneTitle": "Production SaaS Task & Billing API Architecture",
+    "capstoneTitle": "Task & Billing API Code Pack (learning project, not production SaaS)",
     "capstoneSummary": "Combine immutable client state, search/filter pipelines, strict payload validation, SQL multi-table joins, RBAC ownership enforcement, rate limiting, and idempotent webhooks into a production-ready web stack.",
     "capstoneDeliverables": [
       "Immutable typed UI state reducers, search filtering, and stable pagination envelopes",
@@ -564,7 +564,7 @@ export const COURSE_CATALOG: CourseSummary[] = [
       {
         "id": "web-m12",
         "number": "12",
-        "title": "Final project: Production SaaS Web & API Architecture",
+        "title": "Final project: Web & API Code Pack Final Project",
         "durationMinutes": 40,
         "scaffoldingStage": "Stage 4 · Final project",
         "mode": "rubric",
@@ -587,8 +587,8 @@ export const COURSE_CATALOG: CourseSummary[] = [
     "thumbnailKey": "software-ai",
     "primaryMode": "deliverable",
     "primaryRuntime": "prompt",
-    "capstoneTitle": "Enterprise AI Adoption Roadmap & Governance Charter",
-    "capstoneSummary": "Connect workflow opportunity scoring, ROI payback calculators, Prompt Studio safety templates, RAG grounding architectures, PII governance, and change-management rollouts into a board-ready AI charter.",
+    "capstoneTitle": "AI Adoption Charter Pack for a Fictional Scenario",
+    "capstoneSummary": "Connect workflow opportunity scoring, ROI payback calculators, Prompt Studio safety templates, RAG grounding architectures, PII governance, and change-management rollouts into a scenario-based AI adoption charter pack.",
     "capstoneDeliverables": [
       "Deterministic code vs GenAI task classifier and high-leverage workflow audit",
       "Prompt Studio executive briefing template & human-in-the-loop escalation guardrails",
@@ -705,11 +705,11 @@ export const COURSE_CATALOG: CourseSummary[] = [
       {
         "id": "aib-m12",
         "number": "12",
-        "title": "Final project: Enterprise AI Adoption & Governance Charter",
+        "title": "Final project: AI Adoption & Governance Charter Pack (fictional scenario)",
         "durationMinutes": 40,
         "scaffoldingStage": "Stage 4 · Final project",
         "mode": "rubric",
-        "lessonSummary": "Assemble your executive-ready **Enterprise AI Adoption Roadmap & Governance Charter** uniting task-fit discipline, ROI & model routing math, RAG + PII + hallucination safeguards, and pilot-to-scale change leadership."
+        "lessonSummary": "Assemble your executive-ready **AI Adoption Charter Pack for a Fictional Scenario** uniting task-fit discipline, ROI & model routing math, RAG + PII + hallucination safeguards, and pilot-to-scale change leadership."
       }
     ]
   },
@@ -869,7 +869,7 @@ export const COURSE_CATALOG: CourseSummary[] = [
     "thumbnailKey": "data-cloud",
     "primaryMode": "sandbox",
     "primaryRuntime": "sql",
-    "capstoneTitle": "Executive Growth Funnel & Experiment Decision System",
+    "capstoneTitle": "Growth Funnel & Experiment Analysis Workbook",
     "capstoneSummary": "Combine trustworthy metric denominators, SQL conversion funnels, CASE customer tiers, Python median/outlier imputation, and statistical A/B lift rules into one Executive Decision System.",
     "capstoneDeliverables": [
       "Metric grain & numerator/denominator definitions preventing vanity ratios",
@@ -987,7 +987,7 @@ export const COURSE_CATALOG: CourseSummary[] = [
       {
         "id": "da-m12",
         "number": "12",
-        "title": "Final project: Executive Growth & Experiment Decision Brief",
+        "title": "Final project: Growth & Experiment Analysis Workbook",
         "durationMinutes": 50,
         "scaffoldingStage": "Stage 4 · Final project",
         "mode": "rubric",
@@ -1142,7 +1142,7 @@ export const COURSE_CATALOG: CourseSummary[] = [
     "track": "Data, SQL & IT Operations",
     "level": "Beginner",
     "title": "Excel & Financial Modeling",
-    "subtitle": "Start from clean gross margin formulas and conditional volume pricing, then build SUMIFS rollups, SQL pivot aggregations, ARR compound growth projections, CAC/LTV payback math, runway calculators, DCF NPV models, and a 3-Statement SaaS Model.",
+    "subtitle": "Start from clean gross margin formulas and conditional volume pricing, then build SUMIFS rollups, SQL pivot aggregations, ARR compound growth projections, CAC/LTV payback math, runway calculators, DCF NPV models, and a simplified linked financial model.",
     "instructor": {
       "name": "Apex Academic Board",
       "role": "Curriculum Review Council",
@@ -1151,7 +1151,7 @@ export const COURSE_CATALOG: CourseSummary[] = [
     "thumbnailKey": "data-cloud",
     "primaryMode": "sandbox",
     "primaryRuntime": "js",
-    "capstoneTitle": "Board-Ready 3-Statement SaaS & Unit Economics Model",
+    "capstoneTitle": "Simplified Linked Financial Model & Unit Economics (scenario workbook)",
     "capstoneSummary": "Engineer an auditable financial model uniting gross margin calculations, tiered pricing formulas, SQL ledger pivots, ARR compounding, LTV:CAC payback, cash runway, NPV discounting, and scenario matrices.",
     "capstoneDeliverables": [
       "Clean Gross Margin, Tiered Volume Pricing, and SUMIFS budget variance calculators",
@@ -1269,11 +1269,11 @@ export const COURSE_CATALOG: CourseSummary[] = [
       {
         "id": "fin-m12",
         "number": "12",
-        "title": "Final project: Board-Ready 3-Statement SaaS Model Brief",
+        "title": "Final project: Simplified Linked Financial Model Workbook",
         "durationMinutes": 40,
         "scaffoldingStage": "Stage 4 · Final project",
         "mode": "rubric",
-        "lessonSummary": "Unite all 11 quantitative building blocks into a crisp **Board-Ready SaaS Financial Model Brief** covering Gross Margin & SUMIFS controls, SQL ledger pivots, ARR/LTV/Runway unit economics, and NPV + Scenario sensitivity + zero-hardcode hygiene."
+        "lessonSummary": "Unite all 11 quantitative building blocks into a crisp **Simplified linked financial model workbook** covering Gross Margin & SUMIFS controls, SQL ledger pivots, ARR/LTV/Runway unit economics, and NPV + Scenario sensitivity + zero-hardcode hygiene."
       }
     ]
   },

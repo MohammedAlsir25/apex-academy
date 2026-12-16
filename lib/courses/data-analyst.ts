@@ -16,7 +16,7 @@ export const DATA_ANALYST_COURSE: Course = {
   thumbnailKey: 'data-cloud',
   primaryMode: 'sandbox',
   primaryRuntime: 'sql',
-  capstoneTitle: 'Executive Growth Funnel & Experiment Decision System',
+  capstoneTitle: 'Growth Funnel & Experiment Analysis Workbook',
   capstoneSummary:
     'Combine trustworthy metric denominators, SQL conversion funnels, CASE customer tiers, Python median/outlier imputation, and statistical A/B lift rules into one Executive Decision System.',
   capstoneDeliverables: [
@@ -1242,8 +1242,8 @@ print("Gain:", estimate_gain(10000, 0.10, 10))`,
     {
       id: 'da-m12',
       number: '12',
-      title: 'Final project: Executive Growth & Experiment Decision Brief',
-      durationMinutes: 50,
+      title: 'Final project: Growth & Experiment Analysis Workbook',
+      durationMinutes: 180,
       scaffoldingStage: 'Stage 4 · Final project',
       mode: 'rubric',
       lessonSummary:

@@ -14,6 +14,7 @@ import { enqueueBackgroundJob } from '@/lib/server/background-jobs';
 import { listUserEntitlementsAndOrders } from '@/lib/server/entitlements';
 import { recordSpendAndCheckBudget } from '@/lib/server/spend-guard';
 import { canMintCourseCertificate } from '@/lib/pricing';
+import { evaluateRubricPass, getCapstoneRubric } from '@/lib/capstone-rubrics';
 
 function mintVerificationCode(courseId: string): string {
   const year = new Date().getUTCFullYear();
@@ -63,8 +64,12 @@ export async function POST(request: NextRequest) {
     return jsonWithCors(request, { error: 'Valid courseId is required.' }, { status: 400 });
   }
 
-  const capstoneModule = course.modules[course.modules.length - 1];
-  const rubricCriteria = capstoneModule?.rubricCriteria ?? [];
+  const capstoneRubric = getCapstoneRubric(courseId);
+  const rubricCriteria = capstoneRubric?.criteria ?? [];
+  const artefactText = typeof raw.artefactText === 'string' ? raw.artefactText.trim() : '';
+  if (!artefactText && !(typeof raw.artifactUrl === 'string' && raw.artifactUrl.trim())) {
+    return jsonWithCors(request, { error: 'Artefact pack submission (text or link) is required; a brief alone cannot pass.' }, { status: 400 });
+  }
 
   const capstoneTitle =
     typeof raw.capstoneTitle === 'string' && raw.capstoneTitle.trim().length > 0
@@ -96,29 +101,24 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  // Recompute rubric score strictly from authoritative course rubric weights
-  let computedScore = 0;
+  // Recompute strictly from the published rubric: >=80 AND >=half in each core.
   const verifiedBreakdown = rubricCriteria.map((criterion) => {
     const match = providedBreakdown.find(
-      (b): b is { criterion?: unknown; passed?: unknown } =>
-        Boolean(b && typeof b === 'object' && (b as { criterion?: unknown }).criterion === criterion.criterion)
+      (b): b is { criterion?: unknown; earned?: unknown } =>
+        Boolean(b && typeof b === 'object' && (b as { criterion?: unknown }).criterion === criterion.name)
     );
-    const passed = Boolean(match?.passed);
-    const earned = passed ? criterion.weight : 0;
-    computedScore += earned;
-    return {
-      criterion: criterion.criterion,
-      earned,
-      max: criterion.weight,
-      passed,
-    };
+    const earned = Math.max(0, Math.min(criterion.weight, Math.round(Number(match?.earned) || 0)));
+    return { criterion: criterion.name, earned, max: criterion.weight, passed: earned >= criterion.weight / 2 };
   });
-
-  if (computedScore < 80) {
+  const gate = capstoneRubric
+    ? evaluateRubricPass(capstoneRubric, verifiedBreakdown)
+    : { total: 0, passed: false, coreFailures: [] as string[] };
+  const computedScore = gate.total;
+  if (!gate.passed) {
     return jsonWithCors(
       request,
       {
-        error: `Verified rubric score (${computedScore}/100) is below the 80-point certificate threshold.`,
+        error: `Rubric gate not met (${computedScore}/100; pass needs 80+ and half marks in each core criterion${gate.coreFailures.length ? `; below half: ${gate.coreFailures.join(', ')}` : ''}).`,
       },
       { status: 422 }
     );

@@ -1267,7 +1267,7 @@ print("Cosine:", cosine_similarity([1, 2], [3, 6]))`,
       id: 'ml-m12',
       number: '12',
       title: 'Final project: Fraud & Risk Scoring Engine',
-      durationMinutes: 50,
+      durationMinutes: 180,
       scaffoldingStage: 'Stage 4 · Final project',
       mode: 'rubric',
       lessonSummary:

@@ -51,6 +51,7 @@ import {
   X,
 } from 'lucide-react';
 import type { Course, CourseModule, DeliverableField } from '@/lib/curriculum-types';
+import { evaluateRubricPass, getCapstoneRubric } from '@/lib/capstone-rubrics';
 import { LessonDiagram } from './LessonDiagram';
 import {
   ActivePracticeCard,
@@ -410,6 +411,16 @@ function ModuleWorkspace({
   const [artifactUrl, setArtifactUrl] = useState<string>(
     savedModule?.rubricSubmission?.artifactUrl ?? ''
   );
+  const [artefactText, setArtefactText] = useState<string>(
+    savedModule?.rubricSubmission?.artefactText ?? ''
+  );
+  const capstoneRubric = getCapstoneRubric(course.id);
+  const [selfScores, setSelfScores] = useState<Record<string, number>>(() =>
+    Object.fromEntries(
+      (savedModule?.rubricSubmission?.breakdown ?? []).map((b) => [b.criterion, b.earned])
+    )
+  );
+  const [rubricError, setRubricError] = useState<string | null>(null);
   const [rubricFeedback, setRubricFeedback] = useState<{
     score: number;
     passed: boolean;
@@ -418,7 +429,7 @@ function ModuleWorkspace({
     savedModule?.rubricSubmission
       ? {
           score: savedModule.rubricSubmission.score,
-          passed: savedModule.rubricSubmission.score >= 80,
+          passed: capstoneRubric ? evaluateRubricPass(capstoneRubric, savedModule.rubricSubmission.breakdown).passed : savedModule.rubricSubmission.score >= 80,
           breakdown: savedModule.rubricSubmission.breakdown,
         }
       : null
@@ -948,33 +959,24 @@ function ModuleWorkspace({
   // Evaluate Final project Scoring checklist
   const handleEvaluateRubric = (e: React.FormEvent) => {
     e.preventDefault();
-    const criteria = activeModule.rubricCriteria ?? [];
-    const combinedText = `${capstoneTitle} ${capstoneSummary}`.toLowerCase();
+    if (!capstoneRubric) return;
     const wordCount = capstoneSummary.trim().split(/\s+/).filter(Boolean).length;
-
-    const breakdown = criteria.map((crit) => {
-      let passed = true;
-      if (crit.minWordCount && wordCount < crit.minWordCount) {
-        passed = false;
-      }
-      if (crit.requiredKeywordHints && crit.requiredKeywordHints.length > 0) {
-        const hitCount = crit.requiredKeywordHints.filter((kw) =>
-          combinedText.includes(kw.toLowerCase())
-        ).length;
-        if (hitCount < 1) {
-          passed = false;
-        }
-      }
-      return {
-        criterion: crit.criterion,
-        earned: passed ? crit.weight : Math.round(crit.weight * 0.4),
-        max: crit.weight,
-        passed,
-      };
+    const hasArtefact = artefactText.trim().length >= 200 || artifactUrl.trim().length > 0;
+    if (!hasArtefact) {
+      setRubricError('Submit your artefact pack: paste it below (200+ characters) or link the file/repository. A brief alone cannot pass.');
+      return;
+    }
+    if (wordCount < 20) {
+      setRubricError('Your cover brief needs at least 20 words.');
+      return;
+    }
+    setRubricError(null);
+    // Structured self-check against the published rubric — no keyword scoring.
+    const breakdown = capstoneRubric.criteria.map((crit) => {
+      const earned = Math.max(0, Math.min(crit.weight, Math.round(selfScores[crit.name] ?? 0)));
+      return { criterion: crit.name, earned, max: crit.weight, passed: earned >= crit.weight / 2 };
     });
-
-    const totalScore = breakdown.reduce((sum, b) => sum + b.earned, 0);
-    const passed = totalScore >= 80 && wordCount >= 15;
+    const { total: totalScore, passed } = evaluateRubricPass(capstoneRubric, breakdown);
 
     setRubricFeedback({
       score: totalScore,
@@ -999,6 +1001,7 @@ function ModuleWorkspace({
           capstoneTitle: capstoneTitle.trim() || course.capstoneTitle,
           capstoneSummary: capstoneSummary.trim(),
           artifactUrl: artifactUrl.trim(),
+          artefactText: artefactText.trim(),
           score: totalScore,
           breakdown,
         },
@@ -1024,8 +1027,8 @@ function ModuleWorkspace({
 
       const code =
         certificate?.verificationCode ??
-        `APEX-2026-${course.id.slice(0, 4).toUpperCase()}-${Math.floor(
-          1000 + Math.random() * 9000
+        `APEX-2026-${course.id.slice(0, 4).toUpperCase()}-${String(
+          1000 + ((totalScore * 37 + capstoneTitle.length * 101) % 9000)
         )}`;
 
       onIssueCertificate({
@@ -1037,6 +1040,7 @@ function ModuleWorkspace({
         capstoneTitle: capstoneTitle.trim() || course.capstoneTitle,
         capstoneSummary: capstoneSummary.trim(),
         artifactUrl: artifactUrl.trim(),
+        artefactText: artefactText.trim(),
         rubricScore: totalScore,
         rubricBreakdown: breakdown,
         skillsVerified: COURSE_SKILLS_VERIFIED[course.id] ?? course.outcomes,
@@ -2822,6 +2826,40 @@ function ModuleWorkspace({
                         />
                       </div>
 
+                      <div className="rounded-xl bg-[#FFFBEB] border border-[#F2A900]/50 p-4 text-xs text-[#92400E]">
+                        <p className="font-extrabold">Artefact pack required — brief alone cannot pass.</p>
+                        <p className="mt-1">
+                          {capstoneRubric?.artefactType}. Use the fictional scenario pack (SAMPLE inputs):{' '}
+                          <a className="font-bold underline" href={capstoneRubric?.scenarioPack} download>
+                            download scenario pack
+                          </a>
+                          . Pass = 80/100+ AND at least half marks in each core criterion. Mark yourself
+                          honestly against the observable criteria below; the SAMPLE scoresheet on the course
+                          page shows the standard.
+                        </p>
+                        <ol className="mt-2 list-decimal pl-4 space-y-1">
+                          {(capstoneRubric?.submission ?? []).map((item) => (
+                            <li key={item}>{item}</li>
+                          ))}
+                        </ol>
+                      </div>
+                      <div className="space-y-1.5">
+                        <label htmlFor="capstone-artefact" className="block text-xs font-bold text-[#0F172A]">
+                          Artefact pack (paste text/code/tables, or link above)
+                        </label>
+                        <textarea
+                          id="capstone-artefact"
+                          rows={8}
+                          value={artefactText}
+                          onChange={(e) => setArtefactText(e.target.value)}
+                          placeholder="Paste your artefact pack here: queries/code, tables, calculations, templates, evidence..."
+                          className="w-full rounded-xl bg-[#F8FAFC] border border-slate-300 px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-[#5B6B82] focus:outline-none focus:border-[#0056D2]"
+                        />
+                      </div>
+                      {rubricError && (
+                        <div role="alert" className="rounded-xl bg-red-50 border border-red-300 p-3.5 text-xs font-semibold text-red-900">{rubricError}</div>
+                      )}
+
                       {/* Included template actions */}
                       <div className="rounded-xl bg-[#EFF6FF]/65 border border-[#0056D2]/20 p-4 flex flex-wrap items-center justify-between gap-3">
                         <div className="min-w-0">
@@ -2866,7 +2904,7 @@ function ModuleWorkspace({
                       {/* Live Scoring checklist Criteria Table */}
                       <div className="rounded-xl bg-[#F8FAFC] border border-slate-200 p-4 space-y-2.5">
                         <div className="flex items-center justify-between text-xs font-bold text-[#0F172A]">
-                          <span>Mentor Evaluation Scoring checklist</span>
+                          <span>Published rubric — structured self-check</span>
                           <AttentionPulse changeKey={rubricFeedback?.score ?? 'pending'}>
                             <span className="text-[#0056D2] tabular-nums">
                               {rubricFeedback ? (
@@ -2874,26 +2912,31 @@ function ModuleWorkspace({
                                   Score: <RollingNumber value={rubricFeedback.score} />/100
                                 </>
                               ) : (
-                                'Passing: >= 80/100'
+                                'Pass: 80/100+ and half marks in each core criterion'
                               )}
                             </span>
                           </AttentionPulse>
                         </div>
 
-                        {(activeModule.rubricCriteria ?? []).map((crit, i) => {
-                          const row = rubricFeedback?.breakdown[i];
+                        {(capstoneRubric?.criteria ?? []).map((crit) => {
+                          const row = rubricFeedback?.breakdown.find((b) => b.criterion === crit.name);
                           return (
-                            <div
-                              key={crit.id}
-                              className="pt-2 border-t border-slate-200 flex items-start justify-between gap-3 text-xs"
-                            >
-                              <div>
-                                <p className="font-semibold text-[#0F172A]">{renderInlineFormattedText(crit.criterion, 'light')}</p>
-                                <p className="text-[#475569] mt-0.5">{renderInlineFormattedText(crit.targetDescription, 'light')}</p>
+                            <div key={crit.name} className="pt-2 border-t border-slate-200 flex items-start justify-between gap-3 text-xs">
+                              <div className="min-w-0">
+                                <p className="font-semibold text-[#0F172A]">{crit.name}{crit.core ? ' · core' : ''}</p>
+                                <p className="text-[#475569] mt-0.5">Full marks: {crit.fullMarks}</p>
+                                <p className="text-[#475569] mt-0.5">Common deductions: {crit.deductions}</p>
                               </div>
-                              <span className="font-mono font-bold tabular-nums shrink-0 text-[#0056D2]">
-                                {row ? `${row.earned}/${row.max}` : `${crit.weight} pts`}
-                              </span>
+                              <label className="shrink-0 text-right">
+                                <span className="block font-mono font-bold tabular-nums text-[#0056D2]">{row ? `${row.earned}/${row.max}` : `${crit.weight} pts`}</span>
+                                <input
+                                  type="number" min={0} max={crit.weight} step={1}
+                                  aria-label={`Self-check score for ${crit.name} out of ${crit.weight}`}
+                                  value={selfScores[crit.name] ?? ''}
+                                  onChange={(e) => setSelfScores((prev) => ({ ...prev, [crit.name]: Number(e.target.value) }))}
+                                  className="mt-1 w-20 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-sm text-[#0F172A]"
+                                />
+                              </label>
                             </div>
                           );
                         })}
@@ -2901,7 +2944,7 @@ function ModuleWorkspace({
 
                       {rubricFeedback && !rubricFeedback.passed && (
                         <div className="rounded-xl bg-amber-50 border border-amber-300 p-3.5 text-xs text-amber-900">
-                          Your brief scored {rubricFeedback.score}/100. Expand your explanation (20+ words referencing the core criteria above) to reach the 80-point pass mark and earn your certificate.
+                          Your artefact scored {rubricFeedback.score}/100. Pass needs 80/100+ and at least half marks in each core criterion — fix the named deductions above and resubmit.
                         </div>
                       )}
 

@@ -1248,7 +1248,7 @@ console.log(classifyIncident(1, true), classifyIncident(8, false), classifyIncid
       id: 'cs-m12',
       number: '12',
       title: 'Final project: Enterprise Service Desk Operations Playbook',
-      durationMinutes: 50,
+      durationMinutes: 180,
       scaffoldingStage: 'Stage 4 · Final project',
       mode: 'rubric',
       lessonSummary:

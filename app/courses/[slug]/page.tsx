@@ -37,6 +37,7 @@ import { CourseHeroImagePreview } from '@/components/CourseHeroImagePreview';
 import { CourseSyllabusExplorer } from '@/components/CourseSyllabusExplorer';
 import { FaqAccordionSection } from '@/components/FaqAccordionSection';
 import { Footer } from '@/components/Footer';
+import { getCapstoneRubric } from '@/lib/capstone-rubrics';
 import { ScrollReveal } from '@/components/FluidPrimitives';
 
 interface CoursePageProps {
@@ -120,16 +121,11 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
   }));
 
   const finalLesson = course.modules[course.modules.length - 1];
-  const rubricCriteria = finalLesson?.rubricCriteria ?? [];
+  const capstoneRubric = getCapstoneRubric(course.id);
+  const rubricCriteria = capstoneRubric?.criteria ?? [];
   const rubricTotal = rubricCriteria.reduce((sum, c) => sum + c.weight, 0);
-  // Illustrative sample scores only (same deductions as the homepage sample
-  // scoresheet) so learners can see how a scoresheet reads. Not a real student.
-  const sampleDeductions = [1, 2, 1, 2];
-  const sampleScores = rubricCriteria.map((c, i) => ({
-    criterion: c,
-    earned: Math.max(0, c.weight - (sampleDeductions[i] ?? 1)),
-  }));
-  const sampleTotal = sampleScores.reduce((sum, row) => sum + row.earned, 0);
+  const sampleScores = capstoneRubric?.sample.breakdown ?? [];
+  const sampleTotal = capstoneRubric?.sample.total ?? 0;
   const singleCoursePlan = PRICING_PLANS.single_course;
   const plusMonthlyPlan = PRICING_PLANS.pro_monthly;
   const plusAnnualPlan = PRICING_PLANS.pro_annual;
@@ -485,11 +481,18 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
                 </h2>
                 <p className="mt-3 max-w-3xl text-sm sm:text-base text-[#475569] leading-relaxed">
                   Your final project, &ldquo;{course.capstoneTitle}&rdquo;, is graded
-                  against the {rubricCriteria.length} criteria below, worth{' '}
-                  {rubricTotal} points in total. You need{' '}
-                  <strong className="text-[#0F172A]">80/100 or more</strong> to pass
-                  and earn the verified certificate. Nothing about the standard is
-                  hidden until after you pay.
+                  against the {rubricCriteria.length} published criteria below, worth{' '}
+                  {rubricTotal} points in total. You submit an artefact pack (
+                  {capstoneRubric?.artefactType}), not just a brief. Pass is{' '}
+                  <strong className="text-[#0F172A]">
+                    80/100 or more AND at least half marks in each core criterion
+                  </strong>
+                  . Download the{' '}
+                  <a className="font-bold text-[#0056D2] underline" href={capstoneRubric?.scenarioPack} download>
+                    fictional scenario pack (SAMPLE inputs)
+                  </a>{' '}
+                  before you start. Nothing about the standard is hidden until after
+                  you pay.
                 </p>
               </ScrollReveal>
 
@@ -500,19 +503,22 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
                   </h3>
                   <ol className="mt-4 space-y-4">
                     {rubricCriteria.map((criterion, idx) => (
-                      <li key={criterion.id} className="flex items-start gap-3">
+                      <li key={criterion.name} className="flex items-start gap-3">
                         <span className="w-8 h-8 rounded-lg bg-[#EFF6FF] border border-[#0056D2]/15 font-mono text-xs font-bold text-[#0056D2] flex items-center justify-center shrink-0 tabular-nums">
                           {idx + 1}
                         </span>
                         <div className="min-w-0 flex-1">
                           <p className="text-sm font-bold text-[#0F172A] leading-snug">
-                            <InlineMarkdown text={criterion.criterion} />{' '}
+                            <InlineMarkdown text={criterion.name} />{' '}
                             <span className="whitespace-nowrap font-extrabold text-[#0056D2] tabular-nums">
-                              {criterion.weight} pts
+                              {criterion.weight} pts{criterion.core ? ' · core' : ''}
                             </span>
                           </p>
                           <p className="mt-1 text-sm text-[#475569] leading-relaxed">
-                            <InlineMarkdown text={criterion.targetDescription} />
+                            <InlineMarkdown text={`Full marks: ${criterion.fullMarks}`} />
+                          </p>
+                          <p className="mt-1 text-sm text-[#475569] leading-relaxed">
+                            <InlineMarkdown text={`Common deductions: ${criterion.deductions}`} />
                           </p>
                         </div>
                       </li>
@@ -547,41 +553,42 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
                     </span>
                   </div>
                   <p className="mt-2 text-sm text-[#475569] leading-relaxed">
-                    Illustrative scores against this course&apos;s own checklist, so
-                    you can see exactly how your result will be reported.
+                    SAMPLE graded breakdown written by Apex Academy to show the
+                    standard — not a real student or outcome. {capstoneRubric?.sample.summary}
                   </p>
                   <div className="mt-4 divide-y divide-slate-200 border-y border-slate-200">
-                    {sampleScores.map(({ criterion, earned }) => (
-                      <div key={criterion.id} className="py-3.5">
+                    {sampleScores.map((row) => (
+                      <div key={row.criterion} className="py-3.5">
                         <div className="flex items-start justify-between gap-3">
                           <p className="text-sm font-semibold text-[#0F172A] leading-snug">
-                            <InlineMarkdown text={criterion.criterion} />
+                            <InlineMarkdown text={row.criterion} />
                           </p>
                           <p className="text-sm font-extrabold text-[#0056D2] tabular-nums shrink-0">
-                            {earned}
+                            {row.earned}
                             <span className="text-[#5B6B82] font-semibold">
-                              /{criterion.weight}
+                              /{row.max}
                             </span>
                           </p>
                         </div>
                         <div
                           className="mt-2 h-2 rounded-full bg-slate-100 overflow-hidden"
                           role="img"
-                          aria-label={`Sample score ${earned} of ${criterion.weight} for ${stripInlineMarkdown(criterion.criterion)}`}
+                          aria-label={`Sample score ${row.earned} of ${row.max} for ${row.criterion}`}
                         >
                           <div
                             className="h-full rounded-full bg-[#0056D2]"
                             style={{
-                              width: `${Math.round((earned / criterion.weight) * 100)}%`,
+                              width: `${Math.round((row.earned / row.max) * 100)}%`,
                             }}
                           />
                         </div>
+                        <p className="mt-2 text-xs text-[#475569] leading-relaxed">{row.comment}</p>
                       </div>
                     ))}
                   </div>
                   <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-sm">
                     <span className="font-semibold text-[#475569]">
-                      Sample total (illustrative only)
+                      Sample total (SAMPLE)
                     </span>
                     <span className="font-extrabold text-[#0F172A] tabular-nums">
                       {sampleTotal}/{rubricTotal} · Pass mark 80/100

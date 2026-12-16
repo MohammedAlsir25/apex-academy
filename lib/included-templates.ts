@@ -108,7 +108,7 @@ Pass mark: 80/100 or more to earn your verified certificate.`,
       'A ready-to-paste LinkedIn post and short summary with your score, your finished work, and your certificate check link.',
     previewTitle: 'EMPLOYER-PROOF-SCRIPT.txt',
     previewSnippet: `I just finished my verified final project at Apex Academy:
-"Production Expense Tracker CLI & Automated Test Suite" (Score: 96/100).
+"Production Expense Tracker CLI & Automated Test Suite" (SAMPLE score: 88/100).
 
 Instead of passive multiple-choice quizzes, I built the project lesson by
 lesson and it was graded against a published 100-point checklist.

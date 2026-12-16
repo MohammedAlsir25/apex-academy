@@ -1173,7 +1173,7 @@ console.log(auditMobileButton(48, 44, false), auditMobileButton(120, 32, false))
       id: 'ux-m12',
       number: '12',
       title: 'Final project: Accessible SaaS Checkout Case Study',
-      durationMinutes: 50,
+      durationMinutes: 180,
       scaffoldingStage: 'Stage 4 · Final project',
       mode: 'rubric',
       lessonSummary:

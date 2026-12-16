@@ -16,7 +16,7 @@ export const FULLSTACK_WEB_COURSE: Course = {
   thumbnailKey: 'software-ai',
   primaryMode: 'sandbox',
   primaryRuntime: 'js',
-  capstoneTitle: 'Production SaaS Task & Billing API Architecture',
+  capstoneTitle: 'Task & Billing API Code Pack (learning project, not production SaaS)',
   capstoneSummary:
     'Combine immutable client state, search/filter pipelines, strict payload validation, SQL multi-table joins, RBAC ownership enforcement, rate limiting, and idempotent webhooks into a production-ready web stack.',
   capstoneDeliverables: [
@@ -1136,8 +1136,8 @@ FROM accounts a
     {
       id: 'web-m12',
       number: '12',
-      title: 'Final project: Production SaaS Web & API Architecture',
-      durationMinutes: 40,
+      title: 'Final project: Web & API Code Pack Final Project',
+      durationMinutes: 180,
       scaffoldingStage: 'Stage 4 · Final project',
       mode: 'rubric',
       lessonSummary:
@@ -1197,6 +1197,12 @@ FROM accounts a
 2. REST API Contracts & SQL Layer: Endpoints enforce proper verbs (POST /api/invoices returning 201 or 422), runtime schema validation on integer amountCents, clamped pagination envelopes (<= 50 items), and SQL INNER JOINs linking accounts to active subscriptions.
 3. Security & Resilience Defenses: Every protected route runs RBAC ownership checks returning 401/403 against IDOR attacks, protects auth endpoints with sliding-window rate limiters, and enforces exact-once webhook idempotency keys so retries never double-credit balances.
 4. Deployment & Web Vitals: Static assets carry immutable cache headers while images define explicit aspect ratios to prevent CLS.`,
+      knowledgeCheck: {
+        question: 'A payment webhook is delivered twice. What must your handler do?',
+        options: ['Deduplicate by event id so the second delivery does not double-credit', 'Credit twice and reconcile later', 'Ignore all webhooks after the first'],
+        correctIndex: 0,
+        explanation: 'Idempotency keys/event ids make retries safe.',
+      },
       rubricCriteria: [
         {
           id: 'r1',

@@ -16,9 +16,9 @@ export const AI_BUSINESS_LEADERS_COURSE: Course = {
   thumbnailKey: 'software-ai',
   primaryMode: 'deliverable',
   primaryRuntime: 'prompt',
-  capstoneTitle: 'Enterprise AI Adoption Roadmap & Governance Charter',
+  capstoneTitle: 'AI Adoption Charter Pack for a Fictional Scenario',
   capstoneSummary:
-    'Connect workflow opportunity scoring, ROI payback calculators, Prompt Studio safety templates, RAG grounding architectures, PII governance, and change-management rollouts into a board-ready AI charter.',
+    'Connect workflow opportunity scoring, ROI payback calculators, Prompt Studio safety templates, RAG grounding architectures, PII governance, and change-management rollouts into a scenario-based AI adoption charter pack.',
   capstoneDeliverables: [
     'Deterministic code vs GenAI task classifier and high-leverage workflow audit',
     'Prompt Studio executive briefing template & human-in-the-loop escalation guardrails',
@@ -1135,12 +1135,12 @@ Customer Ticket: {{ticket}}`,
     {
       id: 'aib-m12',
       number: '12',
-      title: 'Final project: Enterprise AI Adoption & Governance Charter',
-      durationMinutes: 40,
+      title: 'Final project: AI Adoption & Governance Charter Pack (fictional scenario)',
+      durationMinutes: 180,
       scaffoldingStage: 'Stage 4 · Final project',
       mode: 'rubric',
       lessonSummary:
-        'Assemble your executive-ready **Enterprise AI Adoption Roadmap & Governance Charter** uniting task-fit discipline, ROI & model routing math, RAG + PII + hallucination safeguards, and pilot-to-scale change leadership.',
+        'Assemble your executive-ready **AI Adoption Charter Pack for a Fictional Scenario** uniting task-fit discipline, ROI & model routing math, RAG + PII + hallucination safeguards, and pilot-to-scale change leadership.',
       keyConcepts: [
         'Selecting high-leverage drafting/synthesis workflows over deterministic accounting traps',
         'Gating investments on net ROI payback, SLA model routing, and pilot health telemetry',
@@ -1195,6 +1195,12 @@ Customer Ticket: {{ticket}}`,
 2. Quantitative ROI & Model Routing: Every proposal must prove positive net monthly labor savings after seat/API costs with <= 6 months payback. Production traffic routes through an accuracy and latency SLA gate to pick the lowest-cost qualified model tier.
 3. RAG, PII & Anti-Hallucination Safeguards: Dynamic company handbooks run on Prompting + RAG so answers include verifiable primary-source citations rather than stale fine-tuned weights. All prompts run through zero-retention enterprise endpoints with strict PII redaction, prompt-injection refusal boundaries, and human source verification before client release.
 4. Pilot Telemetry & Change Management: Full expansion triggers only when weekly adoption reaches >= 60% and output defect rate stays <= 5%, supported by transparent role elevation messaging, peer AI champions, and hands-on role training workshops.`,
+      knowledgeCheck: {
+        question: 'A workflow calculates payroll tax exactly. What is the correct capstone treatment?',
+        options: ['Keep it in deterministic code and choose a human-reviewed drafting pilot instead', 'Give it to an LLM with a careful prompt', 'Automate sending results without review'],
+        correctIndex: 0,
+        explanation: 'Deterministic exact maths stays in code; GenAI pilots start internal and human-reviewed.',
+      },
       rubricCriteria: [
         {
           id: 'r1',

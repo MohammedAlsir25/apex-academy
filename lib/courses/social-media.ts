@@ -1213,7 +1213,7 @@ console.log(pickTopFormat([{ format: "carousel", score: 140 }, { format: "carous
       id: 'sm-m12',
       number: '12',
       title: 'Final project: 30-Day Brand Growth & Creator Engine',
-      durationMinutes: 50,
+      durationMinutes: 180,
       scaffoldingStage: 'Stage 4 · Final project',
       mode: 'rubric',
       lessonSummary:

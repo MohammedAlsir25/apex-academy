@@ -1161,7 +1161,7 @@ FROM alerts a
       id: 'sec-m12',
       number: '12',
       title: 'Final project: SOC Threat Detection & Incident Playbook',
-      durationMinutes: 40,
+      durationMinutes: 180,
       scaffoldingStage: 'Stage 4 · Final project',
       mode: 'rubric',
       lessonSummary:
@@ -1221,6 +1221,12 @@ FROM alerts a
 2. SIEM SQL Detections: We filter auth_logs for FAILED events, isolate brute-force IPs with GROUP BY source_ip HAVING COUNT(*) >= 3, and INNER JOIN alerts against assets to prioritize CRITICAL tier hosts immediately.
 3. Code Automation Guardrails: Incident pipelines extract IPv4 IOCs while scrubbing Bearer secrets to [REDACTED], score phishing URLs for http/@/typosquat signals, and require 12+ character mixed password entropy.
 4. Patch SLAs & Incident Containment: Vulnerabilities route via CVSS and CISA KEV urgency into P0 (24h) through P3 SLAs. On active C2 alerts, responders apply a network quarantine security group, snapshot forensic logs, rotate all IAM/DB secrets, and rebuild cleanly.`,
+      knowledgeCheck: {
+        question: 'You confirm a compromised host. What is the correct containment order?',
+        options: ['Isolate the host while preserving evidence, then eradicate from known-good sources', 'Wipe the host immediately to stop spread', 'Email the attacker a warning first'],
+        correctIndex: 0,
+        explanation: 'Contain first, preserve evidence second, eradicate cleanly third.',
+      },
       rubricCriteria: [
         {
           id: 'r1',

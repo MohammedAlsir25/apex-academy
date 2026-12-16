@@ -20,7 +20,7 @@ export const PYTHON_COURSE: Course = {
   capstoneSummary:
     'Assemble every Python building block from Lessons 01–11 into a resilient, modular expense & telemetry CLI pipeline with input validation, caching, retries, and full documentation.',
   capstoneDeliverables: [
-    'Interactive CLI welcome banner, profile store, and currency rounding math',
+    'CLI-style welcome banner (script output), profile store, and currency rounding math',
     'Validated category normalizer, list ledger, and dictionary totals aggregator',
     'Reusable functions with TTL cache safety and bounded exponential retry backoff',
     'Verified Final-project Architecture Brief graded against the mentor scoring checklist',
@@ -1369,7 +1369,7 @@ print(next_retry_delay(2, 100, 300, 4))`,
       id: 'py-m12',
       number: '12',
       title: 'Final project: Expense & CLI Operations System',
-      durationMinutes: 50,
+      durationMinutes: 180,
       scaffoldingStage: 'Stage 4 · Final project',
       mode: 'rubric',
       lessonSummary:

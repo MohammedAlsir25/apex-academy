@@ -1108,7 +1108,7 @@ export const AGILE_PROJECT_MANAGEMENT_COURSE: Course = {
       id: 'pm-m12',
       number: '12',
       title: 'Final project: Enterprise SaaS Launch & Delivery Playbook',
-      durationMinutes: 40,
+      durationMinutes: 180,
       scaffoldingStage: 'Stage 4 · Final project',
       mode: 'rubric',
       lessonSummary:
@@ -1168,6 +1168,12 @@ export const AGILE_PROJECT_MANAGEMENT_COURSE: Course = {
 2. Empirical Estimation & Forecasting: Tasks use PERT three-point estimates (O + 4M + P) / 6 to avoid optimistic skew. We map parallel dependency tracks to protect the zero-slack critical path and forecast release sprints using completed rolling velocity rounded upward cleanly.
 3. Backlog ROI & Risk Reserves: Product trade-offs run through RICE scoring (Reach × Impact × Confidence / Effort) so high-leverage fixes win priority. Uncertainties live in a quantitative Risk Register where probability × cost impact calculates our auditable EMV contingency reserve.
 4. Stakeholder RACI & Continuous Improvement: Every milestone enforces strictly one Accountable (A) RACI decision maker. Critical-path slips trigger early Amber escalations with Option A/B choices, while blameless retrospectives lock 1–2 owned WIP/QA experiments per sprint.`,
+      knowledgeCheck: {
+        question: 'Velocity history averages 21 points and 71 points remain after deferring scope. How many sprints do you forecast?',
+        options: ['4 sprints — 71/21 rounds up', '3 sprints — round to nearest', '71 sprints'],
+        correctIndex: 0,
+        explanation: 'Forecasts round up with Math.ceil; deferred scope stays out of remaining points.',
+      },
       rubricCriteria: [
         {
           id: 'r1',

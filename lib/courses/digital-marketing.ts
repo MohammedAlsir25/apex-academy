@@ -1191,7 +1191,7 @@ console.log(decideBudgetAction(220, 0, 0, 100), decideBudgetAction(500, 10, 2000
       id: 'dm-m12',
       number: '12',
       title: 'Final project: Omnichannel Launch & Attribution Plan',
-      durationMinutes: 50,
+      durationMinutes: 180,
       scaffoldingStage: 'Stage 4 · Final project',
       mode: 'rubric',
       lessonSummary:

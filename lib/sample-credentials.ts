@@ -6,31 +6,55 @@ export const SAMPLE_COURSE_CERT: CertificateRecord = {
   track: 'Engineering, AI & Automation',
   verificationCode: 'APEX-2026-PYTH-4892',
   learnerName: '',
-  capstoneTitle: 'Production Expense Tracker CLI & Automated Test Suite',
+  capstoneTitle: 'SAMPLE — Expense & CLI Operations System',
   capstoneSummary:
-    'Built a modular financial ledger CLI with schema validation, CSV reporting, and full pytest edge-case coverage.',
+    'SAMPLE graded submission (not a real student): The sample module prints the Alex Wallet (USD) banner, then processes a sample batch: expenses " Cloud " 42.50, "cloud" 17.50, "Food" 23.25, and a −10.00 refund entry. summarize_expenses correctly merges the cloud entrie',
   artifactUrl: '',
-  rubricScore: 96,
+  rubricScore: 88,
   rubricBreakdown: [
     {
-      criterion: 'Input Sanitization & Dictionary Aggregation',
-      earned: 34,
-      max: 35,
-      passed: true,
+        'criterion': 'Input sanitization & dictionary aggregation',
+        'earned': 18,
+        'max': 20,
+        'passed': true
     },
     {
-      criterion: 'Zero-Division Guards & Strict TTL Boundaries',
-      earned: 33,
-      max: 35,
-      passed: true,
+        'criterion': 'Validation, rounding & money handling',
+        'earned': 13,
+        'max': 15,
+        'passed': true
     },
     {
-      criterion: 'Sequence Deduplication & Bounded Retry Backoff',
-      earned: 29,
-      max: 30,
-      passed: true,
+        'criterion': 'Log analysis & zero-division safety',
+        'earned': 14,
+        'max': 15,
+        'passed': true
     },
-  ],
+    {
+        'criterion': 'TTL cache & deduplication/retry reliability',
+        'earned': 17,
+        'max': 20,
+        'passed': true
+    },
+    {
+        'criterion': 'Integration & demo run',
+        'earned': 9,
+        'max': 10,
+        'passed': true
+    },
+    {
+        'criterion': 'Edge-case evidence & reconciliation',
+        'earned': 8,
+        'max': 10,
+        'passed': true
+    },
+    {
+        'criterion': 'Architecture brief communication',
+        'earned': 9,
+        'max': 10,
+        'passed': true
+    }
+],
   skillsVerified: ['Python 3', 'Automated Testing', 'CLI Architecture', 'Data Validation'],
   instructorName: 'Apex Academy',
   instructorRole: 'Apex Academy',
