@@ -211,11 +211,11 @@ export function buildTwentyAnswersPlanMarkdown(
 }
 
 /**
- * APEX-29 measurement. There is no analytics provider on the site, so events
- * are dispatched locally only: a `dataLayer` push (picked up if a tag manager
- * is ever added), a DOM CustomEvent, and per-source counters in localStorage
- * so completion / Lesson-1-start rates are reviewable by traffic source on
- * the device. Nothing is sent anywhere.
+ * APEX-29 measurement. These exercise events are dispatched locally only:
+ * a `dataLayer` push, a DOM CustomEvent, and per-source counters in
+ * localStorage. Answer content is never sent anywhere. (Site-wide funnel
+ * page visits are counted first-party via lib/analytics.ts — event name
+ * and route only, never answer text.)
  */
 export type TwentyAnswersEventName =
   | 'twenty_answers_started'

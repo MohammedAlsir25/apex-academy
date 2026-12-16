@@ -15,6 +15,11 @@ import { recordSpendAndCheckBudget } from '@/lib/server/spend-guard';
 import { createPaymentOrder } from '@/lib/server/entitlements';
 import { resolveBillingActor } from '@/lib/server/fallback-auth';
 import { createZiinaPaymentIntent, getZiinaConfigStatus } from '@/lib/server/ziina';
+import {
+  hashedDedupeKey,
+  recordFunnelEvent,
+  sanitizeSessionId,
+} from '@/lib/server/analytics';
 
 export async function POST(request: NextRequest) {
   let body: unknown;
@@ -141,6 +146,16 @@ export async function POST(request: NextRequest) {
         metadata: { message },
       });
 
+      await recordFunnelEvent({
+        event: 'checkout_start',
+        sessionId: sanitizeSessionId(raw.analyticsSessionId),
+        route: '/pricing',
+        courseId,
+        plan: plan.id,
+        currency,
+        dedupeKey: hashedDedupeKey('checkout_start', order.id),
+      });
+
       return jsonWithCors(request, {
         ok: true,
         mode: ziinaStatus.testMode ? 'ziina_test' : 'ziina_live',
@@ -161,7 +176,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Preview sandbox mode when ZIINA_API_TOKEN isn't configured yet
+    // Preview sandbox mode when ZIINA_API_TOKEN isn't configured yet.
+    // No checkout_start funnel event here: sandbox orders are not real checkouts.
     const testIntentId = `test_pi_${Date.now().toString(36)}_${randomBytes(4).toString('hex')}`;
     const previewCheckoutUrl = `${origin}/checkout/success?id=${encodeURIComponent(
       testIntentId

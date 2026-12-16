@@ -21,6 +21,7 @@ import {
   User,
 } from 'lucide-react';
 import { getSupabaseClient, isSupabaseConfigured } from '@/lib/supabase';
+import { trackEvent } from '@/lib/analytics';
 import { getCourseSummaryById } from '@/lib/catalog-index';
 import { getCourseThumbnail } from '@/lib/course-assets';
 import { CourseCoverImage } from './CourseCoverImage';
@@ -407,6 +408,14 @@ export function AuthExperience({ mode }: AuthExperienceProps) {
         if (error) throw error;
 
         if (data.session) {
+          // Immediate-session email signup. Confirmation-email and OAuth
+          // sign-ups are counted server-side in /auth/callback instead,
+          // so each new account is counted once.
+          trackEvent(
+            'account_created',
+            { route: '/signup', courseId: enrollCourseId },
+            'account_created'
+          );
           router.replace(postAuthDestination);
         } else {
           setNeedsConfirmationEmail(cleanEmail);

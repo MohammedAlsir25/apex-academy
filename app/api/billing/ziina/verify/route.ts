@@ -12,6 +12,29 @@ import {
   getZiinaConfigStatus,
   isValidZiinaIntentId,
 } from '@/lib/server/ziina';
+import {
+  hashedDedupeKey,
+  recordFunnelEvent,
+} from '@/lib/server/analytics';
+
+async function recordPaymentSuccess(order: {
+  id: string;
+  courseId?: string | null;
+  skuId: string;
+  currencyCode: string;
+  testMode: boolean;
+}): Promise<void> {
+  if (order.testMode) return; // sandbox/test orders are not real payments
+  // Same dedupe key as the Ziina webhook: one count per order either way.
+  await recordFunnelEvent({
+    event: 'payment_success',
+    route: '/checkout/success',
+    courseId: order.courseId ?? null,
+    plan: order.skuId,
+    currency: order.currencyCode,
+    dedupeKey: hashedDedupeKey('payment_success', order.id),
+  });
+}
 
 export async function POST(request: NextRequest) {
   let body: unknown;
@@ -63,6 +86,7 @@ export async function POST(request: NextRequest) {
 
     if (order.status === 'completed') {
       const granted = await grantEntitlementForOrder(order);
+      await recordPaymentSuccess(order);
       return jsonWithCors(request, {
         ok: true,
         status: 'completed',
@@ -82,6 +106,7 @@ export async function POST(request: NextRequest) {
 
       if (remote.data.status === 'completed') {
         const granted = await grantEntitlementForOrder(order);
+        await recordPaymentSuccess(order);
         return jsonWithCors(request, {
           ok: true,
           status: 'completed',
@@ -108,6 +133,7 @@ export async function POST(request: NextRequest) {
     // Explicit sandbox preview test order confirmation only when Ziina API token is unset & test mode enabled
     if (ziinaStatus.testMode && paymentIntentId.startsWith('test_pi_')) {
       const granted = await grantEntitlementForOrder(order);
+      await recordPaymentSuccess(order);
       return jsonWithCors(request, {
         ok: true,
         status: 'completed',

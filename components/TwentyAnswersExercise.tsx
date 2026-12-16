@@ -262,8 +262,10 @@ export function TwentyAnswersExercise({
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#0056D2]" />
             <span>
               Your answers are private. They are saved only in this browser,
-              never published, and never sent anywhere. You can download your
-              plan at the end — no sign-up needed.
+              never published, and never sent anywhere. (Like the rest of
+              the site, this page visit itself is counted anonymously in
+              our own database — your answers are not.) You can download
+              your plan at the end — no sign-up needed.
             </span>
           </p>
 

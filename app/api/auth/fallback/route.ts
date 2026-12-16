@@ -8,6 +8,10 @@ import {
   registerFallbackUser,
   setFallbackSessionCookie,
 } from '@/lib/server/fallback-auth';
+import {
+  hashedDedupeKey,
+  recordFunnelEvent,
+} from '@/lib/server/analytics';
 
 function hasSameOriginOrCustomHeader(request: NextRequest): boolean {
   const originHeader = request.headers.get('origin');
@@ -88,6 +92,11 @@ export async function POST(request: NextRequest) {
     if (!result.ok) {
       return jsonWithCors(request, { error: result.error }, { status: result.status });
     }
+    await recordFunnelEvent({
+      event: 'account_created',
+      route: '/signup',
+      dedupeKey: hashedDedupeKey('account_created', result.user.userId),
+    });
     const response = jsonWithCors(
       request,
       { ok: true, user: result.user },

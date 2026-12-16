@@ -14,6 +14,10 @@ import {
   isValidZiinaIntentId,
   verifyZiinaWebhookSignature,
 } from '@/lib/server/ziina';
+import {
+  hashedDedupeKey,
+  recordFunnelEvent,
+} from '@/lib/server/analytics';
 
 export async function POST(request: NextRequest) {
   const { blockedResponse } = await guardApiRoute(request, {
@@ -116,6 +120,18 @@ export async function POST(request: NextRequest) {
 
         if (authoritativeStatus === 'completed') {
           await grantEntitlementForOrder(order);
+          if (!order.testMode) {
+            // Dedupe key shared with /verify so webhook + verify
+            // together still count one payment_success per order.
+            await recordFunnelEvent({
+              event: 'payment_success',
+              route: '/checkout/success',
+              courseId: order.courseId ?? null,
+              plan: order.skuId,
+              currency: order.currencyCode,
+              dedupeKey: hashedDedupeKey('payment_success', order.id),
+            });
+          }
         } else if (authoritativeStatus === 'canceled' || authoritativeStatus === 'failed') {
           await markOrderCanceledOrFailed(
             order.id,

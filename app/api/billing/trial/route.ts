@@ -3,6 +3,11 @@ import { guardApiRoute, jsonWithCors } from '@/lib/server/api-guard';
 import { createSafeErrorResponse } from '@/lib/server/error-tracker';
 import { grantSevenDayTrialForUser } from '@/lib/server/entitlements';
 import { resolveBillingActor } from '@/lib/server/fallback-auth';
+import {
+  hashedDedupeKey,
+  recordFunnelEvent,
+  sanitizeSessionId,
+} from '@/lib/server/analytics';
 
 export async function POST(request: NextRequest) {
   let body: unknown = null;
@@ -32,6 +37,15 @@ export async function POST(request: NextRequest) {
 
   try {
     const result = await grantSevenDayTrialForUser(actor.userId);
+    if (!result.alreadyClaimed) {
+      // Server-recorded funnel event; dedupe key is a one-way hash.
+      await recordFunnelEvent({
+        event: 'trial_start',
+        sessionId: sanitizeSessionId(raw.analyticsSessionId),
+        route: '/pricing',
+        dedupeKey: hashedDedupeKey('trial_start', actor.userId),
+      });
+    }
     return jsonWithCors(request, {
       ok: true,
       alreadyClaimed: result.alreadyClaimed,

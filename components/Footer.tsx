@@ -91,6 +91,14 @@ export function Footer({ onNavigate }: FooterProps) {
           </nav>
         </div>
 
+        <p className="text-xs leading-relaxed text-white/70 max-w-3xl">
+          Privacy, plainly: we count visits and key steps (free lesson,
+          account, trial, pricing, checkout) in our own database using a
+          random ID stored in your browser — no cookies, no advertising
+          trackers, and no name or email attached to those counts. Your
+          20 Answers stay in your browser and are never sent to us.
+        </p>
+
         <p className="text-xs text-white/70">
           &copy; {currentYear} Apex Academy. All rights reserved.
         </p>

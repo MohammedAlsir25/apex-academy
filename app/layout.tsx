@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Plus_Jakarta_Sans, Playfair_Display, IBM_Plex_Mono } from 'next/font/google';
 import { FluidMotionProvider } from '@/components/FluidPrimitives';
+import { AnalyticsTracker } from '@/components/AnalyticsTracker';
 import {
   getSiteBaseUrl,
   INSTAGRAM_URL,
@@ -145,6 +146,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a href="#main-content" className="skip-link">
           Skip to main content
         </a>
+        <AnalyticsTracker />
         <FluidMotionProvider>{children}</FluidMotionProvider>
       </body>
     </html>

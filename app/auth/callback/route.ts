@@ -1,6 +1,10 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { sanitizeCourseId, sanitizeRedirectPath } from '@/lib/security';
+import {
+  hashedDedupeKey,
+  recordFunnelEvent,
+} from '@/lib/server/analytics';
 
 export async function GET(request: NextRequest) {
   const requestUrl = new URL(request.url);
@@ -30,12 +34,27 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(errUrl);
   }
 
-  const { error } = await supabase.auth.exchangeCodeForSession(code);
+  const { data, error } = await supabase.auth.exchangeCodeForSession(code);
   if (error) {
     const errUrl = new URL('/signin', origin);
     errUrl.searchParams.set('error', 'oauth_exchange_failed');
     if (enroll) errUrl.searchParams.set('enroll', enroll);
     return NextResponse.redirect(errUrl);
+  }
+
+  // OAuth / email-confirmation sign-ups land here. Count account_created
+  // only for a just-created user; the hashed dedupe key keeps repeat
+  // callbacks from double-counting.
+  const callbackUser = data?.user;
+  if (callbackUser?.created_at) {
+    const ageMs = Date.now() - new Date(callbackUser.created_at).getTime();
+    if (ageMs >= 0 && ageMs < 15 * 60_000) {
+      await recordFunnelEvent({
+        event: 'account_created',
+        route: '/signup',
+        dedupeKey: hashedDedupeKey('account_created', callbackUser.id),
+      });
+    }
   }
 
   const destination = new URL(next, origin);

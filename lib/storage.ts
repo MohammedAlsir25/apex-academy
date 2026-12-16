@@ -7,6 +7,7 @@ import {
   type NotificationPreferences,
 } from './email-templates';
 import type { BillingCurrency, EntitlementGrant, PlanSkuId } from './pricing';
+import { getAnonymousSessionId } from './analytics';
 
 export interface LearnerProfile {
   name: string;
@@ -734,7 +735,9 @@ export async function initiateZiinaCheckout(params: {
     const res = await fetch('/api/billing/ziina/checkout', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(params),
+      // Anonymous session id links checkout_start to the visit funnel;
+      // it is random per browser and carries no identity.
+      body: JSON.stringify({ ...params, analyticsSessionId: getAnonymousSessionId() }),
     });
     const data = (await res.json()) as {
       ok?: boolean;
@@ -800,7 +803,10 @@ export async function activateSevenDayTrial(params?: {
     const res = await fetch('/api/billing/trial', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ previewUserId: params?.previewUserId ?? null }),
+      body: JSON.stringify({
+        previewUserId: params?.previewUserId ?? null,
+        analyticsSessionId: getAnonymousSessionId(),
+      }),
     });
     const data = (await res.json()) as {
       ok?: boolean;
