@@ -52,6 +52,7 @@ import {
 } from 'lucide-react';
 import type { Course, CourseModule, DeliverableField } from '@/lib/curriculum-types';
 import { evaluateRubricPass, getCapstoneRubric } from '@/lib/capstone-rubrics';
+import { trackEvent } from '@/lib/analytics';
 import { LessonDiagram } from './LessonDiagram';
 import {
   ActivePracticeCard,
@@ -3408,6 +3409,9 @@ export function CoursePlayer({
     }
   });
   const dismissAchievement = () => {
+    if (previewMode && achievement && !savePromptDismissed) {
+      trackEvent('save_prompt_dismissed', { courseId: course.id });
+    }
     if (previewMode) {
       setSavePromptDismissed(true);
       try {
@@ -3451,18 +3455,34 @@ export function CoursePlayer({
 
   useEffect(() => {
     if (!achievement) return;
-    const timer = window.setTimeout(() => {
-      setAchievement(null);
-    }, 6000);
+    // APEX-31: when the card carries the guest save-progress prompt it
+    // must not auto-dismiss — it stays until Create account / Not now /
+    // close. Celebration-only cards keep the 6s auto-dismiss.
+    const hasSavePrompt = previewMode && !savePromptDismissed;
+    if (hasSavePrompt) {
+      trackEvent(
+        'save_prompt_shown',
+        { courseId: course.id },
+        `save_prompt_shown_${course.id}`
+      );
+    }
+    const timer = hasSavePrompt
+      ? null
+      : window.setTimeout(() => {
+          setAchievement(null);
+        }, 6000);
     const onEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setAchievement(null);
+      if (e.key === 'Escape') dismissAchievement();
     };
     window.addEventListener('keydown', onEscape);
     return () => {
-      window.clearTimeout(timer);
+      if (timer !== null) window.clearTimeout(timer);
       window.removeEventListener('keydown', onEscape);
     };
-  }, [achievement]);
+    // dismissAchievement is stable enough for this effect's lifetime;
+    // re-running on its identity would restart the celebration timer.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [achievement, previewMode, savePromptDismissed, course.id]);
 
   const handleMilestoneAchieved = (event: Omit<AchievementEvent, 'id'>) => {
     setAchievement({ ...event, id: Date.now() });
@@ -3927,6 +3947,9 @@ export function CoursePlayer({
                         <button
                           type="button"
                           onClick={() => {
+                            trackEvent('save_prompt_clicked', {
+                              courseId: course.id,
+                            });
                             setAchievement(null);
                             onSignUpToSave?.();
                           }}
