@@ -121,6 +121,9 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
   }));
 
   const finalLesson = course.modules[course.modules.length - 1];
+  // SQL capstone is execution-marked (verified live 2026-12-16); other
+  // courses remain structured self-check until artefact checking ships.
+  const isExecutionMarked = course.id === 'sql-relational-mastery';
   const capstoneRubric = getCapstoneRubric(course.id);
   const rubricCriteria = capstoneRubric?.criteria ?? [];
   const rubricTotal = rubricCriteria.reduce((sum, c) => sum + c.weight, 0);
@@ -231,7 +234,9 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
               <p className="mt-3 text-sm font-semibold text-[#0F172A] max-w-2xl leading-relaxed">
                 What you build: <span className="text-[#0056D2]">&ldquo;{course.capstoneTitle}&rdquo;</span>
                 {outcome ? ` — a suggested pace is about ${outcome.completionWeeks}` : ''}. It is
-                assessed by a structured self-check against a published 100-point rubric (80 or more to pass),
+                {isExecutionMarked
+                  ? 'marked by executing your queries against the capstone dataset and checking the results against a published 100-point rubric (80 or more to pass),'
+                  : 'assessed by a structured self-check against a published 100-point rubric (80 or more to pass),' }
                 with case-study templates included and our conditional 30-day
                 final-project coaching promise (conditions apply).
               </p>
@@ -474,15 +479,28 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
             <div className="max-w-[1200px] mx-auto px-6">
               <ScrollReveal>
                 <p className="text-xs font-semibold tracking-[0.06em] uppercase text-[#0056D2]">
-                  How Lesson 12 is assessed
+                  {isExecutionMarked ? 'How Lesson 12 is marked' : 'How Lesson 12 is assessed'}
                 </p>
                 <h2 className="mt-1.5 text-2xl sm:text-3xl font-extrabold tracking-[-0.02em] text-[#0F172A]">
                   {course.title} scoring checklist — pass mark 80/100
                 </h2>
                 <p className="mt-3 max-w-3xl text-sm sm:text-base text-[#475569] leading-relaxed">
-                  Your final project, &ldquo;{course.capstoneTitle}&rdquo;, is assessed
-                  by a structured self-check against the {rubricCriteria.length} published
-                  criteria below, worth{' '}
+                  {isExecutionMarked ? (
+                    <>
+                      Your four queries are run against the seeded capstone tables.
+                      Results are checked automatically — zero-order customers
+                      surfaced, refunds excluded, regional totals reconciled,
+                      leaderboard ties broken deterministically — and scored
+                      against the {rubricCriteria.length} published criteria below,
+                      worth{' '}
+                    </>
+                  ) : (
+                    <>
+                      Your final project, &ldquo;{course.capstoneTitle}&rdquo;, is
+                      assessed by a structured self-check against the{' '}
+                      {rubricCriteria.length} published criteria below, worth{' '}
+                    </>
+                  )}
                   {rubricTotal} points in total. You submit an artefact pack (
                   {capstoneRubric?.artefactType}), not just a brief. Pass is{' '}
                   <strong className="text-[#0F172A]">
@@ -492,10 +510,10 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
                   <a className="font-bold text-[#0056D2] underline" href={capstoneRubric?.scenarioPack} download>
                     fictional scenario pack (SAMPLE inputs)
                   </a>{' '}
-                  before you start. There is no human examiner: you score your work
-                  criterion by criterion against the observable standard, so score
-                  honestly — the certificate records the score you declare. Nothing
-                  about the standard is hidden until after you pay.
+                  before you start.{' '}
+                  {isExecutionMarked
+                    ? 'Your brief is checked for the required reconciliation. There is no human examiner; the standard is the published rubric and labelled sample, inspectable before you pay.'
+                    : 'There is no human examiner: you score your work criterion by criterion against the observable standard, so score honestly — the certificate records the score you declare. Nothing about the standard is hidden until after you pay.'}
                 </p>
               </ScrollReveal>
 
@@ -646,6 +664,7 @@ export default async function CourseLandingPage({ params }: CoursePageProps) {
           capstoneTitle={course.capstoneTitle}
           moduleCount={course.modules.length}
           surfaceVariant="deep"
+          executionMarked={isExecutionMarked}
         />
 
         {/* Related courses in the same pathway */}

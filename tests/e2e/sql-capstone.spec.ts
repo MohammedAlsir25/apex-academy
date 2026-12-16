@@ -67,8 +67,8 @@ test('SQL quizzes: 3 per lesson, correct answers distributed', () => {
 test('SQL course page: honest assessment copy, no untaught topics', async ({ page }) => {
   await page.goto('/courses/sql-relational-mastery');
   const body = page.locator('body');
-  await expect(body).toContainText('How Lesson 12 is assessed');
-  await expect(body).toContainText('structured self-check');
+  await expect(body).toContainText('How Lesson 12 is marked');
+  await expect(body).toContainText('marked by executing your queries');
   await expect(body).not.toContainText('Query Optimization');
   await expect(body).not.toContainText('Mentor Rubric');
   await expect(body).not.toContainText('get it graded');

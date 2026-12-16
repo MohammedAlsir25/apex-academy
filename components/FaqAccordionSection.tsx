@@ -23,6 +23,8 @@ interface FaqAccordionSectionProps {
   capstoneTitle?: string;
   moduleCount?: number;
   surfaceVariant?: 'daylight' | 'muted' | 'midnight' | 'deep';
+  /** SQL capstone: queries are executed and checked automatically. */
+  executionMarked?: boolean;
 }
 
 const CATEGORY_TABS: Array<{ id: FaqCategory; label: string }> = [
@@ -38,6 +40,7 @@ export function FaqAccordionSection({
   capstoneTitle,
   moduleCount = 12,
   surfaceVariant = 'daylight',
+  executionMarked = false,
 }: FaqAccordionSectionProps) {
   const baseId = useId();
   const prefersReducedMotion = useSafeReducedMotion();
@@ -57,7 +60,7 @@ export function FaqAccordionSection({
         category: 'curriculum',
         categoryLabel: 'Curriculum',
         question: `How do the ${moduleCount} lessons work?`,
-        answer: `There are no video lectures to sit through. In ${coursePhrase}, each of Lessons 1–11 adds one working piece to the same project, with exercises you do in your browser. In Lesson ${moduleCount} you bring every piece together into ${capstonePhrase} and assess it by structured self-check against the published rubric.`,
+        answer: `There are no video lectures to sit through. In ${coursePhrase}, each of Lessons 1–11 adds one working piece to the same project, with exercises you do in your browser. In Lesson ${moduleCount} you bring every piece together into ${capstonePhrase} ${executionMarked ? 'and submit it for marking — your queries are executed and checked against the published rubric' : 'and assess it by structured self-check against the published rubric'}.`,
       },
       {
         id: 'faq-preview-unlock',
@@ -65,7 +68,7 @@ export function FaqAccordionSection({
         category: 'curriculum',
         categoryLabel: 'Curriculum',
         question: 'What is free, what does it cost, and do I need an account?',
-        answer: `Lesson 1 of every course is free with no sign-up and no payment, and runs in a practice workspace in your browser. Lessons 2–3 are free with a free account. Lessons 4–12, including the final project (structured self-check) and certificate, are paid: ${formatPlanPrice(PRICING_PLANS.single_course, 'AED')} (${formatPlanPrice(PRICING_PLANS.single_course, 'USD')}) one-time for one course for life, or Apex Plus at ${formatPlanPrice(PRICING_PLANS.pro_monthly, 'AED')} for 31 days (${formatPlanPrice(PRICING_PLANS.pro_monthly, 'USD')} for 31 days) or ${formatPlanPrice(PRICING_PLANS.pro_annual, 'AED')} for 366 days (${formatPlanPrice(PRICING_PLANS.pro_annual, 'USD')} for 366 days) for all 14 courses. These are Founding Cohort prices for the first 100 paying students or until 31 March 2027, whichever comes first; founding students keep their founding price on renewal for 12 months, after which Apex Plus rises to 179 AED ($49) for 31 days or 1,099 AED ($299) for 366 days. Start with a 7-day free trial (free account, no card upfront); it simply expires with no charge, and paid access does not auto-renew. The price is shown on every course page. Your Lesson 1 work is kept in this browser only until you create a free account, which moves it into your account.`, 
+        answer: `Lesson 1 of every course is free with no sign-up and no payment, and runs in a practice workspace in your browser. Lessons 2–3 are free with a free account. Lessons 4–12, including the final project (${executionMarked ? 'execution-marked' : 'structured self-check'}) and certificate, are paid: ${formatPlanPrice(PRICING_PLANS.single_course, 'AED')} (${formatPlanPrice(PRICING_PLANS.single_course, 'USD')}) one-time for one course for life, or Apex Plus at ${formatPlanPrice(PRICING_PLANS.pro_monthly, 'AED')} for 31 days (${formatPlanPrice(PRICING_PLANS.pro_monthly, 'USD')} for 31 days) or ${formatPlanPrice(PRICING_PLANS.pro_annual, 'AED')} for 366 days (${formatPlanPrice(PRICING_PLANS.pro_annual, 'USD')} for 366 days) for all 14 courses. These are Founding Cohort prices for the first 100 paying students or until 31 March 2027, whichever comes first; founding students keep their founding price on renewal for 12 months, after which Apex Plus rises to 179 AED ($49) for 31 days or 1,099 AED ($299) for 366 days. Start with a 7-day free trial (free account, no card upfront); it simply expires with no charge, and paid access does not auto-renew. The price is shown on every course page. Your Lesson 1 work is kept in this browser only until you create a free account, which moves it into your account.`, 
       },
       {
         id: 'faq-grading-checks',
@@ -81,8 +84,10 @@ export function FaqAccordionSection({
         number: '04',
         category: 'grading',
         categoryLabel: 'Grading',
-        question: 'How is the final project (Lesson 12) assessed?',
-        answer: `Lesson ${moduleCount} is assessed by a structured self-check against a published 100-point rubric — criteria covering whether it works, how it handles edge cases, how it is structured, and how clearly you explain it. You submit your artefact pack and brief, then score your work criterion by criterion against the observable standard. There is no human examiner, so score honestly: the certificate records the score you declare. You need 80/100 or more, with at least half marks in each core criterion, to pass and earn the certificate. Each course page publishes that course's own rubric with a clearly labelled sample scoresheet, and the homepage shows a sample final project, so you can see the standard before you pay.`,
+        question: executionMarked ? 'How is the final project (Lesson 12) marked?' : 'How is the final project (Lesson 12) assessed?',
+        answer: executionMarked
+          ? `Lesson ${moduleCount} is marked by executing your four queries against the seeded capstone tables and checking the results against a published 100-point rubric — zero-order customers surfaced, refunds excluded, regional totals reconciled, leaderboard ties broken deterministically. Your brief is checked for the required reconciliation. There is no human examiner; the standard is the published rubric and labelled sample, inspectable before you pay. You need 80/100 or more, with at least half marks in each core criterion, to pass and earn the certificate.`
+          : `Lesson ${moduleCount} is assessed by a structured self-check against a published 100-point rubric — criteria covering whether it works, how it handles edge cases, how it is structured, and how clearly you explain it. You submit your artefact pack and brief, then score your work criterion by criterion against the observable standard. There is no human examiner, so score honestly: the certificate records the score you declare. You need 80/100 or more, with at least half marks in each core criterion, to pass and earn the certificate. Each course page publishes that course's own rubric with a clearly labelled sample scoresheet, and the homepage shows a sample final project, so you can see the standard before you pay.`,
       },
       {
         id: 'faq-cert-minting',
@@ -109,7 +114,7 @@ export function FaqAccordionSection({
         categoryLabel: 'Coaching promise',
         question: 'How do the 7-day free trial and the 30-day final-project coaching promise (conditions apply) work?',
         answer:
-          'Apex Plus starts with a 7-day free trial covering Lessons 4–12 in all 14 courses. It needs a free account but no card upfront, and it simply expires after 7 days — you are not charged automatically and there is nothing to cancel. Paid plans are a single Ziina payment and nothing auto-renews (Monthly 31 days, Annual 366 days, Single Course and Pathway lifetime). No tax or fee is added in our checkout, so the total is the price shown; we do not state whether VAT is included. No refund policy is published. The 30-day final-project coaching promise: if you pay, complete all 12 lessons and submit your Lesson 12 final project within 30 days of paying, but your structured self-check scores below the 80/100 pass mark, email hello.apexacademyofficial@gmail.com and we reply by email with specific feedback on the criteria you marked down, so you can revise and resubmit. It is coaching only — it does not include a refund. Either way, Lesson 1 stays free with no sign-up and Lessons 2–3 stay free with a free account. Prices are shown on every course page and on the pricing page.',
+          `Apex Plus starts with a 7-day free trial covering Lessons 4–12 in all 14 courses. It needs a free account but no card upfront, and it simply expires after 7 days — you are not charged automatically and there is nothing to cancel. Paid plans are a single Ziina payment and nothing auto-renews (Monthly 31 days, Annual 366 days, Single Course and Pathway lifetime). No tax or fee is added in our checkout, so the total is the price shown; we do not state whether VAT is included. No refund policy is published. The 30-day final-project coaching promise: if you pay, complete all 12 lessons and submit your Lesson 12 final project within 30 days of paying, but ${executionMarked ? 'you score below the 80/100 pass mark when your queries are executed and checked' : 'your structured self-check scores below the 80/100 pass mark'}, email hello.apexacademyofficial@gmail.com and we reply by email with specific feedback on the criteria you ${executionMarked ? 'missed' : 'marked down'}, so you can revise and resubmit. It is coaching only — it does not include a refund. Either way, Lesson 1 stays free with no sign-up and Lessons 2–3 stay free with a free account. Prices are shown on every course page and on the pricing page.`,
       },
       {
         id: 'faq-bonus-stack',
@@ -166,7 +171,7 @@ export function FaqAccordionSection({
           'Inside each lesson you get hints, a reference pattern, and concept checks that explain why an answer failed. For anything else, email hello.apexacademyofficial@gmail.com and include the course and lesson number so we can find the exact step you are on.',
       },
     ];
-  }, [capstoneTitle, courseTitle, moduleCount]);
+  }, [capstoneTitle, courseTitle, moduleCount, executionMarked]);
 
   const filteredItems = useMemo(() => {
     if (activeCategory === 'all') return faqItems;
