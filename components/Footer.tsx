@@ -61,6 +61,9 @@ export function Footer({ onNavigate }: FooterProps) {
             <Link href="/20-answers" className={linkClass}>
               20 Answers Exercise
             </Link>
+            <Link href="/free-ai-certificates" className={linkClass}>
+              Free AI Certificates
+            </Link>
             <Link href="/verify" className={linkClass}>
               Certificate Registry
             </Link>

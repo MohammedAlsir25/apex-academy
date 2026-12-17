@@ -32,6 +32,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.7,
     },
     {
+      url: `${normalizedBase}/free-ai-certificates`,
+      lastModified: now,
+      changeFrequency: 'monthly',
+      priority: 0.75,
+    },
+    {
       url: `${normalizedBase}/pricing`,
       lastModified: now,
       changeFrequency: 'weekly',
