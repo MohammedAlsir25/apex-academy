@@ -36,6 +36,7 @@ import {
   saveLocalPreviewSession,
   type LocalPreviewSession,
 } from '@/lib/storage';
+import { GoogleOneTap } from './GoogleOneTap';
 import { Header } from './Header';
 import { Footer } from './Footer';
 import { SPRING_CRITICALLY_DAMPED } from './FluidPrimitives';
@@ -68,6 +69,8 @@ export function AuthExperience({ mode }: AuthExperienceProps) {
   const [showPassword, setShowPassword] = useState(false);
 
   const [busyProvider, setBusyProvider] = useState<'email' | 'google' | 'github' | 'resend' | null>(null);
+  const [googleOneTapUnavailable, setGoogleOneTapUnavailable] = useState(false);
+  const googleClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID?.trim() ?? '';
   const [errorMsg, setErrorMsg] = useState<string | null>(() => {
     if (rawError === 'oauth_exchange_failed' || rawError === 'missing_code') {
       return 'Your sign-in link expired or could not be verified. Please try signing in again.';
@@ -230,6 +233,36 @@ export function AuthExperience({ mode }: AuthExperienceProps) {
       } else {
         setErrorMsg(mapAuthError(err).message);
       }
+    } finally {
+      setBusyProvider(null);
+    }
+  };
+
+  const handleGoogleCredential = async (credential: string, rawNonce: string) => {
+    setErrorMsg(null);
+    setInfoMsg(null);
+    const supabase = getSupabaseClient();
+    if (!supabase || !isSupabaseConfigured) {
+      setGoogleOneTapUnavailable(true);
+      return;
+    }
+    setBusyProvider('google');
+    try {
+      const { data, error } = await supabase.auth.signInWithIdToken({
+        provider: 'google',
+        token: credential,
+        nonce: rawNonce,
+      });
+      if (error) throw error;
+      if (data.session) router.replace(postAuthDestination);
+    } catch (err) {
+      // Fall back to the classic OAuth redirect button.
+      setGoogleOneTapUnavailable(true);
+      setErrorMsg(
+        isSupabaseReachabilityError(err)
+          ? 'Google sign-in is unavailable right now. Use the Google button below or the email form.'
+          : mapAuthError(err).message
+      );
     } finally {
       setBusyProvider(null);
     }
@@ -601,7 +634,7 @@ export function AuthExperience({ mode }: AuthExperienceProps) {
                 <div>
                   <p className="font-bold text-[#0F172A]">Row-Level Data Isolation</p>
                   <p className="mt-0.5 text-[#5B6B82]">
-                    Your enrollments, code drafts, and published-rubric self-checks are protected per-user
+                    Your enrollments, code drafts, and mentor scoring checklists are protected per-user
                     in Supabase PostgreSQL and isolated on sign-out.
                   </p>
                 </div>
@@ -675,17 +708,26 @@ export function AuthExperience({ mode }: AuthExperienceProps) {
             {(mode === 'signin' || mode === 'signup') && (
               <>
                 <div className="mt-6 grid sm:grid-cols-2 gap-3">
-                  <button
-                    type="button"
-                    disabled={busyProvider !== null}
-                    onClick={() => handleOAuthLogin('google')}
-                    className="tactile-press h-11 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-[#0F172A] text-sm font-bold inline-flex items-center justify-center gap-2.5 disabled:opacity-50 cursor-pointer"
-                  >
-                    <Chrome className="w-4 h-4 text-[#0056D2]" />
-                    <span>
-                      {busyProvider === 'google' ? 'Connecting...' : 'Continue with Google'}
-                    </span>
-                  </button>
+                  {googleClientId && !googleOneTapUnavailable ? (
+                    <GoogleOneTap
+                      clientId={googleClientId}
+                      mode={mode}
+                      onCredential={handleGoogleCredential}
+                      onUnavailable={() => setGoogleOneTapUnavailable(true)}
+                    />
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={busyProvider !== null}
+                      onClick={() => handleOAuthLogin('google')}
+                      className="tactile-press h-11 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-[#0F172A] text-sm font-bold inline-flex items-center justify-center gap-2.5 disabled:opacity-50 cursor-pointer"
+                    >
+                      <Chrome className="w-4 h-4 text-[#0056D2]" />
+                      <span>
+                        {busyProvider === 'google' ? 'Connecting...' : 'Continue with Google'}
+                      </span>
+                    </button>
+                  )}
 
                   <button
                     type="button"
